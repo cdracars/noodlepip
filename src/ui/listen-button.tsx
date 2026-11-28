@@ -3,6 +3,8 @@ import { useCallback, useRef, useState, useSyncExternalStore } from "react";
 import { AppState, Platform, Pressable, Text, View } from "react-native";
 import { speak, stop, supported } from "../platform/narration";
 import { colors, ui } from "./theme";
+import { VoicePicker } from "./voice-picker";
+import { getVoiceChoice } from "./voice-choice";
 
 // Support does not change while the app runs, so there is nothing to watch.
 const subscribe = () => () => {};
@@ -62,7 +64,7 @@ function Narrator({ text, dark }: { text: string; dark: boolean }) {
     session.current = own;
     setError(null);
     setPlaying(true);
-    speak(text, () => end(null), end);
+    speak(text, () => end(null), end, getVoiceChoice()?.id);
   }
 
   const muted = [ui.muted, dark && { color: "#B4C7BC" }];
@@ -84,6 +86,7 @@ function Narrator({ text, dark }: { text: string; dark: boolean }) {
           {playing ? "Stop listening" : "Listen"}
         </Text>
       </Pressable>
+      <VoicePicker dark={dark} onOpen={halt} />
       <Text style={muted}>
         Uses your device voice; some voices require a download. Your browser or
         system may process spoken text through an online service.

@@ -34,4 +34,6 @@ Discovery is separate from learning: interests, dismissal, exposure/resume and s
 
 Foreground listening uses platform-specific speech adapters. It has no autoplay or background playback claim; device/browser voices may need a download or process text online. Speech stops on card change, screen blur and backgrounding. Native voice behavior still requires physical acceptance.
 
+The voice picker enumerates runtime voice identifiers through the same adapter. Web enumeration briefly waits for `voiceschanged` when the initial list is empty; refresh remains available. Playback resolves the selected identifier against the current voices and reports removal rather than silently choosing a replacement. Web playback stays synchronous with the tap. A small in-memory UI store shares the choice across card controls, with a fixed null server snapshot for static rendering. This is explicitly a session preference and does not alter the library schema or backups.
+
 iOS JavaScript export runs on Windows. Signing, native compatibility and physical airplane-mode acceptance require a development build and an iPhone. Source checks and Metro bundles do not establish native device acceptance.

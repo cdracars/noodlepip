@@ -2,7 +2,17 @@
 
 Environment: Windows, Node 24.19.0, npm 12.2.2, Expo SDK 58.1.0.
 
-Version 0.4.0 is the microlearning preview. Current local coverage, including the reading-continuation follow-up, is 79 domain tests and 43 browser journeys. It includes 66 editorial ideas in 12 stories, with 30 new source-backed cards. Earlier milestone evidence is retained below.
+Version 0.4.0 is the microlearning preview. Current local coverage, including reading continuation and voice selection, is 79 domain tests and 45 browser journeys. It includes 66 editorial ideas in 12 stories, with 30 new source-backed cards. Earlier milestone evidence is retained below.
+
+## Voice selection
+
+Against baseline `5d6cd90`, Listen gains a searchable device/browser voice picker. Selection is shared across cards for the current app session, with an explicit device-default reset. Available voices are enumerated at runtime; web playback resolves the real voice object synchronously with the tap, while native playback uses Expo's voice identifier. A removed voice reports an error instead of silently falling back. No dependency, library schema, backup, hosted speech service or account was added.
+
+Strict TypeScript, ESLint and 79 domain tests pass. A fresh production web export passes all 45 Chromium journeys. The first new journey failed on the missing Choose voice control before implementation, then passed with explicit voice selection, the next card and reset to device default. The second covers unavailable selection, empty enumeration and deliberate recovery through device default. Both substitute browser speech APIs at the system boundary; they establish selection and lifecycle behavior, not actual sound or iPhone voice availability. A read-only review checked native Expo identifiers, synchronous web playback, cancellation and server rendering; its screen-reader naming finding was fixed by including the current voice in the control's accessible label.
+
+Physical iPhone voice quality, enumeration and VoiceOver acceptance remain pending. The choice is deliberately session-only and is not described as a portable or permanent preference. API references: [Expo SDK 58 Speech](https://docs.expo.dev/versions/v58.0.0/sdk/speech/) and [Web Speech voice enumeration](https://developer.mozilla.org/en-US/docs/Web/API/SpeechSynthesis/getVoices).
+
+Fresh web, iOS and Android JavaScript exports pass for voice selection. These do not establish native audio output; no new native module or rebuild requirement was introduced.
 
 ## Reading-continuation follow-up
 

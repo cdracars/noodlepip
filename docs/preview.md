@@ -23,6 +23,8 @@ For production-style offline testing, run `npm run export:web` and `npx expo ser
 
 In Explore, a card-text match opens that exact card inside its story; returning keeps your query. In Pocket, Search saved ideas searches only the selected collection, including source authors, story titles, topics and card text. Clear the search or switch collections to find something else. Book and article saves open inside their source story; original practical reads and private writing keep their full readers.
 
+For a different reading voice, choose **Choose voice** below Listen. Search by voice name or language code, select a voice, then tap Listen. The choice follows you across cards and screens until the app reloads; it is not included in learning backups. **Use device default** resets the choice. The picker lists only voices reported by the current device/browser, so it cannot promise access to every installed iPhone voice. If the list is empty, try **Refresh voices** or device default. Selecting a voice stops current speech and does not start playback automatically.
+
 New learning is scheduled for recall after 24 elapsed hours. Existing schedules retain their stored dates. Editing an unreviewed personal idea keeps its first-review delay; editing a previously reviewed idea invalidates its old recall schedule while keeping its reflection.
 
 ## Useful feedback

@@ -1,6 +1,7 @@
 // Foreground browser narration. The contract is described in narration.ts.
 // Nothing here touches window until called, so static rendering can import it.
 // The browser chooses the voice, and some browser voices use a network service.
+import type { NarrationVoice } from "./narration-voices";
 
 type Narration = {
   // Holding the utterance also keeps its event handlers from being collected.
@@ -48,10 +49,36 @@ export function supported(): boolean {
   return engine() !== null;
 }
 
+export async function listVoices(): Promise<readonly NarrationVoice[]> {
+  const synthesis = engine();
+  if (!synthesis) return [];
+  if (synthesis.getVoices().length === 0 && synthesis.addEventListener) {
+    await new Promise<void>((resolve) => {
+      const done = () => {
+        clearTimeout(timer);
+        synthesis.removeEventListener("voiceschanged", changed);
+        resolve();
+      };
+      const changed = () => {
+        if (synthesis.getVoices().length > 0) done();
+      };
+      const timer = setTimeout(done, 1500);
+      synthesis.addEventListener("voiceschanged", changed);
+      changed();
+    });
+  }
+  return synthesis.getVoices().map((voice) => ({
+    id: voice.voiceURI,
+    name: voice.name,
+    language: voice.lang,
+  }));
+}
+
 export function speak(
   text: string,
   onDone: () => void,
   onError: (message: string) => void,
+  voiceId?: string,
 ): void {
   stop();
   const synthesis = engine();
@@ -62,6 +89,19 @@ export function speak(
   let narration: Narration | null = null;
   try {
     const utterance = new window.SpeechSynthesisUtterance(text);
+    if (voiceId) {
+      const voice = synthesis
+        .getVoices()
+        .find((item) => item.voiceURI === voiceId);
+      if (!voice) {
+        onError(
+          "That voice is no longer available. Choose another voice or device default.",
+        );
+        return;
+      }
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+    }
     const next: Narration = { utterance, onDone };
     narration = next;
     current = next;

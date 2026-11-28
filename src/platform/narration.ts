@@ -1,7 +1,8 @@
 import * as Speech from "expo-speech";
+import type { NarrationVoice } from "./narration-voices";
 
 // Foreground system narration for iOS and Android. narration.web.ts follows the
-// same contract. All three calls are synchronous.
+// same contract. Playback calls are synchronous; listVoices() is asynchronous.
 // - supported(): there is a speech engine to ask. It does not promise a voice.
 // - speak(): replaces any current narration. Each call ends in exactly one of
 //   onDone or onError, possibly before speak() returns. onDone covers both
@@ -32,7 +33,15 @@ function fail(narration: Narration, message: string) {
   if (release(narration)) narration.onError(message);
 }
 
-async function start(narration: Narration, text: string) {
+export async function listVoices(): Promise<readonly NarrationVoice[]> {
+  return (await Speech.getAvailableVoicesAsync()).map((voice) => ({
+    id: voice.identifier,
+    name: voice.name,
+    language: voice.language,
+  }));
+}
+
+async function start(narration: Narration, text: string, voiceId?: string) {
   try {
     // On Android this also waits for the engine to initialize. Speaking earlier
     // would queue text that stop() cannot remove.
@@ -45,7 +54,15 @@ async function start(narration: Narration, text: string) {
       );
       return;
     }
+    if (voiceId && !voices.some((voice) => voice.identifier === voiceId)) {
+      fail(
+        narration,
+        "That voice is no longer available. Choose another voice or device default.",
+      );
+      return;
+    }
     Speech.speak(text, {
+      ...(voiceId ? { voice: voiceId } : {}),
       onDone: () => finish(narration),
       onStopped: () => finish(narration),
       onError: () => fail(narration, failed),
@@ -63,6 +80,7 @@ export function speak(
   text: string,
   onDone: () => void,
   onError: (message: string) => void,
+  voiceId?: string,
 ): void {
   stop();
   const narration = { onDone, onError };
@@ -72,7 +90,7 @@ export function speak(
     fail(narration, "This text is too long for your device voice.");
     return;
   }
-  void start(narration, text);
+  void start(narration, text, voiceId);
 }
 
 export function stop(): void {
