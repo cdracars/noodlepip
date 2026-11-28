@@ -40,12 +40,17 @@ export function LibraryStatus() {
         {phase === "loading" ? "Opening your pocket…" : message}
       </Text>
       {phase === "error" && (
-        <Button
-          label="Try again"
-          onPress={() => {
-            void store.load();
-          }}
-        />
+        <View style={{ gap: 12 }}>
+          <Button
+            label="Try again"
+            onPress={() => {
+              void store.load();
+            }}
+          />
+          <Link href="/backups" style={ui.body}>
+            Recover from a backup →
+          </Link>
+        </View>
       )}
     </View>
   );

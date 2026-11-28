@@ -6,14 +6,32 @@ export interface Collection {
   ideaIds: string[];
 }
 export interface Library {
-  version: 1;
+  version: 2;
   collections: Collection[];
   readIds: string[];
+  reviews: Review[];
 }
+export interface Review {
+  ideaId: string;
+  dueAt: number;
+  lastReviewedAt: number | null;
+  step: number;
+  attempts: number;
+  reflection: string;
+}
+export const newReview = (ideaId: string): Review => ({
+  ideaId,
+  dueAt: 0,
+  lastReviewedAt: null,
+  step: 0,
+  attempts: 0,
+  reflection: "",
+});
 export const emptyLibrary = (): Library => ({
-  version: 1,
+  version: 2,
   collections: [{ id: "pocket", name: "My pocket", ideaIds: [] }],
   readIds: [],
+  reviews: [],
 });
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -28,10 +46,12 @@ function validIds(value: unknown): value is string[] {
   );
 }
 export function parseLibrary(raw: string): Library {
+  if (raw.length > 500_000)
+    throw new Error("This library is too large to open safely.");
   const value: unknown = JSON.parse(raw);
   if (
     !record(value) ||
-    value.version !== 1 ||
+    (value.version !== 1 && value.version !== 2) ||
     !validIds(value.readIds) ||
     !Array.isArray(value.collections) ||
     value.collections.length < 1 ||
@@ -67,7 +87,54 @@ export function parseLibrary(raw: string): Library {
     throw new Error(
       "This library is missing its pocket or has duplicate collections.",
     );
-  return { version: 1, collections, readIds: [...value.readIds] };
+  const reviews: Review[] = [];
+  if (value.version === 1) {
+    reviews.push(...value.readIds.map(newReview));
+  } else {
+    if (!Array.isArray(value.reviews) || value.reviews.length > ideaIds.size)
+      throw new Error("This library has an invalid review schedule.");
+    for (const item of value.reviews) {
+      if (
+        !record(item) ||
+        typeof item.ideaId !== "string" ||
+        !value.readIds.includes(item.ideaId) ||
+        !timestamp(item.dueAt) ||
+        !(item.lastReviewedAt === null || timestamp(item.lastReviewedAt)) ||
+        typeof item.step !== "number" ||
+        !Number.isInteger(item.step) ||
+        item.step < 0 ||
+        item.step > 6 ||
+        typeof item.attempts !== "number" ||
+        !Number.isSafeInteger(item.attempts) ||
+        item.attempts < 0 ||
+        item.attempts > 1_000_000 ||
+        typeof item.reflection !== "string" ||
+        item.reflection.length > 4000 ||
+        (item.attempts === 0) !== (item.lastReviewedAt === null) ||
+        (item.lastReviewedAt !== null && item.dueAt <= item.lastReviewedAt)
+      )
+        throw new Error("This library has an invalid review entry.");
+      reviews.push({
+        ideaId: item.ideaId,
+        dueAt: item.dueAt,
+        lastReviewedAt: item.lastReviewedAt,
+        step: item.step,
+        attempts: item.attempts,
+        reflection: item.reflection,
+      });
+    }
+    if (new Set(reviews.map((item) => item.ideaId)).size !== reviews.length)
+      throw new Error("This library has duplicate review entries.");
+  }
+  return { version: 2, collections, readIds: [...value.readIds], reviews };
+}
+function timestamp(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isSafeInteger(value) &&
+    value >= 0 &&
+    value <= 8_640_000_000_000_000
+  );
 }
 export function toggleSaved(
   library: Library,
@@ -117,7 +184,13 @@ export function addCollection(
 }
 export function markRead(library: Library, id: string): Library {
   if (!ideaIds.has(id)) throw new Error("That idea could not be found.");
-  return library.readIds.includes(id)
-    ? library
-    : { ...library, readIds: [...library.readIds, id] };
+  return {
+    ...library,
+    readIds: library.readIds.includes(id)
+      ? library.readIds
+      : [...library.readIds, id],
+    reviews: library.reviews.some((item) => item.ideaId === id)
+      ? library.reviews
+      : [...library.reviews, newReview(id)],
+  };
 }

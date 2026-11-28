@@ -6,6 +6,8 @@ import { brand } from "../brand";
 import { ideas } from "../domain/catalog";
 import { IdeaCard, LibraryStatus } from "../ui/components";
 import { colors, ui } from "../ui/theme";
+import LearningStatus from "../ui/learning-status";
+import { selectionState } from "../ui/selection-state";
 
 const topics = ["All ideas", "Attention", "Learning", "Decisions"] as const;
 export default function Discover() {
@@ -41,6 +43,7 @@ export default function Discover() {
           </Text>
         </View>
         <LibraryStatus />
+        <LearningStatus />
         <TextInput
           accessibilityLabel="Search ideas"
           placeholder="What are you curious about?"
@@ -55,7 +58,7 @@ export default function Discover() {
             <Pressable
               key={item}
               accessibilityRole="button"
-              accessibilityState={{ selected: topic === item }}
+              {...selectionState(topic === item)}
               onPress={() => setTopic(item)}
               style={[ui.chip, topic === item && ui.chipActive]}
             >

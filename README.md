@@ -8,13 +8,16 @@ An open-source learning app for keeping a little of what you read. Built with Ex
 
 ## First working slice
 
-- Twelve original one-minute reads on attention, learning and decisions.
+- Thirty-six original one-minute reads on attention, learning and decisions.
 - Search, topic filters, a full reader and a reflection prompt for every idea.
 - Named collections, saving an idea to multiple collections, and read progress.
+- Recall practice with private reflections and due-based review intervals.
+- Portable JSON backups, merge/replace preview, and recovery of the previous library.
+- An installable web export that caches its reads and screens for offline use.
 - Local persistence with validated data, serialized writes and recovery-aware failures.
 - No account, backend, analytics or AI service required at runtime.
 
-This is an early foundation, not a published App Store app. Backup/restore and spaced reviews are next. Web does not yet support an offline installation; native device behavior awaits testing.
+This is an early product, not a published App Store app. Existing libraries migrate automatically. Native file sharing, installation and device behavior still need physical iPhone acceptance. Read the [product target](docs/product-target.md) for the longer-term ambition and current gaps.
 
 ## Run locally
 
@@ -40,8 +43,23 @@ The iOS export checks JavaScript bundling, not signing or native operation. See 
 
 Browser tests use Chromium: install it once with `npx playwright install chromium`. The test command exports fresh web output before running the journeys. Regenerate the original vector-based icons with `npm run assets`.
 
+## Keep and remember
+
+Mark an idea as read, then open **Recall practice**. Try explaining it before revealing the original. Your rating schedules its next review, and your last written reflection remains private on the device. Reopening an idea early does not advance its review schedule.
+
+Open **Backups & restore** to download/share a JSON backup or preview an import. Choose Merge to combine libraries, or Replace to switch libraries while preserving a recovery copy. See [library portability](docs/library-portability.md) for the format, limits and recovery behavior.
+
+For an offline web preview, export and serve the production build:
+
+```sh
+npm run export:web
+npx expo serve --port 4173
+```
+
+Visit `http://localhost:4173` and wait for **Available offline on this device**. Subsequent launches and reading work without a network. Deployment requires a dedicated HTTPS origin at its root path; ordinary LAN HTTP does not support service workers on phones. On iPhone, use Safari's Add to Home Screen on the HTTPS-hosted app. The development server intentionally does not install a service worker. Browser data eviction or uninstall can still remove local data: keep exported backups.
+
 ## Build with us
 
-Next: safe backup/restore, due-based reviews and physical iPhone acceptance. See the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), [content provenance](docs/content.md) and [name story](docs/name.md). Contributions should keep data local by default and preserve existing libraries when something fails.
+Next: physical iPhone acceptance, user-authored ideas and a deeper original catalog. See the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), [content provenance](docs/content.md) and [name story](docs/name.md). Contributions should keep data local by default and preserve existing libraries when something fails.
 
 Noodlepip is independent of Deepstash and other learning apps. No third-party app content is included. Code and original starter content use the [MIT license](LICENSE); dependencies retain their own licenses.

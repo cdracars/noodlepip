@@ -72,6 +72,23 @@ export default function Reader() {
             Could not record your progress. Please try again.
           </Text>
         )}
+        {library.readIds.includes(idea.id) && (
+          <Link href="/review" style={ui.body}>
+            Practice recalling this and other read ideas →
+          </Link>
+        )}
+        {!!library.reviews.find((item) => item.ideaId === idea.id)
+          ?.reflection && (
+          <View style={ui.card}>
+            <Text style={ui.eyebrow}>Your last reflection</Text>
+            <Text style={ui.body}>
+              {
+                library.reviews.find((item) => item.ideaId === idea.id)
+                  ?.reflection
+              }
+            </Text>
+          </View>
+        )}
         <Text style={ui.muted}>Noodlepip original · MIT licensed</Text>
         <Link href="/" style={ui.body}>
           Find another little idea →

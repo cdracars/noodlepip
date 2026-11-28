@@ -4,14 +4,18 @@
 
 Browse and search original ideas, read, save to named collections, mark read, and reopen the library. Verify on iPhone before describing native behavior as accepted.
 
-## Keep what you learn — next
+## Keep what you learn — implemented, native acceptance pending
 
-Versioned JSON export, explicit restore preview, complete validation before mutation, and a pre-restore recovery copy. Test cancellation, malformed imports, future schemas, write failures and reopening.
+Versioned JSON export, explicit Merge/Replace preview, validation before mutation, and a pre-restore recovery copy. Automated coverage includes cancellation, malformed imports, future schemas, write failures, reopening and recovery from corrupt data. Verify the native file picker and share sheet on iPhone.
 
-## Remember it later
+## Remember it later — implemented
 
-Due-based reviews, short recall prompts and progress without punitive streaks. Replaying today must not advance tomorrow's schedule. Add migrations before introducing review state.
+Due-based recall, saved private reflections and progress without punitive streaks. Replaying today cannot advance tomorrow's schedule. Version 1 libraries migrate without losing saves. Real users still need to validate whether the prompts and intervals are useful.
+
+## Offline web — implemented, phone installation pending
+
+The exported web app precaches its screens and content. Test offline cold launch, reading, saving, recall and backup export in Chromium. Verify Safari installation and storage persistence on an actual iPhone using HTTPS hosting.
 
 ## Grow deliberately
 
-More original or rights-cleared collections, VoiceOver checks, native airplane-mode/restart acceptance and TestFlight. Consider optional narration and user-authored ideas after the library is reliable. Sync and external AI processing require explicit choices and recovery designs.
+User-authored ideas, more original or rights-cleared collections, interest-based discovery, VoiceOver checks, native airplane-mode/restart acceptance and later TestFlight. Consider narration once the core loop is useful. Sync and external AI processing require explicit choices and recovery designs. See [product target](product-target.md); overall superiority to Deepstash has not been established.

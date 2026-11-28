@@ -1,0 +1,38 @@
+import { maxBackupBytes } from "../domain/backup";
+import { colors } from "../ui/theme";
+import type { BackupImportProps } from "./backup-import";
+
+export default function BackupImport({
+  onData,
+  onError,
+  disabled,
+}: BackupImportProps) {
+  return (
+    <input
+      aria-label="Choose backup file"
+      type="file"
+      accept=".json,application/json,text/plain"
+      disabled={disabled}
+      style={{
+        color: colors.ink,
+        padding: 12,
+        width: "100%",
+        boxSizing: "border-box",
+        fontSize: 16,
+      }}
+      onChange={(event) => {
+        const file = event.currentTarget.files?.[0];
+        event.currentTarget.value = "";
+        if (!file) return;
+        if (file.size > maxBackupBytes) {
+          onError("Choose a backup smaller than 1 MB.");
+          return;
+        }
+        void file
+          .text()
+          .then(onData)
+          .catch(() => onError("Could not read that file."));
+      }}
+    />
+  );
+}

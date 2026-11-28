@@ -1,0 +1,113 @@
+import { parseLibrary, type Library } from "./library.ts";
+
+export type RestoreMode = "merge" | "replace";
+export interface Backup {
+  library: Library;
+  exportedAt: string;
+}
+export const maxBackupBytes = 1_000_000;
+export function exportBackup(library: Library, now = new Date()): string {
+  return JSON.stringify(
+    {
+      format: "noodlepip.backup",
+      version: 1,
+      exportedAt: now.toISOString(),
+      library: parseLibrary(JSON.stringify(library)),
+    },
+    null,
+    2,
+  );
+}
+export function importBackup(raw: string): Backup {
+  if (raw.length > 500_000)
+    throw new Error(
+      "Backup text exceeds the 500,000-character limit. Choose a smaller Noodlepip backup.",
+    );
+  let value: unknown;
+  try {
+    value = JSON.parse(raw);
+  } catch {
+    throw new Error(
+      "This file is not valid JSON. Your library has not changed.",
+    );
+  }
+  if (
+    typeof value !== "object" ||
+    value === null ||
+    !("format" in value) ||
+    value.format !== "noodlepip.backup" ||
+    !("version" in value) ||
+    value.version !== 1 ||
+    !("exportedAt" in value) ||
+    typeof value.exportedAt !== "string" ||
+    !Number.isFinite(Date.parse(value.exportedAt)) ||
+    !("library" in value)
+  )
+    throw new Error(
+      "This is not a supported Noodlepip backup. Your library has not changed.",
+    );
+  return {
+    exportedAt: value.exportedAt,
+    library: parseLibrary(JSON.stringify(value.library)),
+  };
+}
+export function summarize(library: Library) {
+  return {
+    collections: library.collections.length,
+    saved: new Set(library.collections.flatMap((item) => item.ideaIds)).size,
+    read: library.readIds.length,
+    reviews: library.reviews.length,
+  };
+}
+export function mergeLibraries(current: Library, incoming: Library): Library {
+  const collections = current.collections.map((item) => ({
+    ...item,
+    ideaIds: [...item.ideaIds],
+  }));
+  for (const item of incoming.collections) {
+    const match = collections.find((existing) =>
+      item.id === "pocket"
+        ? existing.id === "pocket"
+        : existing.name.toLowerCase() === item.name.toLowerCase(),
+    );
+    if (match) {
+      match.ideaIds = [...new Set([...match.ideaIds, ...item.ideaIds])];
+      continue;
+    }
+    let id = item.id;
+    let suffix = 1;
+    while (collections.some((existing) => existing.id === id))
+      id = `import-${suffix++}`;
+    if (collections.length >= 100)
+      throw new Error(
+        "Merging would exceed 100 collections. Combine collections first or preview Replace instead.",
+      );
+    collections.push({ ...item, id, ideaIds: [...item.ideaIds] });
+  }
+  const reviews = current.reviews.map((item) => ({ ...item }));
+  for (const item of incoming.reviews) {
+    const index = reviews.findIndex(
+      (existing) => existing.ideaId === item.ideaId,
+    );
+    if (index === -1) reviews.push({ ...item });
+    else if (
+      (item.lastReviewedAt ?? -1) > (reviews[index].lastReviewedAt ?? -1)
+    )
+      reviews[index] = {
+        ...item,
+        reflection: item.reflection.trim()
+          ? item.reflection
+          : reviews[index].reflection,
+      };
+    else if (!reviews[index].reflection.trim() && item.reflection.trim())
+      reviews[index] = { ...reviews[index], reflection: item.reflection };
+  }
+  return parseLibrary(
+    JSON.stringify({
+      version: 2,
+      collections,
+      readIds: [...new Set([...current.readIds, ...incoming.readIds])],
+      reviews,
+    }),
+  );
+}

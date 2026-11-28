@@ -14,7 +14,9 @@ test("read, collect and reopen a saved idea on a phone-sized web viewport", asyn
   await expect(
     page.getByRole("button", { name: "Try this week · 0" }),
   ).toBeVisible();
-  await page.goto("/");
+  await page
+    .getByRole("link", { name: "Discover ideas →", exact: true })
+    .click();
   await page.getByRole("textbox", { name: "Search ideas" }).fill("reversible");
   await expect(page.getByText("1 little idea · No rush")).toBeVisible();
   await page

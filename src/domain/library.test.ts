@@ -16,9 +16,9 @@ function memory() {
   let failWrite = false;
   let writes = 0;
   const adapter: StorageAdapter = {
-    async getItem() {
+    async getItem(key) {
       if (failRead) throw new Error("Disk unavailable");
-      return raw;
+      return key === "microlearning.library.v1" ? raw : null;
     },
     async setItem(_key, value) {
       if (failWrite) throw new Error("Quota reached");
@@ -64,8 +64,9 @@ test("overlapping startup reads are coalesced and reopening does not reset progr
   pending.resolve(null);
   await Promise.all([first, second]);
   await store.update((state) => markRead(state, firstId));
+  const readsAfterSave = reads;
   await store.load();
-  assert.equal(reads, 1);
+  assert.equal(reads, readsAfterSave);
   assert.deepEqual(store.getSnapshot().library.readIds, [firstId]);
 });
 

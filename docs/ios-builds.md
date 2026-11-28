@@ -62,7 +62,7 @@ Internal build URLs permit access by URL by default. The owner can require autho
 
 ## Device acceptance
 
-Test cold launch and reading in airplane mode; create a collection, save an idea and mark it read; force-close and reopen; install a newer build and confirm the library persists. Check VoiceOver, large text, safe areas and collection sheets. Backups are not implemented yet, so use disposable test data.
+Test cold launch and reading in airplane mode; create a collection, save an idea and mark it read; practice recall, force-close and reopen; install a newer build and confirm the library persists. Exercise backup export, cancelled share sheets, file import, merge/replace preview and recovery. Check VoiceOver, large text, safe areas and collection sheets. Native file sharing has not yet been accepted on a physical device, so use disposable test data.
 
 ## Sources
 

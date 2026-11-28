@@ -1,0 +1,75 @@
+import { createHash } from "node:crypto";
+import { readdir, readFile, writeFile } from "node:fs/promises";
+import { join, relative, resolve, sep } from "node:path";
+
+const root = resolve("dist");
+/** @param {string} directory @returns {Promise<string[]>} */
+async function walk(directory) {
+  const entries = await readdir(directory, { withFileTypes: true });
+  const nested = await Promise.all(
+    entries.map((entry) =>
+      entry.isDirectory()
+        ? walk(join(directory, entry.name))
+        : [join(directory, entry.name)],
+    ),
+  );
+  return nested.flat();
+}
+const files = (await walk(root))
+  .filter(
+    (file) =>
+      !file.endsWith(".map") &&
+      relative(root, file) !== "sw.js" &&
+      !relative(root, file)
+        .split(sep)
+        .some((part) => part.startsWith(".")),
+  )
+  .sort();
+const hash = createHash("sha256");
+hash.update(await readFile(new URL(import.meta.url)));
+for (const file of files) {
+  hash.update(relative(root, file));
+  hash.update(await readFile(file));
+}
+const version = hash.digest("hex").slice(0, 20);
+const urls = files.map(
+  (file) =>
+    "/" + relative(root, file).split(sep).map(encodeURIComponent).join("/"),
+);
+const worker = `
+const CACHE = ${JSON.stringify("noodlepip-static-" + version)};
+const FILES = ${JSON.stringify(urls)};
+self.addEventListener('install', event => {
+  event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(FILES)));
+});
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key.startsWith('noodlepip-static-') && key !== CACHE) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', event => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    let cachePath = url.pathname;
+    try { cachePath = url.pathname.split('/').map(part => encodeURIComponent(decodeURIComponent(part))).join('/'); } catch {}
+    const direct = await cache.match(cachePath, { ignoreSearch: true });
+    if (direct) return direct;
+    if (event.request.mode === 'navigate') {
+      const pathname = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname + '.html';
+      const page = await cache.match(pathname);
+      if (page) return page;
+      try { return await fetch(event.request); } catch {
+        return await cache.match('/%2Bnot-found.html') || Response.error();
+      }
+    }
+    return fetch(event.request);
+  })());
+});
+`;
+await writeFile(join(root, "sw.js"), worker);
+console.log(
+  `Offline cache ${version}: ${urls.length} static files. Existing clients keep their active version until closed.`,
+);

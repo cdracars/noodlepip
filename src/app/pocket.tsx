@@ -6,6 +6,9 @@ import { addCollection } from "../domain/library";
 import { Button, IdeaCard, LibraryStatus } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
 import { colors, ui } from "../ui/theme";
+import LearningStatus from "../ui/learning-status";
+import { Link } from "expo-router";
+import { selectionState } from "../ui/selection-state";
 
 export default function Pocket() {
   const { library, phase, store } = useLibrary();
@@ -48,6 +51,10 @@ export default function Pocket() {
           A home for the ideas you want to come back to.
         </Text>
         <LibraryStatus />
+        <Link href="/" style={ui.body}>
+          Discover ideas →
+        </Link>
+        <LearningStatus />
         {phase === "ready" && (
           <>
             <View style={ui.card}>
@@ -82,7 +89,7 @@ export default function Pocket() {
                 <Pressable
                   key={item.id}
                   accessibilityRole="button"
-                  accessibilityState={{ selected: collection.id === item.id }}
+                  {...selectionState(collection.id === item.id)}
                   onPress={() => setSelected(item.id)}
                   style={[ui.chip, collection.id === item.id && ui.chipActive]}
                 >
@@ -117,9 +124,12 @@ export default function Pocket() {
           </>
         )}
         <Text style={ui.muted}>
-          Saved on this device. Removing the app or clearing browser data
-          removes your pocket. Backup and restore are planned.
+          Saved on this device. Export a backup to keep your pocket when moving
+          devices or reinstalling.
         </Text>
+        <Link href="/backups" style={ui.body}>
+          Manage backups →
+        </Link>
       </ScrollView>
     </SafeAreaView>
   );
