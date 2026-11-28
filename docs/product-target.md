@@ -17,4 +17,4 @@ Prioritize a complete learning loop: discover a useful idea, explain it in your 
 
 ## Still required for a stronger product
 
-Physical iPhone acceptance, a substantially larger useful rights-cleared catalog, user-authored ideas, discovery informed by actual interests, and accessible navigation. Narration and optional sync need separate designs. Compare retention and usability with real readers before claiming learning outcomes or overall superiority.
+Physical iPhone acceptance, a substantially larger useful rights-cleared catalog, discovery informed by actual interests, and accessible navigation. Personal ideas now support writing, editing, collections, recall and portable backups. Narration and optional sync need separate designs. Compare retention and usability with real readers before claiming learning outcomes or overall superiority.

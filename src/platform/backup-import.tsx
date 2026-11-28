@@ -26,7 +26,7 @@ export default function BackupImport({
       if (result.canceled) return;
       const file = new File(result.assets[0].uri);
       if (file.size > maxBackupBytes)
-        throw new Error("Choose a backup smaller than 1 MB.");
+        throw new Error("Choose a backup smaller than 2 MB.");
       onData(await file.text());
     } catch (error) {
       onError(

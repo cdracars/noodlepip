@@ -2,7 +2,8 @@ import { Link } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ideas, type Idea } from "../domain/catalog";
+import type { Idea } from "../domain/catalog";
+import { findIdea, isPersonalIdea } from "../domain/personal-ideas";
 import { dueReviews, gradeReview, type Rating } from "../domain/reviews";
 import { Button, LibraryStatus } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
@@ -10,7 +11,7 @@ import { colors, ui } from "../ui/theme";
 import { useClock } from "../ui/use-clock";
 
 function RecallCard({
-  idea,
+  idea: initialIdea,
   onSaved,
   onBegin,
   onDismiss,
@@ -18,23 +19,34 @@ function RecallCard({
 }: {
   idea: Idea;
   onSaved: () => void;
-  onBegin: () => void;
+  onBegin: (idea: Idea) => void;
   onDismiss: () => void;
   eligible: boolean;
 }) {
   const { library, store, phase } = useLibrary();
+  const [idea] = useState(() => initialIdea);
   const [answer, setAnswer] = useState("");
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [discard, setDiscard] = useState(false);
   const previous = library.reviews.find((item) => item.ideaId === idea.id);
+  const latest = findIdea(library, idea.id);
+  const changed =
+    !latest ||
+    latest.title !== idea.title ||
+    latest.body !== idea.body ||
+    latest.prompt !== idea.prompt ||
+    latest.topic !== idea.topic ||
+    (isPersonalIdea(idea) &&
+      (!isPersonalIdea(latest) || latest.originId !== idea.originId));
+  const canGrade = eligible && !changed;
   async function grade(rating: Rating) {
     setBusy(true);
     setError(null);
     try {
       await store.update((state) =>
-        gradeReview(state, idea.id, rating, answer, Date.now()),
+        gradeReview(state, idea.id, rating, answer, Date.now(), idea),
       );
       onSaved();
     } catch (problem) {
@@ -60,9 +72,9 @@ function RecallCard({
         accessibilityLabel="Your recall answer"
         multiline
         value={answer}
-        onFocus={onBegin}
+        onFocus={() => onBegin(idea)}
         onChangeText={(text) => {
-          onBegin();
+          onBegin(idea);
           setAnswer(text);
         }}
         editable={!busy}
@@ -76,7 +88,7 @@ function RecallCard({
           <Button
             label="Reveal idea"
             onPress={() => {
-              onBegin();
+              onBegin(idea);
               setRevealed(true);
             }}
           />
@@ -105,24 +117,26 @@ function RecallCard({
           )}
           <Button
             label="Keep practicing · Tomorrow"
-            disabled={busy || phase !== "ready" || !eligible}
+            disabled={busy || phase !== "ready" || !canGrade}
             onPress={() => {
               void grade("again");
             }}
           />
           <Button
             label="Remembered it"
-            disabled={busy || phase !== "ready" || !eligible}
+            disabled={busy || phase !== "ready" || !canGrade}
             onPress={() => {
               void grade("remembered");
             }}
           />
         </>
       )}
-      {!eligible && (
+      {!canGrade && (
         <View style={ui.error}>
           <Text style={ui.body}>
-            This idea is no longer due. Your draft is still here to copy.
+            {changed
+              ? "This idea changed or was removed. Your draft and the original text are still here to copy."
+              : "This idea is no longer due. Your draft is still here to copy."}
           </Text>
           {!discard ? (
             <Button
@@ -147,9 +161,11 @@ export default function Review() {
   const { library, phase, store } = useLibrary();
   const { now, refresh } = useClock();
   const [completed, setCompleted] = useState(0);
-  const [pinnedId, setPinnedId] = useState<string | null>(null);
+  const [pinnedIdea, setPinnedIdea] = useState<Idea | null>(null);
+  const [cardRevision, setCardRevision] = useState(0);
   const due = dueReviews(library, now);
-  const active = ideas.find((item) => item.id === (pinnedId ?? due[0]?.ideaId));
+  const active =
+    pinnedIdea ?? (due[0] ? findIdea(library, due[0].ideaId) : undefined);
   const next = library.reviews
     .filter((item) => item.dueAt > now)
     .sort((a, b) => a.dueAt - b.dueAt)[0];
@@ -182,13 +198,16 @@ export default function Review() {
             </Text>
             {active ? (
               <RecallCard
-                key={active.id}
+                key={`${active.id}-${cardRevision}`}
                 idea={active}
                 eligible={due.some((item) => item.ideaId === active.id)}
-                onBegin={() => setPinnedId(active.id)}
-                onDismiss={() => setPinnedId(null)}
+                onBegin={setPinnedIdea}
+                onDismiss={() => {
+                  setPinnedIdea(null);
+                  setCardRevision((revision) => revision + 1);
+                }}
                 onSaved={() => {
-                  setPinnedId(null);
+                  setPinnedIdea(null);
                   setCompleted((count) => count + 1);
                   refresh();
                 }}

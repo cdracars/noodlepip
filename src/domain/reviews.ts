@@ -1,4 +1,10 @@
 import type { Library } from "./library.ts";
+import type { Idea } from "./catalog.ts";
+import {
+  findIdea,
+  isPersonalIdea,
+  samePersonalContent,
+} from "./personal-ideas.ts";
 
 const day = 24 * 60 * 60 * 1000;
 export const reviewIntervals = [1, 3, 7, 14, 30, 60, 120] as const;
@@ -15,7 +21,21 @@ export function gradeReview(
   rating: Rating,
   reflection: string,
   now: number,
+  expected?: Idea,
 ): Library {
+  const idea = findIdea(library, ideaId);
+  if (
+    !idea ||
+    (isPersonalIdea(idea) &&
+      (!expected ||
+        !isPersonalIdea(expected) ||
+        expected.originId !== idea.originId)) ||
+    (expected &&
+      (expected.id !== ideaId || !samePersonalContent(idea, expected)))
+  )
+    throw new Error(
+      "This idea changed since you opened it. Your recall draft is still here; copy it before loading the latest version.",
+    );
   if (!Number.isSafeInteger(now) || now < 0 || now > 8_639_989_632_000_000)
     throw new Error("Your device clock could not be used for this review.");
   if (rating !== "again" && rating !== "remembered")

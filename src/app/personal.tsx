@@ -1,0 +1,148 @@
+import { Link, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { markRead } from "../domain/library";
+import { Button, IdeaCard, LibraryStatus, SaveButton } from "../ui/components";
+import { useLibrary } from "../ui/library-context";
+import { colors, ui } from "../ui/theme";
+
+export default function Personal() {
+  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  const { library, phase, store } = useLibrary();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const selectedId = Array.isArray(id) ? id[0] : id;
+  const idea = library.personalIdeas.find((item) => item.id === selectedId);
+
+  async function finish() {
+    if (!idea) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await store.update((state) => markRead(state, idea.id));
+    } catch {
+      setError("Could not record your progress. Your idea is still here.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
+      <ScrollView contentContainerStyle={ui.content}>
+        {phase !== "ready" ? (
+          <LibraryStatus />
+        ) : selectedId ? (
+          idea ? (
+            <>
+              <Text style={ui.eyebrow}>{idea.topic} / Your own words</Text>
+              <Text accessibilityRole="header" style={ui.title}>
+                {idea.title}
+              </Text>
+              <Text style={[ui.body, { fontSize: 21, lineHeight: 35 }]}>
+                {idea.body}
+              </Text>
+              <View style={[ui.card, { backgroundColor: colors.soft }]}>
+                <Text style={ui.eyebrow}>Let it sink in</Text>
+                <Text style={ui.heading}>{idea.prompt}</Text>
+              </View>
+              <SaveButton idea={idea} />
+              <Button
+                label={
+                  library.readIds.includes(idea.id) ? "Read ✓" : "Mark as read"
+                }
+                disabled={busy || library.readIds.includes(idea.id)}
+                onPress={() => {
+                  void finish();
+                }}
+              />
+              {error && (
+                <Text
+                  accessibilityRole="alert"
+                  style={{ color: colors.danger }}
+                >
+                  {error}
+                </Text>
+              )}
+              {library.readIds.includes(idea.id) && (
+                <Link href="/review" style={ui.body}>
+                  Practice recalling your read ideas →
+                </Link>
+              )}
+              {!!library.reviews.find((item) => item.ideaId === idea.id)
+                ?.reflection && (
+                <View style={ui.card}>
+                  <Text style={ui.eyebrow}>Your last reflection</Text>
+                  <Text style={ui.body}>
+                    {
+                      library.reviews.find((item) => item.ideaId === idea.id)
+                        ?.reflection
+                    }
+                  </Text>
+                </View>
+              )}
+              <Link
+                href={{ pathname: "/write", params: { id: idea.id } }}
+                style={ui.body}
+              >
+                Edit this idea →
+              </Link>
+              <Text style={ui.muted}>
+                Your writing stays on this device. It is not published or
+                automatically licensed under MIT.
+              </Text>
+              <Link href="/personal" style={ui.body}>
+                All your ideas →
+              </Link>
+            </>
+          ) : (
+            <>
+              <Text accessibilityRole="header" style={ui.heading}>
+                That personal idea is not in this library.
+              </Text>
+              <Text style={ui.body}>It may belong to a different backup.</Text>
+              <Link href="/personal" style={ui.body}>
+                See your ideas →
+              </Link>
+            </>
+          )
+        ) : (
+          <>
+            <Text style={ui.eyebrow}>Good thoughts deserve a pocket</Text>
+            <Text accessibilityRole="header" style={ui.title}>
+              Your own ideas
+            </Text>
+            <Text style={ui.body}>
+              Keep something you noticed, learned, or want to try. Add a
+              question to revisit it later.
+            </Text>
+            <Link href="/write" style={ui.body}>
+              Write an idea +
+            </Link>
+            <Text style={ui.muted}>
+              Private to this device. Your writing is not published or
+              automatically licensed under MIT. Include it in a backup to keep a
+              copy elsewhere.
+            </Text>
+            {library.personalIdeas.length === 0 ? (
+              <View style={ui.card}>
+                <Text style={ui.heading}>Start with one useful thought.</Text>
+                <Text style={ui.body}>
+                  What would you like your future self to remember?
+                </Text>
+              </View>
+            ) : (
+              library.personalIdeas.map((item) => (
+                <IdeaCard key={item.id} idea={item} />
+              ))
+            )}
+            <Link href="/" style={ui.body}>
+              Explore Noodlepip originals →
+            </Link>
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}

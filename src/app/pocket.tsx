@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ideas } from "../domain/catalog";
+import { allIdeas } from "../domain/personal-ideas";
 import { addCollection } from "../domain/library";
 import { Button, IdeaCard, LibraryStatus } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
@@ -53,6 +53,12 @@ export default function Pocket() {
         <LibraryStatus />
         <Link href="/" style={ui.body}>
           Discover ideas →
+        </Link>
+        <Link href="/personal" style={ui.body}>
+          Your ideas →
+        </Link>
+        <Link href="/write" style={ui.body}>
+          Write an idea +
         </Link>
         <LearningStatus />
         {phase === "ready" && (
@@ -108,7 +114,7 @@ export default function Pocket() {
               {collection.ideaIds.length} saved · {library.readIds.length} read
               overall
             </Text>
-            {ideas
+            {allIdeas(library)
               .filter((idea) => collection.ideaIds.includes(idea.id))
               .map((idea) => (
                 <IdeaCard key={idea.id} idea={idea} />

@@ -62,7 +62,7 @@ test("version 1 migration keeps collections and read IDs and enrolls old reads w
   const store = new LibraryStore(state.adapter);
   await store.load();
   const library = store.getSnapshot().library;
-  assert.equal(library.version, 2);
+  assert.equal(library.version, 3);
   assert.deepEqual(library.collections[0].ideaIds, [first]);
   assert.deepEqual(library.readIds, [first]);
   assert.equal(dueReviews(library, now)[0].ideaId, first);

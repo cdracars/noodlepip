@@ -1,15 +1,23 @@
 import { ideaIds } from "./catalog.ts";
+import {
+  libraryHasIdea,
+  parsePersonalIdeas,
+  type PersonalIdea,
+} from "./personal-ideas.ts";
 
+// Headroom over v1/v2's 500,000-character cap preserves near-limit migrations.
+export const maxLibraryCharacters = 512_000;
 export interface Collection {
   id: string;
   name: string;
   ideaIds: string[];
 }
 export interface Library {
-  version: 2;
+  version: 3;
   collections: Collection[];
   readIds: string[];
   reviews: Review[];
+  personalIdeas: PersonalIdea[];
 }
 export interface Review {
   ideaId: string;
@@ -28,37 +36,60 @@ export const newReview = (ideaId: string): Review => ({
   reflection: "",
 });
 export const emptyLibrary = (): Library => ({
-  version: 2,
+  version: 3,
   collections: [{ id: "pocket", name: "My pocket", ideaIds: [] }],
   readIds: [],
   reviews: [],
+  personalIdeas: [],
 });
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-function validIds(value: unknown): value is string[] {
+function validIds(
+  value: unknown,
+  knownIds: ReadonlySet<string>,
+): value is string[] {
   return (
     Array.isArray(value) &&
-    value.length <= ideaIds.size &&
-    value.every((id: unknown) => typeof id === "string" && ideaIds.has(id)) &&
+    value.length <= knownIds.size &&
+    value.every((id: unknown) => typeof id === "string" && knownIds.has(id)) &&
     new Set(value).size === value.length
   );
 }
 export function parseLibrary(raw: string): Library {
-  if (raw.length > 500_000)
+  if (raw.length > maxLibraryCharacters)
     throw new Error("This library is too large to open safely.");
   const value: unknown = JSON.parse(raw);
   if (
+    record(value) &&
+    (value.version === 1 || value.version === 2) &&
+    raw.length > 500_000
+  )
+    throw new Error("This legacy library is too large to open safely.");
+  if (
     !record(value) ||
-    (value.version !== 1 && value.version !== 2) ||
-    !validIds(value.readIds) ||
+    (value.version !== 1 && value.version !== 2 && value.version !== 3) ||
     !Array.isArray(value.collections) ||
     value.collections.length < 1 ||
     value.collections.length > 100
   )
     throw new Error(
       "This library format is not supported. Your stored data was kept.",
+    );
+  if (value.version !== 3 && "personalIdeas" in value)
+    throw new Error(
+      "Personal ideas require library version 3. Your data was kept.",
+    );
+  const personalIdeas =
+    value.version === 3 ? parsePersonalIdeas(value.personalIdeas) : [];
+  const knownIds = new Set([
+    ...ideaIds,
+    ...personalIdeas.map((item) => item.id),
+  ]);
+  if (!validIds(value.readIds, knownIds))
+    throw new Error(
+      "This library references an idea this app cannot find. Your data was kept.",
     );
   const collections: Collection[] = [];
   for (const item of value.collections) {
@@ -69,7 +100,7 @@ export function parseLibrary(raw: string): Library {
       typeof item.name !== "string" ||
       !item.name.trim() ||
       item.name.length > 40 ||
-      !validIds(item.ideaIds)
+      !validIds(item.ideaIds, knownIds)
     )
       throw new Error(
         "This library contains an invalid collection. Your stored data was kept.",
@@ -91,7 +122,7 @@ export function parseLibrary(raw: string): Library {
   if (value.version === 1) {
     reviews.push(...value.readIds.map(newReview));
   } else {
-    if (!Array.isArray(value.reviews) || value.reviews.length > ideaIds.size)
+    if (!Array.isArray(value.reviews) || value.reviews.length > knownIds.size)
       throw new Error("This library has an invalid review schedule.");
     for (const item of value.reviews) {
       if (
@@ -126,7 +157,18 @@ export function parseLibrary(raw: string): Library {
     if (new Set(reviews.map((item) => item.ideaId)).size !== reviews.length)
       throw new Error("This library has duplicate review entries.");
   }
-  return { version: 2, collections, readIds: [...value.readIds], reviews };
+  const library: Library = {
+    version: 3,
+    collections,
+    readIds: [...value.readIds],
+    reviews,
+    personalIdeas,
+  };
+  if (JSON.stringify(library).length > maxLibraryCharacters)
+    throw new Error(
+      "Your library exceeds the 512,000-character total limit. Shorten some text before saving or merging. Your data was kept.",
+    );
+  return library;
 }
 function timestamp(value: unknown): value is number {
   return (
@@ -142,7 +184,7 @@ export function toggleSaved(
   collectionId: string,
 ): Library {
   if (
-    !ideaIds.has(ideaId) ||
+    !libraryHasIdea(library, ideaId) ||
     !library.collections.some((item) => item.id === collectionId)
   )
     throw new Error("That idea or collection could not be found.");
@@ -183,7 +225,8 @@ export function addCollection(
   };
 }
 export function markRead(library: Library, id: string): Library {
-  if (!ideaIds.has(id)) throw new Error("That idea could not be found.");
+  if (!libraryHasIdea(library, id))
+    throw new Error("That idea could not be found.");
   return {
     ...library,
     readIds: library.readIds.includes(id)

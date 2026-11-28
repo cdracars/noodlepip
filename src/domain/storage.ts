@@ -76,7 +76,26 @@ export class LibraryStore {
   private persistedRaw: string | null = null;
   private readSucceeded = false;
   constructor(adapter: StorageAdapter) {
-    this.adapter = adapter;
+    this.adapter = {
+      getItem: (key) => adapter.getItem(key),
+      setItem: (key, value) => {
+        // Stay below Android's ~2 MB CursorWindow in both UTF-8 and UTF-16.
+        // In particular, a recovery journal can contain three escaped libraries.
+        let bytes = 0;
+        for (const character of value) {
+          const code = character.codePointAt(0)!;
+          bytes +=
+            code <= 0x7f ? 1 : code <= 0x7ff ? 2 : code <= 0xffff ? 3 : 4;
+        }
+        if (value.length > 900_000 || bytes > 1_800_000)
+          return Promise.reject(
+            new Error(
+              "This operation needs more recovery space than this device safely supports. Export both libraries and shorten their text before retrying. Your active library was kept.",
+            ),
+          );
+        return adapter.setItem(key, value);
+      },
+    };
   }
   getSnapshot = (): Snapshot => this.snapshot;
   // Hydration must see the exported page's initial state, even after load completes.
@@ -210,7 +229,16 @@ export class LibraryStore {
       previousJournal,
       this.persistedRaw,
     );
-    if (serialized === this.persistedRaw)
+    let previousCanonical: string | null = null;
+    try {
+      previousCanonical =
+        this.persistedRaw === null
+          ? JSON.stringify(emptyLibrary())
+          : JSON.stringify(parseLibrary(this.persistedRaw));
+    } catch {
+      /* A repair restore may replace unreadable active bytes. */
+    }
+    if (serialized === previousCanonical)
       return { changed: false, recovery: previousRecovery };
     const recovery: Recovery = {
       version: 1,

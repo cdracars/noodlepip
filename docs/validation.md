@@ -2,7 +2,15 @@
 
 Environment: Windows, Node 24.19.0, npm 12.2.2, Expo SDK 58.1.0.
 
-Version 0.2.0 adds 36 original reads, backups/recovery, recall practice and offline web support. Current local coverage: 34 domain tests and 13 browser journeys.
+Version 0.3.0 adds personal ideas to the 36 original reads, backups/recovery, recall practice and offline web support. Current local coverage: 50 domain tests and 18 browser journeys.
+
+## Personal ideas milestone
+
+Strict TypeScript, ESLint, 50 domain tests, all 18 Chromium journeys, and web/iOS/Android JavaScript exports pass locally. New coverage exercises legacy migrations (including a valid 499,990-character v2 library), authoring, exact no-op edits, stale edits and grades, preserved reflections after editing, one-to-one variant merges, chain collisions, repeated imports, malformed Unicode, large Unicode/escaped backup round trips, recovery-space rejection and retry, and semantic no-op restores over old bytes. A separate agent wrote 12 domain regressions and reviewed the merge and recovery changes; that review caught the near-cap migration regression before completion.
+
+Five new browser journeys exercise create/search/Pocket/recall/edit/reopen/export, failed-write draft retry, stale recall text, a full overlong paste with explicit discard confirmation, and writing plus static query-reader refresh while offline. These are phone-sized Chromium checks, not native device tests. Recovery writes are conservatively bounded below Android's documented per-row limit; a large combination of current, incoming and recovery libraries can be rejected even when each library fits alone. Real native quota, force-close and update acceptance remain untested.
+
+The personal reader screenshot was inspected at 390-pixel width after editing; text, controls and saved reflection fit without horizontal overflow. The journey asserts the overflow bound and captures a fresh screenshot.
 
 ## Local evidence
 

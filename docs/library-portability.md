@@ -10,7 +10,11 @@ Web requests a browser download. On native, the app awaits the file write before
 
 Choose a JSON file or paste its contents. The preview reports its date and resulting counts. Merge keeps current data, combines collections with matching names and keeps the latest review schedule for each idea. Different written reflections are combined without duplicating contained text; if the combined text would exceed 4,000 characters, Merge is rejected before writing. ID collisions between differently named collections receive fresh IDs. Replace switches the active library to the backup. Neither acts until confirmed; Cancel changes nothing.
 
-Files are limited to 1 MB, with a stricter text-length bound before JSON parsing. The envelope is `{format: "noodlepip.backup", version: 1, exportedAt, library}`. Library schema 2 is current; schema 1 migrates. Malformed data, unknown versions, unknown idea IDs, duplicate IDs and invalid schedules are rejected. Merge also respects the maximum 100 collections.
+Files are limited to 2 MB and 2,000,000 pasted characters before JSON parsing. The envelope is `{format: "noodlepip.backup", version: 1, exportedAt, library}`. Library schema 3 is current; schemas 1 and 2 migrate. The canonical library has a combined 512,000-character limit, including text, references and JSON structure. Malformed data, unknown versions, unknown idea IDs, duplicate IDs and invalid schedules are rejected. Merge also respects the maximum 100 collections and 100 personal ideas; maximum-length text in all 100 ideas does not fit the combined limit.
+
+Backups include the full text of personal ideas. Different edits of the same idea remain separate versions on Merge, with their own collection memberships, read progress and reviews. Exact matching versions do not multiply on repeated import. The preview reports the resulting personal-idea count. Replace removes personal ideas absent from the backup from the active library; export before replacing. Your own writing remains yours and is not made public or MIT licensed by using the app.
+
+Recovery storage has a conservative per-entry bound for Android compatibility. A restore holding several large libraries may be rejected for recovery space even when each library fits individually. This check happens before the active library changes. Keep external exports and shorten text before retrying; a successful export alone does not guarantee that a particular merge and recovery history fit together.
 
 ## Recovery
 

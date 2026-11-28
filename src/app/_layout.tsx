@@ -27,6 +27,8 @@ export default function RootLayout() {
             options={{ title: "Backups & restore" }}
           />
           <Stack.Screen name="review" options={{ title: "Recall practice" }} />
+          <Stack.Screen name="personal" options={{ title: "Your ideas" }} />
+          <Stack.Screen name="write" options={{ title: "Write an idea" }} />
           <Stack.Screen
             name="idea/[id]"
             options={{ title: "A little food for thought" }}

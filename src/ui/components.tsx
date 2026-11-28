@@ -4,6 +4,7 @@ import { Modal, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Idea } from "../domain/catalog";
 import { toggleSaved } from "../domain/library";
+import { isPersonalIdea } from "../domain/personal-ideas";
 import { useLibrary } from "./library-context";
 import { colors, ui } from "./theme";
 
@@ -123,6 +124,11 @@ export function SaveButton({ idea }: { idea: Idea }) {
 }
 export function IdeaCard({ idea, index }: { idea: Idea; index?: number }) {
   const { library } = useLibrary();
+  const personal = isPersonalIdea(idea);
+  const minutes = Math.max(
+    1,
+    Math.ceil(idea.body.trim().split(/\s+/).length / 200),
+  );
   return (
     <View style={ui.card}>
       <Text style={ui.eyebrow}>
@@ -131,7 +137,10 @@ export function IdeaCard({ idea, index }: { idea: Idea; index?: number }) {
         {library.readIds.includes(idea.id) ? " · Read" : ""}
       </Text>
       <Link
-        href={{ pathname: "/idea/[id]", params: { id: idea.id } }}
+        href={{
+          pathname: personal ? "/personal" : "/idea/[id]",
+          params: { id: idea.id },
+        }}
         accessibilityLabel={`Read ${idea.title}`}
       >
         <Text style={ui.heading}>{idea.title} ↗</Text>
@@ -140,7 +149,10 @@ export function IdeaCard({ idea, index }: { idea: Idea; index?: number }) {
         {idea.body}
       </Text>
       <View style={ui.row}>
-        <Text style={ui.muted}>1 minute · Original idea</Text>
+        <Text style={ui.muted}>
+          {minutes} {minutes === 1 ? "minute" : "minutes"} ·{" "}
+          {personal ? "Your idea" : "Original idea"}
+        </Text>
       </View>
       <SaveButton idea={idea} />
     </View>

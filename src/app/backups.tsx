@@ -270,8 +270,8 @@ export default function Backups() {
         <View style={ui.card}>
           <Text style={ui.heading}>Export your library</Text>
           <Text style={ui.muted}>
-            The file includes your collection names and private reflections.
-            Store it somewhere you trust.
+            The file includes your personal ideas, collection names and private
+            reflections. Store it somewhere you trust.
           </Text>
           <Button
             label="Export backup"
@@ -305,7 +305,7 @@ export default function Backups() {
             placeholder="Or paste backup JSON here"
             placeholderTextColor={colors.muted}
             value={raw}
-            maxLength={500_001}
+            maxLength={2_000_001}
             editable={!busy}
             onChangeText={(text) => {
               setRaw(text);
@@ -330,7 +330,8 @@ export default function Backups() {
             <Text style={ui.body}>
               Backup: {summarize(preview.backup.library).saved} saved ideas,{" "}
               {preview.backup.library.collections.length} collections,{" "}
-              {preview.backup.library.readIds.length} read.
+              {preview.backup.library.readIds.length} read,{" "}
+              {preview.backup.library.personalIdeas.length} personal ideas.
             </Text>
             <View style={ui.row}>
               {(["merge", "replace"] as const).map((item) => (
@@ -358,14 +359,14 @@ export default function Backups() {
             </View>
             <Text style={ui.body}>
               {mode === "merge"
-                ? "Keep current ideas and combine collections with matching names. The latest review schedule wins; different written reflections are combined, up to 4,000 characters per idea."
+                ? "Keep current ideas and combine collections with matching names. Different edits of a personal idea remain separate versions, with their own saves and reviews. The latest review schedule wins for matching content; different written reflections are combined, up to 4,000 characters per idea."
                 : "Replace the active library with this backup. Ideas saved since the backup will leave the active library."}
             </Text>
             {result && (
               <Text style={ui.body}>
                 After restore: {result.saved} saved ideas, {result.collections}{" "}
                 collections, {result.read} read, {result.reviews} scheduled
-                reviews.
+                reviews, {result.personalIdeas} personal ideas.
               </Text>
             )}
             {previewError && (

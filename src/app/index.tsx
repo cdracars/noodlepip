@@ -3,17 +3,19 @@ import { useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { brand } from "../brand";
-import { ideas } from "../domain/catalog";
+import { allIdeas } from "../domain/personal-ideas";
 import { IdeaCard, LibraryStatus } from "../ui/components";
 import { colors, ui } from "../ui/theme";
 import LearningStatus from "../ui/learning-status";
 import { selectionState } from "../ui/selection-state";
+import { useLibrary } from "../ui/library-context";
 
 const topics = ["All ideas", "Attention", "Learning", "Decisions"] as const;
 export default function Discover() {
+  const { library } = useLibrary();
   const [topic, setTopic] = useState<string>("All ideas");
   const [query, setQuery] = useState("");
-  const filtered = ideas.filter(
+  const filtered = allIdeas(library).filter(
     (idea) =>
       (topic === "All ideas" || idea.topic === topic) &&
       `${idea.title} ${idea.body}`
@@ -43,6 +45,14 @@ export default function Discover() {
           </Text>
         </View>
         <LibraryStatus />
+        <View style={ui.row}>
+          <Link href="/write" style={[ui.chip, ui.chipText]}>
+            Write an idea +
+          </Link>
+          <Link href="/personal" style={[ui.chip, ui.chipText]}>
+            Your ideas →
+          </Link>
+        </View>
         <LearningStatus />
         <TextInput
           accessibilityLabel="Search ideas"

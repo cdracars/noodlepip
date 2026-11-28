@@ -25,7 +25,7 @@ export default function BackupImport({
         event.currentTarget.value = "";
         if (!file) return;
         if (file.size > maxBackupBytes) {
-          onError("Choose a backup smaller than 1 MB.");
+          onError("Choose a backup smaller than 2 MB.");
           return;
         }
         void file

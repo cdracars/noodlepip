@@ -10,6 +10,7 @@ An open-source learning app for keeping a little of what you read. Built with Ex
 
 - Thirty-six original one-minute reads on attention, learning and decisions.
 - Search, topic filters, a full reader and a reflection prompt for every idea.
+- Write and edit your own ideas, then collect, search and practice recalling them.
 - Named collections, saving an idea to multiple collections, and read progress.
 - Recall practice with private reflections and due-based review intervals.
 - Portable JSON backups, merge/replace preview, and recovery of the previous library.
@@ -61,6 +62,6 @@ Visit `http://localhost:4173` and wait for **Available offline on this device**.
 
 ## Build with us
 
-Next: physical iPhone acceptance, user-authored ideas and a deeper original catalog. See the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), [content provenance](docs/content.md) and [name story](docs/name.md). Contributions should keep data local by default and preserve existing libraries when something fails.
+Next: physical iPhone acceptance and a deeper original catalog. See the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), [content provenance](docs/content.md) and [name story](docs/name.md). Contributions should keep data local by default and preserve existing libraries when something fails.
 
 Noodlepip is independent of Deepstash and other learning apps. No third-party app content is included. Code and original starter content use the [MIT license](LICENSE); dependencies retain their own licenses.

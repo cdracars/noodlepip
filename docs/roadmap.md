@@ -16,6 +16,10 @@ Due-based recall, saved private reflections and progress without punitive streak
 
 The exported web app precaches its screens and content. Test offline cold launch, reading, saving, recall and backup export in Chromium. Verify Safari installation and storage persistence on an actual iPhone using HTTPS hosting.
 
+## Write what matters — implemented, native acceptance pending
+
+Create and edit personal ideas, search and collect them, and practice recall. Backups carry the full text and preserve conflicting edits as separate versions. Stale edits and recall drafts remain available instead of silently overwriting newer content.
+
 ## Grow deliberately
 
-User-authored ideas, more original or rights-cleared collections, interest-based discovery, VoiceOver checks, native airplane-mode/restart acceptance and later TestFlight. Consider narration once the core loop is useful. Sync and external AI processing require explicit choices and recovery designs. See [product target](product-target.md); overall superiority to Deepstash has not been established.
+More original or rights-cleared collections, interest-based discovery, VoiceOver checks, native airplane-mode/restart acceptance and later TestFlight. Consider narration once the core loop is useful. Sync and external AI processing require explicit choices and recovery designs. See [product target](product-target.md); overall superiority to Deepstash has not been established.

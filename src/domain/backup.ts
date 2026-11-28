@@ -1,11 +1,13 @@
 import { parseLibrary, type Library } from "./library.ts";
+import { mergePersonalIdeas } from "./personal-ideas.ts";
 
 export type RestoreMode = "merge" | "replace";
 export interface Backup {
   library: Library;
   exportedAt: string;
 }
-export const maxBackupBytes = 1_000_000;
+export const maxBackupBytes = 2_000_000;
+export const maxBackupCharacters = 2_000_000;
 export function exportBackup(library: Library, now = new Date()): string {
   return JSON.stringify(
     {
@@ -19,9 +21,9 @@ export function exportBackup(library: Library, now = new Date()): string {
   );
 }
 export function importBackup(raw: string): Backup {
-  if (raw.length > 500_000)
+  if (raw.length > maxBackupCharacters)
     throw new Error(
-      "Backup text exceeds the 500,000-character limit. Choose a smaller Noodlepip backup.",
+      "Backup text exceeds the 2,000,000-character limit. Choose a smaller Noodlepip backup.",
     );
   let value: unknown;
   try {
@@ -57,6 +59,7 @@ export function summarize(library: Library) {
     saved: new Set(library.collections.flatMap((item) => item.ideaIds)).size,
     read: library.readIds.length,
     reviews: library.reviews.length,
+    personalIdeas: library.personalIdeas.length,
   };
 }
 function mergeReflections(first: string, second: string): string {
@@ -71,11 +74,28 @@ function mergeReflections(first: string, second: string): string {
   return combined;
 }
 export function mergeLibraries(current: Library, incoming: Library): Library {
+  const personal = mergePersonalIdeas(
+    current.personalIdeas,
+    incoming.personalIdeas,
+  );
+  const mapId = (id: string) => personal.remap.get(id) ?? id;
+  const remappedIncoming = {
+    ...incoming,
+    collections: incoming.collections.map((item) => ({
+      ...item,
+      ideaIds: [...new Set(item.ideaIds.map(mapId))],
+    })),
+    readIds: [...new Set(incoming.readIds.map(mapId))],
+    reviews: incoming.reviews.map((item) => ({
+      ...item,
+      ideaId: mapId(item.ideaId),
+    })),
+  };
   const collections = current.collections.map((item) => ({
     ...item,
     ideaIds: [...item.ideaIds],
   }));
-  for (const item of incoming.collections) {
+  for (const item of remappedIncoming.collections) {
     const match = collections.find((existing) =>
       item.id === "pocket"
         ? existing.id === "pocket"
@@ -96,7 +116,7 @@ export function mergeLibraries(current: Library, incoming: Library): Library {
     collections.push({ ...item, id, ideaIds: [...item.ideaIds] });
   }
   const reviews = current.reviews.map((item) => ({ ...item }));
-  for (const item of incoming.reviews) {
+  for (const item of remappedIncoming.reviews) {
     const index = reviews.findIndex(
       (existing) => existing.ideaId === item.ideaId,
     );
@@ -114,10 +134,11 @@ export function mergeLibraries(current: Library, incoming: Library): Library {
   }
   return parseLibrary(
     JSON.stringify({
-      version: 2,
+      version: 3,
       collections,
-      readIds: [...new Set([...current.readIds, ...incoming.readIds])],
+      readIds: [...new Set([...current.readIds, ...remappedIncoming.readIds])],
       reviews,
+      personalIdeas: personal.personalIdeas,
     }),
   );
 }
