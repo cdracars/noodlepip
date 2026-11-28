@@ -1,4 +1,4 @@
-﻿{
+{
   "expo": {
     "name": "Noodlepip",
     "icon": "./assets/icon.png",
@@ -11,9 +11,27 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.cdracars.noodlepip"
     },
-    "android": { "package": "com.cdracars.noodlepip" },
-    "web": { "output": "static", "favicon": "./assets/favicon.png" },
+    "android": {
+      "package": "com.cdracars.noodlepip"
+    },
+    "web": {
+      "output": "static",
+      "favicon": "./assets/favicon.png"
+    },
     "plugins": ["expo-router"],
-    "experiments": { "typedRoutes": true }
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "28a48170-14b6-4383-8d4a-e9b780acc3d8"
+      }
+    },
+    "owner": "cdracars"
   }
 }

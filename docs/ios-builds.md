@@ -6,6 +6,8 @@ The first target is a standalone internal-distribution build. It bundles the app
 
 Prepared on 2026-11-28: build profiles, a pinned EAS CLI version, remote build numbering, an existing bundle identifier (`com.cdracars.noodlepip`), and build/signing commands. The bundle identifier has not yet been checked or registered with Apple. No Apple signing certificate or provisioning profile is committed to the repository.
 
+The maintainer's project is linked to [@cdracars/noodlepip on Expo](https://expo.dev/accounts/cdracars/projects/noodlepip), and its authenticated iOS preview configuration has been validated. Fork owners should replace the Expo owner/project ID with their own before building.
+
 Each app owner must complete Apple enrollment and authenticated Expo project linking. Configuration and a successful JavaScript export alone do not produce an installable `.ipa`.
 
 ## 1. Apple enrollment — account holder
@@ -26,6 +28,8 @@ npm run ios:project
 ```
 
 For automation, use a token from [Expo access tokens](https://expo.dev/settings/access-tokens), restricted to the intended account and necessary permissions. Pass it through `EXPO_TOKEN` in the invoking process. Keep it out of app config, source files, terminal history and command output.
+
+The effective account role must be **Developer** or higher to create the project, start builds and manage credentials. A Viewer token can authenticate successfully while these operations are denied. For a robot token, assign the robot the Developer role in the intended account's Members settings. See [Expo's role privileges](https://docs.expo.dev/accounts/account-types/#manage-access).
 
 Project initialization writes a public project ID to app.json. Choose the account that should own Noodlepip; an open-source contributor should create their own project rather than reuse somebody else's signing identity.
 

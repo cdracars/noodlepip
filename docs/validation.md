@@ -26,4 +26,4 @@ GitHub Actions runs the checks, browser journeys and both platform exports on ea
 
 EAS CLI 27.11.0's own schema reader and profile resolver accepted all three iOS profiles: internal preview, unsigned simulator and store distribution. Each resolves the tested Node 24.19.0 runtime; the simulator flag is confined to the simulator profile. Checks and iOS JavaScript export pass with the added configuration.
 
-Authenticated `eas config` cannot run until Expo login/project linking is completed. Physical-device signing additionally needs an active Apple membership and a registered device. No certificate, provisioning profile, native `.ipa` or successful cloud build is claimed by these local checks. Follow [the setup guide](ios-builds.md).
+The project is linked to `@cdracars/noodlepip` (ID `28a48170-14b6-4383-8d4a-e9b780acc3d8`), and authenticated `eas config --platform ios --profile preview --json` passed. Physical-device signing still needs an active Apple membership and a registered device. No certificate, provisioning profile, native `.ipa` or successful cloud build is claimed by these checks. Follow [the setup guide](ios-builds.md).
