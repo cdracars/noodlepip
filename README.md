@@ -12,11 +12,12 @@ An open-source learning app for keeping a little of what you read. Built with Ex
 
 - A swipeable For You feed, skippable interests, explicit learning actions and five-card sessions.
 - Thirty new cards in six book/article stories across five topics, plus the original 36 practical reads.
-- Ordered source stories with author links, saved reading position, optional self-assessed practice and foreground listening.
+- Ordered source stories with author links, exact-card links, saved reading position and optional self-assessed practice.
+- Foreground listening in the feed and story reader, stopping when you move to another card or screen.
 - Local discovery preferences, exposure history and reversible dismissals. Looking at a card does not mark it learned.
 - Search, topic filters, a full reader and a reflection prompt for every idea.
 - Write and edit your own ideas, then collect, search and practice recalling them.
-- Named collections, saving an idea to multiple collections, and read progress.
+- Named collections, collection-scoped saved search, and a shelf for resuming stories you have opened.
 - Recall practice with private reflections and due-based review intervals.
 - Portable JSON backups, merge/replace preview, and recovery of the previous library.
 - An installable web export that caches its reads and screens for offline use.

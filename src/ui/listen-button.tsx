@@ -1,8 +1,7 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useRef, useState, useSyncExternalStore } from "react";
-import { AppState, Platform, Text, View } from "react-native";
+import { AppState, Platform, Pressable, Text, View } from "react-native";
 import { speak, stop, supported } from "../platform/narration";
-import { Button } from "./components";
 import { colors, ui } from "./theme";
 
 // Support does not change while the app runs, so there is nothing to watch.
@@ -10,12 +9,18 @@ const subscribe = () => () => {};
 // Static web rendering cannot know what the visitor's browser supports.
 const unknownSupport = () => null;
 
-export function ListenButton({ text }: { text: string }) {
+export function ListenButton({
+  text,
+  dark = false,
+}: {
+  text: string;
+  dark?: boolean;
+}) {
   // New text gets a new control. Unmounting the old one stops its speech.
-  return <Narrator key={text} text={text} />;
+  return <Narrator key={text} text={text} dark={dark} />;
 }
 
-function Narrator({ text }: { text: string }) {
+function Narrator({ text, dark }: { text: string; dark: boolean }) {
   const available = useSyncExternalStore<boolean | null>(
     subscribe,
     supported,
@@ -60,27 +65,42 @@ function Narrator({ text }: { text: string }) {
     speak(text, () => end(null), end);
   }
 
+  const muted = [ui.muted, dark && { color: "#B4C7BC" }];
+  const disabled = available !== true || !text.trim();
   return (
     <View style={{ gap: 8 }}>
-      <Button
-        label={playing ? "Stop listening" : "Listen"}
-        disabled={available !== true || !text.trim()}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ disabled }}
+        disabled={disabled}
         onPress={playing ? halt : listen}
-      />
-      <Text style={ui.muted}>
+        style={({ pressed }) => [
+          ui.button,
+          dark && { backgroundColor: colors.soft },
+          { opacity: disabled ? 0.45 : pressed ? 0.75 : 1 },
+        ]}
+      >
+        <Text style={[ui.buttonText, dark && { color: colors.ink }]}>
+          {playing ? "Stop listening" : "Listen"}
+        </Text>
+      </Pressable>
+      <Text style={muted}>
         Uses your device voice; some voices require a download. Your browser or
         system may process spoken text through an online service.
       </Text>
       {available === false && (
-        <Text accessibilityLiveRegion="polite" style={ui.muted}>
+        <Text accessibilityLiveRegion="polite" style={muted}>
           Narration is not available in this browser or device.
         </Text>
       )}
       {playing && Platform.OS === "ios" && (
-        <Text style={ui.muted}>No sound? Check silent mode and volume.</Text>
+        <Text style={muted}>No sound? Check silent mode and volume.</Text>
       )}
       {error && (
-        <Text accessibilityRole="alert" style={{ color: colors.danger }}>
+        <Text
+          accessibilityRole="alert"
+          style={{ color: dark ? "#FFC0B8" : colors.danger }}
+        >
           {error}
         </Text>
       )}

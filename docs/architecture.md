@@ -24,7 +24,7 @@ Personal-idea merges match exact identity, origin and content first, then unclai
 
 All writes are bounded to 900,000 UTF-16 code units and 1,800,000 UTF-8 bytes to stay below Android AsyncStorage's approximately 2 MB per-row limit ([upstream documentation](https://react-native-async-storage.github.io/2.0/advanced/Limits/)). A pending journal can contain three escaped libraries, so a restore may hit this safety bound even when each library independently fits. It fails before changing the active key; external exports and shorter text are needed before retrying. This guard has automated boundary coverage, but actual native quota and interruption acceptance still require a device.
 
-Next: better original collections. Sync, external AI, arbitrary document imports and audio require separate privacy and recovery designs.
+Further work: broader rights-cleared stories and downloadable content packs. Sync, external AI, arbitrary document imports and background/downloaded audio require separate privacy and recovery designs. The foreground narration boundary is described below.
 
 ## Learning preview, schema 4
 

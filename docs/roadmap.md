@@ -6,6 +6,10 @@ The [product specification](product-spec.md#12-delivery-sequence-and-review-gate
 
 Browse and search original ideas, read, save to named collections, mark read, and reopen the library. Verify on iPhone before describing native behavior as accepted.
 
+## Learning discovery — implemented preview, device acceptance pending
+
+For You offers interest-ranked cards, deliberate learning, foreground listening and short sessions. Explore opens source-backed book/article stories at a matching card. Pocket searches saved collections and resumes stories at their stored place. The preview contains 66 cards and 12 stories; the approved launch catalog, downloadable packs, full audio controls and comparative learning outcomes remain future work.
+
 ## Keep what you learn — implemented, native acceptance pending
 
 Versioned JSON export, explicit Merge/Replace preview, validation before mutation, and a pre-restore recovery copy. Automated coverage includes cancellation, malformed imports, future schemas, write failures, reopening and recovery from corrupt data. Verify the native file picker and share sheet on iPhone.
@@ -24,4 +28,4 @@ Create and edit personal ideas, search and collect them, and practice recall. Ba
 
 ## Grow deliberately
 
-More original or rights-cleared collections, interest-based discovery, VoiceOver checks, native airplane-mode/restart acceptance and later TestFlight. Consider narration once the core loop is useful. Sync and external AI processing require explicit choices and recovery designs. See [product target](product-target.md); overall superiority to Deepstash has not been established.
+More original or rights-cleared stories, VoiceOver checks, native airplane-mode/restart acceptance and later TestFlight. Extend foreground narration with the approved audio controls after device validation. Sync and external AI processing require explicit choices and recovery designs. See [product target](product-target.md); overall superiority to Deepstash has not been established.

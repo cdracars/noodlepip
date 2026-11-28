@@ -2,11 +2,21 @@
 
 Environment: Windows, Node 24.19.0, npm 12.2.2, Expo SDK 58.1.0.
 
-Version 0.4.0 is the microlearning preview. Current local coverage is 79 domain tests and 35 browser journeys. It includes 66 editorial ideas in 12 stories, with 30 new source-backed cards. Earlier milestone evidence is retained below.
+Version 0.4.0 is the microlearning preview. Current local coverage, including the reading-continuation follow-up, is 79 domain tests and 43 browser journeys. It includes 66 editorial ideas in 12 stories, with 30 new source-backed cards. Earlier milestone evidence is retained below.
+
+## Reading-continuation follow-up
+
+Against baseline `269909b`, the feed gains deliberate foreground listening, Pocket gains collection-scoped saved search and a valid-story resume shelf, and book/article links open an exact card inside its source story. Unrelated or invalid card queries fall back to the saved place. Explore retains its search when returning from a matching card. No schema, catalog, dependency or review-scheduling changes are involved.
+
+`npm run check` passes with 79 domain tests, strict TypeScript and zero ESLint warnings. `npm run test:web` creates a fresh production export and passes all 43 Chromium journeys at 390 by 844, including eight new journeys. New red/green cycles exercised missing feed listening, the missing resume shelf and saved search, ignored card queries, unsaved linked positions, missing matched-card links and standalone saved-card routing. The speech test substitutes only the browser voice engine, verifies that the current title reaches it and that navigation cancels speech; it does not establish audible output or voice quality. Existing failure/retry, backup and offline journeys still pass.
+
+A read-only cross-check found that placing the full speech disclosure before the explanation could crowd the initial phone card. Listening now follows the body. The reviewer found no blocking data-loss or narration-cleanup issue in the reviewed slice; final saved-card routing was completed after that static review and is covered by the production journey. Native device, large-text and screen-reader acceptance remain pending.
+
+Fresh iOS and Android Hermes JavaScript exports also pass for this follow-up. These are bundling checks on Windows, not signed builds or physical-device tests. No dependency changes required another install.
 
 ## Microlearning preview
 
-Strict TypeScript, ESLint, all 79 domain tests and all 35 Chromium journeys pass. Browser tests run against a fresh static export. They cover interest setup/skip, frozen session order on saves, settled paging, hide/undo, deliberate learning after 24 hours, real file backups across browser contexts, source/story resume, private writing, stale drafts, recovery and failed writes. Added journeys cover optional self-assessed practice with a protected end action, foreground narration cleanup using a fake browser speech engine, and offline cold entry to new query/trailing-slash story routes, settings, Explore and new idea pages. A fake voice does not establish audio quality or actual platform voice availability.
+At the initial preview milestone, strict TypeScript, ESLint, all 79 domain tests and all 35 Chromium journeys passed. Browser tests ran against a fresh static export. They covered interest setup/skip, frozen session order on saves, settled paging, hide/undo, deliberate learning after 24 hours, real file backups across browser contexts, source/story resume, private writing, stale drafts, recovery and failed writes. Added journeys covered optional self-assessed practice with a protected end action, foreground narration cleanup using a fake browser speech engine, and offline cold entry to new query/trailing-slash story routes, settings, Explore and new idea pages. A fake voice does not establish audio quality or actual platform voice availability.
 
 Final web, iOS and Android JavaScript exports pass. Expo Doctor reported 20/20 checks passed with a remote bundled-metadata fetch warning; the separate Expo dependency check reported versions up to date. Installing the SDK-resolved speech dependency reported zero npm vulnerabilities. None of these checks signs a binary or establishes native device acceptance.
 

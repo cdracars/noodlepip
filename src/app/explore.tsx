@@ -144,7 +144,11 @@ export default function Explore() {
                   const position = cards.findIndex(
                     (item) => item.id === savedId,
                   );
-                  const action = position >= 0 ? "Resume story" : "Open story";
+                  const action = matchedCard
+                    ? "Read matching card"
+                    : position >= 0
+                      ? "Resume story"
+                      : "Open story";
                   return (
                     <View key={story.id} style={styles.cover}>
                       <View
@@ -177,9 +181,12 @@ export default function Explore() {
                         <Link
                           href={{
                             pathname: "/story",
-                            params: { id: story.id },
+                            params: {
+                              id: story.id,
+                              ...(matchedCard ? { idea: matchedCard.id } : {}),
+                            },
                           }}
-                          accessibilityLabel={`${action}: ${story.title}`}
+                          accessibilityLabel={`${action}: ${matchedCard?.title ?? story.title}`}
                           style={[ui.chip, ui.chipActive, styles.open]}
                         >
                           {action} →

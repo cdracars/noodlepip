@@ -3,7 +3,13 @@ import {
   useLocalSearchParams,
   type ExternalPathString,
 } from "expo-router";
-import { useRef, useState, type ComponentRef } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+} from "react";
 import {
   AccessibilityInfo,
   Modal,
@@ -42,7 +48,10 @@ function isWebAddress(url: string): url is ExternalPathString {
 }
 
 export default function StoryRoute() {
-  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  const { id, idea } = useLocalSearchParams<{
+    id?: string | string[];
+    idea?: string | string[];
+  }>();
   const { phase } = useLibrary();
   // Once opened, the reader stays on screen through failed reads or reloads.
   const [opened, setOpened] = useState(false);
@@ -83,21 +92,41 @@ export default function StoryRoute() {
         </ScrollView>
       </SafeAreaView>
     );
-  return <Reader key={story.id} story={story} cards={cards} />;
+  const requestedIdea = Array.isArray(idea) ? idea[0] : idea;
+  const entryIdeaId = cards.some((card) => card.id === requestedIdea)
+    ? requestedIdea
+    : undefined;
+  return (
+    <Reader
+      key={story.id}
+      story={story}
+      cards={cards}
+      entryIdeaId={entryIdeaId}
+    />
+  );
 }
 
-function Reader({ story, cards }: { story: Story; cards: readonly Idea[] }) {
+function Reader({
+  story,
+  cards,
+  entryIdeaId,
+}: {
+  story: Story;
+  cards: readonly Idea[];
+  entryIdeaId?: string;
+}) {
   const { library, phase, store } = useLibrary();
   const scroll = useRef<ScrollViewInstance>(null);
   const cardTop = useRef(0);
   const moving = useRef(false);
   // Null follows the saved place; a value is the card chosen on this screen.
-  const [chosenId, setChosenId] = useState<string | null>(null);
+  const [chosenId, setChosenId] = useState<string | null>(entryIdeaId ?? null);
   const [blockedId, setBlockedId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [learnError, setLearnError] = useState<string | null>(null);
   const [storySaveError, setStorySaveError] = useState(false);
   const [practice, setPractice] = useState(false);
+  const handledEntry = useRef<string | undefined>(undefined);
   const heading = useRef<ComponentRef<typeof Text>>(null);
 
   const savedId = library.discovery.storyPositions[story.id];
@@ -129,19 +158,22 @@ function Reader({ story, cards }: { story: Story; cards: readonly Idea[] }) {
     .filter((item) => item.id !== story.id && item.topic === story.topic)
     .slice(0, 3);
 
-  function show(targetId: string) {
-    setChosenId(targetId);
-    setBlockedId(null);
-    scroll.current?.scrollTo({ y: cardTop.current, animated: false });
-    const position = cards.findIndex((item) => item.id === targetId);
-    if (Platform.OS === "web") setTimeout(() => heading.current?.focus(), 0);
-    if (Platform.OS === "ios" && position >= 0)
-      AccessibilityInfo.announceForAccessibility(
-        `Card ${position + 1} of ${cards.length}: ${cards[position].title}`,
-      );
-  }
+  const show = useCallback(
+    (targetId: string) => {
+      setChosenId(targetId);
+      setBlockedId(null);
+      scroll.current?.scrollTo({ y: cardTop.current, animated: false });
+      const position = cards.findIndex((item) => item.id === targetId);
+      if (Platform.OS === "web") setTimeout(() => heading.current?.focus(), 0);
+      if (Platform.OS === "ios" && position >= 0)
+        AccessibilityInfo.announceForAccessibility(
+          `Card ${position + 1} of ${cards.length}: ${cards[position].title}`,
+        );
+    },
+    [cards],
+  );
   // Buttons stay enabled while saving so keyboard focus is not dropped.
-  async function exclusively(action: () => Promise<void>) {
+  const exclusively = useCallback(async (action: () => Promise<void>) => {
     if (moving.current) return;
     moving.current = true;
     setBusy(true);
@@ -151,25 +183,35 @@ function Reader({ story, cards }: { story: Story; cards: readonly Idea[] }) {
       moving.current = false;
       setBusy(false);
     }
-  }
-  function moveTo(targetId: string) {
-    void exclusively(async () => {
-      if (store.getSnapshot().phase !== "ready") await store.load();
-      if (store.getSnapshot().phase !== "ready") {
-        setBlockedId(targetId);
-        return;
-      }
-      setBlockedId(null);
-      try {
-        await store.update((state) =>
-          setStoryPosition(state, story.id, targetId),
-        );
-        show(targetId);
-      } catch {
-        setBlockedId(targetId);
-      }
-    });
-  }
+  }, []);
+  const moveTo = useCallback(
+    (targetId: string) => {
+      void exclusively(async () => {
+        if (store.getSnapshot().phase !== "ready") await store.load();
+        if (store.getSnapshot().phase !== "ready") {
+          setBlockedId(targetId);
+          return;
+        }
+        setBlockedId(null);
+        try {
+          await store.update((state) =>
+            setStoryPosition(state, story.id, targetId),
+          );
+          show(targetId);
+        } catch {
+          setBlockedId(targetId);
+        }
+      });
+    },
+    [exclusively, store, story.id, show],
+  );
+  useEffect(() => {
+    // A new explicit link may target this already-mounted story. Defer it while
+    // practice is open so an unfinished answer is never replaced underneath it.
+    if (practice || busy || handledEntry.current === entryIdeaId) return;
+    handledEntry.current = entryIdeaId;
+    if (entryIdeaId) moveTo(entryIdeaId);
+  }, [entryIdeaId, practice, busy, moveTo]);
   function learn(ideaId: string) {
     void exclusively(async () => {
       setLearnError(null);

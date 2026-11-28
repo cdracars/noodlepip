@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { Idea } from "../domain/catalog";
 import { toggleSaved } from "../domain/library";
 import { isPersonalIdea } from "../domain/personal-ideas";
+import { storyForIdea } from "../domain/stories";
 import { useLibrary } from "./library-context";
 import { colors, ui } from "./theme";
 
@@ -125,6 +126,8 @@ export function SaveButton({ idea }: { idea: Idea }) {
 export function IdeaCard({ idea, index }: { idea: Idea; index?: number }) {
   const { library } = useLibrary();
   const personal = isPersonalIdea(idea);
+  const story = personal ? undefined : storyForIdea(idea.id);
+  const sourceStory = story?.kind !== "original" ? story : undefined;
   const minutes = Math.max(
     1,
     Math.ceil(idea.body.trim().split(/\s+/).length / 200),
@@ -137,10 +140,17 @@ export function IdeaCard({ idea, index }: { idea: Idea; index?: number }) {
         {library.readIds.includes(idea.id) ? " · Read" : ""}
       </Text>
       <Link
-        href={{
-          pathname: personal ? "/personal" : "/idea/[id]",
-          params: { id: idea.id },
-        }}
+        href={
+          sourceStory
+            ? {
+                pathname: "/story",
+                params: { id: sourceStory.id, idea: idea.id },
+              }
+            : {
+                pathname: personal ? "/personal" : "/idea/[id]",
+                params: { id: idea.id },
+              }
+        }
         accessibilityLabel={`Read ${idea.title}`}
       >
         <Text style={ui.heading}>{idea.title} ↗</Text>

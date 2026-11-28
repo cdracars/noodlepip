@@ -35,6 +35,7 @@ import {
 import type { FeedEntry } from "../domain/feed";
 import type { Library } from "../domain/library";
 import { LibraryStatus, SaveButton } from "./components";
+import { ListenButton } from "./listen-button";
 import { useLibrary } from "./library-context";
 import { colors } from "./theme";
 
@@ -312,6 +313,7 @@ export default function SwipeFeed({
                 {Math.abs(position - index) <= 1 && (
                   <Card
                     entry={entry}
+                    active={position === index}
                     compact={height < 430}
                     learned={library.readIds.includes(entry.idea.id)}
                     seen={before.seen.has(entry.idea.id)}
@@ -637,11 +639,13 @@ function isWebAddress(url: string): url is ExternalPathString {
 
 function Card({
   entry,
+  active,
   compact,
   learned,
   seen,
 }: {
   entry: FeedEntry;
+  active: boolean;
   compact: boolean;
   learned: boolean;
   seen: boolean;
@@ -676,6 +680,13 @@ function Card({
         <Text selectable style={styles.body}>
           {idea.body}
         </Text>
+        {active && (
+          <ListenButton
+            key={`listen-${idea.id}`}
+            dark
+            text={`${idea.title}. ${idea.body}`}
+          />
+        )}
         {takeaway && (
           <View style={[styles.takeaway, { borderColor: accent }]}>
             <Text style={styles.meta}>Takeaway</Text>
@@ -689,10 +700,10 @@ function Card({
               href={source.url}
               target="_blank"
               rel="noopener noreferrer"
-              accessibilityLabel={`Source: ${source.label} (external website)`}
+              accessibilityLabel={`Source: ${source.label} (external website, needs internet)`}
               style={styles.source}
             >
-              Source: {source.label} ↗
+              Source: {source.label} ↗ · needs internet
             </Link>
           ) : (
             <Text style={styles.meta}>
@@ -701,7 +712,10 @@ function Card({
           )}
           {entry.storyId && (
             <Link
-              href={{ pathname: "/story", params: { id: entry.storyId } }}
+              href={{
+                pathname: "/story",
+                params: { id: entry.storyId, idea: idea.id },
+              }}
               accessibilityLabel="Read story"
               style={[styles.source, { color: accent }]}
             >
