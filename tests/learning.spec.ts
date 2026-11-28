@@ -362,3 +362,81 @@ test("refreshing a changed recall queue preserves the active draft until saved",
     }),
   ).toBeVisible();
 });
+
+test("damaged recovery history can be exported and reset without losing the active library", async ({
+  page,
+}) => {
+  await seedLegacy(page);
+  const before = await page.evaluate(
+    (key) => localStorage.getItem(key),
+    storageKey,
+  );
+  await page.evaluate(
+    (key) => localStorage.setItem(key, "{damaged-history"),
+    recoveryKey,
+  );
+  await page.reload();
+  await expect(
+    page.getByRole("heading", { name: "Repair recovery history", exact: true }),
+  ).toBeVisible();
+  expect(await downloadBackup(page, "Export damaged recovery data")).toBe(
+    "{damaged-history",
+  );
+  await page
+    .getByRole("button", {
+      name: "Reset damaged recovery history",
+      exact: true,
+    })
+    .click();
+  await page
+    .getByRole("button", {
+      name: "Confirm recovery history reset",
+      exact: true,
+    })
+    .click();
+  await expect(
+    page.getByText(
+      "Damaged recovery data preserved. Saving is available again.",
+      { exact: true },
+    ),
+  ).toBeVisible();
+  expect(
+    await page.evaluate((key) => localStorage.getItem(key), storageKey),
+  ).toBe(before);
+  expect(await downloadBackup(page, "Export preserved recovery data")).toBe(
+    "{damaged-history",
+  );
+  await page.goto("/pocket");
+  await page
+    .getByRole("textbox", { name: "New collection name" })
+    .fill("Saving works again");
+  await page.getByRole("button", { name: "Create collection +" }).click();
+  await expect(
+    page.getByRole("button", { name: "Saving works again · 0" }),
+  ).toBeVisible();
+});
+
+test("a failed refresh never claims the library was refreshed", async ({
+  page,
+}) => {
+  await seedLegacy(page);
+  await page.evaluate((key) => {
+    const original = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (name) {
+      if (name === key) throw new Error("Library read unavailable");
+      return original.call(this, name);
+    };
+  }, storageKey);
+  await page
+    .getByRole("button", { name: "Refresh library", exact: true })
+    .click();
+  await expect(page.getByRole("alert")).toContainText(
+    "The library could not be refreshed",
+  );
+  await expect(
+    page.getByText(
+      "Library refreshed. Preview any import again before restoring.",
+      { exact: true },
+    ),
+  ).toHaveCount(0);
+});

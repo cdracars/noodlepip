@@ -13,6 +13,7 @@ import {
   LibraryStore,
   storageKey,
   recoveryKey,
+  preservedRecoveryKey,
   type StorageAdapter,
 } from "./storage.ts";
 
@@ -66,6 +67,156 @@ test("an interrupted recovery keeps its target across restart, and retry restore
   disk.fail(false);
   await reopened.restoreRecovery(reopened.getSnapshot().library, retained);
   assert.deepEqual(reopened.getSnapshot().library, disk.original);
+});
+
+test("damaged recovery formats can be preserved and explicitly reset without changing the active library", async () => {
+  for (const raw of [
+    "{truncated",
+    '{"version":3}',
+    '{"version":1,"createdAt":"bad","raw":null}',
+  ]) {
+    const disk = fixture();
+    disk.data.set(recoveryKey, raw);
+    const store = new LibraryStore(disk.adapter);
+    await store.load();
+    const before = disk.data.get(storageKey);
+    await assert.rejects(
+      store.update((library) => markRead(library, second)),
+      /recovery data is unreadable/,
+    );
+    await store.resetDamagedRecovery(raw);
+    assert.equal(disk.data.get(storageKey), before);
+    assert.equal(await store.getPreservedRecovery(), raw);
+    await store.update((library) => markRead(library, second));
+    assert.deepEqual(store.getSnapshot().library.readIds, [second]);
+  }
+});
+test("recovery read failure cannot be mistaken for a damaged format or reset", async () => {
+  const disk = fixture();
+  const store = new LibraryStore({
+    ...disk.adapter,
+    async getItem(key) {
+      if (key === recoveryKey) throw new Error("Recovery storage unavailable");
+      return disk.adapter.getItem(key);
+    },
+  });
+  await store.load();
+  await assert.rejects(
+    store.resetDamagedRecovery("{bad"),
+    /storage unavailable/,
+  );
+  assert.equal(disk.data.has(preservedRecoveryKey), false);
+});
+test("failed preservation leaves the damaged recovery slot untouched", async () => {
+  const disk = fixture();
+  disk.data.set(recoveryKey, "{bad");
+  const store = new LibraryStore({
+    ...disk.adapter,
+    async setItem(key, value) {
+      if (key === preservedRecoveryKey) throw new Error("Preservation failed");
+      await disk.adapter.setItem(key, value);
+    },
+  });
+  await store.load();
+  await assert.rejects(
+    store.resetDamagedRecovery("{bad"),
+    /Preservation failed/,
+  );
+  assert.equal(disk.data.get(recoveryKey), "{bad");
+});
+test("failure of the optional journal promotion leaves a resolvable committed recovery", async () => {
+  const disk = fixture();
+  let writes = 0;
+  const store = new LibraryStore({
+    ...disk.adapter,
+    async setItem(key, value) {
+      if (key === recoveryKey && ++writes === 2)
+        throw new Error("Promotion failed");
+      await disk.adapter.setItem(key, value);
+    },
+  });
+  await store.load();
+  const result = await store.restore(
+    exportBackup(markRead(emptyLibrary(), second)),
+    "replace",
+    store.getSnapshot().library,
+  );
+  assert.equal(result.changed, true);
+  assert.deepEqual(
+    JSON.parse((await store.getRecovery())?.raw ?? "{}"),
+    disk.original,
+  );
+  const reopened = new LibraryStore(disk.adapter);
+  await reopened.load();
+  await reopened.update((library) =>
+    addCollection(library, "After interruption", "after"),
+  );
+  assert.deepEqual(
+    JSON.parse((await reopened.getRecovery())?.raw ?? "{}"),
+    disk.original,
+  );
+});
+test("after two committed restores, outside active-key damage still leaves the latest recovery", async () => {
+  const disk = fixture();
+  const store = new LibraryStore(disk.adapter);
+  await store.load();
+  const middle = markRead(emptyLibrary(), second);
+  await store.restore(
+    exportBackup(middle),
+    "replace",
+    store.getSnapshot().library,
+  );
+  await store.restore(
+    exportBackup(emptyLibrary()),
+    "replace",
+    store.getSnapshot().library,
+  );
+  disk.data.set(storageKey, "{damaged");
+  const reopened = new LibraryStore(disk.adapter);
+  await reopened.load();
+  assert.deepEqual(
+    JSON.parse((await reopened.getRecovery())?.raw ?? "{}"),
+    middle,
+  );
+});
+test("merge retains both distinct reflections and refuses an oversized combined note", () => {
+  const now = Date.parse("2026-11-28T12:00:00Z");
+  const older = gradeReview(
+    markRead(emptyLibrary(), first),
+    first,
+    "remembered",
+    "Earlier thought",
+    now,
+  );
+  const newer = gradeReview(
+    markRead(emptyLibrary(), first),
+    first,
+    "remembered",
+    "Later thought",
+    now + 1000,
+  );
+  const merged = mergeLibraries(older, newer);
+  assert.ok(merged.reviews[0].reflection.includes("Earlier thought"));
+  assert.ok(merged.reviews[0].reflection.includes("Later thought"));
+  assert.deepEqual(mergeLibraries(merged, newer), merged);
+  const longFirst = gradeReview(
+    markRead(emptyLibrary(), first),
+    first,
+    "remembered",
+    "a".repeat(3000),
+    now,
+  );
+  const longSecond = gradeReview(
+    markRead(emptyLibrary(), first),
+    first,
+    "remembered",
+    "b".repeat(3000),
+    now + 1000,
+  );
+  assert.throws(
+    () => mergeLibraries(longFirst, longSecond),
+    /4,000 characters/,
+  );
 });
 test("ordinary writes reconcile a committed pending journal before changing active bytes", async () => {
   const disk = fixture();

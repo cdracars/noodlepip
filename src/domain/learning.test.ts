@@ -122,7 +122,8 @@ test("merge combines matching names, preserves ID collisions and selects the mos
       (item) => item.name === "Personal" && item.id !== "notes",
     ),
   );
-  assert.equal(merged.reviews[0].reflection, "New reflection");
+  assert.ok(merged.reviews[0].reflection.includes("Old reflection"));
+  assert.ok(merged.reviews[0].reflection.includes("New reflection"));
   assert.deepEqual(current.collections[1].ideaIds, [first]);
 });
 test("restoring writes recovery before the active library; undo survives reopening", async () => {
@@ -135,7 +136,7 @@ test("restoring writes recovery before the active library; undo survives reopeni
     "replace",
     store.getSnapshot().library,
   );
-  assert.deepEqual(state.events, [recoveryKey, storageKey]);
+  assert.deepEqual(state.events, [recoveryKey, storageKey, recoveryKey]);
   assert.equal((await store.getRecovery())?.raw, original);
   const reopened = new LibraryStore(state.adapter);
   await reopened.load();

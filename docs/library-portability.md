@@ -8,7 +8,7 @@ Web requests a browser download. On native, the app awaits the file write before
 
 ## Import
 
-Choose a JSON file or paste its contents. The preview reports its date and resulting counts. Merge keeps current data, combines collections with matching names and keeps the latest completed review for each idea. ID collisions between differently named collections receive fresh IDs. Replace switches the active library to the backup. Neither acts until confirmed; Cancel changes nothing.
+Choose a JSON file or paste its contents. The preview reports its date and resulting counts. Merge keeps current data, combines collections with matching names and keeps the latest review schedule for each idea. Different written reflections are combined without duplicating contained text; if the combined text would exceed 4,000 characters, Merge is rejected before writing. ID collisions between differently named collections receive fresh IDs. Replace switches the active library to the backup. Neither acts until confirmed; Cancel changes nothing.
 
 Files are limited to 1 MB, with a stricter text-length bound before JSON parsing. The envelope is `{format: "noodlepip.backup", version: 1, exportedAt, library}`. Library schema 2 is current; schema 1 migrates. Malformed data, unknown versions, unknown idea IDs, duplicate IDs and invalid schedules are rejected. Merge also respects the maximum 100 collections.
 
@@ -19,3 +19,5 @@ Before any restore, the app journals the exact previous storage value while reta
 If the previous bytes were corrupt, they remain available as a raw recovery download for manual repair. They cannot be imported as a valid Noodlepip backup until repaired. A valid backup can replace corrupt data if the original bytes were read successfully. An unavailable storage system blocks restore entirely, because its original contents cannot yet be preserved.
 
 The recovery slot is not a substitute for an external backup: uninstall and browser data removal can delete both slots. This is a local, single-writer library, not a collaborative sync system. If another window changes the library, reload before saving or previewing a restore again. Copy any unsaved text before a manual reload.
+
+If the recovery history itself is unreadable or from a newer format, the app offers a raw export and an explicit history reset. Reset first preserves those bytes in a separate local slot, then clears only recovery history; the active library is unchanged. Underlying read failures still block reset. You can export the preserved bytes after reopening; another confirmed reset replaces that one preservation slot. After a committed restore, a best-effort journal promotion keeps the latest recovery independent of later active-key damage; if promotion fails, the pending journal still resolves against intact active bytes.

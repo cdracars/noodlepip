@@ -69,6 +69,7 @@
     "test:web": "npm run export:web && playwright test",
     "export:web": "expo export --platform web && node scripts/build-offline.mjs",
     "export:ios": "expo export --platform ios --output-dir dist-ios",
+    "export:android": "expo export --platform android --output-dir .expo/builds/android",
     "check": "npm run typecheck && npm run lint && npm test"
   },
   "private": true

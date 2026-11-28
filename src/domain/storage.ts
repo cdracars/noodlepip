@@ -12,6 +12,16 @@ export type Snapshot = {
 };
 export const storageKey = "microlearning.library.v1";
 export const recoveryKey = "noodlepip.library.recovery.v1";
+export const preservedRecoveryKey = "noodlepip.library.recovery.preserved";
+export class RecoveryFormatError extends Error {
+  readonly raw: string;
+  constructor(raw: string) {
+    super(
+      "Saved recovery data is unreadable. Export it before resetting recovery history.",
+    );
+    this.raw = raw;
+  }
+}
 export interface Recovery {
   version: 1;
   createdAt: string;
@@ -215,6 +225,14 @@ export class LibraryStore {
     };
     await this.adapter.setItem(recoveryKey, JSON.stringify(journal));
     await this.adapter.setItem(storageKey, serialized);
+    try {
+      await this.adapter.setItem(
+        recoveryKey,
+        JSON.stringify({ version: 2, current: recovery, pending: null }),
+      );
+    } catch {
+      // The prewritten journal still resolves this committed operation safely.
+    }
     this.persistedRaw = serialized;
     this.publish({
       phase: "ready",
@@ -226,45 +244,79 @@ export class LibraryStore {
   private async readRecoveryJournal(): Promise<RecoveryJournal> {
     const raw = await this.adapter.getItem(recoveryKey);
     if (raw === null) return { version: 2, current: null, pending: null };
-    const value: unknown = JSON.parse(raw);
-    if (
-      typeof value === "object" &&
-      value !== null &&
-      "version" in value &&
-      value.version === 1
-    )
-      return { version: 2, current: parseRecovery(value), pending: null };
-    if (
-      typeof value !== "object" ||
-      value === null ||
-      !("version" in value) ||
-      value.version !== 2 ||
-      !("current" in value) ||
-      !("pending" in value)
-    )
-      throw new Error(
-        "The recovery journal is not readable. Your current library has not changed.",
+    try {
+      const value: unknown = JSON.parse(raw);
+      if (
+        typeof value === "object" &&
+        value !== null &&
+        "version" in value &&
+        value.version === 1
+      )
+        return { version: 2, current: parseRecovery(value), pending: null };
+      if (
+        typeof value !== "object" ||
+        value === null ||
+        !("version" in value) ||
+        value.version !== 2 ||
+        !("current" in value) ||
+        !("pending" in value)
+      )
+        throw new Error(
+          "The recovery journal is not readable. Your current library has not changed.",
+        );
+      const current =
+        value.current === null ? null : parseRecovery(value.current);
+      if (value.pending === null) return { version: 2, current, pending: null };
+      const pending = value.pending;
+      if (
+        typeof pending !== "object" ||
+        pending === null ||
+        !("before" in pending) ||
+        !("targetRaw" in pending) ||
+        typeof pending.targetRaw !== "string"
+      )
+        throw new Error("The pending recovery copy is not readable.");
+      return {
+        version: 2,
+        current,
+        pending: {
+          before: parseRecovery(pending.before),
+          targetRaw: pending.targetRaw,
+        },
+      };
+    } catch {
+      throw new RecoveryFormatError(raw);
+    }
+  }
+  getPreservedRecovery(): Promise<string | null> {
+    return this.adapter.getItem(preservedRecoveryKey);
+  }
+  resetDamagedRecovery(expectedRaw: string): Promise<void> {
+    return this.enqueue(async () => {
+      let damaged: RecoveryFormatError | null = null;
+      try {
+        await this.readRecoveryJournal();
+      } catch (problem) {
+        if (problem instanceof RecoveryFormatError) damaged = problem;
+        else throw problem;
+      }
+      if (!damaged || damaged.raw !== expectedRaw)
+        throw new Error(
+          "The recovery data changed. Refresh before resetting it.",
+        );
+      if (
+        !this.readSucceeded ||
+        (await this.adapter.getItem(storageKey)) !== this.persistedRaw
+      )
+        throw new Error(
+          "Reload the active library before resetting recovery history.",
+        );
+      await this.adapter.setItem(preservedRecoveryKey, expectedRaw);
+      await this.adapter.setItem(
+        recoveryKey,
+        JSON.stringify({ version: 2, current: null, pending: null }),
       );
-    const current =
-      value.current === null ? null : parseRecovery(value.current);
-    if (value.pending === null) return { version: 2, current, pending: null };
-    const pending = value.pending;
-    if (
-      typeof pending !== "object" ||
-      pending === null ||
-      !("before" in pending) ||
-      !("targetRaw" in pending) ||
-      typeof pending.targetRaw !== "string"
-    )
-      throw new Error("The pending recovery copy is not readable.");
-    return {
-      version: 2,
-      current,
-      pending: {
-        before: parseRecovery(pending.before),
-        targetRaw: pending.targetRaw,
-      },
-    };
+    });
   }
   async getRecovery(): Promise<Recovery | null> {
     const journal = await this.readRecoveryJournal();

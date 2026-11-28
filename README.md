@@ -36,6 +36,7 @@ Use a compatible SDK 58 Expo Go client for a quick device check, or make a stand
 npm run check
 npm run export:web
 npm run export:ios
+npm run export:android
 npm run test:web
 ```
 

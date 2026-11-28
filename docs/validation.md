@@ -2,7 +2,7 @@
 
 Environment: Windows, Node 24.19.0, npm 12.2.2, Expo SDK 58.1.0.
 
-Version 0.2.0 adds 36 original reads, backups/recovery, recall practice and offline web support. Current local coverage: 28 domain tests and 11 browser journeys.
+Version 0.2.0 adds 36 original reads, backups/recovery, recall practice and offline web support. Current local coverage: 34 domain tests and 13 browser journeys.
 
 ## Local evidence
 
@@ -18,6 +18,8 @@ Version 0.2.0 adds 36 original reads, backups/recovery, recall practice and offl
 The initial browser run caught React hydration errors despite a completed save journey. A fixed initial server snapshot resolved the mismatch; the same page-error assertion passes after rebuilding.
 
 An independent Claude audit reproduced a failed-undo defect that the original forward-restore tests missed: recovery could overwrite the copy it needed before an active write failed. The replacement recovery journal retains prior and pending copies, resolves the committed state against active bytes, and is tested through failure, restart and retry. Additional corrections preserve nonempty reflections during merge, pin active recall drafts during queue refresh, bind recovery confirmation to the displayed copy, and expose in-app reload. Content expansion preserved the original 12 idea objects exactly; the 24 additions have 89–96 words and produce 12 reads per topic.
+
+A focused follow-up verified the original five findings were fixed and found an unreadable-journal save lock and false refresh message. Regression tests now cover confirmed damaged-history reset with raw-byte preservation, recovery-read failure, failed preservation, optional commit-marker failure, later active-key damage, and merging two distinct reflections. Browser tests exercise the reset and failed-refresh status. These final corrections were implemented and tested by the parent agent; they did not receive another independent review pass.
 
 ## Still to validate
 

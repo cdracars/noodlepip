@@ -59,6 +59,17 @@ export function summarize(library: Library) {
     reviews: library.reviews.length,
   };
 }
+function mergeReflections(first: string, second: string): string {
+  if (!first.trim()) return second;
+  if (!second.trim() || first.includes(second)) return first;
+  if (second.includes(first)) return second;
+  const combined = `${first}\n\nAdditional reflection:\n${second}`;
+  if (combined.length > 4000)
+    throw new Error(
+      "Two reflections would exceed 4,000 characters when combined. Export both libraries and shorten those reflections before merging, or preview Replace.",
+    );
+  return combined;
+}
 export function mergeLibraries(current: Library, incoming: Library): Library {
   const collections = current.collections.map((item) => ({
     ...item,
@@ -90,17 +101,16 @@ export function mergeLibraries(current: Library, incoming: Library): Library {
       (existing) => existing.ideaId === item.ideaId,
     );
     if (index === -1) reviews.push({ ...item });
-    else if (
-      (item.lastReviewedAt ?? -1) > (reviews[index].lastReviewedAt ?? -1)
-    )
+    else {
+      const existing = reviews[index];
+      const reflection = mergeReflections(existing.reflection, item.reflection);
       reviews[index] = {
-        ...item,
-        reflection: item.reflection.trim()
-          ? item.reflection
-          : reviews[index].reflection,
+        ...((item.lastReviewedAt ?? -1) > (existing.lastReviewedAt ?? -1)
+          ? item
+          : existing),
+        reflection,
       };
-    else if (!reviews[index].reflection.trim() && item.reflection.trim())
-      reviews[index] = { ...reviews[index], reflection: item.reflection };
+    }
   }
   return parseLibrary(
     JSON.stringify({
