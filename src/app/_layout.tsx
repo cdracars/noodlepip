@@ -1,18 +1,31 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { Stack } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+import { LibraryProvider } from "../ui/library-context";
+import { colors } from "../ui/theme";
+import { brand } from "../brand";
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <SafeAreaProvider>
+      <LibraryProvider>
+        <StatusBar style="dark" />
+        <Stack
+          screenOptions={{
+            headerStyle: { backgroundColor: colors.paper },
+            headerTintColor: colors.ink,
+            contentStyle: { backgroundColor: colors.paper },
+            headerShadowVisible: false,
+          }}
+        >
+          <Stack.Screen name="index" options={{ title: brand.name }} />
+          <Stack.Screen name="pocket" options={{ title: "Your pocket" }} />
+          <Stack.Screen
+            name="idea/[id]"
+            options={{ title: "A little food for thought" }}
+          />
+        </Stack>
+      </LibraryProvider>
+    </SafeAreaProvider>
   );
 }

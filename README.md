@@ -1,56 +1,47 @@
-# Welcome to your Expo app 👋
+﻿# Noodlepip
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Tiny ideas. Good for your noodle.**
 
-## Get started
+<img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 
-1. Install dependencies
+An open-source learning app for keeping a little of what you read. Built with Expo and React Native, starting with iPhone and shared Android/web targets. MIT licensed, including the original starter content.
 
-   ```bash
-   npm install
-   ```
+## First working slice
 
-2. Start the app
+- Twelve original one-minute reads on attention, learning and decisions.
+- Search, topic filters, a full reader and a reflection prompt for every idea.
+- Named collections, saving an idea to multiple collections, and read progress.
+- Local persistence with validated data, serialized writes and recovery-aware failures.
+- No account, backend, analytics or AI service required at runtime.
 
-   ```bash
-   npx expo start
-   ```
+This is an early foundation, not a published App Store app. Backup/restore and spaced reviews are next. Web does not yet support an offline installation; native device behavior awaits testing.
 
-In the output, you'll find options to open the app in a
+## Run locally
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+Use Node 24 LTS and npm.
 
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm ci
+npm start
+# Or start the web development target:
+npm run web
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Use a compatible SDK 58 Expo Go client for a quick device check, or make an Expo development build. Native iOS builds require macOS and Xcode locally, or an EAS cloud build with Apple signing configured. No EAS account or signing credentials are linked.
 
-### Other setup steps
+```sh
+npm run check
+npm run export:web
+npm run export:ios
+npm run test:web
+```
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+The iOS export checks JavaScript bundling, not signing or native operation. See [validation](docs/validation.md) for exactly what was tested.
 
-## Learn more
+Browser tests use Chromium: install it once with `npx playwright install chromium`. The test command exports fresh web output before running the journeys. Regenerate the original vector-based icons with `npm run assets`.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Build with us
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Next: safe backup/restore, due-based reviews and physical iPhone acceptance. See the [roadmap](docs/roadmap.md), [architecture](docs/architecture.md), [content provenance](docs/content.md) and [name story](docs/name.md). Contributions should keep data local by default and preserve existing libraries when something fails.
 
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Noodlepip is independent of Deepstash and other learning apps. No third-party app content is included. Code and original starter content use the [MIT license](LICENSE); dependencies retain their own licenses.

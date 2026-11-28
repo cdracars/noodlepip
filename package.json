@@ -1,9 +1,20 @@
 {
-  "name": "microlearning-seed-20261128",
-  "version": "1.0.0",
+  "name": "noodlepip",
+  "version": "0.1.0",
+  "description": "Tiny ideas. Good for your noodle. An offline-first learning app.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "overrides": {
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.9"
+    }
+  },
   "main": "expo-router/entry",
   "dependencies": {
     "@expo/ui": "~58.0.30",
+    "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.0",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
@@ -28,16 +39,28 @@
     "react-native-worklets": "0.13.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
+    "@resvg/resvg-js": "^2.6.2",
+    "@types/node": "^24.19.4",
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
+    "prettier": "^3.10.1",
     "typescript": "~6.0.3"
   },
   "scripts": {
     "start": "expo start",
-    "reset-project": "node ./scripts/reset-project.js",
+    "assets": "node scripts/generate-icons.mjs",
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test src/domain/*.test.ts",
+    "test:web": "npm run export:web && playwright test",
+    "export:web": "expo export --platform web",
+    "export:ios": "expo export --platform ios --output-dir dist-ios",
+    "check": "npm run typecheck && npm run lint && npm test"
   },
   "private": true
 }

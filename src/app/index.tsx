@@ -1,98 +1,88 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { Link } from "expo-router";
+import { useState } from "react";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { brand } from "../brand";
+import { ideas } from "../domain/catalog";
+import { IdeaCard, LibraryStatus } from "../ui/components";
+import { colors, ui } from "../ui/theme";
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
-
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+const topics = ["All ideas", "Attention", "Learning", "Decisions"] as const;
+export default function Discover() {
+  const [topic, setTopic] = useState<string>("All ideas");
+  const [query, setQuery] = useState("");
+  const filtered = ideas.filter(
+    (idea) =>
+      (topic === "All ideas" || idea.topic === topic) &&
+      `${idea.title} ${idea.body}`
+        .toLowerCase()
+        .includes(query.trim().toLowerCase()),
+  );
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
+    <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={ui.content}
+      >
+        <View style={[ui.row, { justifyContent: "space-between" }]}>
+          <Text style={ui.eyebrow}>Curiosity, to go</Text>
+          <Link href="/pocket" style={[ui.chip, ui.chipText]}>
+            Your pocket ↗
+          </Link>
+        </View>
+        <View style={{ gap: 15 }}>
+          <Text style={{ fontSize: 54, color: colors.ink }}>✳</Text>
+          <Text accessibilityRole="header" style={ui.title}>
+            A little wiser.{"\n"}A little at a time.
+          </Text>
+          <Text style={ui.body}>{brand.tagline}</Text>
+          <Text style={ui.muted}>
+            One good idea is plenty to start with. Find a keeper.
+          </Text>
+        </View>
+        <LibraryStatus />
+        <TextInput
+          accessibilityLabel="Search ideas"
+          placeholder="What are you curious about?"
+          placeholderTextColor={colors.muted}
+          value={query}
+          onChangeText={setQuery}
+          style={ui.input}
+          autoCorrect={false}
+        />
+        <View style={ui.row}>
+          {topics.map((item) => (
+            <Pressable
+              key={item}
+              accessibilityRole="button"
+              accessibilityState={{ selected: topic === item }}
+              onPress={() => setTopic(item)}
+              style={[ui.chip, topic === item && ui.chipActive]}
+            >
+              <Text
+                style={[ui.chipText, topic === item && { color: colors.paper }]}
+              >
+                {item}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        <Text accessibilityLiveRegion="polite" style={ui.eyebrow}>
+          {filtered.length} little {filtered.length === 1 ? "idea" : "ideas"} ·
+          No rush
+        </Text>
+        {filtered.map((idea, index) => (
+          <IdeaCard key={idea.id} idea={idea} index={index} />
+        ))}
+        {filtered.length === 0 && (
+          <Text style={ui.body}>
+            No ideas here yet. Try a different word or topic.
+          </Text>
+        )}
+        <Text style={ui.muted}>
+          Original reads. No account. Your pocket stays on this device.
+        </Text>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
-
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
-
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
-  );
-}
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
-});

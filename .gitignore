@@ -6,6 +6,7 @@ node_modules/
 # Expo
 .expo/
 dist/
+dist-ios/
 web-build/
 expo-env.d.ts
 
@@ -41,3 +42,12 @@ example
 # generated native folders
 /ios
 /android
+
+# Browser acceptance artifacts
+playwright-report/
+test-results/
+
+# Secrets and local configuration
+.env
+.env.*
+!.env.example

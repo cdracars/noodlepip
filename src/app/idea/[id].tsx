@@ -1,0 +1,82 @@
+import { Link, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ideas } from "../../domain/catalog";
+import { markRead } from "../../domain/library";
+import { Button, LibraryStatus, SaveButton } from "../../ui/components";
+import { useLibrary } from "../../ui/library-context";
+import { colors, ui } from "../../ui/theme";
+
+export function generateStaticParams() {
+  return ideas.map((idea) => ({ id: idea.id }));
+}
+
+export default function Reader() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const idea = ideas.find((item) => item.id === id);
+  const { library, phase, store } = useLibrary();
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  if (!idea)
+    return (
+      <View style={ui.content}>
+        <Text style={ui.heading}>That idea wandered off.</Text>
+        <Link href="/" style={ui.body}>
+          Explore the ideas →
+        </Link>
+      </View>
+    );
+  const current = idea;
+  async function finish() {
+    setBusy(true);
+    setError(false);
+    try {
+      await store.update((state) => markRead(state, current.id));
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
+      <ScrollView contentContainerStyle={ui.content}>
+        <Text style={ui.eyebrow}>{idea.topic} / A one-minute read</Text>
+        <Text accessibilityRole="header" style={ui.title}>
+          {idea.title}
+        </Text>
+        <Text style={[ui.body, { fontSize: 21, lineHeight: 35 }]}>
+          {idea.body}
+        </Text>
+        <View style={[ui.card, { backgroundColor: colors.soft }]}>
+          <Text style={ui.eyebrow}>Let it sink in</Text>
+          <Text style={ui.heading}>{idea.prompt}</Text>
+          <Text style={ui.muted}>
+            Take a moment to answer in your own words.
+          </Text>
+        </View>
+        <LibraryStatus />
+        <SaveButton idea={idea} />
+        <Button
+          label={library.readIds.includes(idea.id) ? "Read ✓" : "Mark as read"}
+          disabled={
+            busy || phase !== "ready" || library.readIds.includes(idea.id)
+          }
+          onPress={() => {
+            void finish();
+          }}
+        />
+        {error && (
+          <Text accessibilityRole="alert" style={{ color: colors.danger }}>
+            Could not record your progress. Please try again.
+          </Text>
+        )}
+        <Text style={ui.muted}>Noodlepip original · MIT licensed</Text>
+        <Link href="/" style={ui.body}>
+          Find another little idea →
+        </Link>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
