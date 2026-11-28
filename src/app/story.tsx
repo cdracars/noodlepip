@@ -287,7 +287,7 @@ function Reader({ story, cards }: { story: Story; cards: readonly Idea[] }) {
           </Text>
           <Text
             ref={heading}
-            tabIndex={-1}
+            {...(Platform.OS === "web" ? { tabIndex: -1 } : {})}
             accessibilityRole="header"
             style={[ui.heading, styles.serif]}
           >
