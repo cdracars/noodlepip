@@ -1,0 +1,27 @@
+{
+  "cli": {
+    "version": "27.11.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "preview": {
+      "node": "24.19.0",
+      "distribution": "internal",
+      "autoIncrement": true,
+      "ios": { "credentialsSource": "remote" }
+    },
+    "simulator": {
+      "extends": "preview",
+      "ios": { "simulator": true }
+    },
+    "production": {
+      "node": "24.19.0",
+      "distribution": "store",
+      "autoIncrement": true,
+      "ios": { "credentialsSource": "remote" }
+    }
+  },
+  "submit": {
+    "production": {}
+  }
+}

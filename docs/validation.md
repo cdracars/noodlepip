@@ -21,3 +21,9 @@ No physical device or simulator was used. Test installation, cold launch, airpla
 The web target has no service worker. Data is device-local and unencrypted. Export/restore is not implemented, so uninstall or clearing site data can remove the library. Cloud sync, AI, document imports, narration and spaced reviews are not part of this milestone.
 
 GitHub Actions runs the checks, browser journeys and both platform exports on each push. Its current result is visible in the repository's Actions tab.
+
+## Cloud build configuration
+
+EAS CLI 27.11.0's own schema reader and profile resolver accepted all three iOS profiles: internal preview, unsigned simulator and store distribution. Each resolves the tested Node 24.19.0 runtime; the simulator flag is confined to the simulator profile. Checks and iOS JavaScript export pass with the added configuration.
+
+Authenticated `eas config` cannot run until Expo login/project linking is completed. Physical-device signing additionally needs an active Apple membership and a registered device. No certificate, provisioning profile, native `.ipa` or successful cloud build is claimed by these local checks. Follow [the setup guide](ios-builds.md).

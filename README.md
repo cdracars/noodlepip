@@ -27,7 +27,7 @@ npm start
 npm run web
 ```
 
-Use a compatible SDK 58 Expo Go client for a quick device check, or make an Expo development build. Native iOS builds require macOS and Xcode locally, or an EAS cloud build with Apple signing configured. No EAS account or signing credentials are linked.
+Use a compatible SDK 58 Expo Go client for a quick device check, or make a standalone iPhone build. Cloud build profiles and commands are ready; account linking and Apple signing are setup steps. See the [iPhone build and signing guide](docs/ios-builds.md). Native builds run on Expo's macOS workers, so local Xcode is not needed for cloud builds.
 
 ```sh
 npm run check

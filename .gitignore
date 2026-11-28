@@ -18,6 +18,11 @@ expo-env.d.ts
 *.p12
 *.key
 *.mobileprovision
+*.pfx
+*.cer
+*.ipa
+credentials.json
+.credentials/
 
 # Metro
 .metro-health-check*
