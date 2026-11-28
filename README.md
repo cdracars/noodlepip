@@ -2,6 +2,8 @@
 
 **Tiny ideas. Good for your noodle.**
 
+**Product direction is under review.** Read the [proposed Deepstash-alternative specification](docs/product-spec.md) and [acceptance checklist](docs/spec/acceptance.md). Feature implementation is paused until that specification is approved. The sections below describe the existing v0.3 application, not completion of the proposed experience.
+
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 
 An open-source learning app for keeping a little of what you read. Built with Expo and React Native, starting with iPhone and shared Android/web targets. MIT licensed, including the original starter content.

@@ -1,5 +1,7 @@
 # Roadmap
 
+The [proposed product specification](product-spec.md#12-delivery-sequence-and-review-gates) defines the next stages and review gates. It requires approval before further feature implementation. This page records delivered foundation work and earlier follow-ups; those follow-ups are not permission to resume implementation independently of the spec.
+
 ## Foundation — implemented, device acceptance pending
 
 Browse and search original ideas, read, save to named collections, mark read, and reopen the library. Verify on iPhone before describing native behavior as accepted.
