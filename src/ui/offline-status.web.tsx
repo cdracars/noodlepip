@@ -9,6 +9,7 @@ export default function OfflineStatus() {
   useEffect(() => {
     if (__DEV__) return;
     let active = true;
+    const cleanups: (() => void)[] = [];
     async function connect() {
       if (!("serviceWorker" in navigator) || !window.isSecureContext)
         throw new Error(
@@ -17,6 +18,38 @@ export default function OfflineStatus() {
       const registration = await navigator.serviceWorker.register("/sw.js", {
         updateViaCache: "none",
       });
+      const update = () => {
+        if (!active) return;
+        if (registration.waiting)
+          setStatus(
+            "Update ready. Close all Noodlepip tabs and reopen to use it.",
+          );
+        else if (registration.installing && registration.active)
+          setStatus(
+            "Updating offline content. Keep this tab open until it finishes.",
+          );
+        else if (registration.active?.state === "activated")
+          setStatus("Available offline on this device");
+      };
+      const watch = () => {
+        const worker = registration.installing;
+        update();
+        if (!worker) return;
+        const changed = () => {
+          if (worker.state === "redundant" && active)
+            setStatus(
+              "Offline update did not finish. Reopen while connected to retry.",
+            );
+          else update();
+        };
+        worker.addEventListener("statechange", changed);
+        cleanups.push(() => worker.removeEventListener("statechange", changed));
+      };
+      registration.addEventListener("updatefound", watch);
+      cleanups.push(() =>
+        registration.removeEventListener("updatefound", watch),
+      );
+      watch();
       if (registration.waiting)
         return "Update ready. Close all Noodlepip tabs and reopen to use it.";
       if (!registration.active) {
@@ -35,7 +68,11 @@ export default function OfflineStatus() {
         });
       }
       await navigator.serviceWorker.ready;
-      return "Available offline on this device";
+      return registration.waiting
+        ? "Update ready. Close all Noodlepip tabs and reopen to use it."
+        : registration.installing
+          ? "Updating offline content. Keep this tab open until it finishes."
+          : "Available offline on this device";
     }
     void connect()
       .then((message) => {
@@ -43,17 +80,15 @@ export default function OfflineStatus() {
       })
       .catch((error: unknown) => {
         if (!active) return;
-        if ("serviceWorker" in navigator && navigator.serviceWorker.controller)
-          setStatus("Available offline on this device");
-        else
-          setStatus(
-            error instanceof Error && error.message.startsWith("Open this app")
-              ? error.message
-              : "Offline setup could not finish. Reopen while connected to try again.",
-          );
+        setStatus(
+          error instanceof Error && error.message.startsWith("Open this app")
+            ? error.message
+            : "Offline setup could not finish. Reopen while connected to try again.",
+        );
       });
     return () => {
       active = false;
+      cleanups.forEach((cleanup) => cleanup());
     };
   }, []);
   if (!status) return null;

@@ -2,7 +2,19 @@
 
 Environment: Windows, Node 24.19.0, npm 12.2.2, Expo SDK 58.1.0.
 
-Version 0.3.0 adds personal ideas to the 36 original reads, backups/recovery, recall practice and offline web support. Current local coverage: 50 domain tests and 18 browser journeys.
+Version 0.4.0 is the microlearning preview. Current local coverage is 79 domain tests and 35 browser journeys. It includes 66 editorial ideas in 12 stories, with 30 new source-backed cards. Earlier milestone evidence is retained below.
+
+## Microlearning preview
+
+Strict TypeScript, ESLint, all 79 domain tests and all 35 Chromium journeys pass. Browser tests run against a fresh static export. They cover interest setup/skip, frozen session order on saves, settled paging, hide/undo, deliberate learning after 24 hours, real file backups across browser contexts, source/story resume, private writing, stale drafts, recovery and failed writes. Added journeys cover optional self-assessed practice with a protected end action, foreground narration cleanup using a fake browser speech engine, and offline cold entry to new query/trailing-slash story routes, settings, Explore and new idea pages. A fake voice does not establish audio quality or actual platform voice availability.
+
+Final web, iOS and Android JavaScript exports pass. Expo Doctor reported 20/20 checks passed with a remote bundled-metadata fetch warning; the separate Expo dependency check reported versions up to date. Installing the SDK-resolved speech dependency reported zero npm vulnerabilities. None of these checks signs a binary or establishes native device acceptance.
+
+The feed and story screenshots were inspected at 390 by 844. Text has its own scrolling area on long cards; desktop/phone browser assertions check horizontal overflow. Physical touch, native screen readers, 200 percent text and landscape acceptance remain incomplete. The browser swipe test settles the pager programmatically; it does not establish natural touch behavior on iPhone or Android.
+
+The team used the user-confirmed public interfaces and Matt's TDD/codebase-design skills. Parent-observed red/green cycles include topic filtering, ranking, rotation, source-story coverage and four data-review regressions. Those regressions preserve recovery on a subset merge, exclude dismissed resume targets, validate new story/card pairs without discarding old references, and keep an edited unreviewed personal idea's first due date. UI work was not uniformly test-first; the first browser test demonstrated the missing learning entry point on v0.3. A full browser run then caught duplicate sibling keys leaving an old narrator mounted, which a namespaced key fixed. Source-only reviews and temporary delegate smoke checks are not counted as device or browser evidence.
+
+Editorial review corrected source embellishments, edition attribution and unsupported claims in the first new-card drafts. See [provenance and corrections](discovery-content.md). Stash contributes only selected retry-queue behavior with the pinned MIT notice in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md); no upstream learning dataset or unlicensed clone code was copied. This is a testable preview, not completed public-launch parity or proof of superior learning outcomes.
 
 ## Personal ideas milestone
 

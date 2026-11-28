@@ -2,15 +2,18 @@
 
 **Tiny ideas. Good for your noodle.**
 
-**Product direction is under review.** Read the [proposed Deepstash-alternative specification](docs/product-spec.md) and [acceptance checklist](docs/spec/acceptance.md). Feature implementation is paused until that specification is approved. The sections below describe the existing v0.3 application, not completion of the proposed experience.
+**Microlearning preview.** Open For You to browse short source-backed ideas, then explore a complete book or article story. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [acceptance checklist](docs/spec/acceptance.md). This preview is a step toward the full product, not a claim of Deepstash parity.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 
 An open-source learning app for keeping a little of what you read. Built with Expo and React Native, starting with iPhone and shared Android/web targets. MIT licensed, including the original starter content.
 
-## First working slice
+## Learning preview
 
-- Thirty-six original one-minute reads on attention, learning and decisions.
+- A swipeable For You feed, skippable interests, explicit learning actions and five-card sessions.
+- Thirty new cards in six book/article stories across five topics, plus the original 36 practical reads.
+- Ordered source stories with author links, saved reading position, optional self-assessed practice and foreground listening.
+- Local discovery preferences, exposure history and reversible dismissals. Looking at a card does not mark it learned.
 - Search, topic filters, a full reader and a reflection prompt for every idea.
 - Write and edit your own ideas, then collect, search and practice recalling them.
 - Named collections, saving an idea to multiple collections, and read progress.
@@ -19,6 +22,8 @@ An open-source learning app for keeping a little of what you read. Built with Ex
 - An installable web export that caches its reads and screens for offline use.
 - Local persistence with validated data, serialized writes and recovery-aware failures.
 - No account, backend, analytics or AI service required at runtime.
+
+Listening uses device/browser speech and may use its online voice service. New learning becomes due for recall after 24 hours; existing schedules keep their due dates. Audio background playback and the full launch catalog remain future work.
 
 This is an early product, not a published App Store app. Existing libraries migrate automatically. Native file sharing, installation and device behavior still need physical iPhone acceptance. Read the [product target](docs/product-target.md) for the longer-term ambition and current gaps.
 

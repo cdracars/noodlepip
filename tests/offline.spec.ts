@@ -31,6 +31,7 @@ test("exported app cold-opens, reads, reviews and exports a backup without a net
     .getAttribute("href");
   expect(manifestHref).toBe("/manifest.webmanifest");
   await context.setOffline(true);
+  await page.clock.install({ time: new Date("2026-11-28T12:00:00Z") });
   await page.goto("/idea/leave-a-door-open");
   await expect(
     page.getByRole("button", { name: "Mark as read", exact: true }),
@@ -42,6 +43,7 @@ test("exported app cold-opens, reads, reviews and exports a backup without a net
     page.getByRole("button", { name: "✓ My pocket", exact: true }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Done", exact: true }).click();
+  await page.clock.setSystemTime(new Date("2026-11-29T12:01:00Z"));
   await page
     .getByRole("link", {
       name: "Practice recalling this and other read ideas →",

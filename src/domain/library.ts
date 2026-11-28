@@ -1,23 +1,29 @@
 import { ideaIds } from "./catalog.ts";
 import {
+  emptyDiscovery,
+  parseDiscovery,
+  type DiscoveryState,
+} from "./discovery.ts";
+import {
   libraryHasIdea,
   parsePersonalIdeas,
   type PersonalIdea,
 } from "./personal-ideas.ts";
 
-// Headroom over v1/v2's 500,000-character cap preserves near-limit migrations.
-export const maxLibraryCharacters = 512_000;
+// Headroom over v3's 512,000-character cap preserves near-limit discovery migrations.
+export const maxLibraryCharacters = 524_288;
 export interface Collection {
   id: string;
   name: string;
   ideaIds: string[];
 }
 export interface Library {
-  version: 3;
+  version: 4;
   collections: Collection[];
   readIds: string[];
   reviews: Review[];
   personalIdeas: PersonalIdea[];
+  discovery: DiscoveryState;
 }
 export interface Review {
   ideaId: string;
@@ -36,11 +42,12 @@ export const newReview = (ideaId: string): Review => ({
   reflection: "",
 });
 export const emptyLibrary = (): Library => ({
-  version: 3,
+  version: 4,
   collections: [{ id: "pocket", name: "My pocket", ideaIds: [] }],
   readIds: [],
   reviews: [],
   personalIdeas: [],
+  discovery: emptyDiscovery(),
 });
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -67,9 +74,14 @@ export function parseLibrary(raw: string): Library {
     raw.length > 500_000
   )
     throw new Error("This legacy library is too large to open safely.");
+  if (record(value) && value.version === 3 && raw.length > 512_000)
+    throw new Error("This legacy library is too large to open safely.");
   if (
     !record(value) ||
-    (value.version !== 1 && value.version !== 2 && value.version !== 3) ||
+    (value.version !== 1 &&
+      value.version !== 2 &&
+      value.version !== 3 &&
+      value.version !== 4) ||
     !Array.isArray(value.collections) ||
     value.collections.length < 1 ||
     value.collections.length > 100
@@ -77,16 +89,24 @@ export function parseLibrary(raw: string): Library {
     throw new Error(
       "This library format is not supported. Your stored data was kept.",
     );
-  if (value.version !== 3 && "personalIdeas" in value)
+  if (value.version < 3 && "personalIdeas" in value)
     throw new Error(
       "Personal ideas require library version 3. Your data was kept.",
     );
   const personalIdeas =
-    value.version === 3 ? parsePersonalIdeas(value.personalIdeas) : [];
+    value.version >= 3 ? parsePersonalIdeas(value.personalIdeas) : [];
   const knownIds = new Set([
     ...ideaIds,
     ...personalIdeas.map((item) => item.id),
   ]);
+  if (value.version !== 4 && "discovery" in value)
+    throw new Error(
+      "Discovery preferences require library version 4. Your data was kept.",
+    );
+  const discovery =
+    value.version === 4
+      ? parseDiscovery(value.discovery, knownIds)
+      : emptyDiscovery();
   if (!validIds(value.readIds, knownIds))
     throw new Error(
       "This library references an idea this app cannot find. Your data was kept.",
@@ -158,15 +178,16 @@ export function parseLibrary(raw: string): Library {
       throw new Error("This library has duplicate review entries.");
   }
   const library: Library = {
-    version: 3,
+    version: 4,
     collections,
     readIds: [...value.readIds],
     reviews,
     personalIdeas,
+    discovery,
   };
   if (JSON.stringify(library).length > maxLibraryCharacters)
     throw new Error(
-      "Your library exceeds the 512,000-character total limit. Shorten some text before saving or merging. Your data was kept.",
+      "Your library exceeds the 524,288-character total limit. Shorten some text before saving or merging. Your data was kept.",
     );
   return library;
 }

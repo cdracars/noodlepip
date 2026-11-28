@@ -7,7 +7,8 @@ import { recoveryKey, storageKey } from "../src/domain/storage";
 
 const idea = ideas[0];
 async function seedLegacy(page: Page) {
-  await page.goto("/");
+  // Seed from the catalog: the feed at "/" may save viewing progress of its own.
+  await page.goto("/explore");
   const legacy = {
     version: 1,
     collections: [{ id: "pocket", name: "My pocket", ideaIds: [idea.id] }],
@@ -240,7 +241,7 @@ test("recall saves a private reflection, protects a failed draft and only return
 test("a valid restore can recover corrupt storage while retaining the corrupt original", async ({
   page,
 }) => {
-  await page.goto("/");
+  await page.goto("/explore");
   await page.evaluate(
     (key) => localStorage.setItem(key, "{broken"),
     storageKey,

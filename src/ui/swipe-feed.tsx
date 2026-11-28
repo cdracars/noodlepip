@@ -1,0 +1,1045 @@
+// One frozen discovery session: a snapped vertical pager, one card per viewport.
+// Paging behaviour was informed by Stash's Feed.java at commit 1787c668 (MIT):
+// settle on a whole card and finish on an explicit end page. No code was copied.
+// Its dwell-time read marking and endless batching are deliberately left out.
+import { Link, useIsFocused, type ExternalPathString } from "expo-router";
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentRef,
+  type ReactNode,
+} from "react";
+import {
+  AccessibilityInfo,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import type { Idea } from "../domain/catalog";
+import {
+  dismissIdea,
+  learnIdea,
+  recordExposure,
+  undoDismissIdea,
+} from "../domain/discovery";
+import type { FeedEntry } from "../domain/feed";
+import type { Library } from "../domain/library";
+import { LibraryStatus, SaveButton } from "./components";
+import { useLibrary } from "./library-context";
+import { colors } from "./theme";
+
+export const feedColors = {
+  night: "#0E1613",
+  surface: "#18241F",
+  line: "#31453B",
+  text: colors.paper,
+  soft: "#B4C7BC",
+};
+export const serif = Platform.select({
+  ios: "Georgia",
+  android: "serif",
+  default: "Georgia, serif",
+});
+/** Navigation chrome stops growing here so the card keeps most of the screen. */
+const chromeScale = 1.4;
+const sessionSize = 5;
+
+/** A learning signal to save, and what the feed shows once it has been saved. */
+interface Action {
+  change: (library: Library) => Library;
+  saved?: () => void;
+  /** Shown with a retry when the write fails. */
+  problem: string;
+  retry: string;
+}
+/** The last saved change, with the idea to restore if it hid one. */
+interface Notice {
+  text: string;
+  undoId?: string;
+}
+
+export default function SwipeFeed({
+  queue,
+  onChooseInterests,
+  onRefresh,
+}: {
+  queue: readonly FeedEntry[];
+  onChooseInterests: () => void;
+  onRefresh: () => void;
+}) {
+  const { library, phase, store } = useLibrary();
+  const { width } = useWindowDimensions();
+  const [height, setHeight] = useState(0);
+  const [activeId, setActiveId] = useState<string | null>(
+    queue[0]?.idea.id ?? null,
+  );
+  const [attempts, setAttempts] = useState(0);
+  const [limit, setLimit] = useState(sessionSize);
+  const [stopped, setStopped] = useState(false);
+  const [viewed, setViewed] = useState<readonly string[]>(() =>
+    queue.slice(0, 1).map((item) => item.idea.id),
+  );
+  // What was true at the start, so cards and recaps describe only real changes.
+  const [before] = useState(() => ({
+    seen: new Set(library.discovery.seenIds),
+    saved: savedIds(library),
+    read: new Set(library.readIds),
+    at: Date.now(),
+  }));
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const [failed, setFailed] = useState<Action | null>(null);
+  const visible = queue
+    .slice(0, limit)
+    .filter((item) => !library.discovery.dismissedIds.includes(item.idea.id));
+  // Counting the cards ahead still finds the right slot if this one is hidden.
+  const order = (id: string) => queue.findIndex((item) => item.idea.id === id);
+  const index =
+    activeId === null
+      ? visible.length
+      : visible.filter((item) => order(item.idea.id) < order(activeId)).length;
+  const active = visible[index];
+  const ready = phase === "ready";
+  const learned = !!active && library.readIds.includes(active.idea.id);
+  const undoId = notice?.undoId;
+  const exhausted = limit >= queue.length;
+
+  /** Nothing moves or changes on screen until the library has been written. */
+  async function attempt(action: Action) {
+    try {
+      await store.update(action.change);
+      setFailed(null);
+      action.saved?.();
+    } catch {
+      // The card stays where it is, and the same action can be tried again.
+      setFailed(action);
+    } finally {
+      setAttempts((count) => count + 1);
+    }
+  }
+  function show(id: string | null) {
+    setActiveId(id);
+    setStopped(false);
+    if (id) setViewed((ids) => (ids.includes(id) ? ids : [...ids, id]));
+  }
+  function savingPlace(id: string, saved: () => void): Action {
+    return {
+      change: (state) => recordExposure(state, id),
+      saved,
+      problem: `Could not save your place. You are still on ${
+        active ? `card ${index + 1}` : "the recap"
+      }.`,
+      retry: "Retry saving place",
+    };
+  }
+  /** One past the last card is the recap, which has no place to save. */
+  function goTo(position: number) {
+    const target = visible[position]?.idea.id;
+    if (!target) {
+      if (position === visible.length) {
+        show(null);
+        setNotice(null);
+        setFailed(null);
+      }
+      return;
+    }
+    void attempt(
+      savingPlace(target, () => {
+        show(target);
+        if (target !== active?.idea.id) setNotice(null);
+      }),
+    );
+  }
+  function keepGoing() {
+    const extended = limit + sessionSize;
+    const next = queue
+      .slice(limit, extended)
+      .find((item) => !library.discovery.dismissedIds.includes(item.idea.id))
+      ?.idea.id;
+    function open() {
+      setLimit(extended);
+      show(next ?? null);
+      setNotice(null);
+    }
+    if (!next) return open();
+    void attempt(savingPlace(next, open));
+  }
+  function learn(id: string) {
+    void attempt({
+      change: (state) => learnIdea(state, id, Date.now()),
+      problem: "Could not mark this idea learned. It is still unmarked.",
+      retry: "Retry marking learned",
+      saved: () =>
+        setNotice({ text: "Marked learned. Recall opens in about 24 hours." }),
+    });
+  }
+  function lessLikeThis({ id, title }: Idea) {
+    const next = visible[index + 1]?.idea.id;
+    void attempt({
+      change: (state) => {
+        const hidden = dismissIdea(state, id);
+        return next ? recordExposure(hidden, next) : hidden;
+      },
+      problem: "Could not hide this idea. It is still in your feed.",
+      retry: "Retry hiding idea",
+      saved: () => {
+        show(next ?? null);
+        setNotice({ text: `Showing less like this: ${title}`, undoId: id });
+      },
+    });
+  }
+  function undo(id: string) {
+    void attempt({
+      change: (state) => recordExposure(undoDismissIdea(state, id), id),
+      problem: "Could not restore that idea. It is still hidden.",
+      retry: "Retry undo",
+      saved: () => {
+        show(id);
+        setNotice(null);
+      },
+    });
+  }
+  // Showing the first card saves the place, never that anything was learned.
+  const saveOpeningPlace = useEffectEvent(() => {
+    const opening = active?.idea.id;
+    if (!opening) return;
+    const action = savingPlace(opening, () => {});
+    store.update(action.change).catch(() => setFailed(action));
+  });
+  useEffect(() => {
+    saveOpeningPlace();
+  }, []);
+
+  // VoiceOver has no live regions, so iOS is told which card arrived.
+  const announceCard = useEffectEvent(() => {
+    if (Platform.OS !== "ios") return;
+    AccessibilityInfo.announceForAccessibility(
+      active
+        ? `Card ${index + 1} of ${visible.length}: ${active.idea.title}`
+        : "Session recap",
+    );
+  });
+  useEffect(() => {
+    announceCard();
+  }, [activeId]);
+
+  // One card per swipe, however far a fling or trackpad carried the scroll.
+  const pager = usePager(index, height, attempts, (page) => {
+    if (ready) goTo(index + Math.sign(page - index));
+  });
+
+  return (
+    <View style={styles.screen}>
+      <View style={styles.header}>
+        <Text
+          accessibilityRole="header"
+          maxFontSizeMultiplier={chromeScale}
+          style={styles.wordmark}
+        >
+          For you
+        </Text>
+        <View style={styles.nav}>
+          <Link href="/explore" style={styles.link}>
+            Explore
+          </Link>
+          <Link href="/pocket" style={styles.link}>
+            Pocket
+          </Link>
+          <Link href="/review" style={styles.link}>
+            Review
+          </Link>
+          <Link href="/settings" style={styles.link}>
+            Settings
+          </Link>
+        </View>
+        <View style={[styles.row, styles.tools]}>
+          <View style={styles.row}>
+            <Chip label="Choose interests" onPress={onChooseInterests} />
+            {(active || !exhausted) && (
+              <Chip
+                label="Refresh feed"
+                disabled={!ready}
+                onPress={onRefresh}
+              />
+            )}
+          </View>
+          {active && (
+            <Text
+              accessibilityLiveRegion="polite"
+              maxFontSizeMultiplier={chromeScale}
+              style={styles.counter}
+            >
+              Card {index + 1} of {visible.length}
+            </Text>
+          )}
+        </View>
+      </View>
+      {!ready && (
+        <View style={styles.status}>
+          <LibraryStatus />
+        </View>
+      )}
+      <View
+        style={styles.viewport}
+        onLayout={(event) => {
+          const measured = Math.floor(event.nativeEvent.layout.height);
+          if (measured > 0) setHeight(measured);
+        }}
+      >
+        {height > 0 && (
+          <ScrollView
+            {...pager}
+            pagingEnabled
+            disableIntervalMomentum
+            scrollEventThrottle={16}
+            showsVerticalScrollIndicator={false}
+          >
+            {visible.map((entry, position) => (
+              <Page
+                key={entry.idea.id}
+                height={height}
+                active={position === index}
+              >
+                {Math.abs(position - index) <= 1 && (
+                  <Card
+                    entry={entry}
+                    compact={height < 430}
+                    learned={library.readIds.includes(entry.idea.id)}
+                    seen={before.seen.has(entry.idea.id)}
+                  />
+                )}
+              </Page>
+            ))}
+            <Page height={height} active={!active}>
+              {visible.length - index <= 1 && (
+                <Recap
+                  ending={
+                    queue.length === 0
+                      ? "empty"
+                      : exhausted
+                        ? "exhausted"
+                        : stopped
+                          ? "stopped"
+                          : "session"
+                  }
+                  counts={sessionCounts(library, viewed, before)}
+                  ready={ready}
+                  onContinue={keepGoing}
+                  onStop={() => setStopped(true)}
+                  onRefresh={onRefresh}
+                />
+              )}
+            </Page>
+          </ScrollView>
+        )}
+      </View>
+      <SafeAreaView edges={["bottom"]} style={styles.dock}>
+        {failed && (
+          <View style={[styles.messages, styles.message]}>
+            <Text
+              accessibilityRole="alert"
+              maxFontSizeMultiplier={chromeScale}
+              style={styles.problem}
+            >
+              {failed.problem}
+            </Text>
+            <View style={styles.messageAction}>
+              <DockButton
+                label={failed.retry}
+                disabled={!ready}
+                onPress={() => void attempt(failed)}
+              />
+            </View>
+          </View>
+        )}
+        <View accessibilityLiveRegion="polite" style={styles.messages}>
+          {notice && (
+            <View style={styles.message}>
+              <Text maxFontSizeMultiplier={chromeScale} style={styles.notice}>
+                {notice.text}
+              </Text>
+              {undoId !== undefined && (
+                <View style={styles.messageAction}>
+                  <DockButton
+                    label="Undo"
+                    disabled={!ready}
+                    onPress={() => undo(undoId)}
+                  />
+                </View>
+              )}
+            </View>
+          )}
+        </View>
+        {!active && (
+          <View style={styles.controls}>
+            <View style={styles.controlRow}>
+              <DockButton
+                label="Previous idea"
+                text="‹ Previous"
+                disabled={!ready || index === 0}
+                onPress={() => goTo(index - 1)}
+              />
+            </View>
+          </View>
+        )}
+        {active && (
+          <View style={[styles.controls, width >= 700 && styles.controlsWide]}>
+            <View style={styles.controlRow}>
+              <View style={styles.control}>
+                <SaveButton key={active.idea.id} idea={active.idea} />
+              </View>
+              <DockButton
+                label={learned ? "Learned ✓" : "Mark learned"}
+                disabled={!ready || learned}
+                onPress={() => learn(active.idea.id)}
+              />
+            </View>
+            <View style={styles.controlRow}>
+              <DockButton
+                label="Previous idea"
+                text="‹ Previous"
+                disabled={!ready || index === 0}
+                onPress={() => goTo(index - 1)}
+              />
+              <DockButton
+                label="Less like this"
+                disabled={!ready}
+                onPress={() => lessLikeThis(active.idea)}
+              />
+              <DockButton
+                label="Next idea"
+                text="Next ›"
+                primary
+                disabled={!ready}
+                onPress={() => goTo(index + 1)}
+              />
+            </View>
+          </View>
+        )}
+      </SafeAreaView>
+    </View>
+  );
+}
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(true);
+  useEffect(() => {
+    void AccessibilityInfo.isReduceMotionEnabled().then(setReduced);
+    const listener = AccessibilityInfo.addEventListener(
+      "reduceMotionChanged",
+      setReduced,
+    );
+    return () => listener.remove();
+  }, []);
+  return reduced;
+}
+
+/**
+ * Keeps the pager resting on the saved card, and reports a swipe once the scroll
+ * has come to rest squarely on another card. Time on a card means nothing here.
+ */
+function usePager(
+  index: number,
+  height: number,
+  attempts: number,
+  onSwipe: (page: number) => void,
+) {
+  const ref = useRef<ComponentRef<typeof ScrollView>>(null);
+  const shown = useRef(index);
+  const offset = useRef(0);
+  // Set while an animated move is under way, so it is not mistaken for a swipe.
+  const heading = useRef<number | null>(null);
+  const settling = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // A hidden screen can report a reset scroll position.
+  const focused = useIsFocused();
+  const reducedMotion = useReducedMotion();
+  useLayoutEffect(() => {
+    clearTimeout(settling.current);
+    if (!focused) return;
+    const y = index * height;
+    const animated = !reducedMotion && Math.abs(shown.current - index) === 1;
+    shown.current = index;
+    heading.current = animated && Math.abs(offset.current - y) > 2 ? y : null;
+    ref.current?.scrollTo({ y, animated });
+  }, [index, height, attempts, focused, reducedMotion]);
+  useEffect(() => () => clearTimeout(settling.current), []);
+
+  function takeOver() {
+    heading.current = null;
+  }
+  return {
+    ref,
+    onTouchStart: takeOver,
+    ...(Platform.OS === "web" ? { onWheel: takeOver } : null),
+    onScroll(event: NativeSyntheticEvent<NativeScrollEvent>) {
+      const y = event.nativeEvent.contentOffset.y;
+      offset.current = y;
+      clearTimeout(settling.current);
+      if (heading.current !== null) {
+        if (Math.abs(y - heading.current) <= 2) heading.current = null;
+        return;
+      }
+      if (!focused || height === 0) return;
+      settling.current = setTimeout(() => {
+        const page = Math.round(y / height);
+        if (page !== index && Math.abs(y - page * height) <= 2) onSwipe(page);
+      }, 150);
+    },
+  };
+}
+
+function savedIds(library: Library): ReadonlySet<string> {
+  return new Set(library.collections.flatMap((item) => item.ideaIds));
+}
+/** Counts what really happened. Seeing a card is never counted as learning it. */
+function sessionCounts(
+  library: Library,
+  viewed: readonly string[],
+  before: { saved: ReadonlySet<string>; read: ReadonlySet<string>; at: number },
+) {
+  const saved = savedIds(library);
+  const newlySaved = viewed.filter(
+    (id) => saved.has(id) && !before.saved.has(id),
+  );
+  const newlyLearned = viewed.filter(
+    (id) => library.readIds.includes(id) && !before.read.has(id),
+  );
+  const recalled = library.reviews.filter(
+    (item) => (item.lastReviewedAt ?? 0) >= before.at,
+  );
+  return [
+    `${viewed.length} ${viewed.length === 1 ? "idea" : "ideas"} seen`,
+    `${newlySaved.length} newly saved`,
+    `${newlyLearned.length} marked learned`,
+    `${recalled.length} recalled`,
+  ];
+}
+
+const endings = {
+  session: {
+    title: "That’s a session.",
+    note: "Seeing a card does not mark it learned. Stop here, or take a few more.",
+  },
+  stopped: {
+    title: "A good place to stop.",
+    note: "Your saves and learned marks stay on this device. Come back when you are curious.",
+  },
+  exhausted: {
+    title: "You’ve reached the end of this feed.",
+    note: "Nothing is invented to keep you scrolling. Refreshing brings back ideas you have already seen, marked as such.",
+  },
+  empty: {
+    title: "Nothing in this feed right now.",
+    note: "Ideas you asked to see less of stay hidden. Your saved ideas are still in your pocket.",
+  },
+};
+
+function Recap({
+  ending,
+  counts,
+  ready,
+  onContinue,
+  onStop,
+  onRefresh,
+}: {
+  ending: keyof typeof endings;
+  counts: readonly string[];
+  ready: boolean;
+  onContinue: () => void;
+  onStop: () => void;
+  onRefresh: () => void;
+}) {
+  const more = ending === "session" || ending === "stopped";
+  return (
+    <ScrollView
+      nestedScrollEnabled
+      bounces={false}
+      alwaysBounceVertical={false}
+      style={styles.card}
+      contentContainerStyle={styles.recap}
+    >
+      <Text style={[styles.eyebrow, { color: colors.accent }]}>
+        Session recap
+      </Text>
+      <Text accessibilityRole="header" style={styles.title}>
+        {endings[ending].title}
+      </Text>
+      {ending !== "empty" &&
+        counts.map((line) => (
+          <Text key={line} style={styles.count}>
+            {line}
+          </Text>
+        ))}
+      <Text style={styles.meta}>{endings[ending].note}</Text>
+      <View style={styles.recapActions}>
+        <View style={styles.row}>
+          <DockButton
+            label={more ? "Continue exploring" : "Refresh feed"}
+            primary
+            disabled={!ready}
+            onPress={more ? onContinue : onRefresh}
+          />
+        </View>
+        {ending === "session" && (
+          <View style={styles.row}>
+            <DockButton label="Stop here" onPress={onStop} />
+          </View>
+        )}
+      </View>
+      <View style={styles.attribution}>
+        <Link href="/review" style={styles.source}>
+          Practice recall →
+        </Link>
+        <Link href="/explore" style={styles.source}>
+          Browse the library →
+        </Link>
+      </View>
+    </ScrollView>
+  );
+}
+
+/** Only the card on show may be reached by touch, keyboard or screen reader. */
+function Page({
+  height,
+  active,
+  children,
+}: {
+  height: number;
+  active: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <View
+      testID={active ? "active-card" : undefined}
+      aria-hidden={!active}
+      accessibilityElementsHidden={!active}
+      importantForAccessibility={active ? "auto" : "no-hide-descendants"}
+      {...(Platform.OS === "web" ? { inert: !active } : null)}
+      style={[styles.page, { height }]}
+    >
+      {children}
+    </View>
+  );
+}
+
+function isWebAddress(url: string): url is ExternalPathString {
+  return url.startsWith("https://");
+}
+
+function Card({
+  entry,
+  compact,
+  learned,
+  seen,
+}: {
+  entry: FeedEntry;
+  compact: boolean;
+  learned: boolean;
+  seen: boolean;
+}) {
+  const { idea, source, accent } = entry;
+  // A takeaway quoted straight from the body would only repeat it.
+  const takeaway = idea.body.includes(entry.takeaway) ? null : entry.takeaway;
+  return (
+    <ScrollView
+      nestedScrollEnabled
+      bounces={false}
+      alwaysBounceVertical={false}
+      style={styles.card}
+    >
+      <Motif topic={idea.topic} accent={accent} compact={compact} />
+      <View style={styles.cardText}>
+        <Text style={[styles.eyebrow, { color: accent }]}>
+          {idea.topic}
+          {learned ? " · Learned" : ""}
+          {seen ? " · Seen before" : ""}
+        </Text>
+        <Text style={styles.meta}>
+          {entry.series}
+          {entry.total > 1 ? ` · ${entry.position} of ${entry.total}` : ""}
+        </Text>
+        <Text accessibilityRole="header" style={styles.title}>
+          {idea.title}
+        </Text>
+        {entry.hook !== idea.title && (
+          <Text style={[styles.hook, { color: accent }]}>{entry.hook}</Text>
+        )}
+        <Text selectable style={styles.body}>
+          {idea.body}
+        </Text>
+        {takeaway && (
+          <View style={[styles.takeaway, { borderColor: accent }]}>
+            <Text style={styles.meta}>Takeaway</Text>
+            <Text style={styles.body}>{takeaway}</Text>
+          </View>
+        )}
+        <Text style={styles.meta}>{entry.reason}</Text>
+        <View style={styles.attribution}>
+          {source && isWebAddress(source.url) ? (
+            <Link
+              href={source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              accessibilityLabel={`Source: ${source.label} (external website)`}
+              style={styles.source}
+            >
+              Source: {source.label} ↗
+            </Link>
+          ) : (
+            <Text style={styles.meta}>
+              {source ? `Source: ${source.label}` : "No source link listed"}
+            </Text>
+          )}
+          {entry.storyId && (
+            <Link
+              href={{ pathname: "/story", params: { id: entry.storyId } }}
+              accessibilityLabel="Read story"
+              style={[styles.source, { color: accent }]}
+            >
+              Read story →
+            </Link>
+          )}
+        </View>
+      </View>
+    </ScrollView>
+  );
+}
+
+interface Shape {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  r?: number;
+  turn?: number;
+  look?: "light" | "ring" | "lightRing";
+}
+const canvas = { width: 220, height: 96 };
+const dot = (x: number, y: number, size: number, look?: Shape["look"]) => ({
+  x,
+  y,
+  w: size,
+  h: size,
+  r: size / 2,
+  look,
+});
+/** Original geometric artwork, one composition per topic, drawn with views. */
+const motifs: Record<Idea["topic"], readonly Shape[]> = {
+  Attention: [
+    dot(66, 4, 88, "ring"),
+    dot(82, 20, 56, "ring"),
+    dot(98, 36, 24, "light"),
+    { x: 8, y: 47, w: 46, h: 3 },
+    { x: 166, y: 47, w: 46, h: 3 },
+  ],
+  Learning: [
+    { x: 34, y: 66, w: 30, h: 22, r: 6 },
+    { x: 74, y: 50, w: 30, h: 38, r: 6, look: "light" },
+    { x: 114, y: 34, w: 30, h: 54, r: 6 },
+    { x: 154, y: 18, w: 30, h: 70, r: 6, look: "light" },
+    dot(40, 22, 16),
+  ],
+  Decisions: [
+    { x: 106, y: 48, w: 8, h: 44, r: 4 },
+    { x: 68, y: 30, w: 52, h: 8, r: 4, turn: 35 },
+    { x: 100, y: 30, w: 52, h: 8, r: 4, turn: -35 },
+    dot(52, 4, 28, "light"),
+    dot(140, 4, 28, "ring"),
+  ],
+  Science: [
+    { x: 54, y: 30, w: 112, h: 36, r: 56, turn: 28, look: "ring" },
+    { x: 54, y: 30, w: 112, h: 36, r: 56, turn: -28, look: "ring" },
+    dot(97, 35, 26, "light"),
+    dot(166, 14, 12),
+    dot(40, 68, 12),
+  ],
+  History: [
+    { x: 44, y: 20, w: 34, h: 62, r: 17, look: "ring" },
+    { x: 93, y: 8, w: 34, h: 74, r: 17, look: "light" },
+    { x: 142, y: 20, w: 34, h: 62, r: 17, look: "ring" },
+    { x: 28, y: 82, w: 164, h: 6, r: 3 },
+  ],
+  Technology: [
+    { x: 50, y: 12, w: 30, h: 30, r: 7 },
+    { x: 95, y: 12, w: 30, h: 30, r: 7, look: "ring" },
+    { x: 140, y: 12, w: 30, h: 30, r: 7, look: "light" },
+    { x: 50, y: 54, w: 30, h: 30, r: 7, look: "light" },
+    { x: 95, y: 54, w: 30, h: 30, r: 7 },
+    { x: 140, y: 54, w: 30, h: 30, r: 7, look: "ring" },
+    { x: 80, y: 25, w: 15, h: 4 },
+    { x: 125, y: 67, w: 15, h: 4 },
+  ],
+  Philosophy: [
+    dot(80, 6, 60, "light"),
+    { x: 24, y: 50, w: 172, h: 6, r: 3 },
+    { x: 52, y: 66, w: 116, h: 4, r: 2 },
+    { x: 78, y: 80, w: 64, h: 4, r: 2 },
+  ],
+  Creativity: [
+    dot(46, 18, 60, "light"),
+    { x: 90, y: 24, w: 50, h: 50, r: 8, turn: 24, look: "ring" },
+    { x: 134, y: 10, w: 40, h: 68, r: 20, turn: -30 },
+    dot(180, 68, 14, "light"),
+    dot(24, 72, 10),
+  ],
+};
+
+function Motif({
+  topic,
+  accent,
+  compact,
+}: {
+  topic: Idea["topic"];
+  accent: string;
+  compact: boolean;
+}) {
+  return (
+    <View
+      aria-hidden
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[
+        styles.art,
+        { backgroundColor: accent },
+        compact && styles.artCompact,
+      ]}
+    >
+      <View style={[canvas, compact && styles.canvasCompact]}>
+        {motifs[topic].map((shape, position) => (
+          <View
+            key={position}
+            style={[
+              {
+                position: "absolute",
+                left: shape.x,
+                top: shape.y,
+                width: shape.w,
+                height: shape.h,
+                borderRadius: shape.r ?? 0,
+                transform: [{ rotate: `${shape.turn ?? 0}deg` }],
+              },
+              shape.look === "ring" || shape.look === "lightRing"
+                ? styles.ring
+                : styles.solid,
+              shape.look === "light" && styles.light,
+            ]}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function Chip({
+  label,
+  onPress,
+  disabled = false,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.chip,
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+      ]}
+    >
+      <Text maxFontSizeMultiplier={chromeScale} style={styles.chipText}>
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+function DockButton({
+  label,
+  text = label,
+  onPress,
+  disabled = false,
+  primary = false,
+}: {
+  label: string;
+  text?: string;
+  onPress: () => void;
+  disabled?: boolean;
+  primary?: boolean;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.control,
+        styles.dockButton,
+        primary && styles.primary,
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+      ]}
+    >
+      <Text
+        maxFontSizeMultiplier={chromeScale}
+        style={[styles.dockText, primary && styles.primaryText]}
+      >
+        {text}
+      </Text>
+    </Pressable>
+  );
+}
+
+const column = { width: "100%", maxWidth: 720, alignSelf: "center" } as const;
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: feedColors.night },
+  header: {
+    ...column,
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    columnGap: 12,
+    rowGap: 4,
+  },
+  wordmark: {
+    color: feedColors.text,
+    fontFamily: serif,
+    fontSize: 26,
+    fontWeight: "700",
+  },
+  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
+  nav: { flexDirection: "row", flexWrap: "wrap", columnGap: 2 },
+  tools: { width: "100%", justifyContent: "space-between" },
+  link: {
+    color: feedColors.soft,
+    fontSize: 14,
+    fontWeight: "600",
+    paddingVertical: 12,
+    paddingHorizontal: 4,
+  },
+  counter: { color: feedColors.soft, fontSize: 13, fontWeight: "600" },
+  chip: {
+    minHeight: 44,
+    justifyContent: "center",
+    paddingHorizontal: 14,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: feedColors.line,
+  },
+  chipText: { color: feedColors.text, fontSize: 13, fontWeight: "600" },
+  status: { ...column, paddingHorizontal: 16, paddingTop: 8 },
+  viewport: { flex: 1, minHeight: 120 },
+  page: { ...column, paddingHorizontal: 12, paddingVertical: 8 },
+  card: {
+    flex: 1,
+    backgroundColor: feedColors.surface,
+    borderRadius: 28,
+    borderWidth: 1,
+    borderColor: feedColors.line,
+  },
+  art: {
+    height: 112,
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  artCompact: { height: 52 },
+  canvasCompact: { transform: [{ scale: 0.5 }] },
+  solid: { backgroundColor: feedColors.night },
+  ring: { borderWidth: 3, borderColor: feedColors.night },
+  light: { backgroundColor: feedColors.text },
+  cardText: { padding: 20, gap: 10 },
+  recap: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 12 },
+  count: { color: feedColors.text, fontFamily: serif, fontSize: 22 },
+  recapActions: { gap: 10, paddingTop: 8 },
+  eyebrow: {
+    fontSize: 12,
+    fontWeight: "800",
+    letterSpacing: 2,
+    textTransform: "uppercase",
+  },
+  meta: { color: feedColors.soft, fontSize: 13, lineHeight: 19 },
+  title: {
+    color: feedColors.text,
+    fontFamily: serif,
+    fontSize: 28,
+    lineHeight: 34,
+    fontWeight: "700",
+  },
+  hook: { fontFamily: serif, fontSize: 19, lineHeight: 27 },
+  body: { color: feedColors.text, fontSize: 17, lineHeight: 26 },
+  takeaway: { borderLeftWidth: 3, paddingLeft: 12, gap: 4 },
+  attribution: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    alignItems: "center",
+    columnGap: 16,
+    borderTopWidth: 1,
+    borderTopColor: feedColors.line,
+  },
+  source: {
+    color: feedColors.text,
+    fontSize: 14,
+    fontWeight: "700",
+    paddingVertical: 13,
+  },
+  dock: { backgroundColor: colors.paper },
+  messages: { ...column, paddingHorizontal: 12 },
+  message: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 12,
+    paddingTop: 10,
+  },
+  messageAction: { flexDirection: "row", minWidth: 84 },
+  notice: { flexShrink: 1, color: colors.ink, fontSize: 14, lineHeight: 20 },
+  problem: {
+    flexShrink: 1,
+    color: colors.danger,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  controls: { ...column, padding: 10, gap: 8 },
+  controlsWide: { maxWidth: 960, flexDirection: "row" },
+  controlRow: { flexGrow: 1, flexDirection: "row", gap: 8 },
+  control: { flexGrow: 1, flexShrink: 1, flexBasis: 0 },
+  dockButton: {
+    minHeight: 48,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 8,
+    paddingVertical: 10,
+    borderRadius: 24,
+    backgroundColor: colors.soft,
+  },
+  primary: { backgroundColor: colors.accent },
+  dockText: {
+    color: colors.ink,
+    fontSize: 14,
+    fontWeight: "700",
+    textAlign: "center",
+  },
+  primaryText: { color: feedColors.night },
+  pressed: { opacity: 0.75 },
+  disabled: { opacity: 0.45 },
+});

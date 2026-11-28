@@ -1,5 +1,6 @@
 import { parseLibrary, type Library } from "./library.ts";
 import { mergePersonalIdeas } from "./personal-ideas.ts";
+import { mergeDiscovery } from "./discovery.ts";
 
 export type RestoreMode = "merge" | "replace";
 export interface Backup {
@@ -134,11 +135,16 @@ export function mergeLibraries(current: Library, incoming: Library): Library {
   }
   return parseLibrary(
     JSON.stringify({
-      version: 3,
+      version: 4,
       collections,
       readIds: [...new Set([...current.readIds, ...remappedIncoming.readIds])],
       reviews,
       personalIdeas: personal.personalIdeas,
+      discovery: mergeDiscovery(
+        current.discovery,
+        incoming.discovery,
+        personal.remap,
+      ),
     }),
   );
 }

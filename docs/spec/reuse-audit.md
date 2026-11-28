@@ -6,7 +6,7 @@ Specification input, 2026-11-28. Nothing was built or run. Not legal advice.
 
 ## Reuse decision
 
-- **No code, content or asset from these projects is recorded in Noodlepip.** [content.md](../content.md) says none is bundled; a name search of `src`, `scripts`, `tests` and `public` found nothing [V]. Similarity was not audited.
+- **Baseline finding:** at `63c8429`, no upstream code, content or asset was recorded in Noodlepip [V]. **Preview integration update:** `src/domain/lesson.ts` now translates selected Stash retry-queue behavior under MIT, with the pinned copyright and license in [THIRD_PARTY_NOTICES.md](../../THIRD_PARTY_NOTICES.md). No Stash learning content or unlicensed clone code/assets are included.
 - **Only Stash offers licensed code.** It is Android Java: translate selected rules into TypeScript.
 - **Sparks and the Expo clone have no license.** The clone is closest technically, but may only inform behaviour.
 - **Start from Noodlepip**, add translated MIT rules and maintained libraries, and write original content.

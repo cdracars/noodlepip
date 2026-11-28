@@ -20,7 +20,13 @@ export default function RootLayout() {
             headerShadowVisible: false,
           }}
         >
-          <Stack.Screen name="index" options={{ title: brand.name }} />
+          <Stack.Screen
+            name="index"
+            options={{ title: brand.name, headerShown: false }}
+          />
+          <Stack.Screen name="explore" options={{ title: "Explore" }} />
+          <Stack.Screen name="story" options={{ title: "Read a story" }} />
+          <Stack.Screen name="settings" options={{ title: "Your learning" }} />
           <Stack.Screen name="pocket" options={{ title: "Your pocket" }} />
           <Stack.Screen
             name="backups"

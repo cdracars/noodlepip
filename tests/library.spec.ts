@@ -17,6 +17,7 @@ test("read, collect and reopen a saved idea on a phone-sized web viewport", asyn
   await page
     .getByRole("link", { name: "Discover ideas →", exact: true })
     .click();
+  await expect(page).toHaveURL(/\/explore$/);
   await page.getByRole("textbox", { name: "Search ideas" }).fill("reversible");
   await expect(page.getByText("1 little idea · No rush")).toBeVisible();
   await page
@@ -75,7 +76,7 @@ test("a corrupt library is preserved and saving stays locked", async ({
     (key) => localStorage.setItem(key, "{broken"),
     storageKey,
   );
-  await page.goto("/");
+  await page.goto("/explore");
   await expect(page.getByText(/We could not open your library/)).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Save idea +" }).first(),

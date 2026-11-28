@@ -1,6 +1,6 @@
 # Product target
 
-The [comprehensive product specification](product-spec.md) is the proposed source of truth for the next product direction. It is awaiting Cody's approval. Further feature implementation is paused. The material below records the earlier target and existing capabilities; it does not replace the new feed, source-story, content and parity requirements.
+The [comprehensive product specification](product-spec.md) defines the product direction. Cody authorized a testable S1/S2 preview on 2026-11-28; see the [preview contract](spec/preview-contract.md). The material below records the earlier target and foundation; it does not replace the feed, source-story, content and parity requirements.
 
 The long-term reference is Deepstash: useful short reads that become a personal learning habit. This is an ambition, not a claim that this young app already surpasses its content library, audio, discovery or native polish.
 

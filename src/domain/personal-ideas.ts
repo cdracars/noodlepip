@@ -1,4 +1,4 @@
-import { ideas, ideaIds, type Idea } from "./catalog.ts";
+import { ideas, ideaIds, ideaTopics, type Idea } from "./catalog.ts";
 import type { Library } from "./library.ts";
 
 export interface PersonalIdea extends Idea {
@@ -42,7 +42,9 @@ function validText(value: unknown, max: number): value is string {
   );
 }
 function validTopic(value: unknown): value is Idea["topic"] {
-  return value === "Attention" || value === "Learning" || value === "Decisions";
+  return (
+    typeof value === "string" && ideaTopics.some((topic) => topic === value)
+  );
 }
 export function parsePersonalIdeas(value: unknown): PersonalIdea[] {
   if (!Array.isArray(value) || value.length > personalIdeaLimit)
@@ -186,7 +188,13 @@ export function savePersonalIdea(
         ),
     reviews: library.reviews.map((item) =>
       item.ideaId === id
-        ? { ...item, dueAt: 0, lastReviewedAt: null, step: 0, attempts: 0 }
+        ? {
+            ...item,
+            dueAt: item.attempts === 0 ? item.dueAt : 0,
+            lastReviewedAt: null,
+            step: 0,
+            attempts: 0,
+          }
         : item,
     ),
   };

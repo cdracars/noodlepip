@@ -2,7 +2,7 @@ import { Link, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { markRead } from "../domain/library";
+import { learnIdea } from "../domain/discovery";
 import { Button, IdeaCard, LibraryStatus, SaveButton } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
 import { colors, ui } from "../ui/theme";
@@ -20,7 +20,7 @@ export default function Personal() {
     setBusy(true);
     setError(null);
     try {
-      await store.update((state) => markRead(state, idea.id));
+      await store.update((state) => learnIdea(state, idea.id, Date.now()));
     } catch {
       setError("Could not record your progress. Your idea is still here.");
     } finally {

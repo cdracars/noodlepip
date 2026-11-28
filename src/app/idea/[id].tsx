@@ -3,10 +3,11 @@ import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ideas } from "../../domain/catalog";
-import { markRead } from "../../domain/library";
+import { learnIdea } from "../../domain/discovery";
 import { Button, LibraryStatus, SaveButton } from "../../ui/components";
 import { useLibrary } from "../../ui/library-context";
 import { colors, ui } from "../../ui/theme";
+import { storyForIdea } from "../../domain/stories";
 
 export function generateStaticParams() {
   return ideas.map((idea) => ({ id: idea.id }));
@@ -28,11 +29,12 @@ export default function Reader() {
       </View>
     );
   const current = idea;
+  const story = storyForIdea(idea.id);
   async function finish() {
     setBusy(true);
     setError(false);
     try {
-      await store.update((state) => markRead(state, current.id));
+      await store.update((state) => learnIdea(state, current.id, Date.now()));
     } catch {
       setError(true);
     } finally {
@@ -89,7 +91,17 @@ export default function Reader() {
             </Text>
           </View>
         )}
-        <Text style={ui.muted}>Noodlepip original · MIT licensed</Text>
+        {story && (
+          <Link
+            href={{ pathname: "/story", params: { id: story.id } }}
+            style={ui.body}
+          >
+            Read story: {story.title} · {story.author} →
+          </Link>
+        )}
+        <Text style={ui.muted}>
+          Original Noodlepip editorial · MIT licensed
+        </Text>
         <Link href="/" style={ui.body}>
           Find another little idea →
         </Link>

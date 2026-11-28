@@ -110,8 +110,13 @@ test("an oversized recovery journal cannot change either stored copy, and a smal
 
 test("a semantic no-op import over v2 bytes preserves older recovery and does not write a migration", async () => {
   const current = emptyLibrary();
-  const { personalIdeas: unused, ...legacy } = current;
+  const {
+    personalIdeas: unused,
+    discovery: omittedDiscovery,
+    ...legacy
+  } = current;
   assert.deepEqual(unused, []);
+  assert.equal(omittedDiscovery.onboardingDone, false);
   const raw = JSON.stringify({ ...legacy, version: 2 });
   const journal = JSON.stringify({
     version: 2,

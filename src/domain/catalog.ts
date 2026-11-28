@@ -1,13 +1,25 @@
+import { discoveryIdeas } from "./discovery-content.ts";
+
+export const ideaTopics = [
+  "Science",
+  "History",
+  "Technology",
+  "Philosophy",
+  "Creativity",
+  "Attention",
+  "Learning",
+  "Decisions",
+] as const;
 export interface Idea {
   id: string;
   title: string;
-  topic: "Attention" | "Learning" | "Decisions";
+  topic: (typeof ideaTopics)[number];
   body: string;
   prompt: string;
 }
 
 // Original starter essays, written for this project. See docs/content.md.
-export const ideas: readonly Idea[] = [
+export const starterIdeas: readonly Idea[] = [
   {
     id: "leave-a-door-open",
     topic: "Attention",
@@ -284,4 +296,5 @@ export const ideas: readonly Idea[] = [
   },
 ];
 
+export const ideas: readonly Idea[] = [...starterIdeas, ...discoveryIdeas];
 export const ideaIds = new Set(ideas.map((idea) => idea.id));

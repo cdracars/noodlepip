@@ -2,7 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { exportBackup, importBackup, mergeLibraries } from "./backup.ts";
 import { ideas } from "./catalog.ts";
-import { emptyLibrary, markRead, parseLibrary, type Library } from "./library.ts";
+import {
+  emptyLibrary,
+  markRead,
+  parseLibrary,
+  type Library,
+} from "./library.ts";
 import {
   mergePersonalIdeas,
   parsePersonalIdeas,
@@ -27,23 +32,46 @@ function libraryWith(...personalIdeas: PersonalIdea[]): Library {
   return {
     ...emptyLibrary(),
     personalIdeas,
-    collections: [{ id: "pocket", name: "My pocket", ideaIds: personalIdeas.map((item) => item.id) }],
+    collections: [
+      {
+        id: "pocket",
+        name: "My pocket",
+        ideaIds: personalIdeas.map((item) => item.id),
+      },
+    ],
   };
 }
 
 test("legacy migrations preserve old saved items, schedules and reflections", () => {
   const id = ideas[0].id;
-  const base = { collections: [{ id: "pocket", name: "My pocket", ideaIds: [id] }], readIds: [id] };
+  const base = {
+    collections: [{ id: "pocket", name: "My pocket", ideaIds: [id] }],
+    readIds: [id],
+  };
   const v1 = parseLibrary(JSON.stringify({ version: 1, ...base }));
-  assert.equal(v1.version, 3);
+  assert.equal(v1.version, 4);
   assert.deepEqual(v1.personalIdeas, []);
   assert.deepEqual(v1.collections, base.collections);
   assert.deepEqual(v1.readIds, [id]);
   assert.equal(v1.reviews[0].ideaId, id);
-  const reviewed = gradeReview(v1, id, "remembered", "My previous reflection.", now);
-  const { personalIdeas: omitted, ...v2 } = reviewed;
+  const reviewed = gradeReview(
+    v1,
+    id,
+    "remembered",
+    "My previous reflection.",
+    now,
+  );
+  const {
+    personalIdeas: omitted,
+    discovery: omittedDiscovery,
+    ...v2
+  } = reviewed;
   assert.deepEqual(omitted, []);
-  assert.deepEqual(parseLibrary(JSON.stringify({ ...v2, version: 2 })), reviewed);
+  assert.equal(omittedDiscovery.onboardingDone, false);
+  assert.deepEqual(
+    parseLibrary(JSON.stringify({ ...v2, version: 2 })),
+    reviewed,
+  );
 });
 
 test("schema 3 requires personal ideas and older schemas cannot discard them", () => {
@@ -51,12 +79,26 @@ test("schema 3 requires personal ideas and older schemas cannot discard them", (
   assert.deepEqual(omitted, []);
   assert.throws(() => parseLibrary(JSON.stringify(missing)));
   for (const version of [1, 2]) {
-    assert.throws(() => parseLibrary(JSON.stringify({ ...emptyLibrary(), version, personalIdeas: [entry("personal-hidden")] })));
+    assert.throws(() =>
+      parseLibrary(
+        JSON.stringify({
+          ...emptyLibrary(),
+          version,
+          personalIdeas: [entry("personal-hidden")],
+        }),
+      ),
+    );
   }
 });
 
 test("create saves a personal idea to the pocket without marking it read", () => {
-  const library = savePersonalIdea(emptyLibrary(), { ...input, title: `  ${input.title}  `, prompt: "  " }, "personal-first", now, null);
+  const library = savePersonalIdea(
+    emptyLibrary(),
+    { ...input, title: `  ${input.title}  `, prompt: "  " },
+    "personal-first",
+    now,
+    null,
+  );
   assert.equal(library.personalIdeas[0].title, input.title);
   assert.ok(library.personalIdeas[0].prompt.trim());
   assert.equal(library.personalIdeas[0].originId, "personal-first");
@@ -68,42 +110,118 @@ test("create saves a personal idea to the pocket without marking it read", () =>
 
 test("identical edits keep identity and schedule; changed edits reset recall and preserve writing", () => {
   const original = entry("personal-edit");
-  const reviewed = gradeReview(markRead(libraryWith(original), original.id), original.id, "remembered", "Use this tomorrow.", now, original);
-  assert.equal(savePersonalIdea(reviewed, input, original.id, now + 1, original), reviewed);
-  const edited = savePersonalIdea(reviewed, { ...input, body: "A changed idea with a different lesson." }, original.id, now + 1, original);
+  const reviewed = gradeReview(
+    markRead(libraryWith(original), original.id),
+    original.id,
+    "remembered",
+    "Use this tomorrow.",
+    now,
+    original,
+  );
+  assert.equal(
+    savePersonalIdea(reviewed, input, original.id, now + 1, original),
+    reviewed,
+  );
+  const edited = savePersonalIdea(
+    reviewed,
+    { ...input, body: "A changed idea with a different lesson." },
+    original.id,
+    now + 1,
+    original,
+  );
   assert.equal(edited.personalIdeas[0].id, original.id);
   assert.equal(edited.personalIdeas[0].originId, original.originId);
   assert.equal(edited.personalIdeas[0].createdAt, original.createdAt);
   assert.equal(edited.personalIdeas[0].updatedAt, now + 1);
-  assert.deepEqual(edited.reviews[0], { ideaId: original.id, dueAt: 0, lastReviewedAt: null, step: 0, attempts: 0, reflection: "Use this tomorrow." });
+  assert.deepEqual(edited.reviews[0], {
+    ideaId: original.id,
+    dueAt: 0,
+    lastReviewedAt: null,
+    step: 0,
+    attempts: 0,
+    reflection: "Use this tomorrow.",
+  });
   assert.deepEqual(parseLibrary(JSON.stringify(edited)), edited);
 });
 
 test("stale edits, disappeared ideas and stale personal grades reject without mutation", () => {
   const original = entry("personal-stale");
   const before = markRead(libraryWith(original), original.id);
-  const changed = savePersonalIdea(before, { ...input, body: "A newer edit." }, original.id, now + 1, original);
+  const changed = savePersonalIdea(
+    before,
+    { ...input, body: "A newer edit." },
+    original.id,
+    now + 1,
+    original,
+  );
   const snapshot = JSON.stringify(changed);
-  assert.throws(() => savePersonalIdea(changed, { ...input, body: "My stale draft." }, original.id, now + 2, original), /changed/i);
-  assert.throws(() => savePersonalIdea(emptyLibrary(), input, original.id, now + 2, original), /changed/i);
-  assert.throws(() => gradeReview(changed, original.id, "remembered", "Old prompt answer.", now + 2, original), /changed/i);
+  assert.throws(
+    () =>
+      savePersonalIdea(
+        changed,
+        { ...input, body: "My stale draft." },
+        original.id,
+        now + 2,
+        original,
+      ),
+    /changed/i,
+  );
+  assert.throws(
+    () =>
+      savePersonalIdea(emptyLibrary(), input, original.id, now + 2, original),
+    /changed/i,
+  );
+  assert.throws(
+    () =>
+      gradeReview(
+        changed,
+        original.id,
+        "remembered",
+        "Old prompt answer.",
+        now + 2,
+        original,
+      ),
+    /changed/i,
+  );
   assert.equal(JSON.stringify(changed), snapshot);
 });
 
 test("conflicting ideas keep separate saved items, recall schedules and reflections", () => {
   const local = entry("personal-collision", "Local text.");
   const remote = entry(local.id, "Remote text.");
-  const current = gradeReview(markRead(libraryWith(local), local.id), local.id, "remembered", "Local answer.", now, local);
-  const incoming = gradeReview(markRead(libraryWith(remote), remote.id), remote.id, "again", "Remote answer.", now + 1, remote);
+  const current = gradeReview(
+    markRead(libraryWith(local), local.id),
+    local.id,
+    "remembered",
+    "Local answer.",
+    now,
+    local,
+  );
+  const incoming = gradeReview(
+    markRead(libraryWith(remote), remote.id),
+    remote.id,
+    "again",
+    "Remote answer.",
+    now + 1,
+    remote,
+  );
   const merged = mergeLibraries(current, incoming);
-  const imported = merged.personalIdeas.find((item) => item.body === remote.body);
+  const imported = merged.personalIdeas.find(
+    (item) => item.body === remote.body,
+  );
   assert.ok(imported);
   assert.notEqual(imported.id, local.id);
   assert.equal(imported.originId, remote.originId);
   assert.deepEqual(merged.collections[0].ideaIds, [local.id, imported.id]);
   assert.deepEqual(merged.readIds, [local.id, imported.id]);
-  assert.equal(merged.reviews.find((item) => item.ideaId === local.id)?.reflection, "Local answer.");
-  assert.equal(merged.reviews.find((item) => item.ideaId === imported.id)?.reflection, "Remote answer.");
+  assert.equal(
+    merged.reviews.find((item) => item.ideaId === local.id)?.reflection,
+    "Local answer.",
+  );
+  assert.equal(
+    merged.reviews.find((item) => item.ideaId === imported.id)?.reflection,
+    "Remote answer.",
+  );
   assert.deepEqual(mergeLibraries(merged, incoming), merged);
   assert.deepEqual(importBackup(exportBackup(merged)).library, merged);
 });
@@ -119,9 +237,26 @@ test("same ID with another origin is a collision even when content matches", () 
 test("identical twin variants self-merge one-to-one, preserving distinct reviews", () => {
   const first = entry("personal-twin");
   const second = entry("personal-twin-two", first.body, first.originId);
-  let current = markRead(markRead(libraryWith(first, second), first.id), second.id);
-  current = gradeReview(current, first.id, "remembered", "First twin answer.", now, first);
-  current = gradeReview(current, second.id, "again", "Second twin answer.", now, second);
+  let current = markRead(
+    markRead(libraryWith(first, second), first.id),
+    second.id,
+  );
+  current = gradeReview(
+    current,
+    first.id,
+    "remembered",
+    "First twin answer.",
+    now,
+    first,
+  );
+  current = gradeReview(
+    current,
+    second.id,
+    "again",
+    "Second twin answer.",
+    now,
+    second,
+  );
   const incoming = { ...current, personalIdeas: [second, first] };
   assert.deepEqual(mergeLibraries(current, incoming), current);
 });
@@ -133,15 +268,25 @@ test("merge reserves all incoming IDs and origins before allocating, without cha
     entry("personal-import-1", "Keep this original ID.", "personal-import-2"),
   );
   const merged = mergeLibraries(current, incoming);
-  const variant = merged.personalIdeas.find((item) => item.body === "Incoming conflict.");
+  const variant = merged.personalIdeas.find(
+    (item) => item.body === "Incoming conflict.",
+  );
   assert.equal(variant?.id, "personal-import-3");
-  assert.deepEqual(merged.collections[0].ideaIds, ["personal-conflict", "personal-import-3", "personal-import-1"]);
+  assert.deepEqual(merged.collections[0].ideaIds, [
+    "personal-conflict",
+    "personal-import-3",
+    "personal-import-1",
+  ]);
   assert.deepEqual(mergeLibraries(current, incoming), merged);
 });
 
 test("exact matches are claimed before a different incoming ID can claim their content", () => {
   const existing = entry("personal-exact");
-  const incomingTwin = entry("personal-other", existing.body, existing.originId);
+  const incomingTwin = entry(
+    "personal-other",
+    existing.body,
+    existing.originId,
+  );
   const merged = mergePersonalIdeas([existing], [incomingTwin, existing]);
   assert.equal(merged.remap.get(existing.id), existing.id);
   assert.notEqual(merged.remap.get(incomingTwin.id), existing.id);
@@ -150,10 +295,26 @@ test("exact matches are claimed before a different incoming ID can claim their c
 
 test("personal text rejects unpaired surrogates and preserves valid Unicode", () => {
   for (const body of ["broken \ud800", "broken \udc00"]) {
-    assert.throws(() => savePersonalIdea(emptyLibrary(), { ...input, body }, "personal-unicode", now, null));
-    assert.throws(() => parsePersonalIdeas([{ ...entry("personal-unicode"), prompt: body }]));
+    assert.throws(() =>
+      savePersonalIdea(
+        emptyLibrary(),
+        { ...input, body },
+        "personal-unicode",
+        now,
+        null,
+      ),
+    );
+    assert.throws(() =>
+      parsePersonalIdeas([{ ...entry("personal-unicode"), prompt: body }]),
+    );
   }
-  const unicode = savePersonalIdea(emptyLibrary(), { ...input, body: "自分の考え。🌱\nA quoted \"idea\" and a backslash \\." }, "personal-unicode", now, null);
+  const unicode = savePersonalIdea(
+    emptyLibrary(),
+    { ...input, body: '自分の考え。🌱\nA quoted "idea" and a backslash \\.' },
+    "personal-unicode",
+    now,
+    null,
+  );
   assert.deepEqual(importBackup(exportBackup(unicode)).library, unicode);
 });
 
@@ -161,7 +322,9 @@ test("failed personal saves publish nothing and retry persists the full draft", 
   const data = new Map<string, string>();
   let fail = true;
   const adapter: StorageAdapter = {
-    async getItem(key) { return data.get(key) ?? null; },
+    async getItem(key) {
+      return data.get(key) ?? null;
+    },
     async setItem(key, value) {
       if (fail && key === storageKey) throw new Error("Disk unavailable");
       data.set(key, value);
@@ -169,7 +332,8 @@ test("failed personal saves publish nothing and retry persists the full draft", 
   };
   const store = new LibraryStore(adapter);
   await store.load();
-  const change = (library: Library) => savePersonalIdea(library, input, "personal-retry", now, null);
+  const change = (library: Library) =>
+    savePersonalIdea(library, input, "personal-retry", now, null);
   await assert.rejects(store.update(change), /unavailable/i);
   assert.deepEqual(store.getSnapshot().library.personalIdeas, []);
   assert.equal(data.get(storageKey), undefined);

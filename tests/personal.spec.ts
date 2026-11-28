@@ -79,7 +79,8 @@ test("write, find, collect, review and edit a personal idea across page refreshe
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto("/");
+  await page.goto("/explore");
+  await page.clock.install({ time: new Date("2026-11-28T12:00:00Z") });
   await page
     .getByRole("link", { name: "Write an idea +", exact: true })
     .click();
@@ -105,7 +106,7 @@ test("write, find, collect, review and edit a personal idea across page refreshe
   await expect(
     page.getByRole("button", { name: "Read ✓", exact: true }),
   ).toBeDisabled();
-  await page.goto("/");
+  await page.goto("/explore");
   await page
     .getByRole("textbox", { name: "Search ideas", exact: true })
     .fill("umbrella");
@@ -119,6 +120,7 @@ test("write, find, collect, review and edit a personal idea across page refreshe
   await expect(
     page.getByRole("link", { name: "Read My umbrella rule", exact: true }),
   ).toBeVisible();
+  await page.clock.setSystemTime(new Date("2026-11-29T12:01:00Z"));
   await page.goto("/review");
   await page
     .getByRole("textbox", { name: "Your recall answer", exact: true })
@@ -240,7 +242,7 @@ test("a changed personal idea cannot consume a recall draft for its old text", a
     ),
     id,
   );
-  await page.goto("/");
+  await page.goto("/explore");
   await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
     key: storageKey,
     raw: JSON.stringify(initial),

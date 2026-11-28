@@ -1,0 +1,506 @@
+import { Link, type Href } from "expo-router";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  AccessibilityInfo,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { summarize } from "../domain/backup";
+import { ideaTopics, type Idea } from "../domain/catalog";
+import {
+  resetDiscovery,
+  setInterests,
+  undoDismissIdea,
+} from "../domain/discovery";
+import type { Library } from "../domain/library";
+import { findIdea, isPersonalIdea } from "../domain/personal-ideas";
+import { storyForIdea } from "../domain/stories";
+import { Button, LibraryStatus } from "../ui/components";
+import { useLibrary } from "../ui/library-context";
+import { selectionState } from "../ui/selection-state";
+import { colors, ui } from "../ui/theme";
+
+const pageSize = 6;
+const destinations: readonly { href: Href; label: string }[] = [
+  { href: "/explore", label: "Explore →" },
+  { href: "/review", label: "Recall practice →" },
+  { href: "/pocket", label: "My Stashes · Pocket →" },
+  { href: "/personal", label: "Your ideas →" },
+  { href: "/write", label: "Write an idea +" },
+  { href: "/backups", label: "Backups & restore →" },
+];
+
+type Section = "interests" | "dismissed" | "reset";
+interface Feedback {
+  section: Section;
+  failed: boolean;
+  text: string;
+}
+
+export default function Settings() {
+  const { library, phase, store } = useLibrary();
+  const writing = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [seenLimit, setSeenLimit] = useState(pageSize);
+  const [dismissedLimit, setDismissedLimit] = useState(pageSize);
+  const [confirmReset, setConfirmReset] = useState(false);
+  const lastPhase = useRef(phase);
+  useEffect(() => {
+    if (lastPhase.current !== "ready" && phase === "ready") {
+      setFeedback(null);
+      setConfirmReset(false);
+    }
+    lastPhase.current = phase;
+  }, [phase]);
+
+  const { interests, seenIds, dismissedIds } = library.discovery;
+  const totals = summarize(library);
+  const seen = [...seenIds].reverse();
+  const dismissed = [...dismissedIds].reverse();
+
+  // Everything on screen comes from the store, which publishes only after a
+  // successful write. Controls stay enabled while saving to keep keyboard focus.
+  async function save(
+    section: Section,
+    change: (current: Library) => Library,
+    saved: string,
+    failed: string,
+  ): Promise<boolean> {
+    if (writing.current) return false;
+    writing.current = true;
+    setBusy(true);
+    setFeedback(null);
+    let succeeded = false;
+    try {
+      await store.update(change);
+      succeeded = true;
+    } catch {
+      // Reported below. A change from another window also shows LibraryStatus.
+    }
+    const text = succeeded ? saved : failed;
+    setFeedback({ section, failed: !succeeded, text });
+    if (Platform.OS === "ios") AccessibilityInfo.announceForAccessibility(text);
+    writing.current = false;
+    setBusy(false);
+    return succeeded;
+  }
+
+  function toggleInterest(topic: Idea["topic"]) {
+    const add = !interests.includes(topic);
+    void save(
+      "interests",
+      (current) => {
+        const others = current.discovery.interests.filter(
+          (item) => item !== topic,
+        );
+        return setInterests(current, add ? [...others, topic] : others);
+      },
+      "Interests saved.",
+      "Could not save your interests. Your previous choices are unchanged. Please try again.",
+    );
+  }
+
+  function restore(id: string, title: string) {
+    void save(
+      "dismissed",
+      (current) => undoDismissIdea(current, id),
+      `“${title}” is no longer dismissed.`,
+      `Could not undo that dismissal. “${title}” is still dismissed. Please try again.`,
+    );
+  }
+
+  async function reset() {
+    const succeeded = await save(
+      "reset",
+      resetDiscovery,
+      "Recommendations reset. Your collections, private writing and review schedules were kept.",
+      "Could not reset recommendations. Your preferences and history are unchanged. Please try again.",
+    );
+    if (!succeeded) return;
+    setConfirmReset(false);
+    setSeenLimit(pageSize);
+    setDismissedLimit(pageSize);
+  }
+
+  function status(section: Section) {
+    if (feedback?.section !== section) return null;
+    return feedback.failed ? (
+      <View style={ui.error}>
+        <Text accessibilityRole="alert" style={styles.danger}>
+          {feedback.text}
+        </Text>
+      </View>
+    ) : (
+      <Text accessibilityLiveRegion="polite" style={ui.muted}>
+        {feedback.text}
+      </Text>
+    );
+  }
+
+  return (
+    <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
+      <ScrollView contentContainerStyle={[ui.content, styles.content]}>
+        <Link href="/" dismissTo style={[ui.chip, styles.navLink]}>
+          ← Back to feed
+        </Link>
+        <View style={styles.header}>
+          <Text style={ui.eyebrow}>Your corner</Text>
+          <Text accessibilityRole="header" style={ui.title}>
+            Settings & profile
+          </Text>
+          <Text style={ui.body}>
+            Shape your recommendations and look back at what has crossed your
+            path. No account; this stays on your device.
+          </Text>
+        </View>
+        <LibraryStatus />
+        {phase !== "ready" && feedback?.failed && (
+          <Text accessibilityRole="alert" style={ui.body}>
+            {feedback.text} Reload your library above before retrying.
+          </Text>
+        )}
+        {phase === "ready" && (
+          <View style={styles.stats}>
+            <Stat value={totals.saved} label="Saved" />
+            <Stat value={totals.read} label="Read or learned" />
+            <Stat value={seenIds.length} label="Seen in discovery" />
+            <Stat value={totals.personalIdeas} label="Written by you" />
+          </View>
+        )}
+        <View style={ui.row}>
+          {destinations.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              style={[ui.chip, styles.navLink]}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </View>
+
+        {phase === "ready" && (
+          <>
+            <View style={[ui.card, styles.card]}>
+              <Text accessibilityRole="header" style={ui.heading}>
+                Your interests
+              </Text>
+              <Text style={ui.muted}>
+                Pick any topics to guide your For you feed. Each choice saves
+                right away. If a feed is already open, use Refresh feed there.
+              </Text>
+              <View style={ui.row}>
+                {ideaTopics.map((topic) => {
+                  const selected = interests.includes(topic);
+                  return (
+                    <Pressable
+                      key={topic}
+                      accessibilityRole="button"
+                      accessibilityLabel={topic}
+                      {...selectionState(selected)}
+                      onPress={() => toggleInterest(topic)}
+                      style={({ pressed }) => [
+                        ui.chip,
+                        selected && ui.chipActive,
+                        pressed && styles.pressed,
+                      ]}
+                    >
+                      <Text
+                        style={[ui.chipText, selected && styles.selectedText]}
+                      >
+                        {selected ? `✓ ${topic}` : topic}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+              <Text style={ui.muted}>
+                {interests.length === 0
+                  ? "No topics chosen."
+                  : `${interests.length} ${interests.length === 1 ? "topic" : "topics"} chosen.`}
+              </Text>
+              {status("interests")}
+            </View>
+
+            <View style={[ui.card, styles.card]}>
+              <Text accessibilityRole="header" style={ui.heading}>
+                Recently seen
+              </Text>
+              <Text style={ui.eyebrow}>Seen, not necessarily learned</Text>
+              {seen.length === 0 ? (
+                <Text style={ui.body}>
+                  No history yet. Cards you view in your feed will appear here.
+                </Text>
+              ) : (
+                <>
+                  <Text style={ui.muted}>
+                    Newest additions first. Viewing a card again does not move
+                    it up.
+                  </Text>
+                  {seen.slice(0, seenLimit).map((id) => (
+                    <IdeaEntry
+                      key={id}
+                      library={library}
+                      id={id}
+                      note={
+                        library.readIds.includes(id)
+                          ? "Read or learned"
+                          : "Seen"
+                      }
+                    />
+                  ))}
+                  <More
+                    shown={seenLimit}
+                    total={seen.length}
+                    label="Show more history"
+                    onPress={() => setSeenLimit(seenLimit + pageSize)}
+                  />
+                </>
+              )}
+            </View>
+
+            <View style={[ui.card, styles.card]}>
+              <Text accessibilityRole="header" style={ui.heading}>
+                Dismissed ideas
+              </Text>
+              {dismissed.length === 0 ? (
+                <Text style={ui.body}>
+                  Nothing dismissed. Ideas you mark “Less like this” will appear
+                  here.
+                </Text>
+              ) : (
+                <>
+                  <Text style={ui.muted}>
+                    Undo a dismissal to let that idea return to your
+                    recommendations.
+                  </Text>
+                  {dismissed.slice(0, dismissedLimit).map((id) => {
+                    const title = findIdea(library, id)?.title ?? id;
+                    return (
+                      <IdeaEntry key={id} library={library} id={id}>
+                        <Pressable
+                          accessibilityRole="button"
+                          accessibilityLabel={`Undo dismiss: ${title}`}
+                          onPress={() => restore(id, title)}
+                          style={({ pressed }) => [
+                            ui.chip,
+                            styles.undo,
+                            pressed && styles.pressed,
+                          ]}
+                        >
+                          <Text style={ui.chipText}>Undo dismiss</Text>
+                        </Pressable>
+                      </IdeaEntry>
+                    );
+                  })}
+                  <More
+                    shown={dismissedLimit}
+                    total={dismissed.length}
+                    label="Show more dismissed ideas"
+                    onPress={() => setDismissedLimit(dismissedLimit + pageSize)}
+                  />
+                </>
+              )}
+              {status("dismissed")}
+            </View>
+
+            <View style={[ui.card, styles.card]}>
+              <Text accessibilityRole="header" style={ui.heading}>
+                Start recommendations fresh
+              </Text>
+              <Text style={ui.body}>
+                Clears your interests, seen history, dismissals, feed resume
+                point and story places. Topic setup will be offered again.
+              </Text>
+              <Text style={ui.muted}>
+                Keeps your collections, saved ideas, private writing, read and
+                learned marks, review schedules and reflections.
+              </Text>
+              {!confirmReset ? (
+                <Button
+                  label="Reset recommendations"
+                  onPress={() => {
+                    setFeedback(null);
+                    setConfirmReset(true);
+                  }}
+                />
+              ) : (
+                <View style={styles.confirm}>
+                  <Text accessibilityLiveRegion="polite" style={ui.body}>
+                    Reset recommendations now? There is no undo button. To keep
+                    a copy of these preferences, export a backup first.
+                  </Text>
+                  <Button
+                    label="Confirm reset recommendations"
+                    onPress={() => {
+                      void reset();
+                    }}
+                  />
+                  <Button
+                    label="Cancel reset"
+                    disabled={busy}
+                    onPress={() => {
+                      setFeedback(null);
+                      setConfirmReset(false);
+                    }}
+                  />
+                </View>
+              )}
+              {status("reset")}
+            </View>
+          </>
+        )}
+        {busy && (
+          <Text accessibilityLiveRegion="polite" style={ui.muted}>
+            Saving…
+          </Text>
+        )}
+        <Text style={ui.muted}>
+          Preferences and history are included in backups you export.
+        </Text>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+function Stat({ value, label }: { value: number; label: string }) {
+  return (
+    <View style={styles.stat}>
+      <Text style={ui.muted}>
+        <Text style={ui.heading}>{value}</Text>
+        {`\n${label}`}
+      </Text>
+    </View>
+  );
+}
+
+/** One history or dismissal row, linking to the reader that suits the idea. */
+function IdeaEntry({
+  library,
+  id,
+  note,
+  children,
+}: {
+  library: Library;
+  id: string;
+  note?: string;
+  children?: ReactNode;
+}) {
+  const idea = findIdea(library, id);
+  if (!idea)
+    return (
+      <View style={styles.entry}>
+        <Text style={ui.muted}>An idea that is not in this version.</Text>
+        {children}
+      </View>
+    );
+  const personal = isPersonalIdea(idea);
+  const story = personal ? undefined : storyForIdea(id);
+  // Book and article cards open in their story, where the source is credited.
+  const sourced = story && story.kind !== "original" ? story : undefined;
+  const href: Href = personal
+    ? { pathname: "/personal", params: { id } }
+    : sourced
+      ? { pathname: "/story", params: { id: sourced.id } }
+      : { pathname: "/idea/[id]", params: { id } };
+  return (
+    <View style={styles.entry}>
+      <Text style={ui.muted}>
+        {idea.topic}
+        {personal ? " · Your idea" : ""}
+        {note ? ` · ${note}` : ""}
+      </Text>
+      <Link
+        href={href}
+        accessibilityLabel={
+          sourced ? `Open story for ${idea.title}` : `Read ${idea.title}`
+        }
+        style={styles.entryTitle}
+      >
+        {idea.title} →
+      </Link>
+      {sourced && (
+        <Text style={ui.muted}>
+          In “{sourced.title}”. The story opens at your saved place.
+        </Text>
+      )}
+      {story && !sourced && (
+        <Link
+          href={{ pathname: "/story", params: { id: story.id } }}
+          style={styles.storyLink}
+        >
+          Open story: {story.title}
+        </Link>
+      )}
+      {children}
+    </View>
+  );
+}
+
+function More({
+  shown,
+  total,
+  label,
+  onPress,
+}: {
+  shown: number;
+  total: number;
+  label: string;
+  onPress: () => void;
+}) {
+  if (shown >= total) return null;
+  return (
+    <>
+      <Text style={ui.muted}>
+        Showing {shown} of {total}.
+      </Text>
+      <Button label={label} onPress={onPress} />
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { paddingHorizontal: 16, gap: 16 },
+  header: { gap: 8 },
+  navLink: {
+    ...StyleSheet.flatten(ui.chipText),
+    alignSelf: "flex-start",
+    overflow: "hidden",
+  },
+  stats: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  stat: {
+    flexGrow: 1,
+    flexBasis: 130,
+    padding: 14,
+    borderRadius: 14,
+    backgroundColor: colors.soft,
+  },
+  card: { padding: 18, gap: 12 },
+  pressed: { opacity: 0.75 },
+  selectedText: { color: colors.paper },
+  entry: {
+    gap: 4,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  entryTitle: {
+    ...StyleSheet.flatten(ui.body),
+    fontWeight: "700",
+    paddingVertical: 8,
+  },
+  storyLink: {
+    ...StyleSheet.flatten(ui.muted),
+    paddingVertical: 10,
+    textDecorationLine: "underline",
+  },
+  undo: { alignSelf: "flex-start" },
+  confirm: { gap: 12 },
+  danger: { color: colors.danger, fontSize: 15, lineHeight: 22 },
+});

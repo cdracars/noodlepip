@@ -26,4 +26,12 @@ All writes are bounded to 900,000 UTF-16 code units and 1,800,000 UTF-8 bytes to
 
 Next: better original collections. Sync, external AI, arbitrary document imports and audio require separate privacy and recovery designs.
 
+## Learning preview, schema 4
+
+Discovery is separate from learning: interests, dismissal, exposure/resume and source-story positions live in the portable library. Viewing a card does not mark it learned. Explicit learning schedules the first recall after 24 elapsed hours and leaves existing due dates intact. Editing an unreviewed personal idea keeps its first due date. The library cap is now 524,288 characters so legal near-limit v3 libraries can migrate without a destructive write. Existing native row guards still bound journal operations independently.
+
+`stories.ts` groups editorial ideas under original series or identifiable book/article sources. `feed.ts` ranks unseen cards with explicit interests, saves, seeded rotation and topic/source diversity. The interface snapshots the session queue to avoid reordering while a person saves or reads. New source content is independently authored, documented in `discovery-content.md`, and remains separate from private writing. The optional story practice uses an MIT-derived Stash retry queue with its upstream notice. It never grades spaced reviews or awards XP.
+
+Foreground listening uses platform-specific speech adapters. It has no autoplay or background playback claim; device/browser voices may need a download or process text online. Speech stops on card change, screen blur and backgrounding. Native voice behavior still requires physical acceptance.
+
 iOS JavaScript export runs on Windows. Signing, native compatibility and physical airplane-mode acceptance require a development build and an iPhone. Source checks and Metro bundles do not establish native device acceptance.

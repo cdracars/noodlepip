@@ -25,6 +25,8 @@ import { Button, LibraryStatus } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
 import { selectionState } from "../ui/selection-state";
 import { colors, ui } from "../ui/theme";
+import { ideaTopics } from "../domain/catalog";
+import { maxLibraryCharacters } from "../domain/library";
 
 export default function Write() {
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();
@@ -162,9 +164,10 @@ function Editor({
         <Text style={ui.muted}>
           New ideas go into My pocket without being marked as read. Changes stay
           on this device and are not saved in the background. Up to 100 personal
-          ideas, within the combined 512,000-character library storage limit.
-          Your writing stays yours; it is not published or licensed by saving it
-          here.
+          ideas, within the combined{" "}
+          {maxLibraryCharacters.toLocaleString("en-US")}-character library
+          storage limit. Your writing stays yours; it is not published or
+          licensed by saving it here.
         </Text>
         {baseline && (
           <Text style={ui.muted}>
@@ -199,7 +202,7 @@ function Editor({
         </Text>
         <Text style={ui.heading}>Topic</Text>
         <View style={ui.row}>
-          {(["Attention", "Learning", "Decisions"] as const).map((topic) => (
+          {ideaTopics.map((topic) => (
             <Pressable
               key={topic}
               accessibilityRole="button"

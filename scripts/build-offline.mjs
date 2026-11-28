@@ -58,7 +58,8 @@ self.addEventListener('fetch', event => {
     const direct = await cache.match(cachePath, { ignoreSearch: true });
     if (direct) return direct;
     if (event.request.mode === 'navigate') {
-      const pathname = url.pathname.endsWith('/') ? url.pathname + 'index.html' : url.pathname + '.html';
+      const cleanPath = cachePath.endsWith('/') ? cachePath.slice(0, -1) : cachePath;
+      const pathname = cleanPath === '' ? '/index.html' : cleanPath + '.html';
       const page = await cache.match(pathname);
       if (page) return page;
       try { return await fetch(event.request); } catch {

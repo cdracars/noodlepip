@@ -1,6 +1,6 @@
 {
   "name": "noodlepip",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Tiny ideas. Good for your noodle. An offline-first learning app.",
   "license": "MIT",
   "engines": {
@@ -26,6 +26,7 @@
     "expo-linking": "~58.0.17",
     "expo-router": "~58.0.33",
     "expo-sharing": "~58.0.24",
+    "expo-speech": "~58.0.4",
     "expo-splash-screen": "~58.0.15",
     "expo-status-bar": "~58.0.5",
     "expo-symbols": "~58.0.5",

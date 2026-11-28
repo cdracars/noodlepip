@@ -1,6 +1,6 @@
 # Roadmap
 
-The [proposed product specification](product-spec.md#12-delivery-sequence-and-review-gates) defines the next stages and review gates. It requires approval before further feature implementation. This page records delivered foundation work and earlier follow-ups; those follow-ups are not permission to resume implementation independently of the spec.
+The [product specification](product-spec.md#12-delivery-sequence-and-review-gates) defines stages and review gates. Cody authorized a testable S1/S2 preview on 2026-11-28. This page records delivered foundation work; current preview scope is in the [preview contract](spec/preview-contract.md).
 
 ## Foundation — implemented, device acceptance pending
 

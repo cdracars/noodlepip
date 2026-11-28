@@ -1,0 +1,503 @@
+import {
+  Link,
+  useLocalSearchParams,
+  type ExternalPathString,
+} from "expo-router";
+import { useRef, useState, type ComponentRef } from "react";
+import {
+  AccessibilityInfo,
+  Modal,
+  Platform,
+  ScrollView,
+  type ScrollViewInstance,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { ideas, type Idea } from "../domain/catalog";
+import { learnIdea, setStoryPosition } from "../domain/discovery";
+import { toggleSaved } from "../domain/library";
+import { findStory, stories, type Story } from "../domain/stories";
+import { Button, LibraryStatus, SaveButton } from "../ui/components";
+import { useLibrary } from "../ui/library-context";
+import { colors, ui } from "../ui/theme";
+import { StoryCheck } from "../ui/story-check";
+import { ListenButton } from "../ui/listen-button";
+import { StoryArt } from "../ui/story-art";
+
+const readingFace = Platform.select({
+  ios: "Georgia",
+  android: "serif",
+  default: "Georgia, serif",
+});
+const kindLabels: Record<Story["kind"], string> = {
+  book: "Book",
+  article: "Article",
+  original: "Noodlepip original",
+};
+
+function isWebAddress(url: string): url is ExternalPathString {
+  return url.startsWith("https://");
+}
+
+export default function StoryRoute() {
+  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  const { phase } = useLibrary();
+  // Once opened, the reader stays on screen through failed reads or reloads.
+  const [opened, setOpened] = useState(false);
+  if (!opened && phase !== "loading") setOpened(true);
+  // The static export has no query string, so its first render must not use it.
+  if (!opened && phase === "loading")
+    return (
+      <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
+        <View style={ui.content}>
+          <LibraryStatus />
+        </View>
+      </SafeAreaView>
+    );
+  const selectedId = Array.isArray(id) ? id[0] : id;
+  const story = selectedId ? findStory(selectedId) : undefined;
+  const cards = story
+    ? story.ideaIds.flatMap((ideaId) => {
+        const idea = ideas.find((item) => item.id === ideaId);
+        return idea ? [idea] : [];
+      })
+    : [];
+  if (!story || cards.length === 0)
+    return (
+      <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
+        <ScrollView contentContainerStyle={ui.content}>
+          <Text accessibilityRole="header" style={ui.heading}>
+            {selectedId
+              ? "That story is not in this version."
+              : "Choose a story to read."}
+          </Text>
+          <LibraryStatus />
+          <Link href="/explore" dismissTo style={[ui.chip, styles.navLink]}>
+            Explore stories →
+          </Link>
+          <Link href="/" dismissTo style={[ui.chip, styles.navLink]}>
+            ← Back to feed
+          </Link>
+        </ScrollView>
+      </SafeAreaView>
+    );
+  return <Reader key={story.id} story={story} cards={cards} />;
+}
+
+function Reader({ story, cards }: { story: Story; cards: readonly Idea[] }) {
+  const { library, phase, store } = useLibrary();
+  const scroll = useRef<ScrollViewInstance>(null);
+  const cardTop = useRef(0);
+  const moving = useRef(false);
+  // Null follows the saved place; a value is the card chosen on this screen.
+  const [chosenId, setChosenId] = useState<string | null>(null);
+  const [blockedId, setBlockedId] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [learnError, setLearnError] = useState<string | null>(null);
+  const [storySaveError, setStorySaveError] = useState(false);
+  const [practice, setPractice] = useState(false);
+  const heading = useRef<ComponentRef<typeof Text>>(null);
+
+  const savedId = library.discovery.storyPositions[story.id];
+  const resumeId = cards.some((card) => card.id === savedId)
+    ? savedId
+    : cards[0].id;
+  const found = cards.findIndex((card) => card.id === (chosenId ?? resumeId));
+  const index = Math.max(0, found);
+  const card = cards[index];
+  const placeUnsaved = chosenId !== null && chosenId !== resumeId;
+  const learned = library.readIds.includes(card.id);
+  const pocket = library.collections.find((item) => item.id === "pocket");
+  const wholeStorySaved = cards.every((item) =>
+    pocket?.ideaIds.includes(item.id),
+  );
+  const learnedCount = cards.filter((item) =>
+    library.readIds.includes(item.id),
+  ).length;
+  const minutes = Math.max(
+    1,
+    Math.ceil(
+      cards.reduce(
+        (sum, item) => sum + item.body.trim().split(/\s+/).length,
+        0,
+      ) / 200,
+    ),
+  );
+  const related = stories
+    .filter((item) => item.id !== story.id && item.topic === story.topic)
+    .slice(0, 3);
+
+  function show(targetId: string) {
+    setChosenId(targetId);
+    setBlockedId(null);
+    scroll.current?.scrollTo({ y: cardTop.current, animated: false });
+    const position = cards.findIndex((item) => item.id === targetId);
+    if (Platform.OS === "web") setTimeout(() => heading.current?.focus(), 0);
+    if (Platform.OS === "ios" && position >= 0)
+      AccessibilityInfo.announceForAccessibility(
+        `Card ${position + 1} of ${cards.length}: ${cards[position].title}`,
+      );
+  }
+  // Buttons stay enabled while saving so keyboard focus is not dropped.
+  async function exclusively(action: () => Promise<void>) {
+    if (moving.current) return;
+    moving.current = true;
+    setBusy(true);
+    try {
+      await action();
+    } finally {
+      moving.current = false;
+      setBusy(false);
+    }
+  }
+  function moveTo(targetId: string) {
+    void exclusively(async () => {
+      if (store.getSnapshot().phase !== "ready") await store.load();
+      if (store.getSnapshot().phase !== "ready") {
+        setBlockedId(targetId);
+        return;
+      }
+      setBlockedId(null);
+      try {
+        await store.update((state) =>
+          setStoryPosition(state, story.id, targetId),
+        );
+        show(targetId);
+      } catch {
+        setBlockedId(targetId);
+      }
+    });
+  }
+  function learn(ideaId: string) {
+    void exclusively(async () => {
+      setLearnError(null);
+      try {
+        await store.update((state) => learnIdea(state, ideaId, Date.now()));
+      } catch {
+        setLearnError(ideaId);
+      }
+    });
+  }
+  function saveStory() {
+    void exclusively(async () => {
+      setStorySaveError(false);
+      try {
+        await store.update((state) =>
+          cards.reduce((next, item) => {
+            const target = next.collections.find(
+              (collection) => collection.id === "pocket",
+            );
+            return target?.ideaIds.includes(item.id)
+              ? next
+              : toggleSaved(next, item.id, "pocket");
+          }, state),
+        );
+      } catch {
+        setStorySaveError(true);
+      }
+    });
+  }
+
+  return (
+    <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
+      <ScrollView
+        ref={scroll}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={ui.content}
+      >
+        <View style={ui.row}>
+          <Link href="/" dismissTo style={[ui.chip, styles.navLink]}>
+            ← Back to feed
+          </Link>
+          <Link href="/explore" dismissTo style={[ui.chip, styles.navLink]}>
+            Explore stories →
+          </Link>
+        </View>
+        <View style={styles.header}>
+          <View
+            aria-hidden
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={[styles.band, { backgroundColor: story.accent }]}
+          />
+          <Text style={ui.eyebrow}>
+            {kindLabels[story.kind]} / {story.topic}
+          </Text>
+          <Text accessibilityRole="header" style={[ui.title, styles.serif]}>
+            {story.title}
+          </Text>
+          <Text style={ui.body}>{story.subtitle}</Text>
+          <Text style={ui.muted}>
+            By {story.author} · {cards.length}{" "}
+            {cards.length === 1 ? "card" : "cards"} · about {minutes}{" "}
+            {minutes === 1 ? "minute" : "minutes"}
+          </Text>
+          <Text style={ui.body}>{story.summary}</Text>
+          <StoryArt topic={story.topic} accent={story.accent} compact />
+          {isWebAddress(story.sourceUrl) && (
+            <Link
+              href={story.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              accessibilityLabel={`Open source for ${story.title} by ${story.author} (external website, needs internet)`}
+              style={[ui.body, styles.sourceLink]}
+            >
+              Open source (external website, needs internet) ↗
+            </Link>
+          )}
+          <Text selectable style={ui.muted}>
+            {story.sourceUrl}
+          </Text>
+        </View>
+        <LibraryStatus />
+        <View
+          onLayout={(event) => {
+            cardTop.current = event.nativeEvent.layout.y;
+          }}
+          style={styles.leaf}
+        >
+          <Text
+            accessibilityLiveRegion="polite"
+            accessibilityLabel={`Card ${index + 1} of ${cards.length}: ${card.title}`}
+            style={ui.eyebrow}
+          >
+            Card {index + 1} of {cards.length}
+          </Text>
+          <View
+            aria-hidden
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            style={styles.track}
+          >
+            {cards.map((item, position) => (
+              <View
+                key={item.id}
+                style={[
+                  styles.segment,
+                  position <= index && { backgroundColor: colors.ink },
+                ]}
+              />
+            ))}
+          </View>
+          <Text style={ui.muted}>
+            {card.topic}
+            {learned ? " · Learned" : ""}
+          </Text>
+          <Text
+            ref={heading}
+            tabIndex={-1}
+            accessibilityRole="header"
+            style={[ui.heading, styles.serif]}
+          >
+            {card.title}
+          </Text>
+          <Text selectable style={styles.reading}>
+            {card.body}
+          </Text>
+          <ListenButton
+            key={`listen-${card.id}`}
+            text={`${card.title}. ${card.body}`}
+          />
+          <View style={styles.question}>
+            <Text style={ui.eyebrow}>Optional question</Text>
+            <Text style={ui.body}>{card.prompt}</Text>
+            <Text style={ui.muted}>
+              Answer in your own head if you like. Nothing is graded or saved.
+            </Text>
+          </View>
+          <SaveButton key={card.id} idea={card} />
+          <Button
+            label={learned ? "Learned ✓" : "Mark learned"}
+            disabled={learned || phase !== "ready"}
+            onPress={() => learn(card.id)}
+          />
+          {learnError === card.id && !learned && (
+            <Text accessibilityRole="alert" style={styles.danger}>
+              Could not mark this card learned. It is still unmarked. Please try
+              again.
+            </Text>
+          )}
+          {learned && (
+            <Link href="/review" style={[ui.body, styles.sourceLink]}>
+              Go to recall practice →
+            </Link>
+          )}
+        </View>
+        {phase === "error" && (
+          <View style={ui.error}>
+            <Text style={ui.body}>
+              Reload the library before retrying this save. Your current card
+              stays here.
+            </Text>
+            <Button
+              label="Reload library"
+              onPress={() => {
+                void store.load().then(() => {
+                  if (store.getSnapshot().phase === "ready") {
+                    setLearnError(null);
+                    setStorySaveError(false);
+                  }
+                });
+              }}
+            />
+          </View>
+        )}
+        {blockedId !== null && (
+          <View style={ui.error}>
+            <Text accessibilityRole="alert" style={ui.body}>
+              Could not save your place. You are still on card {index + 1}.
+            </Text>
+            <Button
+              label="Retry saving place"
+              onPress={() => moveTo(blockedId)}
+            />
+            <Button
+              label="Read on without saving"
+              onPress={() => show(blockedId)}
+            />
+          </View>
+        )}
+        {placeUnsaved && blockedId === null && (
+          <View style={ui.error}>
+            <Text accessibilityLiveRegion="polite" style={ui.body}>
+              Your place on this card is not saved.
+            </Text>
+            <Button
+              label="Save my place"
+              disabled={phase !== "ready"}
+              onPress={() => moveTo(card.id)}
+            />
+          </View>
+        )}
+        <View style={ui.row}>
+          <View style={styles.control}>
+            <Button
+              label="Previous card"
+              disabled={index === 0}
+              onPress={() => moveTo(cards[index - 1].id)}
+            />
+          </View>
+          <View style={styles.control}>
+            <Button
+              label="Next card"
+              disabled={index === cards.length - 1}
+              onPress={() => moveTo(cards[index + 1].id)}
+            />
+          </View>
+        </View>
+        {busy && (
+          <Text accessibilityLiveRegion="polite" style={ui.muted}>
+            Saving…
+          </Text>
+        )}
+        <Button
+          label={
+            wholeStorySaved
+              ? `Whole story is in ${pocket?.name ?? "your pocket"} ✓`
+              : `Save whole story to ${pocket?.name ?? "your pocket"}`
+          }
+          disabled={wholeStorySaved || phase !== "ready"}
+          onPress={saveStory}
+        />
+        {storySaveError && !wholeStorySaved && (
+          <Text accessibilityRole="alert" style={styles.danger}>
+            Could not save the whole story. Please try again.
+          </Text>
+        )}
+        {index === cards.length - 1 && (
+          <View style={[ui.card, { backgroundColor: colors.soft }]}>
+            <Text accessibilityRole="header" style={ui.heading}>
+              You reached the last card.
+            </Text>
+            <Text style={ui.body}>
+              {learnedCount} of {cards.length}{" "}
+              {cards.length === 1 ? "card" : "cards"} marked learned.
+            </Text>
+            <Button
+              label="Practice this story"
+              onPress={() => setPractice(true)}
+            />
+            {related.map((item) => (
+              <Link
+                key={item.id}
+                href={{ pathname: "/story", params: { id: item.id } }}
+                replace
+                style={[ui.body, styles.sourceLink]}
+              >
+                Related story: {item.title} →
+              </Link>
+            ))}
+            <Link
+              href="/explore"
+              dismissTo
+              style={[ui.body, styles.sourceLink]}
+            >
+              Find another story →
+            </Link>
+          </View>
+        )}
+        <Modal
+          visible={practice}
+          animationType="slide"
+          onRequestClose={() => {}}
+        >
+          <SafeAreaView style={ui.page}>
+            <ScrollView
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={ui.content}
+            >
+              <StoryCheck
+                key={story.id}
+                ideas={cards}
+                onClose={() => {
+                  setPractice(false);
+                  if (Platform.OS === "web")
+                    setTimeout(() => heading.current?.focus(), 0);
+                }}
+              />
+            </ScrollView>
+          </SafeAreaView>
+        </Modal>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  navLink: { ...StyleSheet.flatten(ui.chipText), alignSelf: "flex-start" },
+  header: { gap: 12 },
+  band: { height: 12, width: 96, borderRadius: 6 },
+  serif: { fontFamily: readingFace },
+  sourceLink: { paddingVertical: 10, textDecorationLine: "underline" },
+  leaf: {
+    padding: 18,
+    gap: 16,
+    backgroundColor: colors.card,
+    borderWidth: 1,
+    borderColor: colors.ink,
+    borderRadius: 12,
+  },
+  track: { flexDirection: "row", gap: 4 },
+  segment: {
+    flex: 1,
+    height: 4,
+    borderRadius: 2,
+    backgroundColor: colors.line,
+  },
+  reading: {
+    fontFamily: readingFace,
+    fontSize: 20,
+    lineHeight: 32,
+    color: colors.ink,
+  },
+  question: {
+    gap: 8,
+    paddingTop: 16,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  control: { flexGrow: 1, flexBasis: 175 },
+  danger: { color: colors.danger, fontSize: 15, lineHeight: 22 },
+});

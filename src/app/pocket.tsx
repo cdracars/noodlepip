@@ -51,8 +51,14 @@ export default function Pocket() {
           A home for the ideas you want to come back to.
         </Text>
         <LibraryStatus />
-        <Link href="/" style={ui.body}>
+        <Link href="/explore" style={ui.body}>
           Discover ideas →
+        </Link>
+        <Link href="/" style={ui.body}>
+          Back to feed →
+        </Link>
+        <Link href="/settings" style={ui.body}>
+          Your learning and interests →
         </Link>
         <Link href="/personal" style={ui.body}>
           Your ideas →

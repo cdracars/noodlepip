@@ -1,6 +1,6 @@
 # Noodlepip product specification
 
-Status: draft for Cody's approval. App implementation is paused.
+Status: recommended defaults authorized for a testable S1/S2 preview by Cody's 2026-11-28 instruction, "Swarm till testable." Public-launch and hosted-service decisions remain proposals. Unverified reference behavior remains unverified.
 
 Date: 2026-11-28. Existing application baseline: [`63c8429`](https://github.com/cdracars/noodlepip/tree/63c8429b018b18d09c4ad2c4aee8167a15991b48), version 0.3.0.
 
@@ -214,7 +214,7 @@ Use voluntary task tests to ask whether people find a worthwhile next idea and c
 | D8 | Native acceptance device and distribution | Agree an available iPhone; local development until enrollment/signing is authorized | Before calling native experience accepted |
 | D9 | First spaced-review delay | 24 elapsed hours for future learning events; immediate checks do not grade the schedule; preserve existing due dates | Before new lesson or recall timing implementation |
 
-Approval can accept the recommended defaults or change individual decisions. No response is treated as approval. The next authorized task after spec approval is S1, not an open-ended feature swarm.
+The current authorization covers a testable S1/S2 preview using the recommended defaults and confirmed public test interfaces. See the [preview contract](spec/preview-contract.md). It does not establish public-launch readiness, authorize paid services or turn unverified reference details into observed parity. Later scope changes must be recorded explicitly.
 
 ## Sources and evidence limits
 
