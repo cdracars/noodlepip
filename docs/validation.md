@@ -2,7 +2,22 @@
 
 Environment: Windows, Node 24.19.0, npm 12.2.2, Expo SDK 58.1.0.
 
-Version 0.5.0 is the Read/Watch/Try preview. Current local coverage is 90 domain tests and 59 browser journeys. It includes 66 editorial ideas in 12 stories, three original captioned clips, three curated source-video entries and three manipulable labs. Earlier milestone evidence is retained below.
+Version 0.6.0 advances saved learning and source discovery. Current local coverage is 104 domain tests and 72 browser journeys. The content pilot remains 66 editorial ideas in 12 stories, three original captioned clips, three curated source-video entries and three manipulable labs. Earlier milestone evidence is retained below.
+
+## Saved learning and source discovery — 2026-11-29
+
+Baseline `c6d6a76` (0.5). Three independent feature owners implemented collections, source pages and previewed sharing. Claude supplied a read-only cross-check; Antigravity was requested but T3 reported its runtime unavailable and unauthenticated. Parent integrated and fixed the findings; there was no second independent review of the final changes.
+
+Strict TypeScript, zero-warning ESLint and **104/104 domain tests** pass. Fresh iOS and Android JavaScript exports pass. There are no new dependencies or library-schema changes in this milestone; the browser export and all native bundles include the existing mixed-media assets.
+
+- Domain/LibraryStore coverage exercises rename validation, ordered collections and ideas, protected Pocket deletion, preservation of learning state, failed writes/retry, explicit source learning rather than exposure, idempotent source saves, attributed payloads and fresh personal-sharing consent.
+- The fresh production Chromium run passed **72/72 journeys**, including all prior multimedia/offline/recovery tests. New flows cover collection deletion/reorder/rename/retry, source details and exact-card entry, resume and explicit progress, offline/corrupt-library source reading, sharing preview/cancellation/retry/fallback, and phone navigation at 320 and 390 pixels with keyboard access.
+- Claude identified that simple Stack links could open a second Review and appear to lose its draft. A real browser regression failed on that implementation. The four main routes now use a persistent Tabs group, preserving recall drafts and Explore searches through repeated switching. Public URLs remain unchanged. Route moves required a preview restart to regenerate Expo's typed route declarations.
+- A domain regression reproduced a renamed Pocket absorbing an incoming custom collection by name. Pocket now matches only its stable ID. Other custom-name/ID collision semantics remain conservative and documented: older backups may restore old names/deleted collections, and differing names with the same ID are preserved separately.
+- Sharing uses only the previewed idea text and source attribution, never reflections, prompts, history or collection names. Altered text under a catalog ID needs personal consent too. Public citation checks reject local/credentialed destinations and obvious secret query parameters. Android reports only that its share sheet opened; iOS/web cancellation is distinct. Browser sharing is a controlled operating-system boundary fixture, not evidence of delivery to a recipient.
+- The first combined browser run passed 69/71: an author assertion also matched the hidden previous screen, and a resume test left by a full document load before the asynchronous place save completed. Tests now follow the actual source link and wait for explicit learned success; no arbitrary delay or private storage polling was added. A subsequent navigation test caught the missing web selected state; explicit `aria-selected` fixed it.
+
+Physical iPhone tab layout, Dynamic Type/VoiceOver, native share-sheet cancellation, installed offline behavior and native playback remain unverified. No signed App Store build, hosted sync or public sharing service is claimed. The source overview uses original topic art, not licensed book covers; editorial volume has not increased in this pass.
 
 ## Read/Watch/Try — 2026-11-29
 

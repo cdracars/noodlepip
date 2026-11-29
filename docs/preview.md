@@ -15,6 +15,16 @@ The home format buttons let you choose reading, video or a mini lab. For You mix
 
 The original clips and their posters/captions total about 0.56 MB. They are included in the starter web cache, not selective downloads. The app has new Expo Video/WebView native dependencies: Expo Go must match SDK 58, and an older custom native development build needs rebuilding. This does not affect the web preview inside T3.
 
+## Saved learning and sources in 0.6
+
+Use the bottom **For you / Explore / Library / Review** tabs. Switching among these destinations keeps unfinished recall text and Explore searches while the app remains open; a full reload still discards unsaved drafts.
+
+In Explore, choose **Source details** for a book, article or original series. Its overview has author/source context, an ordered contents list, explicit learned progress, whole-story saving and related Watch/Try lessons. Choose a particular contents entry to read that exact card. Opening or saving a story does not mark it learned.
+
+In Library, create or choose a collection and use **Rename collection**, **Move collection earlier/later**, or the saved-idea ordering buttons. Clear a search before reordering ideas. Deleting a custom collection asks for confirmation and keeps its saved ideas in Pocket; it does not delete writing, reviews or reflections. The permanent Pocket may be renamed and moved, but cannot be deleted.
+
+In a reader, choose **Share idea**, inspect the complete preview, then choose **Share this idea**. Personal writing requires permission each time the preview opens. Reflections, prompts, history and collection names are excluded. Without a supported share sheet, select and copy the preview text. External sharing uses the service you choose and is not a public Noodlepip page. Android cannot reliably distinguish a cancelled share sheet, so it reports only that the sheet opened.
+
 ## Start
 
 Use Node 24 and run `npm ci`, then `npm start`. Open the web address printed by Expo, or use a compatible SDK 58 Expo Go client. On the development machine the current preview server uses `http://localhost:8082`. Another device needs the machine's LAN address, not its own localhost.

@@ -6,6 +6,7 @@ import { learnIdea } from "../domain/discovery";
 import { Button, IdeaCard, LibraryStatus, SaveButton } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
 import { colors, ui } from "../ui/theme";
+import { ShareIdeaButton } from "../ui/share-idea-button";
 
 export default function Personal() {
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();
@@ -48,6 +49,7 @@ export default function Personal() {
                 <Text style={ui.heading}>{idea.prompt}</Text>
               </View>
               <SaveButton idea={idea} />
+              <ShareIdeaButton key={idea.id} idea={idea} />
               <Button
                 label={
                   library.readIds.includes(idea.id) ? "Read ✓" : "Mark as read"

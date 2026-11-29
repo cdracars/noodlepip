@@ -100,7 +100,8 @@ export function mergeLibraries(current: Library, incoming: Library): Library {
     const match = collections.find((existing) =>
       item.id === "pocket"
         ? existing.id === "pocket"
-        : existing.name.toLowerCase() === item.name.toLowerCase(),
+        : existing.id !== "pocket" &&
+          existing.name.toLowerCase() === item.name.toLowerCase(),
     );
     if (match) {
       match.ideaIds = [...new Set([...match.ideaIds, ...item.ideaIds])];

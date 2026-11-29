@@ -8,6 +8,7 @@ import { Button, LibraryStatus, SaveButton } from "../../ui/components";
 import { useLibrary } from "../../ui/library-context";
 import { colors, ui } from "../../ui/theme";
 import { storyForIdea } from "../../domain/stories";
+import { ShareIdeaButton } from "../../ui/share-idea-button";
 
 export function generateStaticParams() {
   return ideas.map((idea) => ({ id: idea.id }));
@@ -60,6 +61,7 @@ export default function Reader() {
         </View>
         <LibraryStatus />
         <SaveButton idea={idea} />
+        <ShareIdeaButton key={idea.id} idea={idea} />
         <Button
           label={library.readIds.includes(idea.id) ? "Read ✓" : "Mark as read"}
           disabled={

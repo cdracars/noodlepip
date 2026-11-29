@@ -2,7 +2,7 @@
 
 **Tiny ideas. Good for your noodle.**
 
-**Read. Watch. Try.** Version 0.5 is a mixed-media learning preview: source-backed cards, original short explainers, curated video sources and hands-on mini labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). This is a pilot toward the full product, not a claim of complete Deepstash parity.
+**Read. Watch. Try.** Version 0.6 adds source overviews, collection management, previewed sharing and persistent phone tabs to the mixed-media preview. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). This is a pilot toward the full product, not a claim of complete Deepstash parity.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 
@@ -21,6 +21,10 @@ An open-source learning app for keeping a little of what you read. Built with Ex
 - Search, topic filters, a full reader and a reflection prompt for every idea.
 - Write and edit your own ideas, then collect, search and practice recalling them.
 - Named collections, collection-scoped saved search, and a shelf for resuming stories you have opened.
+- Rename and reorder collections and saved ideas; confirmed deletion keeps every idea in Pocket.
+- Source overviews with ordered contents, exact-card entry, explicit learned progress and related media.
+- Previewed sharing with source attribution, fresh consent for personal writing and no private reflections or history.
+- Persistent For you / Explore / Library / Review tabs that keep unfinished recall answers and searches while switching.
 - Recall practice with private reflections and due-based review intervals.
 - Portable JSON backups, merge/replace preview, and recovery of the previous library.
 - An installable web export that caches its reads and screens for offline use.

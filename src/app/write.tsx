@@ -61,7 +61,7 @@ function Editor({
   requestedId?: string;
   initial: PersonalIdea | null;
 }) {
-  const { phase, store } = useLibrary();
+  const { library, phase, store } = useLibrary();
   const router = useRouter();
   const [baseline] = useState(initial);
   const [id] = useState(() => requestedId ?? makePersonalId());
@@ -162,9 +162,11 @@ function Editor({
           {baseline ? "Polish your thought" : "Plant a little idea"}
         </Text>
         <Text style={ui.muted}>
-          New ideas go into My pocket without being marked as read. Changes stay
-          on this device and are not saved in the background. Up to 100 personal
-          ideas, within the combined{" "}
+          New ideas go into{" "}
+          {library.collections.find((item) => item.id === "pocket")?.name ??
+            "your pocket"}{" "}
+          without being marked as read. Changes stay on this device and are not
+          saved in the background. Up to 100 personal ideas, within the combined{" "}
           {maxLibraryCharacters.toLocaleString("en-US")}-character library
           storage limit. Your writing stays yours; it is not published or
           licensed by saving it here.

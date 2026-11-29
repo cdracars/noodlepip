@@ -10,21 +10,21 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { brand } from "../brand";
-import { setInterests } from "../domain/discovery";
+import { brand } from "../../brand";
+import { setInterests } from "../../domain/discovery";
 import {
   buildFeed,
   feedTopics,
   feedFormats,
   type FeedEntry,
   type FeedFormat,
-} from "../domain/feed";
-import type { Library } from "../domain/library";
-import { LibraryStatus } from "../ui/components";
-import { useLibrary } from "../ui/library-context";
-import { selectionState } from "../ui/selection-state";
-import SwipeFeed, { feedColors, serif } from "../ui/swipe-feed";
-import { colors } from "../ui/theme";
+} from "../../domain/feed";
+import type { Library } from "../../domain/library";
+import { LibraryStatus } from "../../ui/components";
+import { useLibrary } from "../../ui/library-context";
+import { selectionState } from "../../ui/selection-state";
+import SwipeFeed, { feedColors, serif } from "../../ui/swipe-feed";
+import { colors } from "../../ui/theme";
 
 /** A ranking snapshot. Saving or viewing cards never reorders it. */
 interface Session {

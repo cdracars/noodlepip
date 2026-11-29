@@ -1,5 +1,13 @@
 # Architecture
 
+## Saved learning, version 0.6
+
+The main routes live in `src/app/(tabs)` under a persistent Expo Tabs layout, within the root Stack. Their URLs remain `/`, `/explore`, `/pocket` and `/review`. Readers, source overviews, editors and media routes remain Stack destinations. Keeping the four main screens mounted preserves temporary answers, searches and the frozen feed session; a process restart or full page reload does not preserve unsaved drafts.
+
+Collections remain ordered version-4 arrays. `collections.ts` performs immutable rename/delete/reorder operations; custom deletion unions its saves into the permanent Pocket without touching learning state. Pocket renders saved ideas in stored order. `source-progress.ts` counts explicit learning separately from exposure and saves decks idempotently through the same serialized LibraryStore.
+
+`idea-sharing.ts` builds an allowlisted text payload from a single idea and public source metadata. Unknown or altered catalog text is private for sharing purposes. A preview snapshots that text, requires per-open personal consent and invokes the platform adapter only on the final action. Native Share and Web Share have separate adapters and honest cancellation/availability messages. No service, schema change or automatic transmission is added.
+
 Expo SDK 58 and Expo Router provide iOS, Android and web targets. Native apps bundle their original content and need no account or content server. The static web export precaches its application files for offline use on a dedicated HTTPS origin or localhost. Development mode does not register a service worker.
 
 `src/domain/catalog.ts` owns stable idea IDs and original essays. `library.ts` validates and migrates libraries; `reviews.ts` owns due checks and review intervals; `backup.ts` owns the portable envelope and merge rules. `storage.ts` owns loading, serialized writes, restore confirmation checks and recovery copies. `src/ui/library-context.tsx` connects the store to AsyncStorage and React. Platform-specific file modules isolate browser downloads from native Files/share sheets. Routes own view-specific input and error feedback.

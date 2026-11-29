@@ -2,13 +2,13 @@ import { Link } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import type { Idea } from "../domain/catalog";
-import { findIdea, isPersonalIdea } from "../domain/personal-ideas";
-import { dueReviews, gradeReview, type Rating } from "../domain/reviews";
-import { Button, LibraryStatus } from "../ui/components";
-import { useLibrary } from "../ui/library-context";
-import { colors, ui } from "../ui/theme";
-import { useClock } from "../ui/use-clock";
+import type { Idea } from "../../domain/catalog";
+import { findIdea, isPersonalIdea } from "../../domain/personal-ideas";
+import { dueReviews, gradeReview, type Rating } from "../../domain/reviews";
+import { Button, LibraryStatus } from "../../ui/components";
+import { useLibrary } from "../../ui/library-context";
+import { colors, ui } from "../../ui/theme";
+import { useClock } from "../../ui/use-clock";
 
 function RecallCard({
   idea: initialIdea,

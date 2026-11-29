@@ -3,7 +3,6 @@ import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LibraryProvider } from "../ui/library-context";
 import { colors } from "../ui/theme";
-import { brand } from "../brand";
 import OfflineStatus from "../ui/offline-status";
 
 export default function RootLayout() {
@@ -20,21 +19,16 @@ export default function RootLayout() {
             headerShadowVisible: false,
           }}
         >
-          <Stack.Screen
-            name="index"
-            options={{ title: brand.name, headerShown: false }}
-          />
-          <Stack.Screen name="explore" options={{ title: "Explore" }} />
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="story" options={{ title: "Read a story" }} />
+          <Stack.Screen name="source" options={{ title: "Behind the ideas" }} />
           <Stack.Screen name="watch" options={{ title: "Watch and learn" }} />
           <Stack.Screen name="activity" options={{ title: "Try an idea" }} />
           <Stack.Screen name="settings" options={{ title: "Your learning" }} />
-          <Stack.Screen name="pocket" options={{ title: "Your pocket" }} />
           <Stack.Screen
             name="backups"
             options={{ title: "Backups & restore" }}
           />
-          <Stack.Screen name="review" options={{ title: "Recall practice" }} />
           <Stack.Screen name="personal" options={{ title: "Your ideas" }} />
           <Stack.Screen name="write" options={{ title: "Write an idea" }} />
           <Stack.Screen

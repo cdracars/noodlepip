@@ -6,6 +6,8 @@ On 2026-11-29 Cody explicitly selected both original explainers and source video
 
 ## Foundation — implemented, device acceptance pending
 
+Version 0.6 advances delivery priority 2: persistent phone tabs, source overviews and contents, explicit source progress, safe collection management and previewed sharing. It preserves the 0.5 media pilot; it does not increase the catalog or establish native acceptance. See the [saved-learning contract](spec/saved-learning-contract.md) and [validation](validation.md).
+
 Browse and search original ideas, read, save to named collections, mark read, and reopen the library. Verify on iPhone before describing native behavior as accepted.
 
 ## Learning discovery — implemented preview, device acceptance pending

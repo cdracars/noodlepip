@@ -10,16 +10,16 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ideas, ideaTopics } from "../domain/catalog";
-import { allIdeas } from "../domain/personal-ideas";
-import { stories, type Story } from "../domain/stories";
-import { videos } from "../domain/videos";
-import { activities } from "../domain/activities";
-import { IdeaCard, LibraryStatus } from "../ui/components";
-import LearningStatus from "../ui/learning-status";
-import { useLibrary } from "../ui/library-context";
-import { selectionState } from "../ui/selection-state";
-import { colors, ui } from "../ui/theme";
+import { ideas, ideaTopics } from "../../domain/catalog";
+import { allIdeas } from "../../domain/personal-ideas";
+import { stories, type Story } from "../../domain/stories";
+import { videos } from "../../domain/videos";
+import { activities } from "../../domain/activities";
+import { IdeaCard, LibraryStatus } from "../../ui/components";
+import LearningStatus from "../../ui/learning-status";
+import { useLibrary } from "../../ui/library-context";
+import { selectionState } from "../../ui/selection-state";
+import { colors, ui } from "../../ui/theme";
 
 const topics = ["All ideas", ...ideaTopics] as const;
 const shelves: readonly { kind: Story["kind"]; title: string }[] = [
@@ -209,6 +209,16 @@ export default function Explore() {
                         >
                           {action} →
                         </Link>
+                        <Link
+                          href={{
+                            pathname: "/source",
+                            params: { id: story.id },
+                          }}
+                          accessibilityLabel={`Source details: ${story.title}`}
+                          style={[ui.body, styles.details]}
+                        >
+                          Source details and contents →
+                        </Link>
                       </View>
                     </View>
                   );
@@ -280,6 +290,11 @@ const styles = StyleSheet.create({
   },
   band: { height: 20 },
   coverText: { flexGrow: 1, padding: 20, gap: 10 },
+  details: {
+    minHeight: 44,
+    paddingVertical: 10,
+    textDecorationLine: "underline",
+  },
   open: {
     ...StyleSheet.flatten(ui.chipText),
     color: colors.paper,

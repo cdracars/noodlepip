@@ -31,6 +31,7 @@ import { colors, ui } from "../ui/theme";
 import { StoryCheck } from "../ui/story-check";
 import { ListenButton } from "../ui/listen-button";
 import { StoryArt } from "../ui/story-art";
+import { ShareIdeaButton } from "../ui/share-idea-button";
 
 const readingFace = Platform.select({
   ios: "Georgia",
@@ -277,6 +278,13 @@ function Reader({
             {minutes === 1 ? "minute" : "minutes"}
           </Text>
           <Text style={ui.body}>{story.summary}</Text>
+          <Link
+            href={{ pathname: "/source", params: { id: story.id } }}
+            accessibilityLabel={`Source details: ${story.title}`}
+            style={[ui.body, styles.sourceLink]}
+          >
+            About this source · contents and progress →
+          </Link>
           <StoryArt topic={story.topic} accent={story.accent} compact />
           {isWebAddress(story.sourceUrl) && (
             <Link
@@ -350,6 +358,7 @@ function Reader({
             </Text>
           </View>
           <SaveButton key={card.id} idea={card} />
+          <ShareIdeaButton key={`share-${card.id}`} idea={card} />
           <Button
             label={learned ? "Learned ✓" : "Mark learned"}
             disabled={learned || phase !== "ready"}

@@ -18,6 +18,12 @@ Backups include the full text of personal ideas. Different edits of the same ide
 
 Recovery storage has a conservative per-entry bound for Android compatibility. A restore holding several large libraries may be rejected for recovery space even when each library fits individually. This check happens before the active library changes. Keep external exports and shorten text before retrying; a successful export alone does not guarantee that a particular merge and recovery history fit together.
 
+## Renamed and deleted collections
+
+Merge combines custom collections by case-insensitive name; Pocket is matched only by its permanent ID. Renaming a collection and merging an older backup can bring its old name back as a separate collection, with a fresh ID if needed. Deleting a collection does not delete it from old backup files: Merge may restore it. No deletion or rename tombstones are stored. This preserves both groupings when two devices use the same ID under different names. Replace uses the backup's grouping and order exactly.
+
+Deleting a custom collection in the app first keeps its saved ideas in Pocket. It does not delete personal writing, learned status, review dates or reflections. Export before reorganizing if you want an external copy of the old arrangement.
+
 ## Recovery
 
 Before any restore, the app journals the exact previous storage value while retaining the older recovery until the active write succeeds. Failed recovery or restore attempts can be retried after reopening without losing the library being recovered. You can export the resolved recovery copy or explicitly recover that previous library. Successful restores advance one level of recovery history; export it first if you want a longer history. Recovering also preserves the current library. Importing an identical library leaves recovery history unchanged.
