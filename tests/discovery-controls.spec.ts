@@ -40,23 +40,11 @@ async function seedLibrary(page: Page, library: Library) {
   );
   await page.goto("/");
 }
-/** Moves through the feed until a card offers the named link. */
+/** These fixtures contain only Snow cards; wait for hydration, never guess a recap. */
 async function reachCardOffering(page: Page, name: string) {
-  const link = page.getByRole("link", { name, exact: true }).filter({
-    visible: true,
-  });
-  for (let step = 0; step < 150; step++) {
-    if ((await link.count()) > 0) return;
-    if (
-      (await page
-        .getByRole("button", { name: "Next idea", exact: true })
-        .filter({ visible: true })
-        .count()) > 0
-    )
-      await press(page, "Next idea");
-    else await press(page, "Continue exploring");
-  }
-  throw new Error(`No card offered the link: ${name}`);
+  await expect(
+    page.getByRole("link", { name, exact: true }).filter({ visible: true }),
+  ).toBeVisible();
 }
 
 test("why this card lists only real signals and opening it changes neither the card nor learning", async ({
