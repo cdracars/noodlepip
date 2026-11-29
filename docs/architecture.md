@@ -1,5 +1,11 @@
 # Architecture
 
+## Story audio queue (0.10)
+
+The pure `audio-queue` module owns immutable ordering and end rules. `AudioQueueProvider` bridges that state to narration through a playback lease held during both preparation and speech. A generation token rejects late callbacks, and a captured LibraryStore baseline is checked inside queued place updates and before speaking. Next place persistence precedes publication and playback. Narration terminal reasons distinguish natural `finished` from `stopped`; replacement cannot masquerade as a successful track finish.
+
+A queue uses bundled story IDs only and never calls learning or grading operations. It survives in-app navigation while foregrounded, but stops on OS background, restore/reload or explicit close. Opening the player passes live audio-follow intent rather than a stale card ID. Manual reader jumps stop same-story playback. This state is ephemeral; no library schema or dependency changes were required.
+
 ## Foreground listening and local study views, version 0.9
 
 The narration adapters expose supported pause/resume while retaining the shared foreground playback lease. A reactive UI state module reports starting, playing, paused, idle and error, with an idle server snapshot. The owning utterance guards every callback; stop/replacement ends it exactly once. Web cancellation does not clear the global paused flag, so owned stop/restart clears that flag before new speech. Android keeps Stop/Listen because SDK 58 provides no native pause/resume API. This adds no background mode or audio-session override. [Capability evidence](spec/audio-capabilities.md) separates API support from physical audio acceptance.

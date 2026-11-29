@@ -132,33 +132,33 @@ Specify immutable queue state, playlist ordering, card transitions, and auto-adv
 - Pure queue navigation functions nextTrack, previousTrack, and jumpToTrack return new state without mutating input.
 - Reaching the end of the queue transitions status to completed without throwing.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-listening-queue.
+State: complete. Seam: rules. Effort: small. Batch: platform-listening-queue.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/audio-queue.ts`, `src/domain/audio-queue.test.ts`.
+Candidate ownership: `src/domain/audio-queue.ts`, `src/domain/audio-queue.test.ts`, `src/ui/audio-queue-context.tsx`, `src/ui/mini-player.tsx`, `src/app/story.tsx`, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `src/platform/narration.ts`, `src/platform/narration.web.ts`, `src/ui/narration-state.ts`, `tests/story-listening.spec.ts`.
 
 Specification references: A01.
 
 ## S168
 
-**Implement AudioQueueStore managing continuous playback across cards**
+**Manage continuous playback across cards**
 
 Build reactive store bridging audio queue state to platform narration speak/onDone handlers.
 
 - When current card finishes speaking, queue advances to next card and invokes speak() automatically if auto-advance is enabled.
 - Stopping or clearing queue halts active narration and releases playback owner lease.
-- Store exposes currentCardId, queueLength, currentIndex, isPlaying, and isPaused to consumers.
+- Reactive session exposes ordered IDs, queue index/status and preparing/playing/paused/error/completed phases to consumers.
 
-State: dependency. Seam: store. Effort: medium. Batch: platform-listening-queue.
+State: complete. Seam: journey. Effort: medium. Batch: platform-listening-queue.
 
 Dependencies: [S167](platform.md#s167), [S163](platform.md#s163).
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/audio-queue-context.tsx`, `src/ui/audio-queue-context.test.ts`.
+Candidate ownership: `src/domain/audio-queue.ts`, `src/domain/audio-queue.test.ts`, `src/ui/audio-queue-context.tsx`, `src/ui/mini-player.tsx`, `src/app/story.tsx`, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `src/platform/narration.ts`, `src/platform/narration.web.ts`, `src/ui/narration-state.ts`, `tests/story-listening.spec.ts`.
 
 Specification references: A01.
 
@@ -172,13 +172,13 @@ Create a compact floating mini-player bar showing playing card title, play/pause
 - Tapping player navigates to current card reader without resetting audio position.
 - Next and Previous buttons trigger queue track advance and update displayed title.
 
-State: dependency. Seam: journey. Effort: medium. Batch: platform-listening-queue.
+State: complete. Seam: journey. Effort: medium. Batch: platform-listening-queue.
 
 Dependencies: [S168](platform.md#s168).
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/mini-player.tsx`, `src/app/_layout.tsx`, `tests/mini-player.spec.ts`.
+Candidate ownership: `src/domain/audio-queue.ts`, `src/domain/audio-queue.test.ts`, `src/ui/audio-queue-context.tsx`, `src/ui/mini-player.tsx`, `src/app/story.tsx`, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `src/platform/narration.ts`, `src/platform/narration.web.ts`, `src/ui/narration-state.ts`, `tests/story-listening.spec.ts`.
 
 Specification references: A01, X01.
 
@@ -186,19 +186,19 @@ Specification references: A01, X01.
 
 **Integrate continuous story listening into StoryReader**
 
-Add 'Listen to entire story' action in StoryReader that populates the queue with all story cards in sequence.
+Start ordered foreground listening at the current story card; reader follows successfully saved queue transitions.
 
 - Tapping 'Listen to story' loads all story cards into audio queue starting from current card.
-- Story reader visually syncs displayed card as queue advances to subsequent cards.
+- Reader follows saved queue advances; manual card jumps and practice stop same-story audio. Opening the player follows live queue intent instead of a stale card snapshot.
 - User can cancel story playback at any time via MiniPlayer close button.
 
-State: dependency. Seam: journey. Effort: small. Batch: platform-listening-queue.
+State: complete. Seam: journey. Effort: small. Batch: platform-listening-queue.
 
 Dependencies: [S169](platform.md#s169).
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/story.tsx`, `src/ui/story-contents.tsx`, `tests/story-listening.spec.ts`.
+Candidate ownership: `src/domain/audio-queue.ts`, `src/domain/audio-queue.test.ts`, `src/ui/audio-queue-context.tsx`, `src/ui/mini-player.tsx`, `src/app/story.tsx`, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `src/platform/narration.ts`, `src/platform/narration.web.ts`, `src/ui/narration-state.ts`, `tests/story-listening.spec.ts`.
 
 Specification references: A01, C02.
 
@@ -206,19 +206,19 @@ Specification references: A01, C02.
 
 **Handle route blur and screen dismissal during queued playback**
 
-Ensure navigation between tabs does not terminate audio queue unless user explicitly closes player or plays competing media.
+Keep explicit queue playback across in-app navigation while the app is foreground; stop on OS background and suspend on competing media.
 
-- Navigating between Explore, Pocket, Today, and Review keeps background audio queue running.
-- Starting video playback in Watch screen successfully revokes queue playback lease and pauses audio.
-- Closing MiniPlayer releases lease and prevents next track from auto-starting.
+- In-app tab/Today/Review navigation keeps an explicitly started foreground queue; OS background stops it without automatic resume.
+- Competing video/voice playback revokes the queue lease without an onDone callback advancing the next track.
+- Closing the player prevents pending work or late callbacks from starting another track.
 
-State: dependency. Seam: journey. Effort: small. Batch: platform-listening-queue.
+State: complete. Seam: journey. Effort: small. Batch: platform-listening-queue.
 
 Dependencies: [S169](platform.md#s169).
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/listen-button.tsx`, `src/ui/mini-player.tsx`, `src/platform/playback-owner.ts`.
+Candidate ownership: `src/domain/audio-queue.ts`, `src/domain/audio-queue.test.ts`, `src/ui/audio-queue-context.tsx`, `src/ui/mini-player.tsx`, `src/app/story.tsx`, `src/app/_layout.tsx`, `src/app/(tabs)/_layout.tsx`, `src/platform/narration.ts`, `src/platform/narration.web.ts`, `src/ui/narration-state.ts`, `tests/story-listening.spec.ts`.
 
 Specification references: A01.
 

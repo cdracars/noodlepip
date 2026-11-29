@@ -312,7 +312,14 @@ test("contents works by keyboard and returns focus to its opener when dismissed"
 
   await page.keyboard.press("Enter");
   await expect(heading(page, "Story contents")).toBeFocused();
-  for (let step = 0; step < 3; step += 1) await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
+  await expect(button(page, "Close contents")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(
+    page.getByRole("textbox", { name: "Search this story", exact: true }),
+  ).toBeFocused();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Tab");
   await expect(
     button(page, `Card 2: ${cards[1].title}. Not learned.`),
   ).toBeFocused();

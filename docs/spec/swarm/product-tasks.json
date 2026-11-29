@@ -13,8 +13,9 @@
     "gateReason": "",
     "files": [
       "src/domain/feed.ts",
+      "src/domain/feed.test.ts",
       "src/ui/swipe-feed.tsx",
-      "tests/feed.spec.ts"
+      "tests/discovery-controls.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -79,8 +80,9 @@
     "gateReason": "",
     "files": [
       "src/domain/feed.ts",
+      "src/domain/feed.test.ts",
       "src/ui/swipe-feed.tsx",
-      "tests/feed.spec.ts"
+      "tests/discovery-controls.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -145,8 +147,9 @@
     "gateReason": "",
     "files": [
       "src/domain/feed.ts",
+      "src/domain/feed.test.ts",
       "src/ui/swipe-feed.tsx",
-      "tests/feed.spec.ts"
+      "tests/discovery-controls.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -189,8 +192,9 @@
     "gateReason": "",
     "files": [
       "src/domain/feed.ts",
+      "src/domain/feed.test.ts",
       "src/ui/swipe-feed.tsx",
-      "tests/feed.spec.ts"
+      "tests/discovery-controls.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -211,8 +215,9 @@
     "gateReason": "",
     "files": [
       "src/domain/feed.ts",
+      "src/domain/feed.test.ts",
       "src/ui/swipe-feed.tsx",
-      "tests/feed.spec.ts"
+      "tests/discovery-controls.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -498,6 +503,7 @@
     "files": [
       "src/app/story.tsx",
       "src/ui/story-contents.tsx",
+      "tests/story-context.spec.ts",
       "tests/reader-controls.spec.ts"
     ],
     "seam": "journey",
@@ -520,6 +526,7 @@
     "files": [
       "src/app/story.tsx",
       "src/ui/story-contents.tsx",
+      "tests/story-context.spec.ts",
       "tests/reader-controls.spec.ts"
     ],
     "seam": "journey",
@@ -586,6 +593,7 @@
     "files": [
       "src/app/story.tsx",
       "src/ui/story-contents.tsx",
+      "tests/story-context.spec.ts",
       "tests/reader-controls.spec.ts"
     ],
     "seam": "journey",
@@ -653,6 +661,7 @@
     "files": [
       "src/app/story.tsx",
       "src/ui/story-contents.tsx",
+      "tests/story-context.spec.ts",
       "tests/reader-controls.spec.ts"
     ],
     "seam": "journey",
@@ -1103,8 +1112,9 @@
     "gateReason": "",
     "files": [
       "src/app/personal.tsx",
-      "src/domain/personal-ideas.ts",
-      "tests/personal-delete.spec.ts"
+      "src/app/write.tsx",
+      "tests/private-tools.spec.ts",
+      "tests/personal.spec.ts"
     ],
     "seam": "store",
     "effort": "small",
@@ -1144,7 +1154,7 @@
     "files": [
       "src/app/personal.tsx",
       "src/app/write.tsx",
-      "src/domain/personal-ideas.ts",
+      "tests/private-tools.spec.ts",
       "tests/personal.spec.ts"
     ],
     "seam": "journey",
@@ -1167,7 +1177,7 @@
     "files": [
       "src/app/personal.tsx",
       "src/app/write.tsx",
-      "src/domain/personal-ideas.ts",
+      "tests/private-tools.spec.ts",
       "tests/personal.spec.ts"
     ],
     "seam": "journey",
@@ -1190,7 +1200,7 @@
     "files": [
       "src/app/personal.tsx",
       "src/app/write.tsx",
-      "src/domain/personal-ideas.ts",
+      "tests/private-tools.spec.ts",
       "tests/personal.spec.ts"
     ],
     "seam": "store",
@@ -1279,7 +1289,12 @@
     "dependsOn": [],
     "gate": null,
     "gateReason": "",
-    "files": ["src/app/write.tsx", "tests/personal-writing-counts.spec.ts"],
+    "files": [
+      "src/app/personal.tsx",
+      "src/app/write.tsx",
+      "tests/private-tools.spec.ts",
+      "tests/personal.spec.ts"
+    ],
     "seam": "journey",
     "effort": "small",
     "batch": "private",

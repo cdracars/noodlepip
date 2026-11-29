@@ -1,3 +1,4 @@
+export type NarrationEnd = "finished" | "stopped";
 /** Foreground narration command state. It does not measure audible output. */
 export type NarrationState =
   "idle" | "starting" | "playing" | "paused" | "error";

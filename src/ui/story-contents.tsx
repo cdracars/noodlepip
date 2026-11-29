@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ComponentRef } from "react";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   AccessibilityInfo,
   Modal,
@@ -8,10 +8,12 @@ import {
   type ScrollViewInstance,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Idea } from "../domain/catalog";
+import { normalizeSearch } from "../domain/catalog-search";
 import { Button } from "./components";
 import { colors, ui } from "./theme";
 
@@ -31,6 +33,8 @@ export function StoryContents({
   onRetry,
   onClose,
   onClosed,
+  searchQuery,
+  onSearchQueryChange,
 }: {
   open: boolean;
   storyTitle: string;
@@ -44,10 +48,17 @@ export function StoryContents({
   onClose: () => void;
   /** Runs once the sheet has left the screen, when focus can move back. */
   onClosed: () => void;
+  searchQuery?: string;
+  onSearchQueryChange?: (query: string) => void;
 }) {
   const heading = useRef<ComponentRef<typeof Text>>(null);
   const scroll = useRef<ScrollViewInstance>(null);
   const wasOpen = useRef(false);
+  const [internalQuery, setInternalQuery] = useState("");
+  const query = searchQuery !== undefined ? searchQuery : internalQuery;
+  const setQuery = onSearchQueryChange ?? setInternalQuery;
+  const normalizedQuery = normalizeSearch(query);
+
   const problem = `Could not save your place. You are still on card ${currentIndex + 1}.`;
   const order = [
     ...cards.slice(currentIndex + 1),
@@ -57,6 +68,17 @@ export function StoryContents({
   const wraps = nextUnlearned
     ? cards.findIndex((item) => item.id === nextUnlearned.id) <= currentIndex
     : false;
+
+  const matchingCards =
+    normalizedQuery.length === 0
+      ? cards.map((card, index) => ({ card, position: index }))
+      : cards
+          .map((card, index) => ({ card, position: index }))
+          .filter(
+            ({ card }) =>
+              normalizeSearch(card.title).includes(normalizedQuery) ||
+              normalizeSearch(card.body).includes(normalizedQuery),
+          );
 
   useEffect(() => {
     const closed = wasOpen.current && !open;
@@ -108,6 +130,18 @@ export function StoryContents({
             </Text>
             <Text style={ui.body}>{storyTitle}</Text>
             <Button label="Close contents" onPress={onClose} />
+            <TextInput
+              accessibilityLabel="Search this story"
+              placeholder="Search this story"
+              placeholderTextColor={colors.muted}
+              value={query}
+              onChangeText={setQuery}
+              style={ui.input}
+              autoCorrect={false}
+            />
+            {query.length > 0 && (
+              <Button label="Clear search" onPress={() => setQuery("")} />
+            )}
             {blocked && !busy && (
               <View style={ui.error}>
                 <Text accessibilityRole="alert" style={ui.body}>
@@ -119,7 +153,12 @@ export function StoryContents({
             <View accessibilityLiveRegion="polite">
               {busy && <Text style={ui.muted}>Saving your place…</Text>}
             </View>
-            {cards.map((item, position) => {
+            {normalizedQuery.length > 0 && matchingCards.length === 0 && (
+              <Text style={ui.muted}>
+                No cards match “{query}” in this story.
+              </Text>
+            )}
+            {matchingCards.map(({ card: item, position }) => {
               const current = position === currentIndex;
               const learned = learnedIds.includes(item.id)
                 ? "Learned"
@@ -142,21 +181,22 @@ export function StoryContents({
                 </Pressable>
               );
             })}
-            {nextUnlearned ? (
-              <Button
-                label={
-                  wraps
-                    ? "Read first remaining unlearned card"
-                    : "Read next unlearned card"
-                }
-                disabled={busy || blocked}
-                onPress={() => onJump(nextUnlearned.id)}
-              />
-            ) : (
-              <Text style={ui.body}>
-                Every card in this story is marked learned.
-              </Text>
-            )}
+            {normalizedQuery.length === 0 &&
+              (nextUnlearned ? (
+                <Button
+                  label={
+                    wraps
+                      ? "Read first remaining unlearned card"
+                      : "Read next unlearned card"
+                  }
+                  disabled={busy || blocked}
+                  onPress={() => onJump(nextUnlearned.id)}
+                />
+              ) : (
+                <Text style={ui.body}>
+                  Every card in this story is marked learned.
+                </Text>
+              ))}
           </ScrollView>
         </View>
       </SafeAreaView>

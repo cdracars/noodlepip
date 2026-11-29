@@ -1,11 +1,24 @@
 import { ideas, ideaTopics, type Idea } from "./catalog.ts";
 import type { Library } from "./library.ts";
-import { storyForIdea } from "./stories.ts";
+import { findStory, storyForIdea } from "./stories.ts";
 import { activityForIdea } from "./activities.ts";
 import { videosForIdea } from "./videos.ts";
 
 export const feedFormats = ["all", "read", "watch", "try"] as const;
 export type FeedFormat = (typeof feedFormats)[number];
+
+export type FeedSignalKind =
+  | "unlearned"
+  | "unseen"
+  | "interest"
+  | "saved-topic"
+  | "topic-variety"
+  | "source-variety"
+  | "tie-break";
+export interface FeedSignal {
+  kind: FeedSignalKind;
+  label: string;
+}
 
 export interface FeedEntry {
   presentation: Exclude<FeedFormat, "all">;
@@ -17,10 +30,29 @@ export interface FeedEntry {
   total: number;
   accent: string;
   reason: string;
+  /** Only the ranking signals that really applied when this card was picked. */
+  signals: readonly FeedSignal[];
   storyId?: string;
   source?: { label: string; url: string };
 }
 export const feedTopics = ideaTopics;
+
+/**
+ * The card a reader continues a source from: its earliest unlearned card. A
+ * saved place in that source is deliberately ignored, and nothing is written.
+ */
+export function firstUnlearnedInSource(
+  library: Library,
+  storyId: string,
+): { ideaId: string; allLearned: boolean } | undefined {
+  const story = findStory(storyId);
+  if (!story) return undefined;
+  const unlearned = story.ideaIds.find((id) => !library.readIds.includes(id));
+  return {
+    ideaId: unlearned ?? story.ideaIds[0],
+    allLearned: unlearned === undefined,
+  };
+}
 const feedAccents: Record<Idea["topic"], string> = {
   Science: "#B8E8D2",
   History: "#F1CBB2",
@@ -48,12 +80,12 @@ export function buildFeed(
         (Math.imul(value, 1664525) + char.charCodeAt(0) + 1013904223) >>> 0;
     return value / 4294967296;
   };
-  const score = (idea: Idea) =>
+  const preference = (idea: Idea) =>
     (library.discovery.seenIds.includes(idea.id) ? 0 : 100) +
     (library.discovery.interests.includes(idea.topic) ? 20 : 0) +
     (savedTopics.has(idea.topic) ? 5 : 0) +
-    (idea.id.startsWith("discovery-") ? 3 : 0) +
-    rotation(idea.id);
+    (idea.id.startsWith("discovery-") ? 3 : 0);
+  const score = (idea: Idea) => preference(idea) + rotation(idea.id);
   const pending = ideas.filter(
     (idea) =>
       (!options.topic ||
@@ -85,6 +117,7 @@ export function buildFeed(
   pending.splice(0, pending.length, ...eligible);
   const ordered: Idea[] = [];
   const presentations: Exclude<FeedFormat, "all">[] = [];
+  const signalsByPosition: FeedSignal[][] = [];
   while (pending.length) {
     const unlearned = pending.filter(
       (idea) => !library.readIds.includes(idea.id),
@@ -110,18 +143,69 @@ export function buildFeed(
     );
     const candidates = matching.length ? matching : base;
     const recent = ordered.slice(-2);
-    const diversityScore = (idea: Idea) =>
-      score(idea) -
-      recent.filter((item) => item.topic === idea.topic).length * 30 -
+    const sameTopic = (idea: Idea) =>
+      recent.filter((item) => item.topic === idea.topic).length;
+    const sameStory = (idea: Idea) =>
       recent.filter(
         (item) => storyForIdea(item.id)?.id === storyForIdea(idea.id)?.id,
-      ).length *
-        10;
+      ).length;
+    const penalty = (idea: Idea) => sameTopic(idea) * 30 + sameStory(idea) * 10;
+    const diversityScore = (idea: Idea) =>
+      score(idea) - sameTopic(idea) * 30 - sameStory(idea) * 10;
     const picked = [...candidates].sort(
       (a, b) => diversityScore(b) - diversityScore(a),
     )[0];
+    // Equal before the session rotation means the rotation settled the order.
+    const tied = candidates.some(
+      (other) =>
+        other !== picked &&
+        preference(other) - penalty(other) ===
+          preference(picked) - penalty(picked),
+    );
+    const sourceStory = storyForIdea(picked.id);
+    const signals: FeedSignal[] = [];
+    if (!library.readIds.includes(picked.id))
+      signals.push({
+        kind: "unlearned",
+        label: "Not marked learned yet",
+      });
+    if (!library.discovery.seenIds.includes(picked.id))
+      signals.push({
+        kind: "unseen",
+        label: "Not shown in an earlier session",
+      });
+    if (library.discovery.interests.includes(picked.topic))
+      signals.push({
+        kind: "interest",
+        label: `Matches your chosen interest: ${picked.topic}`,
+      });
+    if (savedTopics.has(picked.topic))
+      signals.push({
+        kind: "saved-topic",
+        label: `Shares a topic with ideas you saved: ${picked.topic}`,
+      });
+    if (recent.length && sameTopic(picked) === 0)
+      signals.push({
+        kind: "topic-variety",
+        label: "Topic differs from the two cards before it",
+      });
+    if (
+      recent.length &&
+      sourceStory &&
+      recent.every((item) => storyForIdea(item.id)?.id !== sourceStory.id)
+    )
+      signals.push({
+        kind: "source-variety",
+        label: "Source differs from the two cards before it",
+      });
+    if (tied)
+      signals.push({
+        kind: "tie-break",
+        label: "Session order settled a tie with an equally ranked card",
+      });
     ordered.push(picked);
     presentations.push(mixed ? primaryPresentation(picked) : wanted);
+    signalsByPosition.push(signals);
     pending.splice(pending.indexOf(picked), 1);
   }
   return ordered.map((idea, index) => {
@@ -140,8 +224,36 @@ export function buildFeed(
         : savedTopics.has(idea.topic)
           ? "Because you saved related ideas"
           : `Explore ${idea.topic.toLowerCase()}`,
+      signals: signalsByPosition[index],
       storyId: story?.id,
       source: story ? { label: story.author, url: story.sourceUrl } : undefined,
     };
   });
+}
+
+/** What a reader would meet in these cards, shown without revealing any title. */
+export function summarizeMix(entries: readonly FeedEntry[]): {
+  cards: number;
+  presentations: Record<Exclude<FeedFormat, "all">, number>;
+  topics: Record<string, number>;
+} {
+  const presentations = { read: 0, watch: 0, try: 0 };
+  const topics: Record<string, number> = {};
+  for (const entry of entries) {
+    presentations[entry.presentation] += 1;
+    topics[entry.idea.topic] = (topics[entry.idea.topic] ?? 0) + 1;
+  }
+  return { cards: entries.length, presentations, topics };
+}
+
+/**
+ * Unseen-only for one frozen session: drops cards this session has already
+ * shown. Seen is an exposure, never learning, so learned marks play no part.
+ */
+export function unseenOnly(
+  queue: readonly FeedEntry[],
+  seenIds: readonly string[],
+): readonly FeedEntry[] {
+  const seen = new Set(seenIds);
+  return queue.filter((entry) => !seen.has(entry.idea.id));
 }

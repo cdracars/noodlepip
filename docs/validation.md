@@ -1,5 +1,19 @@
 # Validation — 2026-11-29
 
+## Version 0.10 swarm wave
+
+Baseline `9439119` (0.9.0). Claude Haiku implemented discovery S001/S004/S007/S009/S010; Gemini Flash implemented reader S023/S024/S027/S030; native ChatGPT implemented private writing S051/S053/S054/S055/S059. Root implemented/integrated story audio S167-S171. Nineteen more work items bring verified completion to 38 of 240; these are cohesive task outcomes, not a parity or independent-feature count. Catalog and media quantities are unchanged.
+
+- `npm run check`: TypeScript, zero-warning ESLint, 180/180 domain tests and both backlog validators pass.
+- `npm run test:web`: fresh production export/offline generation and 179/179 Chromium journeys pass. iOS and Android JavaScript exports both pass. No signed build or physical device was run.
+- Focused final run: 57/57 journeys across queue, discovery, reader/context, private writing and existing media/reader controls. Full-suite count is the final authority.
+- TDD evidence is mixed and explicit: pure queue rules and several feed rules were observed RED then GREEN. Private delete/count tracers failed on the previous export; other private/reader journeys were authored before browser execution but after some UI work. No full implementation-preceding browser RED is claimed for those batches.
+- Independent native reviews exposed: preparation without an audio lease, manual final completion staying paused, a misleading requested-track restart label, stale player navigation, and unseen sessions mutating under their own exposures. Root added failing public-rule/real-journey regressions, corrected these, and reran them GREEN. Mode-off window preservation and all-hidden recovery also have journeys. A malicious return query test initially navigated to an intercepted external target; removing that fallback made it GREEN without external requests.
+- Queue journeys cover natural advance, pause/resume, track/end controls, position-write failure/retry with original bytes preserved, competing video during preparation, close/late callbacks, opening the player during advance, OS-background stop/no resume, and manual jumps. Speech is a deterministic browser engine fixture: this proves command/ownership behavior, not sound quality or exact native timing. Library-baseline guards are additionally source-reviewed; this wave adds no library schema.
+- Existing keyboard contents test now explicitly visits the new search input before card buttons. Existing oversized-private-body journey asserts disabled Save, retaining the paste and discard assertions. No data-loss assertions were loosened.
+
+No dependency, account, permission, OS background mode or hosted service changed. The queue is ephemeral and foreground-only; private text is not added to it. Physical audio/silent mode, interruptions, Dynamic Type, VoiceOver/TalkBack, native gestures and signed distribution remain open. Earlier milestone evidence follows.
+
 Environment: Windows, Node 24.19.0, npm 12.2.2, Expo SDK 58.1.0.
 
 Version 0.9.0 advances foreground listening, search, Today/history and collection study views. The catalog is unchanged: 116 cards, 22 stories, 80 checks, three original clips, three source-video entries and three labs.

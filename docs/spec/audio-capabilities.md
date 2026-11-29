@@ -1,5 +1,11 @@
 # Foreground narration pause and resume
 
+## Queue extension (0.10)
+
+Narration done callbacks now carry `finished` or `stopped`. Only natural completion advances an explicit story queue. A preparation lease prevents a slow saved-place write from reclaiming playback after a user starts video. Generation and library-baseline guards prevent stale callbacks from speaking or writing after close/restore.
+
+Single-card narration retains its screen/card stop policy. Explicit story queues continue across in-app navigation while foregrounded; OS backgrounding stops them with no automatic resume. Player navigation follows the live queue, while manual reader jumps stop the queue. Browser journeys use a deterministic speech engine fixture: they establish lifecycle and command behavior, not audible output or physical iPhone acceptance.
+
 Verified 2026-11-29 against installed `expo-speech` 58.0.4, Expo SDK 58 documentation and the Web Speech draft. This covers foreground device narration, not recorded audio, lock-screen controls or background playback.
 
 ## Platform evidence

@@ -59,7 +59,9 @@ test("overlong pasted ideas remain complete and cancelling requires an explicit 
   await page
     .getByRole("textbox", { name: "Idea body", exact: true })
     .fill(body);
-  await page.getByRole("button", { name: "Save idea", exact: true }).click();
+  await expect(
+    page.getByRole("button", { name: "Save idea", exact: true }),
+  ).toBeDisabled();
   await expect(page.getByRole("alert")).toContainText("6,000");
   await expect(
     page.getByRole("textbox", { name: "Idea body", exact: true }),

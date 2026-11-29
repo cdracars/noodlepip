@@ -2,7 +2,7 @@
 
 **Tiny ideas. Good for your noodle.**
 
-**Read. Watch. Try.** Version 0.9 adds supported foreground narration pause/resume, phrases/exclusions/field search, word-count filters, richer Today shelves and collection study views. The pilot has **116 cards, 22 stories and 80 authored checks**, with adjustable readers, bulk library tools and offline health/recovery. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). This is a pilot toward the full product, not a claim of complete Deepstash parity.
+**Read. Watch. Try.** Version 0.10 adds continuous foreground story listening, recommendation explanations, unseen sessions, story search and card citations, and safer private-writing tools. The pilot has **116 cards, 22 stories and 80 authored checks**. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 
@@ -18,7 +18,7 @@ Remaining product work is decomposed in the [swarm backlog](docs/spec/swarm/READ
 - Three hands-on prediction-and-experiment lessons: natural selection, wavelength stretching and text contrast.
 - Eighty source-backed cards in sixteen book/article stories, plus 36 practical reads in six original series.
 - Ordered source stories with author links, exact-card links, saved reading position and optional self-assessed practice.
-- Foreground listening in the feed and story reader, with voice previews, 0.75×–1.5× speed choices and automatic stopping when you move to another card or screen.
+- Foreground listening in the feed and story reader, with voice previews, 0.75×–1.5× speed choices and automatic stopping when you move to another card or screen. Explicit story queues can continue across app screens while foregrounded.
 - Local discovery preferences, exposure history and reversible dismissals. Looking at a card does not mark it learned.
 - Search across card and source text, combinable topic/kind/saved/learned/media filters, deterministic sorting and an option to include hidden topics.
 - Today with a chosen daily goal of 3, 5 or 10 ideas, seven days of explicit learning history, next-due recall and story continuation. Earlier reads without a recorded date remain undated.

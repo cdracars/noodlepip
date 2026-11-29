@@ -219,31 +219,232 @@
       "limits": [
         "Actual device timezone-setting changes and native accessibility remain unverified."
       ]
+    },
+    "S001": {
+      "summary": "Inspect actual pick-time recommendation signals without changing learning or card position.",
+      "checks": [
+        "tests/discovery-controls.spec.ts: 9/9 journeys; public feed tests cover signals, source continuation and mix helpers.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass.",
+        "Observed public-rule or real-journey RED/GREEN includes queue end, preparation ownership, requested-target labeling, live player links and unseen-window regressions; other pins were added after implementation."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S004": {
+      "summary": "All-hidden feed offers reachable hidden-topic management, including with unseen-only enabled.",
+      "checks": [
+        "tests/discovery-controls.spec.ts: 9/9 journeys; public feed tests cover signals, source continuation and mix helpers.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S007": {
+      "summary": "Session-local unseen window stays frozen as its cards are exposed; mode changes preserve the current card and five-card recap.",
+      "checks": [
+        "tests/discovery-controls.spec.ts: 9/9 journeys; public feed tests cover signals, source continuation and mix helpers.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass.",
+        "Observed public-rule or real-journey RED/GREEN includes queue end, preparation ownership, requested-target labeling, live player links and unseen-window regressions; other pins were added after implementation."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S009": {
+      "summary": "Preview the actual next frozen session mix without titles, exposure or reranking.",
+      "checks": [
+        "tests/discovery-controls.spec.ts: 9/9 journeys; public feed tests cover signals, source continuation and mix helpers.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S010": {
+      "summary": "Continue a source at its first explicitly unlearned card, or honestly restart a completed source.",
+      "checks": [
+        "tests/discovery-controls.spec.ts: 9/9 journeys; public feed tests cover signals, source continuation and mix helpers.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S023": {
+      "summary": "Search current-story titles/body in Contents with original card numbers, query retention and saved-place failure/retry.",
+      "checks": [
+        "tests/story-context.spec.ts: 7/7 journeys; 11 existing reader-control journeys pass with explicit keyboard search traversal.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S024": {
+      "summary": "Show exact card citations on the reading face, guarded HTTPS links and honest original-essay fallback.",
+      "checks": [
+        "tests/story-context.spec.ts: 7/7 journeys; 11 existing reader-control journeys pass with explicit keyboard search traversal.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S027": {
+      "summary": "Related source links explain their actual topic/format match without learning writes.",
+      "checks": [
+        "tests/story-context.spec.ts: 7/7 journeys; 11 existing reader-control journeys pass with explicit keyboard search traversal.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S030": {
+      "summary": "Return uses real navigation history and retained tab state; direct launch falls back to Explore and ignores untrusted return queries.",
+      "checks": [
+        "tests/story-context.spec.ts: 7/7 journeys; 11 existing reader-control journeys pass with explicit keyboard search traversal.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass.",
+        "Untrusted external return target regression observed RED before removal, then GREEN without external network access."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S051": {
+      "summary": "Confirmed private deletion previews consequences, preserves unrelated state and rejects stale edits; failures keep confirmation for retry.",
+      "checks": [
+        "tests/private-tools.spec.ts: 7/7 journeys including failed/stale deletion, independent copy, size/count limits and unchanged views.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S053": {
+      "summary": "Temporary title/recently-updated private views preserve stored order and timestamps.",
+      "checks": [
+        "tests/private-tools.spec.ts: 7/7 journeys including failed/stale deletion, independent copy, size/count limits and unchanged views.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S054": {
+      "summary": "Private-topic filtering combines with query, counts and clear without changing the library.",
+      "checks": [
+        "tests/private-tools.spec.ts: 7/7 journeys including failed/stale deletion, independent copy, size/count limits and unchanged views.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S055": {
+      "summary": "Duplicate writing creates independent identity/content without inherited learning or reflections, with failure/cap protection.",
+      "checks": [
+        "tests/private-tools.spec.ts: 7/7 journeys including failed/stale deletion, independent copy, size/count limits and unchanged views.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S059": {
+      "summary": "Keep oversized pastes, show raw word/UTF-16 counts and field-specific limits, and disable invalid saves.",
+      "checks": [
+        "tests/private-tools.spec.ts: 7/7 journeys including failed/stale deletion, independent copy, size/count limits and unchanged views.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S167": {
+      "summary": "Immutable bounded audio queue supports explicit navigation and natural/manual final completion without wrapping.",
+      "checks": [
+        "tests/story-listening.spec.ts: 8/8 journeys; audio-queue.test.ts: 5/5 pure-rule tests. Browser speech fixture verifies lifecycle rather than audible output.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass.",
+        "Observed public-rule or real-journey RED/GREEN includes queue end, preparation ownership, requested-target labeling, live player links and unseen-window regressions; other pins were added after implementation."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S168": {
+      "summary": "Reactive story audio persists each place before speech, holds a preparation/playback lease, and rejects stale callbacks/baselines.",
+      "checks": [
+        "tests/story-listening.spec.ts: 8/8 journeys; audio-queue.test.ts: 5/5 pure-rule tests. Browser speech fixture verifies lifecycle rather than audible output.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass.",
+        "Observed public-rule or real-journey RED/GREEN includes queue end, preparation ownership, requested-target labeling, live player links and unseen-window regressions; other pins were added after implementation."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S169": {
+      "summary": "One in-app player follows the live queue, supports track controls and identifies a requested track after a preparation error/interruption.",
+      "checks": [
+        "tests/story-listening.spec.ts: 8/8 journeys; audio-queue.test.ts: 5/5 pure-rule tests. Browser speech fixture verifies lifecycle rather than audible output.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass.",
+        "Observed public-rule or real-journey RED/GREEN includes queue end, preparation ownership, requested-target labeling, live player links and unseen-window regressions; other pins were added after implementation."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S170": {
+      "summary": "Start story listening at the current card; successful queue transitions drive the reader, manual jumps and practice stop it.",
+      "checks": [
+        "tests/story-listening.spec.ts: 8/8 journeys; audio-queue.test.ts: 5/5 pure-rule tests. Browser speech fixture verifies lifecycle rather than audible output.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass.",
+        "Observed public-rule or real-journey RED/GREEN includes queue end, preparation ownership, requested-target labeling, live player links and unseen-window regressions; other pins were added after implementation."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
+    },
+    "S171": {
+      "summary": "Foreground queue survives app-screen navigation, yields to competing media even during preparation, and stops on close/background/restore without automatic resume.",
+      "checks": [
+        "tests/story-listening.spec.ts: 8/8 journeys; audio-queue.test.ts: 5/5 pure-rule tests. Browser speech fixture verifies lifecycle rather than audible output.",
+        "Coordinated v0.10: npm run check (180 domain tests), fresh web export/179 Chromium journeys and iOS/Android JavaScript exports pass.",
+        "Observed public-rule or real-journey RED/GREEN includes queue end, preparation ownership, requested-target labeling, live player links and unseen-window regressions; other pins were added after implementation."
+      ],
+      "limits": [
+        "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
+      ]
     }
   },
   "claimed": {},
   "latestMilestone": {
-    "version": "0.9.0",
-    "baseline": "6aff5d8c162cae09aa4ad90bed86bac737159b27",
+    "version": "0.10.0",
+    "baseline": "94391196630a126e51ea084591491678a74a99dc",
     "tasks": [
-      "S011",
-      "S015",
-      "S017",
-      "S018",
-      "S031",
-      "S032",
-      "S033",
-      "S037",
-      "S043",
-      "S045",
-      "S046",
-      "S047",
-      "S161",
-      "S162",
-      "S163",
-      "S164"
+      "S001",
+      "S004",
+      "S007",
+      "S009",
+      "S010",
+      "S023",
+      "S024",
+      "S027",
+      "S030",
+      "S051",
+      "S053",
+      "S054",
+      "S055",
+      "S059",
+      "S167",
+      "S168",
+      "S169",
+      "S170",
+      "S171"
     ],
     "evidence": "docs/validation.md",
-    "limits": "No physical-device execution, signed build, background audio, audio queue, new dependency, schema or backend."
+    "limits": "No physical-device execution, signed build, OS background audio, new dependency, schema or backend. Foreground queue is ephemeral."
   }
 }

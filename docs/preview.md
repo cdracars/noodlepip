@@ -1,6 +1,16 @@
 # Try the learning preview
 
-This is the version 0.9 Read/Watch/Try preview, with 116 cards, 22 stories and 80 authored checks. It is intended for testing the experience, not an App Store release or a claim of full Deepstash parity. The [parity ledger](spec/parity-ledger.md) records the wider product gaps, and [validation](validation.md) records checks actually run.
+## New in 0.10
+
+In For You, open **Why this card?** to inspect the signals used when it was picked. **Unseen only** freezes a session window without moving your current card; its own exposures do not remove earlier cards mid-session. The recap can preview the next mix without exposing titles or recording views. Source continuation opens the first explicitly unlearned card.
+
+Story **Contents** now searches titles and bodies within that story, preserves the query and saves your place before a jump. Card citations are visible on the reading face, with guarded external links. Related stories explain their topic/format connection. **Return** uses actual navigation history, or Explore on a direct launch.
+
+Choose **Listen to story** at any card. The foreground queue starts there, advances only after the next place is saved, and never marks learning. Its player remains above the tabs; open its title to follow the live spoken card. Previous/Next switch spoken tracks. Pause/resume require platform support; Android retains stop/restart behavior. Manual reader jumps, checks and practice stop that story queue. Other media interrupts it, including during preparation. Closing, OS backgrounding, restore or reload stops it without automatic resume. Queues are temporary, not restored after an app restart. Device/browser voices may use online speech services.
+
+Private writing now supports local topic filters and title/recently-updated views, independent duplication, and confirmed deletion with a consequence preview. Failed saves keep drafts and confirmations. The editor keeps over-limit pastes and shows raw word/UTF-16 counts; Save stays disabled until title (120), body (6000) and prompt (500) limits are met.
+
+This is the version 0.10 Read/Watch/Try preview, with 116 cards, 22 stories and 80 authored checks. It is intended for testing the experience, not an App Store release or a claim of full Deepstash parity. The [parity ledger](spec/parity-ledger.md) records the wider product gaps, and [validation](validation.md) records checks actually run.
 
 ## Today, discovery and reading in 0.8
 

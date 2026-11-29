@@ -3,12 +3,16 @@
 // The browser chooses the voice, and some browser voices use a network service.
 import type { NarrationRate, NarrationVoice } from "./narration-voices";
 import { claimPlayback } from "./playback-owner";
-import { getNarrationState, setNarrationState } from "../ui/narration-state";
+import {
+  type NarrationEnd,
+  getNarrationState,
+  setNarrationState,
+} from "../ui/narration-state";
 
 type Narration = {
   // Holding the utterance also keeps its event handlers from being collected.
   utterance: SpeechSynthesisUtterance;
-  onDone: () => void;
+  onDone: (reason: NarrationEnd) => void;
   onError: (message: string) => void;
   startTimer?: ReturnType<typeof setTimeout>;
   lease?: ReturnType<typeof claimPlayback>;
@@ -145,7 +149,7 @@ export async function listVoices(): Promise<readonly NarrationVoice[]> {
 
 export function speak(
   text: string,
-  onDone: () => void,
+  onDone: (reason: NarrationEnd) => void,
   onError: (message: string) => void,
   voiceId?: string,
   rate: NarrationRate = 1,
@@ -195,13 +199,13 @@ export function speak(
       const wasPaused = getNarrationState() === "paused";
       if (!release(next)) return;
       if (wasPaused) cancelOwned(synthesis, true);
-      onDone();
+      onDone("finished");
     };
     utterance.onerror = ({ error }) => {
       const wasPaused = getNarrationState() === "paused";
       if (!release(next)) return;
       cancelOwned(synthesis, wasPaused);
-      if (error === "canceled" || error === "interrupted") onDone();
+      if (error === "canceled" || error === "interrupted") onDone("stopped");
       else {
         setNarrationState("error");
         onError(errorMessages[error] ?? failed);
@@ -233,5 +237,5 @@ export function stop(): void {
   const wasPaused = getNarrationState() === "paused";
   release(narration);
   cancelOwned(engine(), wasPaused);
-  narration.onDone();
+  narration.onDone("stopped");
 }

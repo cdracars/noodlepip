@@ -74,6 +74,10 @@ function Editor({
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const overLimit =
+    input.title.length > 120 ||
+    input.body.length > 6000 ||
+    input.prompt.length > 500;
   const dirty =
     input.title !== (baseline?.title ?? "") ||
     input.body !== (baseline?.body ?? "") ||
@@ -117,6 +121,7 @@ function Editor({
     );
   }
   async function save() {
+    if (overLimit) return;
     setBusy(true);
     setError(null);
     try {
@@ -187,6 +192,7 @@ function Editor({
           placeholderTextColor={colors.muted}
           style={ui.input}
         />
+        <DraftCount name="Title" value={input.title} limit={120} />
         <Text style={ui.heading}>The idea</Text>
         <TextInput
           accessibilityLabel="Idea body"
@@ -199,9 +205,7 @@ function Editor({
           placeholderTextColor={colors.muted}
           style={[ui.input, { minHeight: 240, lineHeight: 25 }]}
         />
-        <Text style={ui.muted}>
-          {input.body.length.toLocaleString()} / 6,000 characters
-        </Text>
+        <DraftCount name="Body" value={input.body} limit={6000} />
         <Text style={ui.heading}>Topic</Text>
         <View style={ui.row}>
           {ideaTopics.map((topic) => (
@@ -236,9 +240,11 @@ function Editor({
           placeholderTextColor={colors.muted}
           style={[ui.input, { minHeight: 100, lineHeight: 25 }]}
         />
+        <DraftCount name="Recall question" value={input.prompt} limit={500} />
         <Text style={ui.muted}>
           Optional. Leave it blank for a recall question to be added when you
-          save.
+          save. Word counts split at whitespace; some emoji use more than one
+          UTF-16 unit.
         </Text>
         <LibraryStatus />
         {error && (
@@ -257,6 +263,7 @@ function Editor({
           disabled={
             busy ||
             phase !== "ready" ||
+            overLimit ||
             !input.title.trim() ||
             !input.body.trim()
           }
@@ -278,5 +285,30 @@ function Editor({
         </Text>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function DraftCount({
+  name,
+  value,
+  limit,
+}: {
+  name: string;
+  value: string;
+  limit: number;
+}) {
+  const words = value.trim() ? value.trim().split(/\s+/u).length : 0;
+  return (
+    <View style={{ gap: 6 }}>
+      <Text
+        style={ui.muted}
+      >{`${name}: ${value.length.toLocaleString("en-US")} / ${limit.toLocaleString("en-US")} UTF-16 units · ${words} ${words === 1 ? "word" : "words"}`}</Text>
+      {value.length > limit && (
+        <Text accessibilityRole="alert" style={{ color: colors.danger }}>
+          {name} must be {limit.toLocaleString("en-US")} UTF-16 units or fewer.
+          Your full text is still here to edit.
+        </Text>
+      )}
+    </View>
   );
 }

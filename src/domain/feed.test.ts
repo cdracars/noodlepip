@@ -1,7 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { emptyLibrary } from "./library.ts";
-import { buildFeed } from "./feed.ts";
+import {
+  addCollection,
+  emptyLibrary,
+  markRead,
+  toggleSaved,
+} from "./library.ts";
+import { findStory, storyForIdea } from "./stories.ts";
+import { ideas } from "./catalog.ts";
+import {
+  buildFeed,
+  firstUnlearnedInSource,
+  summarizeMix,
+  unseenOnly,
+} from "./feed.ts";
 
 test("a discovery session has unique complete ideas and deterministic ordering without mutating learning state", () => {
   const library = emptyLibrary();
@@ -62,4 +74,132 @@ test("topic browsing shows only that topic and keeps dismissed ideas out", () =>
   assert.ok(result.length > 0);
   assert.ok(result.every((entry) => entry.idea.topic === "Learning"));
   assert.ok(!result.some((entry) => entry.idea.id === candidate.idea.id));
+});
+
+test("continuing a source starts at its earliest unlearned card, whatever position was saved", () => {
+  const story = findStory("story-snow-cholera-1854")!;
+  const library = markRead(emptyLibrary(), story.ideaIds[0]);
+  library.discovery.storyPositions = { [story.id]: story.ideaIds[4] };
+  assert.deepEqual(firstUnlearnedInSource(library, story.id), {
+    ideaId: story.ideaIds[1],
+    allLearned: false,
+  });
+});
+
+test("a fully learned source offers start-again from its first card and keeps every learned mark", () => {
+  const story = findStory("story-snow-cholera-1854")!;
+  let library = emptyLibrary();
+  for (const id of story.ideaIds) library = markRead(library, id);
+  const before = structuredClone(library);
+  assert.deepEqual(firstUnlearnedInSource(library, story.id), {
+    ideaId: story.ideaIds[0],
+    allLearned: true,
+  });
+  assert.deepEqual(library, before);
+  assert.equal(firstUnlearnedInSource(library, "no-such-source"), undefined);
+});
+
+test("previewing the next session counts its real Read, Watch and Try cards and topics without touching the queue", () => {
+  const library = emptyLibrary();
+  const queue = buildFeed(library, { seed: 7 });
+  const next = queue.slice(5, 10);
+  const presentations = { read: 0, watch: 0, try: 0 };
+  const topics: Record<string, number> = {};
+  for (const entry of next) {
+    presentations[entry.presentation] += 1;
+    topics[entry.idea.topic] = (topics[entry.idea.topic] ?? 0) + 1;
+  }
+  const before = structuredClone(library);
+  const preview = summarizeMix(next);
+  assert.equal(preview.cards, 5);
+  assert.deepEqual(preview.presentations, presentations);
+  assert.deepEqual(preview.topics, topics);
+  assert.deepEqual(library, before);
+  assert.deepEqual(buildFeed(library, { seed: 7 }), queue);
+});
+
+test("unseen-only drops cards already shown and never reads seen as learned", () => {
+  const queue = buildFeed(emptyLibrary(), { seed: 3 });
+  const seen = queue.slice(1, 4).map((entry) => entry.idea.id);
+  // Learned in an earlier session but never shown here: it must stay.
+  const learnedUnseen = queue[0].idea.id;
+  const library = markRead(emptyLibrary(), learnedUnseen);
+  const kept = unseenOnly(queue, library.discovery.seenIds.concat(seen));
+  assert.equal(kept.length, queue.length - 3);
+  assert.ok(kept.every((entry) => !seen.includes(entry.idea.id)));
+  assert.equal(kept[0].idea.id, learnedUnseen);
+});
+
+test("a card lists the interest signal only when its topic is one the reader chose", () => {
+  const library = emptyLibrary();
+  library.discovery.interests = ["Learning"];
+  for (const entry of buildFeed(library, { seed: 5 })) {
+    const listed = entry.signals.some((signal) => signal.kind === "interest");
+    assert.equal(listed, entry.idea.topic === "Learning");
+  }
+});
+
+test("a saved-topic signal appears only on cards from a topic the reader has saved", () => {
+  const saved = ideas.find((idea) => idea.topic === "Science")!;
+  const library = toggleSaved(
+    addCollection(emptyLibrary(), "Mine", "c1"),
+    saved.id,
+    "c1",
+  );
+  for (const entry of buildFeed(library, { seed: 5 })) {
+    const listed = entry.signals.some(
+      (signal) => signal.kind === "saved-topic",
+    );
+    assert.equal(listed, entry.idea.topic === "Science");
+  }
+  assert.ok(
+    buildFeed(emptyLibrary(), { seed: 5 }).every(
+      (entry) =>
+        !entry.signals.some(
+          (signal) =>
+            signal.kind === "saved-topic" || signal.kind === "interest",
+        ),
+    ),
+  );
+});
+
+test("unlearned and unseen signals match exactly what the reader has learned and shown", () => {
+  const queue = buildFeed(emptyLibrary(), { seed: 2 });
+  const library = markRead(emptyLibrary(), queue[0].idea.id);
+  library.discovery.seenIds = queue.slice(1, 4).map((entry) => entry.idea.id);
+  for (const entry of buildFeed(library, { seed: 2 })) {
+    assert.equal(
+      entry.signals.some((signal) => signal.kind === "unlearned"),
+      !library.readIds.includes(entry.idea.id),
+    );
+    assert.equal(
+      entry.signals.some((signal) => signal.kind === "unseen"),
+      !library.discovery.seenIds.includes(entry.idea.id),
+    );
+  }
+});
+
+test("variety signals appear only when a card differs from the two cards before it", () => {
+  const entries = buildFeed(emptyLibrary(), { seed: 9 });
+  for (let index = 1; index < 12; index++) {
+    const entry = entries[index];
+    const recent = entries.slice(Math.max(0, index - 2), index);
+    const listed = (kind: string) =>
+      entry.signals.some((signal) => signal.kind === kind);
+    assert.equal(
+      listed("topic-variety"),
+      recent.every((item) => item.idea.topic !== entry.idea.topic),
+    );
+    assert.equal(
+      listed("source-variety"),
+      entry.storyId !== undefined &&
+        recent.every((item) => item.storyId !== entry.storyId),
+    );
+  }
+});
+
+test("a tie-break signal appears when session order decided between equally ranked cards", () => {
+  const first = buildFeed(emptyLibrary(), { seed: 7 })[0];
+  assert.ok(first.signals.some((signal) => signal.kind === "tie-break"));
+  assert.equal(storyForIdea(first.idea.id)?.id, first.storyId);
 });

@@ -1,6 +1,8 @@
 import { Tabs } from "expo-router";
 import { MainNavigation } from "../../ui/main-navigation";
 import { colors } from "../../ui/theme";
+import { View } from "react-native";
+import { MiniPlayer } from "../../ui/mini-player";
 
 /** Tabs keep drafts, queries and the frozen discovery session mounted. */
 export default function LearningTabs() {
@@ -14,13 +16,16 @@ export default function LearningTabs() {
         sceneStyle: { backgroundColor: colors.paper },
       }}
       tabBar={({ state, navigateToTab }) => (
-        <MainNavigation
-          current={state.routes[state.index].name}
-          onSelect={(name) => {
-            const route = state.routes.find((item) => item.name === name);
-            if (route) navigateToTab(route.key);
-          }}
-        />
+        <View>
+          <MiniPlayer location="tabs" />
+          <MainNavigation
+            current={state.routes[state.index].name}
+            onSelect={(name) => {
+              const route = state.routes.find((item) => item.name === name);
+              if (route) navigateToTab(route.key);
+            }}
+          />
+        </View>
       )}
     >
       <Tabs.Screen

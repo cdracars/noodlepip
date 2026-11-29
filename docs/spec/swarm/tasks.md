@@ -2,20 +2,20 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"ready":63,"gated:decision":46,"dependency":90,"complete":19,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":38,"gated:decision":46,"ready":48,"dependency":86,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
 
 | ID                       | Area                | Outcome                                                                     | State          | Depends on       | Batch                         |
 | ------------------------ | ------------------- | --------------------------------------------------------------------------- | -------------- | ---------------- | ----------------------------- |
-| [S001](product.md#s001)  | feed                | Inspect why this recommendation appeared                                    | ready          | —                | discovery                     |
+| [S001](product.md#s001)  | feed                | Inspect why this recommendation appeared                                    | complete       | —                | discovery                     |
 | [S002](product.md#s002)  | feed                | Choose an exploration preset                                                | gated:decision | —                | discovery                     |
 | [S003](product.md#s003)  | feed                | Choose source-kind discovery mix                                            | ready          | —                | discovery                     |
-| [S004](product.md#s004)  | feed                | Recover when every topic is hidden                                          | ready          | —                | discovery                     |
+| [S004](product.md#s004)  | feed                | Recover when every topic is hidden                                          | complete       | —                | discovery                     |
 | [S005](product.md#s005)  | feed                | Hide an entire source                                                       | gated:decision | —                | discovery                     |
 | [S006](product.md#s006)  | feed                | Restore a hidden source                                                     | dependency     | S005             | discovery                     |
-| [S007](product.md#s007)  | feed                | Choose unseen-only discovery                                                | ready          | —                | discovery                     |
+| [S007](product.md#s007)  | feed                | Choose unseen-only discovery                                                | complete       | —                | discovery                     |
 | [S008](product.md#s008)  | feed                | Bound adjacent cards from one source                                        | gated:decision | —                | discovery                     |
-| [S009](product.md#s009)  | feed                | Preview the next session mix                                                | ready          | —                | discovery                     |
-| [S010](product.md#s010)  | feed                | Continue source from discovery at first unlearned card                      | ready          | —                | discovery                     |
+| [S009](product.md#s009)  | feed                | Preview the next session mix                                                | complete       | —                | discovery                     |
+| [S010](product.md#s010)  | feed                | Continue source from discovery at first unlearned card                      | complete       | —                | discovery                     |
 | [S011](product.md#s011)  | home                | Show every in-progress story                                                | complete       | —                | today                         |
 | [S012](product.md#s012)  | home                | Order continuation by real reading recency                                  | gated:decision | —                | today                         |
 | [S013](product.md#s013)  | home                | Browse dated learning by month                                              | ready          | —                | today                         |
@@ -28,14 +28,14 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"ready"
 | [S020](product.md#s020)  | home                | Choose a reading-time budget instead of an idea count                       | gated:decision | —                | today                         |
 | [S021](product.md#s021)  | reader              | Choose a reader-only surface theme                                          | gated:decision | —                | reader                        |
 | [S022](product.md#s022)  | reader              | Jump to the next unlearned card from contents                               | complete       | —                | reader                        |
-| [S023](product.md#s023)  | reader              | Find text within the current story                                          | ready          | —                | reader                        |
-| [S024](product.md#s024)  | reader              | Open the exact card citation                                                | ready          | —                | reader                        |
+| [S023](product.md#s023)  | reader              | Find text within the current story                                          | complete       | —                | reader                        |
+| [S024](product.md#s024)  | reader              | Open the exact card citation                                                | complete       | —                | reader                        |
 | [S025](product.md#s025)  | reader              | Use an optional reading ruler                                               | gated:decision | —                | reader                        |
 | [S026](product.md#s026)  | reader              | Keep the screen awake during explicit reading                               | gated:decision | —                | reader                        |
-| [S027](product.md#s027)  | reader              | Explain related source recommendations                                      | ready          | —                | reader                        |
+| [S027](product.md#s027)  | reader              | Explain related source recommendations                                      | complete       | —                | reader                        |
 | [S028](product.md#s028)  | reader              | Copy a selected public card locally                                         | dependency     | S066             | reader                        |
 | [S029](product.md#s029)  | reader              | Show scroll position within a long card                                     | ready          | —                | reader                        |
-| [S030](product.md#s030)  | reader              | Return to the originating context                                           | ready          | —                | reader                        |
+| [S030](product.md#s030)  | reader              | Return to the originating context                                           | complete       | —                | reader                        |
 | [S031](product.md#s031)  | search              | Support an exact quoted phrase query                                        | complete       | —                | search                        |
 | [S032](product.md#s032)  | search              | Exclude a term from results                                                 | complete       | S031             | search                        |
 | [S033](product.md#s033)  | search              | Search a named field                                                        | complete       | S031             | search                        |
@@ -56,15 +56,15 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"ready"
 | [S048](product.md#s048)  | collections         | Undo the last successful saved-card removal                                 | gated:decision | —                | collections                   |
 | [S049](product.md#s049)  | collections         | Inspect other collection memberships                                        | ready          | —                | collections                   |
 | [S050](product.md#s050)  | collections         | Create a collection from the current selection                              | ready          | —                | collections                   |
-| [S051](product.md#s051)  | private             | Delete personal writing with an explicit consequence preview                | ready          | —                | private                       |
+| [S051](product.md#s051)  | private             | Delete personal writing with an explicit consequence preview                | complete       | —                | private                       |
 | [S052](product.md#s052)  | private             | Search the private-writing list                                             | complete       | —                | private                       |
-| [S053](product.md#s053)  | private             | Sort private writing by title or last edit                                  | ready          | S052             | private                       |
-| [S054](product.md#s054)  | private             | Filter private writing by topic                                             | ready          | S052             | private                       |
-| [S055](product.md#s055)  | private             | Duplicate a personal idea as new writing                                    | ready          | —                | private                       |
+| [S053](product.md#s053)  | private             | Sort private writing by title or last edit                                  | complete       | S052             | private                       |
+| [S054](product.md#s054)  | private             | Filter private writing by topic                                             | complete       | S052             | private                       |
+| [S055](product.md#s055)  | private             | Duplicate a personal idea as new writing                                    | complete       | —                | private                       |
 | [S056](product.md#s056)  | private             | Export a selected personal deck                                             | gated:decision | —                | private                       |
 | [S057](product.md#s057)  | private             | Attach a source URL to personal writing                                     | gated:decision | —                | private                       |
 | [S058](product.md#s058)  | private             | Preview plain-text import as one personal idea                              | gated:decision | —                | private                       |
-| [S059](product.md#s059)  | private             | Show live authoring word and size counts                                    | ready          | —                | private                       |
+| [S059](product.md#s059)  | private             | Show live authoring word and size counts                                    | complete       | —                | private                       |
 | [S060](product.md#s060)  | private             | Read a local authored collection as an ordered deck                         | gated:decision | —                | private                       |
 | [S061](product.md#s061)  | sharing             | Share a stable public source-reading link                                   | gated:decision | S234             | sharing                       |
 | [S062](product.md#s062)  | sharing             | Open a validated incoming public card link                                  | dependency     | S061             | sharing                       |
@@ -172,11 +172,11 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"ready"
 | [S164](platform.md#s164) | listening           | Update ListenButton with explicit Play, Pause, and Resume controls          | complete       | S163             | platform-listening-core       |
 | [S165](platform.md#s165) | listening           | Implement speech boundary tracking for word and sentence offsets            | ready          | S162             | platform-listening-core       |
 | [S166](platform.md#s166) | listening           | Implement missing voice auto-fallback to device default                     | ready          | S162             | platform-listening-core       |
-| [S167](platform.md#s167) | listening           | Design audio queue domain model for multi-card continuous narration         | ready          | —                | platform-listening-queue      |
-| [S168](platform.md#s168) | listening           | Implement AudioQueueStore managing continuous playback across cards         | dependency     | S167, S163       | platform-listening-queue      |
-| [S169](platform.md#s169) | listening           | Build persistent MiniPlayer component for continuous listening              | dependency     | S168             | platform-listening-queue      |
-| [S170](platform.md#s170) | listening           | Integrate continuous story listening into StoryReader                       | dependency     | S169             | platform-listening-queue      |
-| [S171](platform.md#s171) | listening           | Handle route blur and screen dismissal during queued playback               | dependency     | S169             | platform-listening-queue      |
+| [S167](platform.md#s167) | listening           | Design audio queue domain model for multi-card continuous narration         | complete       | —                | platform-listening-queue      |
+| [S168](platform.md#s168) | listening           | Manage continuous playback across cards                                     | complete       | S167, S163       | platform-listening-queue      |
+| [S169](platform.md#s169) | listening           | Build persistent MiniPlayer component for continuous listening              | complete       | S168             | platform-listening-queue      |
+| [S170](platform.md#s170) | listening           | Integrate continuous story listening into StoryReader                       | complete       | S169             | platform-listening-queue      |
+| [S171](platform.md#s171) | listening           | Handle route blur and screen dismissal during queued playback               | complete       | S169             | platform-listening-queue      |
 | [S172](platform.md#s172) | listening           | Build text segmenter dividing card body into highlightable sentence chunks  | ready          | —                | platform-listening-follow     |
 | [S173](platform.md#s173) | listening           | Create FollowAlongText component with active word and sentence highlighting | dependency     | S172, S165       | platform-listening-follow     |
 | [S174](platform.md#s174) | listening           | Add auto-scroll tracking for long card prose during narration               | dependency     | S173             | platform-listening-follow     |

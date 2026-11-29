@@ -11,13 +11,13 @@ A reader can inspect the actual local signals used for the visible recommendatio
 - The detail lists only signals that actually contributed to this ranking; it distinguishes explicit interests from saved-topic affinity.
 - Opening and closing the explanation leaves card position, saves and learning unchanged.
 
-State: ready. Seam: journey. Effort: small. Batch: discovery.
+State: complete. Seam: journey. Effort: small. Batch: discovery.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/feed.ts`, `src/ui/swipe-feed.tsx`, `tests/feed.spec.ts`.
+Candidate ownership: `src/domain/feed.ts`, `src/domain/feed.test.ts`, `src/ui/swipe-feed.tsx`, `tests/discovery-controls.spec.ts`.
 
 Specification references: F02.
 
@@ -68,13 +68,13 @@ A reader can reopen topic visibility directly from an empty discovery session.
 - With every topic hidden, a visible Manage hidden topics action opens the relevant settings control.
 - Returning and deliberately refreshing shows newly eligible cards without clearing saved state.
 
-State: ready. Seam: journey. Effort: small. Batch: discovery.
+State: complete. Seam: journey. Effort: small. Batch: discovery.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/feed.ts`, `src/ui/swipe-feed.tsx`, `tests/feed.spec.ts`.
+Candidate ownership: `src/domain/feed.ts`, `src/domain/feed.test.ts`, `src/ui/swipe-feed.tsx`, `tests/discovery-controls.spec.ts`.
 
 Specification references: F02.
 
@@ -125,13 +125,13 @@ A reader can exclude cards already seen for one discovery session.
 - Unseen-only excludes exposure IDs without treating seen as learned.
 - If no unseen eligible cards remain, the page offers All eligible cards explicitly rather than looping silently.
 
-State: ready. Seam: journey. Effort: small. Batch: discovery.
+State: complete. Seam: journey. Effort: small. Batch: discovery.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/feed.ts`, `src/ui/swipe-feed.tsx`, `tests/feed.spec.ts`.
+Candidate ownership: `src/domain/feed.ts`, `src/domain/feed.test.ts`, `src/ui/swipe-feed.tsx`, `tests/discovery-controls.spec.ts`.
 
 Specification references: F02.
 
@@ -163,13 +163,13 @@ A reader can see a non-spoiling summary of the next frozen session before contin
 - Preview reports actual available Read/Watch/Try and topic counts for the queued session.
 - Previewing records no exposure and changes no ranking or learning.
 
-State: ready. Seam: journey. Effort: small. Batch: discovery.
+State: complete. Seam: journey. Effort: small. Batch: discovery.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/feed.ts`, `src/ui/swipe-feed.tsx`, `tests/feed.spec.ts`.
+Candidate ownership: `src/domain/feed.ts`, `src/domain/feed.test.ts`, `src/ui/swipe-feed.tsx`, `tests/discovery-controls.spec.ts`.
 
 Specification references: F02.
 
@@ -182,13 +182,13 @@ A reader can deliberately choose first-unlearned source continuation instead of 
 - The action opens the earliest unlearned card in that source, regardless of another saved position.
 - An already fully learned source uses a clearly labelled start-again choice without clearing progress.
 
-State: ready. Seam: journey. Effort: small. Batch: discovery.
+State: complete. Seam: journey. Effort: small. Batch: discovery.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/feed.ts`, `src/ui/swipe-feed.tsx`, `tests/feed.spec.ts`.
+Candidate ownership: `src/domain/feed.ts`, `src/domain/feed.test.ts`, `src/ui/swipe-feed.tsx`, `tests/discovery-controls.spec.ts`.
 
 Specification references: F02.
 
@@ -429,13 +429,13 @@ A reader can search the current story without leaving its context.
 - Query matches title and body across only this story and lists card numbers.
 - Selecting a hit follows normal saved-place failure/retry behavior and Back restores the query.
 
-State: ready. Seam: journey. Effort: small. Batch: reader.
+State: complete. Seam: journey. Effort: small. Batch: reader.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/story.tsx`, `src/ui/story-contents.tsx`, `tests/reader-controls.spec.ts`.
+Candidate ownership: `src/app/story.tsx`, `src/ui/story-contents.tsx`, `tests/story-context.spec.ts`, `tests/reader-controls.spec.ts`.
 
 Specification references: C02.
 
@@ -448,13 +448,13 @@ The reading face exposes its card-level citation without requiring the reader to
 - A card-specific citation label and URL are available directly in the reading context where supported, independently of the existing check-explanation link.
 - Unknown or disallowed URLs render as explanatory text rather than an enabled unsafe link.
 
-State: ready. Seam: journey. Effort: medium. Batch: reader.
+State: complete. Seam: journey. Effort: medium. Batch: reader.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/story.tsx`, `src/ui/story-contents.tsx`, `tests/reader-controls.spec.ts`.
+Candidate ownership: `src/app/story.tsx`, `src/ui/story-contents.tsx`, `tests/story-context.spec.ts`, `tests/reader-controls.spec.ts`.
 
 Specification references: C02.
 
@@ -505,13 +505,13 @@ Existing end-of-story related sources show why they were selected from actual to
 - Suggestions exclude the current source and use existing topics or source kind rather than invented similarity claims.
 - Opening a suggestion does not learn its first card or replace the finished source review schedule.
 
-State: ready. Seam: journey. Effort: small. Batch: reader.
+State: complete. Seam: journey. Effort: small. Batch: reader.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/story.tsx`, `src/ui/story-contents.tsx`, `tests/reader-controls.spec.ts`.
+Candidate ownership: `src/app/story.tsx`, `src/ui/story-contents.tsx`, `tests/story-context.spec.ts`, `tests/reader-controls.spec.ts`.
 
 Specification references: C02.
 
@@ -562,13 +562,13 @@ A story opened from a filtered shelf can return to that exact context.
 - Open from Today, search and a collection and use one labelled return action; each returns to its originating screen with its existing local filters.
 - Direct launches use a deterministic Explore fallback without stack duplication.
 
-State: ready. Seam: journey. Effort: medium. Batch: reader.
+State: complete. Seam: journey. Effort: medium. Batch: reader.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/story.tsx`, `src/ui/story-contents.tsx`, `tests/reader-controls.spec.ts`.
+Candidate ownership: `src/app/story.tsx`, `src/ui/story-contents.tsx`, `tests/story-context.spec.ts`, `tests/reader-controls.spec.ts`.
 
 Specification references: C02.
 
@@ -961,13 +961,13 @@ A reader can use the existing removePersonalIdea domain operation from the priva
 - Confirmation lists that writing, saves and its review/history references will be removed while unrelated ideas stay intact.
 - A failed write preserves the idea and confirmation for retry; no deletion is shown optimistically.
 
-State: ready. Seam: store. Effort: small. Batch: private.
+State: complete. Seam: store. Effort: small. Batch: private.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/personal.tsx`, `src/domain/personal-ideas.ts`, `tests/personal-delete.spec.ts`.
+Candidate ownership: `src/app/personal.tsx`, `src/app/write.tsx`, `tests/private-tools.spec.ts`, `tests/personal.spec.ts`.
 
 Specification references: C07.
 
@@ -999,13 +999,13 @@ A reader can choose a deterministic title or edit-date view of their writing.
 - Last-edited ordering uses actual updatedAt and a stable ID tie break.
 - Changing the view does not rewrite idea timestamps or collection ordering.
 
-State: ready. Seam: journey. Effort: small. Batch: private.
+State: complete. Seam: journey. Effort: small. Batch: private.
 
 Dependencies: [S052](product.md#s052).
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/personal.tsx`, `src/app/write.tsx`, `src/domain/personal-ideas.ts`, `tests/personal.spec.ts`.
+Candidate ownership: `src/app/personal.tsx`, `src/app/write.tsx`, `tests/private-tools.spec.ts`, `tests/personal.spec.ts`.
 
 Specification references: C07.
 
@@ -1018,13 +1018,13 @@ A reader can combine a topic choice with their private-writing query.
 - Topic counts and results derive only from personalIdeas, not the public catalog.
 - An empty combination offers Clear filters while retaining the existing writing and reviews.
 
-State: ready. Seam: journey. Effort: small. Batch: private.
+State: complete. Seam: journey. Effort: small. Batch: private.
 
 Dependencies: [S052](product.md#s052).
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/personal.tsx`, `src/app/write.tsx`, `src/domain/personal-ideas.ts`, `tests/personal.spec.ts`.
+Candidate ownership: `src/app/personal.tsx`, `src/app/write.tsx`, `tests/private-tools.spec.ts`, `tests/personal.spec.ts`.
 
 Specification references: C07.
 
@@ -1037,13 +1037,13 @@ A reader can create an independent copy before trying a different explanation.
 - Copy has a fresh valid ID and origin, fresh creation time and unchanged original text.
 - It inherits no read flag, reflection or review schedule and fails safely at size/count limits.
 
-State: ready. Seam: store. Effort: small. Batch: private.
+State: complete. Seam: store. Effort: small. Batch: private.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/personal.tsx`, `src/app/write.tsx`, `src/domain/personal-ideas.ts`, `tests/personal.spec.ts`.
+Candidate ownership: `src/app/personal.tsx`, `src/app/write.tsx`, `tests/private-tools.spec.ts`, `tests/personal.spec.ts`.
 
 Specification references: C07.
 
@@ -1113,13 +1113,13 @@ A writer can see measured word and UTF-16-unit counts while composing.
 - Counts update from the entire unsaved draft and show the actual field limits.
 - Pasting over a limit preserves the text and leaves save disabled with an accessible field-specific error.
 
-State: ready. Seam: journey. Effort: small. Batch: private.
+State: complete. Seam: journey. Effort: small. Batch: private.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/write.tsx`, `tests/personal-writing-counts.spec.ts`.
+Candidate ownership: `src/app/personal.tsx`, `src/app/write.tsx`, `tests/private-tools.spec.ts`, `tests/personal.spec.ts`.
 
 Specification references: C07.
 

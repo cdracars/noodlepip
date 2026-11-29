@@ -1,6 +1,7 @@
 import {
   Link,
   useLocalSearchParams,
+  useRouter,
   type ExternalPathString,
 } from "expo-router";
 import {
@@ -28,6 +29,7 @@ import { saveStoryToPocket } from "../domain/source-progress";
 import { findStory, stories, type Story } from "../domain/stories";
 import { Button, LibraryStatus, SaveButton } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
+import { useStoryAudio } from "../ui/audio-queue-context";
 import { colors, ui } from "../ui/theme";
 import { StoryCheck } from "../ui/story-check";
 import { ListenButton } from "../ui/listen-button";
@@ -42,7 +44,8 @@ import { ShareIdeaButton } from "../ui/share-idea-button";
 import { CardInteraction } from "../ui/card-interaction";
 import { videosForIdea } from "../domain/videos";
 import { activityForIdea } from "../domain/activities";
-import { checksForStory } from "../domain/checks";
+import { checkForIdea, checksForStory } from "../domain/checks";
+import { shareableSourceUrl } from "../domain/idea-sharing";
 
 const readingFace = Platform.select({
   ios: "Georgia",
@@ -60,10 +63,23 @@ function isWebAddress(url: string): url is ExternalPathString {
 }
 
 export default function StoryRoute() {
-  const { id, idea } = useLocalSearchParams<{
+  const {
+    id,
+    idea,
+    audio: audioParam,
+  } = useLocalSearchParams<{
     id?: string | string[];
     idea?: string | string[];
+    audio?: string | string[];
   }>();
+  const router = useRouter();
+  const handleReturn = useCallback(() => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/explore");
+    }
+  }, [router]);
   const { phase } = useLibrary();
   // Once opened, the reader stays on screen through failed reads or reloads.
   const [opened, setOpened] = useState(false);
@@ -95,6 +111,14 @@ export default function StoryRoute() {
               : "Choose a story to read."}
           </Text>
           <LibraryStatus />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Return"
+            onPress={handleReturn}
+            style={[ui.chip, styles.navLink]}
+          >
+            <Text style={ui.chipText}>Return</Text>
+          </Pressable>
           <Link href="/explore" dismissTo style={[ui.chip, styles.navLink]}>
             Explore stories →
           </Link>
@@ -114,6 +138,9 @@ export default function StoryRoute() {
       story={story}
       cards={cards}
       entryIdeaId={entryIdeaId}
+      followAudio={
+        (Array.isArray(audioParam) ? audioParam[0] : audioParam) === "1"
+      }
     />
   );
 }
@@ -122,12 +149,23 @@ function Reader({
   story,
   cards,
   entryIdeaId,
+  followAudio,
 }: {
   story: Story;
   cards: readonly Idea[];
   entryIdeaId?: string;
+  followAudio: boolean;
 }) {
+  const router = useRouter();
+  const handleReturn = useCallback(() => {
+    if (router.canGoBack()) {
+      router.back();
+    } else {
+      router.replace("/explore");
+    }
+  }, [router]);
   const { library, phase, store } = useLibrary();
+  const audio = useStoryAudio();
   const scroll = useRef<ScrollViewInstance>(null);
   const cardTop = useRef(0);
   const moving = useRef(false);
@@ -140,6 +178,7 @@ function Reader({
   const [practice, setPractice] = useState(false);
   const [practiceClose, setPracticeClose] = useState(0);
   const [checkingId, setCheckingId] = useState<string | null>(null);
+  const [contentsQuery, setContentsQuery] = useState("");
   const handledEntry = useRef<string | undefined>(undefined);
   const heading = useRef<ComponentRef<typeof Text>>(null);
   const reader = useReaderSize();
@@ -153,10 +192,32 @@ function Reader({
   const resumeId = cards.some((card) => card.id === savedId)
     ? savedId
     : cards[0].id;
-  const found = cards.findIndex((card) => card.id === (chosenId ?? resumeId));
+  const liveAudioId =
+    audio.session?.storyId === story.id
+      ? audio.session.queue.ids[audio.session.queue.index]
+      : undefined;
+  const found = cards.findIndex(
+    (card) =>
+      card.id ===
+      (followAudio && liveAudioId ? liveAudioId : (chosenId ?? resumeId)),
+  );
   const index = Math.max(0, found);
   const card = cards[index];
   const checking = checkingId === card.id;
+  const followedAudioId =
+    audio.session?.storyId === story.id &&
+    ["playing", "paused", "completed"].includes(audio.session.phase)
+      ? audio.session.queue.ids[audio.session.queue.index]
+      : undefined;
+  const [lastFollowedAudioId, setLastFollowedAudioId] =
+    useState(followedAudioId);
+  if (followedAudioId !== lastFollowedAudioId) {
+    setLastFollowedAudioId(followedAudioId);
+    if (followedAudioId) {
+      setChosenId(null);
+      setBlockedId(null);
+    }
+  }
   const companion = videosForIdea(card.id).find(
     (item) => item.kind === "original",
   );
@@ -180,9 +241,39 @@ function Reader({
       ) / 200,
     ),
   );
-  const related = stories
-    .filter((item) => item.id !== story.id && item.topic === story.topic)
-    .slice(0, 3);
+  const check = checkForIdea(card.id);
+  const citationLabel =
+    check?.sourceLabel ??
+    (story.kind === "original"
+      ? "Original essay by Noodlepip Editorial"
+      : `${story.title} by ${story.author}`);
+  const rawCitationUrl = check?.sourceUrl ?? story.sourceUrl;
+  const validCitationUrl = rawCitationUrl
+    ? shareableSourceUrl(rawCitationUrl)
+    : null;
+
+  const related = (() => {
+    const sameTopic = stories.filter(
+      (item) => item.id !== story.id && item.topic === story.topic,
+    );
+    const sameKind = stories.filter(
+      (item) =>
+        item.id !== story.id &&
+        item.topic !== story.topic &&
+        item.kind === story.kind,
+    );
+    return [...sameTopic, ...sameKind].slice(0, 3);
+  })();
+
+  function relatedReason(item: Story, current: Story): string {
+    if (item.topic === current.topic && item.kind === current.kind) {
+      return `Shares topic (${current.topic}) and ${kindLabels[current.kind].toLowerCase()} format`;
+    }
+    if (item.topic === current.topic) {
+      return `Shares topic: ${current.topic}`;
+    }
+    return `Shares format: ${kindLabels[item.kind]}`;
+  }
 
   const show = useCallback(
     (targetId: string) => {
@@ -244,6 +335,8 @@ function Reader({
   }, []);
   const moveTo = useCallback(
     (targetId: string) => {
+      if (audio.session?.storyId === story.id && targetId !== liveAudioId)
+        audio.close();
       void exclusively(async () => {
         if (store.getSnapshot().phase !== "ready") await store.load();
         if (store.getSnapshot().phase !== "ready") {
@@ -261,15 +354,19 @@ function Reader({
         }
       });
     },
-    [exclusively, store, story.id, show],
+    [exclusively, store, story.id, show, audio, liveAudioId],
   );
   useEffect(() => {
     // A new explicit link may target this already-mounted story. Defer it while
     // practice is open so an unfinished answer is never replaced underneath it.
+    if (followAudio && liveAudioId) {
+      handledEntry.current = entryIdeaId;
+      return;
+    }
     if (practice || busy || handledEntry.current === entryIdeaId) return;
     handledEntry.current = entryIdeaId;
     if (entryIdeaId) moveTo(entryIdeaId);
-  }, [entryIdeaId, practice, busy, moveTo]);
+  }, [entryIdeaId, practice, busy, moveTo, followAudio, liveAudioId]);
   function learn(ideaId: string) {
     void exclusively(async () => {
       setLearnError(null);
@@ -299,6 +396,14 @@ function Reader({
         contentContainerStyle={ui.content}
       >
         <View style={ui.row}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Return"
+            onPress={handleReturn}
+            style={[ui.chip, styles.navLink]}
+          >
+            <Text style={ui.chipText}>Return</Text>
+          </Pressable>
           <Link href="/" dismissTo style={[ui.chip, styles.navLink]}>
             ← Back to feed
           </Link>
@@ -410,7 +515,10 @@ function Reader({
           <CardInteraction
             key={`check-${card.id}`}
             idea={card}
-            onChange={(value) => setCheckingId(value ? card.id : null)}
+            onChange={(value) => {
+              if (value && audio.session?.storyId === story.id) audio.close();
+              setCheckingId(value ? card.id : null);
+            }}
           >
             <Text
               selectable
@@ -419,6 +527,19 @@ function Reader({
               {card.body}
             </Text>
           </CardInteraction>
+          {!checking && (
+            <Button
+              label="Listen to story"
+              disabled={
+                phase !== "ready" ||
+                (audio.session?.storyId === story.id &&
+                  ["preparing", "playing", "paused"].includes(
+                    audio.session.phase,
+                  ))
+              }
+              onPress={() => audio.startStory(story.id, card.id)}
+            />
+          )}
           {!checking && (
             <ListenButton
               key={`listen-${card.id}`}
@@ -449,6 +570,29 @@ function Reader({
               >
                 Practice with checks
               </Link>
+            )}
+          </View>
+          <View style={styles.citationBox}>
+            <Text style={ui.eyebrow}>Card source</Text>
+            <Text selectable style={ui.body}>
+              {citationLabel}
+            </Text>
+            {validCitationUrl ? (
+              <Link
+                href={validCitationUrl as ExternalPathString}
+                target="_blank"
+                rel="noopener noreferrer"
+                accessibilityLabel={`Open card source for ${card.title} (external website, needs internet)`}
+                style={[ui.body, styles.sourceLink]}
+              >
+                Open card source (external website, needs internet) ↗
+              </Link>
+            ) : rawCitationUrl ? (
+              <Text style={ui.muted}>
+                Source link unavailable: {rawCitationUrl}
+              </Text>
+            ) : (
+              <Text style={ui.muted}>Source link unavailable.</Text>
             )}
           </View>
           <View style={styles.question}>
@@ -576,17 +720,24 @@ function Reader({
             </Text>
             <Button
               label="Practice this story"
-              onPress={() => setPractice(true)}
+              onPress={() => {
+                if (audio.session?.storyId === story.id) audio.close();
+                setPractice(true);
+              }}
             />
             {related.map((item) => (
-              <Link
-                key={item.id}
-                href={{ pathname: "/story", params: { id: item.id } }}
-                replace
-                style={[ui.body, styles.sourceLink]}
-              >
-                Related story: {item.title} →
-              </Link>
+              <View key={item.id} style={styles.relatedItem}>
+                <Link
+                  href={{ pathname: "/story", params: { id: item.id } }}
+                  replace
+                  style={[ui.body, styles.sourceLink]}
+                >
+                  Related story: {item.title} →
+                </Link>
+                <Text style={ui.muted}>
+                  Why recommended: {relatedReason(item, story)}
+                </Text>
+              </View>
             ))}
             <Link
               href="/explore"
@@ -611,6 +762,8 @@ function Reader({
           }}
           onClose={closeContents}
           onClosed={contentsClosed}
+          searchQuery={contentsQuery}
+          onSearchQueryChange={setContentsQuery}
         />
         <Modal
           visible={practice}
@@ -675,4 +828,13 @@ const styles = StyleSheet.create({
   },
   control: { flexGrow: 1, flexBasis: 175 },
   danger: { color: colors.danger, fontSize: 15, lineHeight: 22 },
+  citationBox: {
+    gap: 6,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+  },
+  relatedItem: {
+    gap: 2,
+  },
 });

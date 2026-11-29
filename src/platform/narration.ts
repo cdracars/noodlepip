@@ -2,7 +2,11 @@ import * as Speech from "expo-speech";
 import { Platform } from "react-native";
 import { claimPlayback } from "./playback-owner";
 import type { NarrationRate, NarrationVoice } from "./narration-voices";
-import { getNarrationState, setNarrationState } from "../ui/narration-state";
+import {
+  type NarrationEnd,
+  getNarrationState,
+  setNarrationState,
+} from "../ui/narration-state";
 
 // Foreground system narration for iOS and Android. narration.web.ts follows the
 // same contract. Playback calls are synchronous; listVoices() is asynchronous.
@@ -13,7 +17,7 @@ import { getNarrationState, setNarrationState } from "../ui/narration-state";
 // - stop(): ends current narration and runs its onDone before returning.
 
 type Narration = {
-  onDone: () => void;
+  onDone: (reason: NarrationEnd) => void;
   onError: (message: string) => void;
   lease?: ReturnType<typeof claimPlayback>;
   changing?: boolean;
@@ -32,8 +36,8 @@ function release(narration: Narration): boolean {
   return true;
 }
 
-function finish(narration: Narration) {
-  if (release(narration)) narration.onDone();
+function finish(narration: Narration, reason: NarrationEnd) {
+  if (release(narration)) narration.onDone(reason);
 }
 
 function fail(narration: Narration, message: string) {
@@ -83,8 +87,8 @@ async function start(
         if (current === narration && getNarrationState() === "starting")
           setNarrationState("playing");
       },
-      onDone: () => finish(narration),
-      onStopped: () => finish(narration),
+      onDone: () => finish(narration, "finished"),
+      onStopped: () => finish(narration, "stopped"),
       onError: () => fail(narration, failed),
     });
   } catch {
@@ -138,7 +142,7 @@ export function resume(): Promise<boolean> {
 
 export function speak(
   text: string,
-  onDone: () => void,
+  onDone: (reason: NarrationEnd) => void,
   onError: (message: string) => void,
   voiceId?: string,
   rate: NarrationRate = 1,
@@ -164,5 +168,5 @@ export function stop(): void {
   setNarrationState("idle");
   // The narration has already ended for callers, even if the engine rejects.
   Speech.stop().catch(() => {});
-  narration.onDone();
+  narration.onDone("stopped");
 }

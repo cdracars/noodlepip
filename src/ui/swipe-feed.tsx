@@ -32,7 +32,15 @@ import {
   recordExposure,
   undoDismissIdea,
 } from "../domain/discovery";
-import { feedFormats, type FeedEntry, type FeedFormat } from "../domain/feed";
+import {
+  feedFormats,
+  feedTopics,
+  firstUnlearnedInSource,
+  summarizeMix,
+  unseenOnly,
+  type FeedEntry,
+  type FeedFormat,
+} from "../domain/feed";
 import { activityForIdea } from "../domain/activities";
 import { videosForIdea } from "../domain/videos";
 import type { Library } from "../domain/library";
@@ -111,11 +119,25 @@ export default function SwipeFeed({
   }));
   const [notice, setNotice] = useState<Notice | null>(null);
   const [failed, setFailed] = useState<Action | null>(null);
-  const visible = queue
+  // Unseen-only lives in this one session: it is never saved, and a new session resets it.
+  const [unseenDeck, setUnseenDeck] = useState<readonly FeedEntry[] | null>(
+    null,
+  );
+  const unseenOnlyOn = unseenDeck !== null;
+  const dismissed = (id: string) => library.discovery.dismissedIds.includes(id);
+  // Mode selection freezes eligibility. The session's own exposures must not
+  // consume its navigation history or postpone the five-card recap.
+  const deck = unseenDeck ?? queue;
+  const visible = deck
     .slice(0, limit)
-    .filter((item) => !library.discovery.dismissedIds.includes(item.idea.id));
+    .filter((item) => !dismissed(item.idea.id));
+  const upcoming = summarizeMix(
+    deck
+      .slice(limit, limit + sessionSize)
+      .filter((item) => !dismissed(item.idea.id)),
+  );
   // Counting the cards ahead still finds the right slot if this one is hidden.
-  const order = (id: string) => queue.findIndex((item) => item.idea.id === id);
+  const order = (id: string) => deck.findIndex((item) => item.idea.id === id);
   const index =
     activeId === null
       ? visible.length
@@ -124,7 +146,10 @@ export default function SwipeFeed({
   const ready = phase === "ready";
   const learned = !!active && library.readIds.includes(active.idea.id);
   const undoId = notice?.undoId;
-  const exhausted = limit >= queue.length;
+  const exhausted = limit >= deck.length;
+  const allTopicsHidden = feedTopics.every((topic) =>
+    library.preferences.hiddenTopics.includes(topic),
+  );
 
   /** Nothing moves or changes on screen until the library has been written. */
   async function attempt(action: Action) {
@@ -172,9 +197,44 @@ export default function SwipeFeed({
       }),
     );
   }
+  function showAllEligible() {
+    const first = queue.find((item) => !dismissed(item.idea.id))?.idea.id;
+    setUnseenDeck(null);
+    show(first ?? null);
+    setNotice(null);
+  }
+  function toggleUnseen() {
+    if (unseenOnlyOn) {
+      setUnseenDeck(null);
+      const position = queue.findIndex((item) => item.idea.id === activeId);
+      setLimit(
+        Math.max(
+          sessionSize,
+          Math.ceil((position + 1) / sessionSize) * sessionSize,
+        ),
+      );
+      return;
+    }
+    const eligible = unseenOnly(
+      queue.filter((item) => !dismissed(item.idea.id)),
+      library.discovery.seenIds,
+    );
+    const current = queue.find(
+      (item) => item.idea.id === activeId && !dismissed(item.idea.id),
+    );
+    setUnseenDeck(
+      current
+        ? [
+            current,
+            ...eligible.filter((item) => item.idea.id !== current.idea.id),
+          ]
+        : eligible,
+    );
+    setLimit(sessionSize);
+  }
   function keepGoing() {
     const extended = limit + sessionSize;
-    const next = queue
+    const next = deck
       .slice(limit, extended)
       .find((item) => !library.discovery.dismissedIds.includes(item.idea.id))
       ?.idea.id;
@@ -308,6 +368,25 @@ export default function SwipeFeed({
                 onPress={onRefresh}
               />
             )}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Unseen only"
+              {...selectionState(unseenOnlyOn)}
+              onPress={toggleUnseen}
+              style={[
+                styles.chip,
+                unseenOnlyOn && { backgroundColor: feedColors.text },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.chipText,
+                  unseenOnlyOn && { color: feedColors.night },
+                ]}
+              >
+                Unseen only
+              </Text>
+            </Pressable>
           </View>
           {active && (
             <Text
@@ -363,17 +442,22 @@ export default function SwipeFeed({
                   ending={
                     queue.length === 0
                       ? "empty"
-                      : exhausted
-                        ? "exhausted"
-                        : stopped
-                          ? "stopped"
-                          : "session"
+                      : unseenOnlyOn && exhausted
+                        ? "unseen-spent"
+                        : exhausted
+                          ? "exhausted"
+                          : stopped
+                            ? "stopped"
+                            : "session"
                   }
                   counts={sessionCounts(library, viewed, before)}
+                  upcoming={upcoming}
+                  allTopicsHidden={allTopicsHidden}
                   ready={ready}
                   onContinue={keepGoing}
                   onStop={() => setStopped(true)}
                   onRefresh={onRefresh}
+                  onShowAll={showAllEligible}
                 />
               )}
             </Page>
@@ -579,24 +663,35 @@ const endings = {
     title: "Nothing in this feed right now.",
     note: "Ideas you asked to see less of stay hidden. Your saved ideas are still in your pocket.",
   },
+  "unseen-spent": {
+    title: "No unseen cards are left.",
+    note: "Seen is not the same as learned. Choose All eligible cards to bring back the ones you have already seen.",
+  },
 };
 
 function Recap({
   ending,
   counts,
+  upcoming,
+  allTopicsHidden,
   ready,
   onContinue,
   onStop,
   onRefresh,
+  onShowAll,
 }: {
   ending: keyof typeof endings;
   counts: readonly string[];
+  upcoming: ReturnType<typeof summarizeMix>;
+  allTopicsHidden: boolean;
   ready: boolean;
   onContinue: () => void;
   onStop: () => void;
   onRefresh: () => void;
+  onShowAll: () => void;
 }) {
   const more = ending === "session" || ending === "stopped";
+  const [previewing, setPreviewing] = useState(false);
   return (
     <ScrollView
       nestedScrollEnabled
@@ -617,19 +712,57 @@ function Recap({
             {line}
           </Text>
         ))}
+      {more && previewing && <NextMix mix={upcoming} />}
       <Text style={styles.meta}>{endings[ending].note}</Text>
       <View style={styles.recapActions}>
         <View style={styles.row}>
-          <DockButton
-            label={more ? "Continue exploring" : "Refresh feed"}
-            primary
-            disabled={!ready}
-            onPress={more ? onContinue : onRefresh}
-          />
+          {ending === "unseen-spent" ? (
+            <DockButton
+              label="All eligible cards"
+              primary
+              disabled={!ready}
+              onPress={onShowAll}
+            />
+          ) : (
+            <DockButton
+              label={more ? "Continue exploring" : "Refresh feed"}
+              primary
+              disabled={!ready}
+              onPress={more ? onContinue : onRefresh}
+            />
+          )}
         </View>
+        {more && (
+          <View style={styles.row}>
+            <DockButton
+              label={previewing ? "Hide next session" : "Preview next session"}
+              onPress={() => setPreviewing((open) => !open)}
+            />
+          </View>
+        )}
         {ending === "session" && (
           <View style={styles.row}>
             <DockButton label="Stop here" onPress={onStop} />
+          </View>
+        )}
+        {ending === "unseen-spent" && (
+          <View style={styles.row}>
+            <DockButton
+              label="Refresh feed"
+              disabled={!ready}
+              onPress={onRefresh}
+            />
+          </View>
+        )}
+        {ending === "empty" && allTopicsHidden && (
+          <View style={styles.row}>
+            <Link
+              href="/settings"
+              accessibilityLabel="Manage hidden topics"
+              style={styles.source}
+            >
+              Manage hidden topics →
+            </Link>
           </View>
         )}
       </View>
@@ -642,6 +775,36 @@ function Recap({
         </Link>
       </View>
     </ScrollView>
+  );
+}
+
+/** Shape of the next batch only: no titles, so nothing is spoiled or seen. */
+function NextMix({ mix }: { mix: ReturnType<typeof summarizeMix> }) {
+  const topics = Object.entries(mix.topics)
+    .map(([topic, count]) => `${topic} ${count}`)
+    .join(" · ");
+  return (
+    <View accessibilityLiveRegion="polite" style={styles.preview}>
+      {mix.cards === 0 ? (
+        <Text style={styles.meta}>
+          No more cards are queued in this session.
+        </Text>
+      ) : (
+        <>
+          <Text style={styles.count}>
+            Next {mix.cards} {mix.cards === 1 ? "card" : "cards"}
+          </Text>
+          <Text style={styles.meta}>
+            Read {mix.presentations.read} · Watch {mix.presentations.watch} ·
+            Try {mix.presentations.try}
+          </Text>
+          <Text style={styles.meta}>Topics: {topics}</Text>
+        </>
+      )}
+      <Text style={styles.meta}>
+        Previewing marks nothing seen or learned, and changes no order.
+      </Text>
+    </View>
   );
 }
 
@@ -694,6 +857,12 @@ function Card({
   });
   const [checking, setChecking] = useState(false);
   if (!active && checking) setChecking(false);
+  // Opening the explanation is a local view only: no save, learning or position change.
+  const [explaining, setExplaining] = useState(false);
+  if (!active && explaining) setExplaining(false);
+  const sourceStart = entry.storyId
+    ? firstUnlearnedInSource(library, entry.storyId)
+    : undefined;
   const clips = videosForIdea(idea.id);
   const clip = clips.find((item) => item.kind === "original") ?? clips[0];
   const activity = activityForIdea(idea.id);
@@ -814,6 +983,35 @@ function Card({
           </View>
         )}
         <Text style={styles.meta}>{entry.reason}</Text>
+        {active && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Why this card"
+            accessibilityState={{ expanded: explaining }}
+            onPress={() => setExplaining((open) => !open)}
+            style={styles.source}
+          >
+            <Text style={styles.source}>
+              {explaining ? "Hide why this card" : "Why this card?"}
+            </Text>
+          </Pressable>
+        )}
+        {active && explaining && (
+          <View style={styles.explain}>
+            {entry.signals.length === 0 ? (
+              <Text style={styles.meta}>
+                None of the saved or chosen signals applied. The session order
+                placed this card.
+              </Text>
+            ) : (
+              entry.signals.map((signal) => (
+                <Text key={signal.kind} style={styles.meta}>
+                  • {signal.label}
+                </Text>
+              ))
+            )}
+          </View>
+        )}
         <View style={styles.attribution}>
           {entry.storyId && (
             <Link
@@ -866,6 +1064,24 @@ function Card({
               style={[styles.source, { color: accent }]}
             >
               Read story →
+            </Link>
+          )}
+          {entry.storyId && sourceStart && (
+            <Link
+              href={{
+                pathname: "/story",
+                params: { id: entry.storyId, idea: sourceStart.ideaId },
+              }}
+              accessibilityLabel={
+                sourceStart.allLearned
+                  ? "Start this source again from its first card"
+                  : "Continue source from first unlearned card"
+              }
+              style={styles.source}
+            >
+              {sourceStart.allLearned
+                ? "Start this source again →"
+                : "Continue source from first unlearned card →"}
             </Link>
           )}
         </View>
@@ -1131,6 +1347,8 @@ const styles = StyleSheet.create({
   recap: { flexGrow: 1, justifyContent: "center", padding: 24, gap: 12 },
   count: { color: feedColors.text, fontFamily: serif, fontSize: 22 },
   recapActions: { gap: 10, paddingTop: 8 },
+  preview: { gap: 6, paddingVertical: 8 },
+  explain: { gap: 6, paddingTop: 4 },
   eyebrow: {
     fontSize: 12,
     fontWeight: "800",

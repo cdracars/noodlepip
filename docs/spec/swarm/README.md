@@ -44,3 +44,7 @@ The structural check validates IDs, field shape, dependency references/cycles an
 S022, S052 and S071 are implemented. The coordinated run passes 154 domain tests and 128 Chromium journeys, TypeScript, zero-warning ESLint and web/iOS/Android JavaScript exports. Their recorded red/green observations and limits are in progress.json. This is browser/export evidence, not physical-device acceptance.
 
 An independent read-only review of the product/content plan found duplicated existing invariants, semantic sample-approval cycles, unconditioned lab branches, a missing clipboard dependency and an old-text archive prerequisite. Root corrected those before accepting the queue. Root also revised platform proposals to distinguish actual device checks, measured performance from proposed budgets, supported SDK research from guessed APIs, and reviewable security/submission proposals from guarantees. The backlog still requires source/ownership review at dispatch; structural validation is deliberately narrower than design review.
+
+## Version 0.10 delivery
+
+The next Claude/Gemini/ChatGPT wave closes 19 more outcomes: discovery reasons/unseen/session previews, story search/citations/return context, private writing management and continuous foreground story listening. There are now 38 completed of 240 tasks. Root verified 180 domain tests, 179 Chromium journeys and web/iOS/Android JavaScript exports; see [validation](../../validation.md) for observed RED/GREEN and device limits. Generated readiness counts are in [the task index](tasks.md).
