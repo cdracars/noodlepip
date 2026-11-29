@@ -1,10 +1,20 @@
 # Architecture
 
+## Version 0.12 boundaries
+
+Single-card Story listening passes optional speech-boundary events through the narration adapter and Listen control to `FollowAlongText`. The boundary normalizer checks UTF-16 offsets against the exact utterance; Story removes the spoken title prefix before highlighting a body range. Invalid, absent or late events do not invent progress. The original prose remains one selectable reading element, and highlight changes do not generate live announcements. Stop, replacement, route/background cleanup and card changes clear transient progress. The continuous `AudioQueueProvider` remains a separate path and does not drive this highlighter yet. Voice-engine event quality and physical-device behavior remain acceptance work.
+
+Snow and Webb diagrams separate sourced data and layout rules in `src/domain` from React Native geometry in `src/ui`. Only the matching Story cards render them. Their visible text equivalents, units, citations and caveats share the same data as the drawing. The Snow comparison preserves the published house-based rates and flags the arithmetic difference; Webb uses an explicitly labelled approximate wavelength scale and records source endpoint differences. No external image assets are bundled. Source reading and numerical validation do not replace editorial or device review.
+
+Stale recall copying snapshots the full local answer at the explicit action and reuses the clipboard adapter. A failed copy leaves both the draft and selectable fallback available; it cannot trigger reload, grading or a library mutation. The shared input boundary now uses `controlLine`, separate from decorative `line`. Card interaction retains native `accessibilityState` and explicitly exposes web expansion state.
+
+The manual publisher checker requests bounded oEmbed metadata only; it is outside `npm run check` and does not fetch videos, thumbnails or transcripts. Its fixture covers malformed publisher URLs and continued checking after failures. The device-fixture script inventories only bundled public lessons and their exact bytes; it does not read or replace a library or establish which bytes a device is running. The check-format rule emits editorial warnings without modifying checks. These tools add neither a runtime backend nor a portable-library field. See their reports and [validation](validation.md) for observed evidence; current release checks are recorded there rather than inferred from this architecture.
+
 ## Version 0.11 boundaries
 
 The portable library stays v5. Source-kind discovery, month/day browsing, search grouping/paging, source filters and skips are view/session state. New collection creation is one immutable LibraryStore update. Recall pins original content and review state; the queued write verifies collection membership, expected review fields and the baseline captured at the explicit assessment. An unrelated completed reload may preserve a valid draft, while a changed review/content requires a deliberate new attempt. Clock synchronization responds to new ticks instead of overwriting a fresh assessment with stale timer state.
 
-`check:content` validates public catalog structure and explicit media target evidence; it binds video citations/playback identities and checks asset existence. Presence is not rights clearance: publisher/link-only and unknown terms remain explicit. `content-pack-types` is a strict manifest contract, not installed packs or crash-safe activation. The i18n catalog currently extracts only English main-tab labels; no locale preference/schema migration is implied. `expo-clipboard`58.0.4 (MIT, SDK58 matched) is the only added runtime dependency.
+`check:content` validates public catalog structure and explicit media target evidence; it binds video citations/playback identities and checks asset existence. Presence is not rights clearance: publisher/link-only and unknown terms remain explicit. `content-pack-types` is a strict manifest contract, not installed packs or crash-safe activation. The i18n catalog currently extracts only English main-tab labels; no locale preference/schema migration is implied. `expo-clipboard` 58.0.4 (MIT, SDK 58 matched) is the only added runtime dependency.
 
 ## Story audio queue (0.10)
 

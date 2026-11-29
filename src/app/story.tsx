@@ -33,6 +33,8 @@ import { useStoryAudio } from "../ui/audio-queue-context";
 import { colors, ui } from "../ui/theme";
 import { StoryCheck } from "../ui/story-check";
 import { ListenButton } from "../ui/listen-button";
+import { FollowAlongText } from "../ui/follow-along-text";
+import type { SpeechRange } from "../domain/speech-boundary";
 import {
   ReaderControls,
   readerTextStyle,
@@ -40,6 +42,8 @@ import {
 } from "../ui/reader-controls";
 import { StoryContents } from "../ui/story-contents";
 import { StoryArt } from "../ui/story-art";
+import { SnowDiagram } from "../ui/snow-diagram";
+import { WebbDiagram } from "../ui/webb-diagram";
 import { ShareIdeaButton } from "../ui/share-idea-button";
 import { CardInteraction } from "../ui/card-interaction";
 import { videosForIdea } from "../domain/videos";
@@ -186,6 +190,10 @@ function Reader({
   const [practice, setPractice] = useState(false);
   const [practiceClose, setPracticeClose] = useState(0);
   const [checkingId, setCheckingId] = useState<string | null>(null);
+  const [spoken, setSpoken] = useState<{
+    ideaId: string;
+    range: SpeechRange | null;
+  } | null>(null);
   const [contentsQuery, setContentsQuery] = useState("");
   const handledEntry = useRef<string | undefined>(undefined);
   const heading = useRef<ComponentRef<typeof Text>>(null);
@@ -587,14 +595,19 @@ function Reader({
               onLayout={measureTextPosition}
               testID="story-card-prose"
             >
-              <Text
-                selectable
+              <FollowAlongText
+                text={card.body}
+                range={spoken?.ideaId === card.id ? spoken.range : null}
                 style={[styles.reading, readerTextStyle(reader.size)]}
-              >
-                {card.body}
-              </Text>
+              />
             </View>
           </CardInteraction>
+          {!checking && card.id === "discovery-snow-grand-experiment" && (
+            <SnowDiagram />
+          )}
+          {!checking && card.id === "discovery-nasa-webb-redshift" && (
+            <WebbDiagram />
+          )}
           {!checking && (
             <Button
               label="Listen to story"
@@ -612,6 +625,19 @@ function Reader({
             <ListenButton
               key={`listen-${card.id}`}
               text={`${card.title}. ${card.body}`}
+              onProgress={(range) => {
+                const prefixLength = card.title.length + 2;
+                const bodyRange =
+                  range &&
+                  range.start >= prefixLength &&
+                  range.end <= prefixLength + card.body.length
+                    ? {
+                        start: range.start - prefixLength,
+                        end: range.end - prefixLength,
+                      }
+                    : null;
+                setSpoken({ ideaId: card.id, range: bodyRange });
+              }}
             />
           )}
           <View style={ui.row}>

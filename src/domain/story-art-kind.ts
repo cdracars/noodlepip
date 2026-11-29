@@ -41,6 +41,57 @@ export const topicToArtKindMap: Readonly<Record<string, StoryArtKind>> = {
   decisions: "decisions",
 };
 
+export interface StoryArtCoverageInput {
+  readonly id: string;
+  readonly topic: string;
+  readonly kind: string;
+}
+export interface StoryArtCoverageIssue {
+  readonly storyId: string;
+  readonly code: "implicit-book-fallback" | "unapproved-art-kind";
+  readonly message: string;
+}
+
+/** A read-only coverage audit; it does not alter the renderer's fallback behavior. */
+export function auditStoryArtCoverage(
+  sourceStories: readonly StoryArtCoverageInput[],
+  topicMappings: Readonly<
+    Record<string, string | undefined>
+  > = topicToArtKindMap,
+  explicitStoryOverrides: Readonly<Record<string, string | undefined>> = {},
+): readonly StoryArtCoverageIssue[] {
+  return sourceStories.flatMap((story): StoryArtCoverageIssue[] => {
+    const topic = story.topic.trim().toLowerCase();
+    const storyOverride = Object.hasOwn(explicitStoryOverrides, story.id)
+      ? explicitStoryOverrides[story.id]
+      : undefined;
+    const mapped =
+      storyOverride ??
+      (Object.hasOwn(topicMappings, topic) ? topicMappings[topic] : undefined);
+    if (mapped !== undefined && !storyArtKinds.some((kind) => kind === mapped))
+      return [
+        {
+          storyId: story.id,
+          code: "unapproved-art-kind",
+          message: `${story.id}: art kind ${mapped} is not approved.`,
+        },
+      ];
+    if (
+      (mapped === undefined || mapped === "book") &&
+      story.kind !== "book" &&
+      storyOverride !== "book"
+    )
+      return [
+        {
+          storyId: story.id,
+          code: "implicit-book-fallback",
+          message: `${story.id}: topic ${story.topic} would use implicit book art.`,
+        },
+      ];
+    return [];
+  });
+}
+
 /**
  * Resolves a topic string into its explicit story art kind.
  * Practical essay topics (Attention, Learning, Decisions) resolve to distinct kinds.

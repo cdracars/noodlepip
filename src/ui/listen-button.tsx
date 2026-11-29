@@ -2,6 +2,7 @@ import { useFocusEffect } from "expo-router";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   useSyncExternalStore,
@@ -21,6 +22,7 @@ import {
   speak,
   stop,
   supported,
+  type SpeechRange,
 } from "../platform/narration";
 import { colors, ui } from "./theme";
 import { VoicePicker } from "./voice-picker";
@@ -39,15 +41,38 @@ const unknownSupport = () => null;
 export function ListenButton({
   text,
   dark = false,
+  onProgress,
 }: {
   text: string;
   dark?: boolean;
+  onProgress?: (range: SpeechRange | null) => void;
 }) {
   // New text gets a new control. Unmounting the old one stops its speech.
-  return <Narrator key={text} text={text} dark={dark} />;
+  return (
+    <Narrator key={text} text={text} dark={dark} onProgress={onProgress} />
+  );
 }
 
-function Narrator({ text, dark }: { text: string; dark: boolean }) {
+function Narrator({
+  text,
+  dark,
+  onProgress,
+}: {
+  text: string;
+  dark: boolean;
+  onProgress?: (range: SpeechRange | null) => void;
+}) {
+  const progress = useRef(onProgress);
+  useLayoutEffect(() => {
+    progress.current = onProgress;
+  }, [onProgress]);
+  const notifyProgress = useCallback((range: SpeechRange | null) => {
+    try {
+      progress.current?.(range);
+    } catch {
+      // Presentation callbacks cannot prevent cleanup of the speech lease.
+    }
+  }, []);
   const available = useSyncExternalStore<boolean | null>(
     subscribe,
     supported,
@@ -87,8 +112,9 @@ function Narrator({ text, dark }: { text: string; dark: boolean }) {
     session.current = null;
     setPlaying(false);
     setChanging(false);
+    notifyProgress(null);
     stop();
-  }, []);
+  }, [notifyProgress]);
 
   // Stops on unmount, on leaving the screen and on leaving the foreground.
   useFocusEffect(
@@ -111,11 +137,24 @@ function Narrator({ text, dark }: { text: string; dark: boolean }) {
       setPlaying(false);
       setChanging(false);
       setError(message);
+      notifyProgress(null);
     };
     session.current = own;
     setError(null);
     setPlaying(true);
-    speak(text, () => end(null), end, getVoiceChoice()?.id, getNarrationRate());
+    notifyProgress(null);
+    speak(
+      text,
+      () => end(null),
+      end,
+      getVoiceChoice()?.id,
+      getNarrationRate(),
+      onProgress
+        ? (range) => {
+            if (session.current === own) notifyProgress(range);
+          }
+        : undefined,
+    );
   }
 
   async function changePause() {
@@ -124,7 +163,10 @@ function Narrator({ text, dark }: { text: string; dark: boolean }) {
     setChanging(true);
     try {
       if (state === "paused") await resume();
-      else await pause();
+      else {
+        const paused = await pause();
+        if (paused && session.current === own) notifyProgress(null);
+      }
     } finally {
       if (session.current === own) setChanging(false);
     }

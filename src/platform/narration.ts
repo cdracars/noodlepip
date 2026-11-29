@@ -3,10 +3,15 @@ import { Platform } from "react-native";
 import { claimPlayback } from "./playback-owner";
 import type { NarrationRate, NarrationVoice } from "./narration-voices";
 import {
+  createSpeechBoundaryNormalizer,
+  type NarrationProgress,
+} from "../domain/speech-boundary";
+import {
   type NarrationEnd,
   getNarrationState,
   setNarrationState,
 } from "../ui/narration-state";
+export type { NarrationProgress, SpeechRange } from "../domain/speech-boundary";
 
 // Foreground system narration for iOS and Android. narration.web.ts follows the
 // same contract. Playback calls are synchronous; listVoices() is asynchronous.
@@ -15,6 +20,8 @@ import {
 //   onDone or onError, possibly before speak() returns. onDone covers both
 //   finishing and being stopped or replaced.
 // - stop(): ends current narration and runs its onDone before returning.
+// - optional sixth onProgress receives valid engine-reported UTF-16 ranges only.
+//   No events/unknown length means no progress; callbacks are not audio timing.
 
 type Narration = {
   onDone: (reason: NarrationEnd) => void;
@@ -60,6 +67,7 @@ async function start(
   text: string,
   voiceId: string | undefined,
   rate: NarrationRate,
+  onProgress?: NarrationProgress,
 ) {
   try {
     // On Android this also waits for the engine to initialize. Speaking earlier
@@ -80,6 +88,7 @@ async function start(
       );
       return;
     }
+    const normalize = onProgress ? createSpeechBoundaryNormalizer(text) : null;
     Speech.speak(text, {
       rate,
       ...(voiceId ? { voice: voiceId } : {}),
@@ -90,6 +99,31 @@ async function start(
       onDone: () => finish(narration, "finished"),
       onStopped: () => finish(narration, "stopped"),
       onError: () => fail(narration, failed),
+      ...(onProgress && normalize
+        ? {
+            onBoundary: (event: unknown) => {
+              if (
+                current !== narration ||
+                !narration.lease?.isCurrent() ||
+                narration.changing ||
+                getNarrationState() !== "playing" ||
+                typeof event !== "object" ||
+                event === null ||
+                !("charIndex" in event) ||
+                !("charLength" in event)
+              )
+                return;
+              const range = normalize(event.charIndex, event.charLength);
+              if (range) {
+                try {
+                  onProgress(range);
+                } catch {
+                  // Consumer presentation must not strand playback or its lease.
+                }
+              }
+            },
+          }
+        : {}),
     });
   } catch {
     fail(narration, failed);
@@ -146,6 +180,7 @@ export function speak(
   onError: (message: string) => void,
   voiceId?: string,
   rate: NarrationRate = 1,
+  onProgress?: NarrationProgress,
 ): void {
   stop();
   const narration: Narration = { onDone, onError };
@@ -157,7 +192,7 @@ export function speak(
     fail(narration, "This text is too long for your device voice.");
     return;
   }
-  void start(narration, text, voiceId, rate);
+  void start(narration, text, voiceId, rate, onProgress);
 }
 
 export function stop(): void {

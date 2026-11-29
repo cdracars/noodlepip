@@ -1,5 +1,17 @@
 # Try the learning preview
 
+## New in 0.12
+
+In the Snow story, open **Competing Thames water pipes created a natural experiment** to compare two water suppliers using an original chart of published deaths per 10,000 houses. The chart retains Snow's printed rates, names the first seven weeks of the 1854 epidemic, and explains the Lambeth arithmetic discrepancy. It is not a pump map or proof of causation. In the Webb story, open **Expanding space stretches ancient starlight into infrared** to compare visible light with Webb's approximate wavelength coverage. Its labels, numeric text and source notes remain readable when the drawing cannot fit. Both diagrams are original geometry with sourced facts, not imported book or NASA imagery.
+
+For spoken-text following, open one Story card and press **Listen**. If the selected speech engine reports valid boundaries, the corresponding span of the unchanged body is highlighted. No boundary events means ordinary readable text, not a guessed animation. Stopping, changing cards, leaving the reader or another medium taking over clears the highlight. This applies to single-card Listen; **Listen to story** still uses the separate continuous queue without highlights. It does not mark the card learned.
+
+If a recall idea or its review changes while your answer is open, choose **Copy recall draft** before deciding how to continue. The copied text is the full answer snapshot, even when the original idea has changed or disappeared. A rejected clipboard request keeps a selectable answer and makes no copied claim; copying does not reload or grade it.
+
+Input outlines now contrast more clearly with white and paper surfaces. Quick-check controls expose their expanded state on web. Existing public-card copying and publisher consent were exercised across navigation: returning to an online source player requires a fresh explicit load. Those are verified existing flows, not additional copy/player implementations.
+
+Maintainer tools now prepare a deterministic public-lesson device fixture and check publisher oEmbed metadata manually. A check-format audit reports 43 formatting warnings across 35 of 80 questions for editorial inspection; it does not rewrite answers or prove semantic correctness. The pinned EAS profile validator runs offline without signing a build. See [validation](validation.md) for the current coordinated results and remaining gates.
+
 ## New in 0.11
 
 For You can show All sources, Books, Articles or Original series without reranking the frozen session. Source kinds compose with unseen mode and preserve a five-card recap. Explore adds bounded matching excerpts, source groups, twelve results at a time with Show more, and explicit spelling suggestions from bundled metadata only. Search drafts are retained; oversized queries do not start an expensive spelling scan.
@@ -24,7 +36,7 @@ Choose **Listen to story** at any card. The foreground queue starts there, advan
 
 Private writing now supports local topic filters and title/recently-updated views, independent duplication, and confirmed deletion with a consequence preview. Failed saves keep drafts and confirmations. The editor keeps over-limit pastes and shows raw word/UTF-16 counts; Save stays disabled until title (120), body (6000) and prompt (500) limits are met.
 
-This is the version 0.11 Read/Watch/Try preview, with 116 cards, 22 stories and 80 authored checks. It is intended for testing the experience, not an App Store release or a claim of full Deepstash parity. The [parity ledger](spec/parity-ledger.md) records the wider product gaps, and [validation](validation.md) records checks actually run.
+This is the version 0.12 Read/Watch/Try preview, with 116 cards, 22 stories and 80 authored checks. It is intended for testing the experience, not an App Store release or a claim of full Deepstash parity. The [parity ledger](spec/parity-ledger.md) records the wider product gaps, and [validation](validation.md) records checks actually run.
 
 ## Today, discovery and reading in 0.8
 
@@ -44,7 +56,7 @@ On a supported production web origin, **Retry offline setup** checks installatio
 
 ## Read, Watch, Try
 
-The home format buttons let you choose reading, video or a mini lab. For You mixes the formats while keeping your first card relevant to selected interests. Explore also links to all six videos and three labs.
+The home format buttons let you choose reading, video or a mini lab. For You mixes the formats while keeping your first card relevant to selected interests. Explore also links to seven video entries and four labs.
 
 1. Choose **Watch** and tap **Play video**. The original explainers are silent, with captions in the picture, a WebVTT track on web and a full readable transcript. Use fullscreen for a larger picture. Nothing autoplays or loops.
 2. Open **Watch source video** for the paired publisher. Its player stays unloaded until **Load source video**. It needs internet and can be blocked by the publisher, region or network; the source link and viewing guide remain available. A viewing guide is not a full transcript. **Unload source video** removes the embed.
@@ -63,7 +75,7 @@ In Explore, choose **Source details** for a book, article or original series. It
 
 In Library, create or choose a collection and use **Rename collection**, **Move collection earlier/later**, or the saved-idea ordering buttons. Clear a search before reordering ideas. Deleting a custom collection asks for confirmation and keeps its saved ideas in Pocket; it does not delete writing, reviews or reflections. The permanent Pocket may be renamed and moved, but cannot be deleted.
 
-In a reader, choose **Share idea**, inspect the complete preview, then choose **Share this idea**. Personal writing requires permission each time the preview opens. Reflections, prompts, history and collection names are excluded. Without a supported share sheet, select and copy the preview text. External sharing uses the service you choose and is not a public Noodlepip page. Android cannot reliably distinguish a cancelled share sheet, so it reports only that the sheet opened.
+In a reader, choose **Share idea**, inspect the complete preview, then choose **Share this idea**. Personal writing requires permission each time the preview opens. Reflections, prompts, history and collection names are excluded. Choose **Copy preview text** to copy exactly what is shown. If clipboard access is unavailable or rejected, the preview remains selectable for manual copying. External sharing uses the service you choose and is not a public Noodlepip page. Android cannot reliably distinguish a cancelled share sheet, so it reports only that the sheet opened.
 
 ## Active learning in 0.7
 
@@ -106,7 +118,7 @@ Report the card/story title, action, expected result and what happened. The main
 
 ## Preview limits
 
-The catalog contains 116 editorial ideas and 22 stories: 80 source-backed cards in sixteen book/article stories and 36 practical cards in six original series. It includes 80 authored checks, three original clips, three curated source entries and three labs linked to existing ideas. It does not match Deepstash's catalog size or live publishing cadence. Background audio and downloads, hosted community, cross-device sync, selective content packs and signed native distribution remain outside this preview. Native exports check JavaScript; physical iPhone, VoiceOver, Dynamic Type and Safari installation still require device acceptance. The new sourced material has AI-assisted authorship and documented editorial review; subject-expert and real-reader validation remain open.
+The catalog contains 116 editorial ideas and 22 stories: 80 source-backed cards in sixteen book/article stories and 36 practical cards in six original series. It includes 80 authored checks, four original clips, three curated source entries and four labs linked to existing ideas. The two new diagrams explain existing cards rather than increasing catalog counts. It does not match Deepstash's catalog size or live publishing cadence. Background audio and downloads, hosted community, cross-device sync, selective content packs and signed native distribution remain outside this preview. Native exports check JavaScript; physical iPhone, VoiceOver, Dynamic Type and Safari installation still require device acceptance. The new sourced material has AI-assisted authorship and documented editorial review; subject-expert and real-reader validation remain open.
 
 ## Version 0.9 additions
 

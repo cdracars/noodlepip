@@ -58,3 +58,9 @@ Root verified 279 domain tests, 232 Chromium journeys against a fresh production
 S091 and S100 have partial candidate surveys in progress.json, not completion credit or cleared rights. Exact-edition/contributor/territorial evidence and source/sample decisions remain open. Root removed unsupported worldwide public-domain and CERN-document licensing claims. A structured provenance record, a source URL and passing validation never replace those decisions.
 
 The checkpoint adds one original seasons clip and lab while the catalog stays at 116 cards, 22 stories and 80 checks. Scope and source rights remain per-task checks at dispatch. Continue with independent ready work in bounded waves; retain device, signing, paid-service and source-approval gates until their actual prerequisites are established.
+
+## Version 0.12 delivery
+
+Sixteen more outcomes bring the total to107/240. The wave adds original Snow/Webb story diagrams, single-card engine-boundary highlighting, stale recall draft copying, stronger editable-input boundaries and corrected card-flip expansion metadata. Existing public-card copying and publisher navigation consent were verified rather than duplicated. Manual metadata/device-fixture tools, check-format warnings, header-art coverage and offline EAS profile validation support delivery.
+
+Root verified299 Node domain tests,278 Playwright tests (268 browser journeys and ten pure Webb-rule cases), type/lint/content/backlog checks and web/iOS/Android JavaScript exports. [Validation](../../validation.md#version-012-swarm-checkpoint) records corrections, sources and limits. Physical devices, signing, source/sample approvals and hosted scope remain separate. Missing-voice auto-substitution is decision-gated because it changes the established explicit voice choice.

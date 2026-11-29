@@ -92,13 +92,13 @@ Capture boundary events (word/sentence character indices) from speech engines an
 - Emit normalized character range { start, end } to progress callback on spoken word transitions.
 - Safely ignore or approximate boundary events when the host engine does not fire them.
 
-State: ready. Seam: rules. Effort: medium. Batch: platform-listening-core.
+State: complete. Seam: rules. Effort: medium. Batch: platform-listening-core.
 
 Dependencies: [S162](platform.md#s162).
 
 Gate: none recorded.
 
-Candidate ownership: `src/platform/narration.ts`, `src/platform/narration.web.ts`, `src/platform/speech-boundary.ts`.
+Candidate ownership: `src/domain/speech-boundary.ts`, `src/domain/speech-boundary.test.ts`, `src/platform/narration.ts`, `src/platform/narration.web.ts`.
 
 Specification references: A01.
 
@@ -112,11 +112,11 @@ Modify narration voice resolution to fall back gracefully to system default inst
 - Only fail if zero voices exist on the device or synthesis engine is disabled.
 - Update voice-choice session store if a previously selected voice is no longer present.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-listening-core.
+State: gated:decision. Seam: rules. Effort: small. Batch: platform-listening-core.
 
 Dependencies: [S162](platform.md#s162).
 
-Gate: none recorded.
+Gate: Automatic fallback changes the existing explicit selected-voice policy and can select a different online speech service. Current app already offers explicit device-default recovery; decide before silently substituting a voice..
 
 Candidate ownership: `src/platform/narration.ts`, `src/platform/narration.web.ts`, `src/platform/narration.test.ts`.
 
@@ -252,13 +252,13 @@ Render card text with dynamic highlight style applied to current spoken token ba
 - Renders plain text without layout shifts or text jitter when highlighting updates.
 - Falls back to un-highlighted prose when speech boundary events are unavailable on the platform.
 
-State: dependency. Seam: journey. Effort: medium. Batch: platform-listening-follow.
+State: complete. Seam: journey. Effort: medium. Batch: platform-listening-follow.
 
 Dependencies: [S172](platform.md#s172), [S165](platform.md#s165).
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/follow-along-text.tsx`, `src/ui/follow-along-text.test.tsx`.
+Candidate ownership: `src/ui/follow-along-text.tsx`, `src/ui/listen-button.tsx`, `src/app/story.tsx`, `tests/follow-along.spec.ts`.
 
 Specification references: A01, X01.
 
@@ -272,7 +272,7 @@ Ensure card reader viewport smoothly scrolls to keep active spoken sentence visi
 - User manual drag temporarily suppresses auto-scroll to prevent touch fighting.
 - Auto-scroll respects prefers-reduced-motion by using instantaneous jump instead of smooth animation.
 
-State: dependency. Seam: journey. Effort: small. Batch: platform-listening-follow.
+State: ready. Seam: journey. Effort: small. Batch: platform-listening-follow.
 
 Dependencies: [S173](platform.md#s173).
 
@@ -292,7 +292,7 @@ Allow readers to enable or disable spoken text highlighting in Settings and read
 - When disabled, narration speaks normally without rendering visual highlight spans.
 - Toggling setting in Settings updates active reader immediately.
 
-State: dependency. Seam: store. Effort: small. Batch: platform-listening-follow.
+State: ready. Seam: store. Effort: small. Batch: platform-listening-follow.
 
 Dependencies: [S173](platform.md#s173).
 
@@ -812,13 +812,13 @@ Record browser accessibility-tree order and native source semantics, distinguish
 - Offscreen-card hiding and existing focus behavior are recorded as regression evidence, not reimplemented as new features.
 - Record concrete remaining gaps; actual spoken traversal is separately verified under S205.
 
-State: ready. Seam: journey. Effort: small. Batch: platform-native-accessibility.
+State: complete. Seam: journey. Effort: small. Batch: platform-native-accessibility.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/swipe-feed.tsx`, `src/app/idea/[id].tsx`, `tests/accessibility-order.spec.ts`.
+Candidate ownership: `tests/accessibility-order.spec.ts`, `docs/accessibility-order-audit.md`, `src/ui/card-interaction.tsx`.
 
 Specification references: X02, F04.
 
@@ -832,7 +832,7 @@ Fix only evidenced missing card/save/learning announcements while preserving cur
 - Save confirmation uses the actual selected collection name or neutral wording, rather than assuming Pocket has not been renamed.
 - Announcing an action never publishes success before persistence; physical speech quality remains a device check.
 
-State: dependency. Seam: journey. Effort: small. Batch: platform-native-accessibility.
+State: ready. Seam: journey. Effort: small. Batch: platform-native-accessibility.
 
 Dependencies: [S201](platform.md#s201).
 
@@ -852,13 +852,13 @@ Audit actual rendered foreground/background pairs against applicable primary acc
 - Verify the applicable thresholds and large-text definitions against the primary guidance before enforcing them.
 - Keep intentional low-contrast lab specimens distinct from readable controls and source explanations.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-native-accessibility.
+State: complete. Seam: journey. Effort: small. Batch: platform-native-contrast.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/theme.ts`, `src/ui/theme-contrast.test.ts`.
+Candidate ownership: `tests/theme-contrast.spec.ts`, `docs/theme-contrast-audit.md`, `src/ui/theme.ts`.
 
 Specification references: X02.
 
@@ -872,7 +872,7 @@ Audit actual animated reader/media/feed paths and implement missing reduced-moti
 - Any changed path preserves focus, current-card identity and accessible controls.
 - Already-static artwork or instant card changes remain static and are recorded as existing behavior.
 
-State: dependency. Seam: journey. Effort: small. Batch: platform-native-accessibility.
+State: ready. Seam: journey. Effort: small. Batch: platform-native-accessibility.
 
 Dependencies: [S201](platform.md#s201).
 
@@ -1109,10 +1109,10 @@ Specification references: P02, D8.
 Validate eas.json build profiles for simulator, preview, and production builds against EAS CLI 27.11.0.
 
 - eas.json contains valid preview, simulator, and production profiles.
-- Production profile specifies release build type and correct distribution channel.
+- Production profile explicitly selects the iOS Release configuration and store distribution; an OTA channel is configured only when Expo Updates is actually configured.
 - Validates configuration with eas config or json validation without errors.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-native-distribution.
+State: complete. Seam: rules. Effort: small. Batch: platform-native-distribution.
 
 Dependencies: none.
 

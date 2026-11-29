@@ -14,6 +14,7 @@ import { Button, LibraryStatus } from "../../ui/components";
 import { useLibrary } from "../../ui/library-context";
 import { colors, ui } from "../../ui/theme";
 import { useClock } from "../../ui/use-clock";
+import { copyText } from "../../platform/copy-text";
 
 function RecallCard({
   idea: initialIdea,
@@ -45,6 +46,12 @@ function RecallCard({
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [copying, setCopying] = useState(false);
+  const [copyFeedback, setCopyFeedback] = useState<{
+    snapshot: string;
+    text: string;
+    failed: boolean;
+  } | null>(null);
   const [discard, setDiscard] = useState(false);
   const [confirmSkip, setConfirmSkip] = useState(false);
   const [assessmentAt, setAssessmentAt] = useState(() => Date.now());
@@ -139,6 +146,32 @@ function RecallCard({
       onBusyChange(false);
     }
   }
+  async function copyDraft() {
+    if (copying || !answer.length) return;
+    // Copy this explicit tap's full draft, independently of current library data.
+    const snapshot = answer;
+    setCopying(true);
+    setCopyFeedback(null);
+    try {
+      const result = await copyText(snapshot);
+      setCopyFeedback({
+        snapshot,
+        failed: result !== "copied",
+        text:
+          result === "copied"
+            ? "Recall draft copied."
+            : "Could not copy. Select your answer above to copy it manually. Your draft is still here.",
+      });
+    } catch {
+      setCopyFeedback({
+        snapshot,
+        failed: true,
+        text: "Could not copy. Select your answer above to copy it manually. Your draft is still here.",
+      });
+    } finally {
+      setCopying(false);
+    }
+  }
   return (
     <View style={ui.card}>
       <Text style={ui.eyebrow}>{idea.topic} / Recall first</Text>
@@ -154,6 +187,7 @@ function RecallCard({
         onChangeText={(text) => {
           onBegin(idea);
           setAnswer(text);
+          setCopyFeedback(null);
         }}
         editable={!busy && !locked}
         style={[ui.input, { minHeight: 120, textAlignVertical: "top" }]}
@@ -277,6 +311,22 @@ function RecallCard({
               : reviewChanged
                 ? "This review schedule changed. Your draft and the original text are still here to copy."
                 : "This idea is no longer due. Your draft is still here to copy."}
+          </Text>
+          <Button
+            label="Copy recall draft"
+            disabled={copying || !answer.length}
+            onPress={() => void copyDraft()}
+          />
+          <Text
+            accessibilityRole={
+              copyFeedback?.snapshot === answer && copyFeedback.failed
+                ? "alert"
+                : undefined
+            }
+            accessibilityLiveRegion="polite"
+            style={ui.muted}
+          >
+            {copyFeedback?.snapshot === answer ? copyFeedback.text : ""}
           </Text>
           {!discard ? (
             <Button

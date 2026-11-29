@@ -9,9 +9,7 @@
         "tests/reader-controls.spec.ts: 11 regression journeys pass including failed jump/retry and keyboard focus",
         "Whole Chromium suite: 128/128 pass"
       ],
-      "limits": [
-        "Native touch, VoiceOver and Dynamic Type remain untested."
-      ]
+      "limits": ["Native touch, VoiceOver and Dynamic Type remain untested."]
     },
     "S052": {
       "summary": "Private-writing list searches normalized title/body/topic locally, with result count, clear and no-results recovery.",
@@ -20,9 +18,7 @@
         "Journey checks exact private route, order and unchanged storage bytes",
         "Whole Chromium suite: 128/128 pass"
       ],
-      "limits": [
-        "Browser evidence; no physical device run."
-      ]
+      "limits": ["Browser evidence; no physical device run."]
     },
     "S071": {
       "summary": "Recall keeps an entire over-limit paste, shows validation and disables reveal/grade until shortened; valid 4000-unit answer saves exactly once.",
@@ -53,9 +49,7 @@
         "Collection/bulk regression batch 8/8 passed",
         "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
       ],
-      "limits": [
-        "Browser evidence only."
-      ]
+      "limits": ["Browser evidence only."]
     },
     "S045": {
       "summary": "Collection progress counts explicitly learned saved IDs, including empty-state zero.",
@@ -959,84 +953,279 @@
       "limits": [
         "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
       ]
+    },
+    "S028": {
+      "summary": "Existing public-card copy verified from story reader with exact attributed payload and private-state exclusion.",
+      "checks": [
+        "tests/reader-copy.spec.ts: 2/2 GREEN on existing export; existing functionality validated, no duplicate copy UI.",
+        "Rejected clipboard retains exact selectable payload and makes no copied claim.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S076": {
+      "summary": "Stale recall keeps an explicit full-draft Copy action, including removed ideas and over-limit drafts.",
+      "checks": [
+        "tests/stale-recall-copy.spec.ts: 2 missing-action RED failures on old export, 2 GREEN after fresh export.",
+        "25/25 focused copy/consent/recall/video keyboard journeys pass.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S130": {
+      "summary": "Publisher consent resets across mounted feed/story exits and switching publisher entries.",
+      "checks": [
+        "tests/source-consent-navigation.spec.ts: 3/3 GREEN on existing implementation.",
+        "Intercepted iframe network boundary only; no live publisher playback established.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S151": {
+      "summary": "Read-only deterministic public lesson fixture identifies four original clips, twelve assets and four labs without importing personal state.",
+      "checks": [
+        "Root: two new fixture captures produce identical file hashes.",
+        "Owner: overwrite/path-escape refusal and later successful capture; targeted lint/format pass.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S111": {
+      "summary": "Concrete original Snow and Webb diagram briefs define data mapping, visible equivalents and phone constraints.",
+      "checks": [
+        "Root inspected sketches, source/fact placeholders, accessible list, no-copy/no-motion constraints.",
+        "Routine choice: compare printed Snow rates as original bars; Webb uses a labeled approximate logarithmic range chart, subject to verified S112 data.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S129": {
+      "summary": "Manual metadata-only publisher health checker compares recorded title/author snapshots and continues after individual failures.",
+      "checks": [
+        "Root fixture: malformed author URL RED crash; GREEN processes all seven entries with independent author drift and invalid response.",
+        "Owner reported three live oEmbed snapshots matched; root cross-checked expectations against docs/media-provenance.md.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S112": {
+      "summary": "Root independently verified bounded diagram inputs after replacing unsupported delegated claims and a wrong book citation.",
+      "checks": [
+        "Printed Snow Table IX p86 extracted and scan visually inspected; PDF SHA256 recorded in docs/subject-diagram-facts.md.",
+        "NASA fact sheet/FAQ and NOAA ratios read directly; published values separated from independently calculated quotients.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S165": {
+      "summary": "Narration adapters emit optional lease-guarded valid UTF16 progress ranges without fabricated positions.",
+      "checks": [
+        "5 public speech-boundary tests pass, observed owner RED/GREEN; root re-ran.",
+        "Native/web callback wiring inspected; actual boundary delivery remains integration/device verification.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S144": {
+      "summary": "Read-only authored-check formatting audit names lexical/length/punctuation cues without automatic content edits.",
+      "checks": [
+        "7 public-rule tests pass, root re-ran; owner observed4RED/GREENcycles.",
+        "80-check report:43 warnings across35checks; no semantic or factual accuracy claim.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S216": {
+      "summary": "Pinned EAS27.11.0 schema and inheritance validate internal/simulator/store profiles; production explicitlyRelease.",
+      "checks": [
+        "Root ran documented actual cached EasJsonAccessor/EasJsonUtils validation:3profiles valid, bad distribution rejected, filebytes unchanged.",
+        "No OTAchannel because ExpoUpdates unconfigured; no authenticated/signing/build claims.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S113": {
+      "summary": "Original Snow comparison on the matching story card uses printed1855rates315/37, underlying counts, clear denominator and arithmetic caveat.",
+      "checks": [
+        "3missingdiagramRED failures on oldexport,3GREENafterStoryintegration;320/390actualdoubledtext/nolearning;visualinspection.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S114": {
+      "summary": "Original approximate Webb observatory/visible-light band comparison has sourced visible equivalent and explicit logarithmic scale/limits.",
+      "checks": [
+        "Oldexport:10publicrulecasespass,8missingUIRED;freshintegratedartifact18/18GREENafter narrowlistfallbackassertion corrected.",
+        "8browserjourneys plus10purepublicrulecases run underPlaywright; sourcecitationusesrealexternallinks; rootindependentlyreadNASAoverview28.8edge.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S115": {
+      "summary": "Catalog-wide header-art coverage audit names uncovered or unapproved story kinds, preserving intentional book fallbacks.",
+      "checks": [
+        "Owner5observedRED/GREENcycles;16targetedtests pass, current22storiescovered; missingSciencecopy flags5nonbooks withoutglobalmutation.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S173": {
+      "summary": "Single-card Story narration highlights validated engine-reported prose ranges with stable metrics and plain-text fallback.",
+      "checks": [
+        "4missingUIRED onoldexport;4GREENincombinedfreshwebb-followrun.",
+        "Boundaryfixture proves fulltext/selection/layout and stop/pause/resume/manualjump/completion/routeblur/backgroundcleanup; no actualvoiceoutputclaim.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S201": {
+      "summary": "Rendered reading-order, active/offscreen semantics and focus audit protects the real reading routes.",
+      "checks": [
+        "6/6GREEN in swarm5-a11y-final; rootfixedmissingCardInteractionwebexpandedstate.",
+        "Selectors correctedagainstrealSave/Edit/topiclabels; offscreenassertion nowchecksactualhiddenheadingsinstead of a vacuousstylequery.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
+    },
+    "S203": {
+      "summary": "Rendered contrast audit prompted stronger editable-input boundaries while preserving decorative dividers and teaching specimens.",
+      "checks": [
+        "8/8GREEN,37actualpairs; priorboundaryRED1.272/1.389 toGREEN3.757/4.101 withcontrolLine#6F8274.",
+        "Coordinated v0.12: 299 Node domain tests, 278 Playwright tests (268 browser journeys plus ten pure rules), type/lint/content/backlog checks and iOS/Android JS exports pass. See docs/validation.md."
+      ],
+      "limits": [
+        "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
+      ]
     }
   },
   "claimed": {},
   "latestMilestone": {
-    "version": "0.11.0",
-    "baseline": "ff33eff4ecfc3dc37d61392152fef8f683f6bc00",
+    "version": "0.12.0",
+    "baseline": "06ff8bbd64d68374aa9da09b3ef7c086fd445f5e",
     "tasks": [
-      "S003",
-      "S013",
-      "S014",
-      "S019",
-      "S029",
-      "S034",
-      "S035",
-      "S039",
-      "S040",
-      "S044",
-      "S049",
-      "S050",
-      "S064",
-      "S065",
-      "S066",
-      "S073",
-      "S074",
-      "S075",
-      "S081",
-      "S082",
-      "S083",
-      "S084",
-      "S085",
-      "S109",
-      "S110",
-      "S116",
-      "S117",
-      "S118",
-      "S119",
-      "S120",
-      "S121",
-      "S125",
-      "S126",
-      "S135",
-      "S136",
-      "S137",
-      "S138",
-      "S143",
-      "S149",
-      "S156",
-      "S157",
-      "S159",
-      "S172",
-      "S176",
-      "S181",
-      "S186",
-      "S221",
-      "S222",
-      "S230",
-      "S231",
-      "S234",
-      "S238",
-      "S240"
+      "S028",
+      "S076",
+      "S111",
+      "S112",
+      "S113",
+      "S114",
+      "S115",
+      "S129",
+      "S130",
+      "S144",
+      "S151",
+      "S165",
+      "S173",
+      "S201",
+      "S203",
+      "S216"
     ],
     "evidence": "docs/validation.md",
-    "limits": "No signed/physical device acceptance, hosted service or locale picker. expo-clipboard58.0.4 added; no portable schema change. Source surveys remain partial rights research."
+    "limits": "No physical/signing/hosted-service/source-survey approval. No new runtime dependency or portable-library schema change."
   },
   "partial": {
     "S091": {
       "summary": "Candidate survey and reported passage checks exist; root removed unsupported universal copyright and CERN-document clearance claims.",
-      "files": [
-        "docs/release-c-sources.md"
-      ],
+      "files": ["docs/release-c-sources.md"],
       "remaining": "Exact-edition/contributor/territorial rights bases need further verification; source mix and representative samples remain unapproved."
     },
     "S100": {
       "summary": "Candidate survey and reported passage checks exist; root removed unsupported universal copyright and CERN-document clearance claims.",
-      "files": [
-        "docs/release-d-sources.md"
-      ],
+      "files": ["docs/release-d-sources.md"],
       "remaining": "Exact-edition/contributor/territorial rights bases need further verification; source mix and representative samples remain unapproved."
     }
-  }
+  },
+  "milestones": [
+    {
+      "version": "0.11.0",
+      "baseline": "ff33eff4ecfc3dc37d61392152fef8f683f6bc00",
+      "tasks": [
+        "S003",
+        "S013",
+        "S014",
+        "S019",
+        "S029",
+        "S034",
+        "S035",
+        "S039",
+        "S040",
+        "S044",
+        "S049",
+        "S050",
+        "S064",
+        "S065",
+        "S066",
+        "S073",
+        "S074",
+        "S075",
+        "S081",
+        "S082",
+        "S083",
+        "S084",
+        "S085",
+        "S109",
+        "S110",
+        "S116",
+        "S117",
+        "S118",
+        "S119",
+        "S120",
+        "S121",
+        "S125",
+        "S126",
+        "S135",
+        "S136",
+        "S137",
+        "S138",
+        "S143",
+        "S149",
+        "S156",
+        "S157",
+        "S159",
+        "S172",
+        "S176",
+        "S181",
+        "S186",
+        "S221",
+        "S222",
+        "S230",
+        "S231",
+        "S234",
+        "S238",
+        "S240"
+      ],
+      "evidence": "docs/validation.md",
+      "limits": "No signed/physical device acceptance, hosted service or locale picker. expo-clipboard58.0.4 added; no portable schema change. Source surveys remain partial rights research."
+    }
+  ]
 }

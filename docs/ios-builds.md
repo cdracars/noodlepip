@@ -52,13 +52,85 @@ Internal build URLs permit access by URL by default. The owner can require autho
 
 ## Profiles
 
-| Profile | Command | Result |
-| --- | --- | --- |
-| `preview` | `npm run build:ios` | Standalone, signed internal build for registered physical devices. |
-| `simulator` | `npm run build:ios:simulator` | Simulator-only artifact; no physical iPhone installation and no Apple signing. Running it needs a Mac simulator. |
-| `production` | `npm run build:ios:production` | Store-signed build for later TestFlight/App Store submission. |
+| Profile      | Command                        | Result                                                                                                           |
+| ------------ | ------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| `preview`    | `npm run build:ios`            | Standalone, signed internal build for registered physical devices.                                               |
+| `simulator`  | `npm run build:ios:simulator`  | Simulator-only artifact; no physical iPhone installation and no Apple signing. Running it needs a Mac simulator. |
+| `production` | `npm run build:ios:production` | Store-signed build for later TestFlight/App Store submission.                                                    |
 
 `npm run submit:ios` is a separate, manual submission command. Its first use needs App Store Connect configuration and authentication. No app record, App Store Connect API key or automatic submission has been configured. Building alone does not publish an app.
+
+## Local configuration verification — S216
+
+Verified on 2026-11-29 against the already cached **EAS CLI 27.11.0** and its **@expo/eas-json 27.11.0** dependency. No package installation, Expo authentication, project lookup, credential access, build or submission was performed for this check. The project-linking statement above is historical setup evidence, not a fresh account-permission or Apple-team check.
+
+The three profiles pass the pinned library's `EasJsonAccessor.readAsync()` schema validator and `EasJsonUtils.getBuildProfileAsync()` inheritance resolver:
+
+| iOS profile  | Resolved distribution              | Simulator     | Build configuration               |
+| ------------ | ---------------------------------- | ------------- | --------------------------------- |
+| `preview`    | `internal`                         | false/omitted | Expo's documented Release default |
+| `simulator`  | `internal`, inherited from preview | true          | Expo's documented Release default |
+| `production` | `store`                            | false/omitted | Explicit `Release`                |
+
+Production now states `ios.buildConfiguration: "Release"` explicitly; the earlier file already relied on that Expo default. Schema validation does not prove an Xcode scheme named Release exists in a generated project or that a cloud worker can build it. Profile inheritance is supported by the [build-profile documentation](https://docs.expo.dev/build/eas-json/#sharing-configuration-between-profiles), and [the EAS configuration reference](https://docs.expo.dev/eas/json/#buildconfiguration) defines the iOS configuration and distribution fields.
+
+No profile sets `channel`. That property selects an **Expo Update** channel, not App Store versus internal distribution. This checkout has no `expo-updates` runtime dependency and no `updates.url` or `runtimeVersion` configuration; adding a production channel alone would not enable a working update service. `distribution: "store"` is the intended production distribution setting here. Keep OTA channel selection with an actual future Update setup and compatibility policy; see [Using Expo Update](https://docs.expo.dev/build/updates/). For this checkout, record the OTA channel as not configured/not applicable in S216, rather than inventing one.
+
+To repeat the **offline** validator in PowerShell, first set `$easCliRoot` to an existing directory containing the pinned `eas-cli/package.json`. On this Windows host it was found beneath the npm cache's `_npx` directories. Check available cached copies without downloading one:
+
+```powershell
+$easCacheRoot = (npm config get cache).Trim()
+Get-ChildItem -LiteralPath (Join-Path $easCacheRoot '_npx') -Directory | ForEach-Object {
+  $candidate = Join-Path $_.FullName 'node_modules/eas-cli'
+  if (Test-Path -LiteralPath (Join-Path $candidate 'package.json')) {
+    $candidate
+  }
+}
+```
+
+Choose a printed path and assign it as a literal string to `$easCliRoot`. Then run from the repository root:
+
+```powershell
+@'
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { createRequire } = require('node:module');
+const cliRequire = createRequire(path.join(process.argv[2], 'package.json'));
+assert.equal(cliRequire('./package.json').version, '27.11.0');
+assert.equal(cliRequire('@expo/eas-json/package.json').version, '27.11.0');
+const { EasJsonAccessor, EasJsonUtils } = cliRequire('@expo/eas-json');
+(async () => {
+  const original = fs.readFileSync('eas.json');
+  const accessor = EasJsonAccessor.fromProjectPath(process.cwd());
+  const raw = await accessor.readAsync();
+  assert.equal(raw.cli.version, '27.11.0');
+  assert.equal(raw.cli.appVersionSource, 'remote');
+  assert.equal(raw.build.production.ios.buildConfiguration, 'Release');
+  for (const name of ['preview', 'simulator', 'production']) {
+    const profile = await EasJsonUtils.getBuildProfileAsync(accessor, 'ios', name);
+    assert.equal(profile.distribution, name === 'production' ? 'store' : 'internal');
+    assert.equal(profile.simulator === true, name === 'simulator');
+    assert.equal(profile.node, '24.19.0');
+    assert.equal(profile.credentialsSource, 'remote');
+    assert.equal(profile.channel, undefined);
+    console.log(`${name}: valid; ${profile.distribution}; simulator=${profile.simulator === true}`);
+  }
+  const invalid = JSON.parse(original.toString('utf8'));
+  invalid.build.production.distribution = 'invalid-distribution';
+  await assert.rejects(
+    EasJsonAccessor.fromRawString(JSON.stringify(invalid)).readAsync(),
+    /distribution/,
+  );
+  assert.deepEqual(fs.readFileSync('eas.json'), original);
+  console.log('Negative schema fixture rejected; eas.json bytes unchanged.');
+})().catch(error => { console.error(error.message); process.exitCode = 1; });
+'@ | node - $easCliRoot
+```
+
+The controlled invalid-distribution fixture exists only in memory. It demonstrates that the real validator rejects invalid profile data; it does not modify `eas.json`. If no cached 27.11.0 copy is available, stop this offline procedure and arrange the pinned CLI installation separately. Do not use a network-triggering `npx` fallback as though it were offline validation.
+
+This check establishes configuration shape and local inheritance only. A valid public project ID does not prove current account access; remote version numbering still needs Expo service access; remote credentials still need the correct Apple team, certificates and profiles. A signed build and installation remain separate gates. `eas config` was deliberately not used here because its normal full-config path can involve authenticated project/environment access; the pinned schema/resolver is sufficient for this bounded check.
 
 ## Device acceptance
 

@@ -608,13 +608,13 @@ Propose a concrete original visual treatment for source-specific explanatory dia
 - Explain which content is informative versus decorative and provide a text-equivalent plan.
 - Root can select routine visual details within existing original-art scope; imported assets still require their actual rights.
 
-State: ready. Seam: research. Effort: small. Batch: visuals-review.
+State: complete. Seam: research. Effort: small. Batch: visuals-review.
 
 Dependencies: [S109](content.md#s109).
 
 Gate: none recorded.
 
-Candidate ownership: `docs/content.md`.
+Candidate ownership: `docs/spec/subject-illustration-brief.md`.
 
 Specification references: G03, D2.
 
@@ -628,7 +628,7 @@ Verify the figures subject diagrams would show: Snow's cholera case counts by wa
 - No diagram is planned from an unverified figure.
 - Snow's counts come from a public-domain edition read directly, not from a redrawn map.
 
-State: ready. Seam: research. Effort: medium. Batch: visuals-subject.
+State: complete. Seam: research. Effort: medium. Batch: visuals-subject.
 
 Dependencies: [S084](content.md#s084).
 
@@ -648,13 +648,13 @@ Draw an original schematic for the Snow story from only the S112 verified counts
 - The drawing is generated from data in src/domain/subject-diagrams.ts, not a pasted image.
 - The story page fits 390 by 844 and 320 CSS pixel widths with no horizontal scroll.
 
-State: dependency. Seam: journey. Effort: medium. Batch: visuals-subject.
+State: complete. Seam: journey. Effort: medium. Batch: visuals-snow.
 
 Dependencies: [S112](content.md#s112), [S111](content.md#s111).
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/story-art.tsx`, `src/domain/subject-diagrams.ts`, `tests/story-navigation.spec.ts`.
+Candidate ownership: `src/domain/snow-diagram.ts`, `src/ui/snow-diagram.tsx`, `tests/snow-diagram.spec.ts`.
 
 Specification references: C01, X01, G02.
 
@@ -662,19 +662,19 @@ Specification references: C01, X01, G02.
 
 **Original Webb wavelength-band diagram**
 
-Draw a band chart on the Webb infrared story that compares the instrument's verified wavelength coverage with visible light. The caption cites the source and states what the chart omits, such as images, sensitivity and detector details. It is labeled as an approximate band chart, not a telescope image.
+Draw a band chart on the Webb infrared story that compares the observatory's approximate fact-sheet wavelength coverage with visible light. The caption cites the source and states what the chart omits, such as images, sensitivity and detector details. It is labeled as an approximate band chart, not a telescope image.
 
 - Band edges match the verified S112 values, and the caption cites their source.
 - The chart states what it does not show.
 - Its text equivalent stays readable at 200 percent text size in a browser check.
 
-State: dependency. Seam: journey. Effort: medium. Batch: visuals-subject.
+State: complete. Seam: journey. Effort: medium. Batch: visuals-webb.
 
-Dependencies: [S113](content.md#s113), [S112](content.md#s112), [S111](content.md#s111).
+Dependencies: [S112](content.md#s112), [S111](content.md#s111).
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/story-art.tsx`, `src/domain/subject-diagrams.ts`, `tests/story-navigation.spec.ts`.
+Candidate ownership: `src/domain/webb-diagram.ts`, `src/ui/webb-diagram.tsx`, `tests/webb-diagram.spec.ts`.
 
 Specification references: C01, C04, X01.
 
@@ -682,19 +682,19 @@ Specification references: C01, C04, X01.
 
 **Art coverage invariant for every story**
 
-Add a domain test that every story resolves to an approved art kind. A non-book story cannot resolve to the book kind unless it has a declared subject mapping. Each new story from Releases C and D is covered automatically.
+Add a domain test that every story resolves to an approved art kind. A non-book story cannot resolve to the book kind unless it has a declared subject mapping. Each new story from Releases C and D is covered automatically. This validates header-art coverage; subject-diagram factual and layout acceptance remains S113/S114.
 
 - The test covers all current stories and fails for a story with no declared kind.
 - A non-book story resolving to the book kind fails with its story ID named.
 - Removing a subject mapping fails the test with that mapping's story ID named.
 
-State: dependency. Seam: rules. Effort: small. Batch: visuals-art.
+State: complete. Seam: rules. Effort: small. Batch: visuals-coverage.
 
-Dependencies: [S109](content.md#s109), [S113](content.md#s113), [S114](content.md#s114).
+Dependencies: [S109](content.md#s109).
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/story-art-kind.test.ts`, `src/domain/stories.ts`.
+Candidate ownership: `src/domain/story-art-kind.ts`, `src/domain/story-art-kind.test.ts`.
 
 Specification references: C01, G03.
 
@@ -968,13 +968,13 @@ Add scripts/check-source-videos.mjs. It calls YouTube oEmbed for each listed sou
 - An unavailable ID is reported with its entry ID, and the other entries are still checked.
 - No video, thumbnail or transcript is requested.
 
-State: ready. Seam: research. Effort: small. Batch: src-tools.
+State: complete. Seam: research. Effort: small. Batch: src-tools.
 
 Dependencies: [S084](content.md#s084), [S126](content.md#s126).
 
 Gate: none recorded.
 
-Candidate ownership: `scripts/check-source-videos.mjs`, `src/domain/videos.ts`.
+Candidate ownership: `scripts/check-source-videos.mjs`, `docs/source-video-health.md`.
 
 Specification references: G04, C04.
 
@@ -988,13 +988,13 @@ Extend the existing consent-first source-player journey to mounted feed/story na
 - A different source entry does not inherit permission or an iframe from the previous entry.
 - Existing no-request-before-load and explicit-unload tests remain unchanged regression coverage.
 
-State: ready. Seam: journey. Effort: small. Batch: video-journeys.
+State: complete. Seam: journey. Effort: small. Batch: video-journeys.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `tests/video.spec.ts`, `tests/multimedia.spec.ts`, `src/ui/learning-video.web.tsx`, `src/ui/learning-video.tsx`.
+Candidate ownership: `tests/source-consent-navigation.spec.ts`.
 
 Specification references: D5, X02.
 
@@ -1008,7 +1008,7 @@ When a publisher embed is blocked, removed or offline, the Watch card keeps the 
 - Retry issues one new embed request.
 - Offline mode shows the same link-and-guide fallback without an error page.
 
-State: dependency. Seam: journey. Effort: small. Batch: video-journeys.
+State: ready. Seam: journey. Effort: small. Batch: video-journeys.
 
 Dependencies: [S130](content.md#s130).
 
@@ -1268,13 +1268,13 @@ Add a rules test over every authored check that reports formatting leaks: the co
 - Current checks produce a written report, and no check is edited automatically.
 - The rule's documentation says it does not detect semantic leaks.
 
-State: ready. Seam: rules. Effort: medium. Batch: comprehension-rules.
+State: complete. Seam: rules. Effort: medium. Batch: comprehension-rules.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/checks.test.ts`, `src/domain/checks.ts`, `docs/check-content.md`.
+Candidate ownership: `src/domain/check-format-audit.ts`, `src/domain/check-format-audit.test.ts`, `docs/check-format-audit.md`.
 
 Specification references: L01, C01.
 
@@ -1287,7 +1287,7 @@ Editorial reviewers can inspect per-deck answer-position and option-length cues 
 - A reproducible report identifies each deck, correct-slot distribution and longest/shortest correct-choice frequency.
 - Flagged decks link to exact check IDs for human revision; the report never labels length balance as evidence of factual correctness.
 
-State: dependency. Seam: rules. Effort: small. Batch: comprehension-rules.
+State: ready. Seam: rules. Effort: small. Batch: comprehension-rules.
 
 Dependencies: [S144](content.md#s144).
 
@@ -1405,7 +1405,7 @@ A deterministic lesson fixture makes native media acceptance reproducible across
 - Fixture identifies exact bundled clip revisions, captions, transcript and lab data without private library state.
 - A documented local setup/reset reproduces the fixture without changing unrelated user data.
 
-State: ready. Seam: research. Effort: small. Batch: device-acceptance.
+State: complete. Seam: research. Effort: small. Batch: device-acceptance.
 
 Dependencies: none.
 

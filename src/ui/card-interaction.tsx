@@ -43,6 +43,7 @@ export function CardInteraction({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: back }}
+        aria-expanded={back}
         onPress={() => {
           claimPlayback(() => {}).release();
           setBack(!back);

@@ -93,9 +93,10 @@
     "gate": null,
     "gateReason": "",
     "files": [
+      "src/domain/speech-boundary.ts",
+      "src/domain/speech-boundary.test.ts",
       "src/platform/narration.ts",
-      "src/platform/narration.web.ts",
-      "src/platform/speech-boundary.ts"
+      "src/platform/narration.web.ts"
     ],
     "seam": "rules",
     "effort": "medium",
@@ -113,8 +114,8 @@
       "Update voice-choice session store if a previously selected voice is no longer present."
     ],
     "dependsOn": ["S162"],
-    "gate": null,
-    "gateReason": "",
+    "gate": "decision",
+    "gateReason": "Automatic fallback changes the existing explicit selected-voice policy and can select a different online speech service. Current app already offers explicit device-default recovery; decide before silently substituting a voice.",
     "files": [
       "src/platform/narration.ts",
       "src/platform/narration.web.ts",
@@ -317,7 +318,9 @@
     "gateReason": "",
     "files": [
       "src/ui/follow-along-text.tsx",
-      "src/ui/follow-along-text.test.tsx"
+      "src/ui/listen-button.tsx",
+      "src/app/story.tsx",
+      "tests/follow-along.spec.ts"
     ],
     "seam": "journey",
     "effort": "medium",
@@ -904,9 +907,9 @@
     "gate": null,
     "gateReason": "",
     "files": [
-      "src/ui/swipe-feed.tsx",
-      "src/app/idea/[id].tsx",
-      "tests/accessibility-order.spec.ts"
+      "tests/accessibility-order.spec.ts",
+      "docs/accessibility-order-audit.md",
+      "src/ui/card-interaction.tsx"
     ],
     "seam": "journey",
     "effort": "small",
@@ -945,10 +948,14 @@
     "dependsOn": [],
     "gate": null,
     "gateReason": "",
-    "files": ["src/ui/theme.ts", "src/ui/theme-contrast.test.ts"],
-    "seam": "rules",
+    "files": [
+      "tests/theme-contrast.spec.ts",
+      "docs/theme-contrast-audit.md",
+      "src/ui/theme.ts"
+    ],
+    "seam": "journey",
     "effort": "small",
-    "batch": "platform-native-accessibility",
+    "batch": "platform-native-contrast",
     "specRefs": ["X02"]
   },
   {
@@ -1202,7 +1209,7 @@
     "outcome": "Validate eas.json build profiles for simulator, preview, and production builds against EAS CLI 27.11.0.",
     "acceptance": [
       "eas.json contains valid preview, simulator, and production profiles.",
-      "Production profile specifies release build type and correct distribution channel.",
+      "Production profile explicitly selects the iOS Release configuration and store distribution; an OTA channel is configured only when Expo Updates is actually configured.",
       "Validates configuration with eas config or json validation without errors."
     ],
     "dependsOn": [],

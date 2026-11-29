@@ -1,5 +1,34 @@
 # Validation — 2026-11-29
 
+## Version 0.12 swarm checkpoint
+
+Baseline `06ff8bb` has [successful clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46311165688). The next Claude, Antigravity/Gemini and ChatGPT wave records sixteen further outcomes, **107 of 240** in total. This is a checkpoint toward parity, not signed-device or public-launch acceptance. Coordinated verification passes: **299/299 Node domain tests**, TypeScript, zero-warning ESLint, content/backlog checks, **278/278 Playwright tests** (268 browser journeys plus ten pure Webb-rule cases), and iOS/Android JavaScript exports. Logs: `.expo/swarm5-check.log`, `.expo/swarm5-full-web.log`, `.expo/swarm5-ios.log`, `.expo/swarm5-android.log`. Root also inspected phone screenshots of both diagrams; internal-scroll captures are viewport evidence, not full-page layout proof.
+
+The reader now includes two original explanatory diagrams and single-card follow-along narration. Snow's comparison preserves the printed Table IX rates and shows the underlying house/death counts, period, denominator and arithmetic caveat. Webb compares visible light with an explicitly approximate observatory range on a logarithmic scale, with a complete visible text equivalent. At the narrowest width it uses that list rather than shrinking chart labels. No scanned map, telescope image or third-party graphic is bundled.
+
+Narration highlights only validated engine-supplied UTF-16 ranges. Missing/zero-length events or unavailable grapheme support leave ordinary selectable prose. Highlighting changes color, not text metrics; pause, stop, completion, navigation and backgrounding clear it. Continuous story-queue highlighting is outside this slice. Browser speech fixtures establish command and lifecycle behavior, not sound, native boundary delivery or voice quality.
+
+Stale recall drafts have an explicit full-text Copy action, including deleted ideas and over-limit answers. Clipboard rejection preserves selectable text and makes no copied claim. Public-card copying and consent reset across mounted source-video navigation were already implemented; new journeys validate those flows without crediting duplicate UI as new delivery.
+
+### Evidence and corrections
+
+- Observed old-export RED, fresh-export GREEN: two stale-copy journeys, three Snow journeys and four follow-along journeys. Follow-along harness assumptions about an inline video and link names were corrected against the actual companion route and source-overview navigation.
+- Webb's eighteen Playwright cases comprise **ten pure public-rule checks and eight browser journeys**. The old export passed the pure checks and failed the missing UI checks. All eighteen now pass; the 320-pixel label check explicitly verifies the complete-list fallback.
+- Eight rendered contrast journeys inspect 37 real pairs. Editable borders failed at approximately 1.27:1/1.39:1; the separate control-border token now produces 3.76:1/4.10:1 against the sampled surfaces. Decorative dividers and the intentional low-contrast teaching specimen remain distinct. See [contrast audit](theme-contrast-audit.md).
+- Six accessibility-order journeys pass. Root replaced a vacuous offscreen selector with assertions over actual neighboring hidden headings, corrected label assumptions and added missing web expanded-state metadata to card flips. DOM order and browser focus are not proof of physical spoken traversal. See [reading-surface audit](accessibility-order-audit.md).
+- A public header-art audit checks the assembled catalog and reports missing/unapproved mappings by story ID. Removing a Science mapping from a copy flags affected non-book stories without mutating global data.
+- The manual publisher checker processes seven local fixtures, including author-only drift and malformed author URLs. The malformed URL initially aborted the run; safe parsing now records it and continues. The command requests oEmbed metadata only, remains outside CI and does not establish playback or rights. The owner also reported three live snapshots matching the recorded metadata.
+- The device-acceptance fixture produces identical public lesson inventories on repeated captures, identifies clips/captions/transcripts/lab inputs and refuses overwrite/path escape. It never reads or imports personal library state. It prepares device tests rather than passing them.
+- The actual cached EAS CLI/schema 27.11.0 validates all three profiles and rejects an invalid distribution. Production explicitly selects Release/store distribution. OTA channels are inapplicable while Expo Updates is unconfigured; no project, credentials, signed build or submission was created.
+
+### Source review and limits
+
+Root rejected an unrelated Gutenberg citation, purported quotations and unsupported rights/scientific claims in the first diagram research report. Root independently extracted and visually inspected Snow's scanned printed page 86, recorded its PDF hash, and directly checked NASA and NOAA references. Only that bounded subset supplies the drawings. See [verified diagram facts](subject-diagram-facts.md). PyMuPDF was installed only under ignored `.expo/pdf-tools` for inspection; it is not an app dependency.
+
+The formatting audit reports 43 warnings across 35 of 80 authored checks. These are lexical/length/punctuation heuristics for editorial attention, not 43 established errors or semantic leak detection. No answers were automatically rewritten.
+
+The catalog remains 116 cards, 22 stories and 80 checks; media remains four original clips, three publisher entries and four labs. No runtime dependency or portable-library schema changed. Source surveys and actual signing/device/hosting/rights gates remain open. Automatic missing-voice substitution is now explicitly decision-gated because it would change the existing selected-voice policy; explicit device-default recovery already exists.
+
 ## Version 0.11 swarm checkpoint
 
 Baseline `ff33eff` (0.10.0). Claude, Antigravity/Gemini and native ChatGPT owners supplied bounded product, content, platform and research batches; root integrated and corrected them. This checkpoint records **53 more completed outcomes, 91 of 240 total**. The source surveys S091 and S100 remain partial, and their source-selection gates remain unresolved. This is progress toward the specification, not full feature parity or public-launch acceptance.

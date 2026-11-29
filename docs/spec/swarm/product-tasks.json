@@ -602,12 +602,7 @@
     "dependsOn": ["S066"],
     "gate": null,
     "gateReason": "",
-    "files": [
-      "src/app/story.tsx",
-      "src/ui/copy-idea-button.tsx",
-      "src/domain/idea-sharing.ts",
-      "tests/reader-copy.spec.ts"
-    ],
+    "files": ["tests/reader-copy.spec.ts"],
     "seam": "journey",
     "effort": "small",
     "batch": "reader",
@@ -1668,11 +1663,7 @@
     "dependsOn": ["S066"],
     "gate": null,
     "gateReason": "",
-    "files": [
-      "src/app/(tabs)/review.tsx",
-      "src/domain/reviews.ts",
-      "tests/learning.spec.ts"
-    ],
+    "files": ["src/app/(tabs)/review.tsx", "tests/stale-recall-copy.spec.ts"],
     "seam": "journey",
     "effort": "medium",
     "batch": "recall",

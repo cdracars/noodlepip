@@ -524,13 +524,13 @@ A reader can explicitly copy one public card with its source attribution.
 - Copy payload includes public title, body and source only, excluding private reflection and history.
 - Clipboard permission failures retain a selectable fallback payload and make no copied claim.
 
-State: ready. Seam: journey. Effort: small. Batch: reader.
+State: complete. Seam: journey. Effort: small. Batch: reader.
 
 Dependencies: [S066](product.md#s066).
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/story.tsx`, `src/ui/copy-idea-button.tsx`, `src/domain/idea-sharing.ts`, `tests/reader-copy.spec.ts`.
+Candidate ownership: `tests/reader-copy.spec.ts`.
 
 Specification references: C02.
 
@@ -1436,13 +1436,13 @@ A reader facing changed content can copy the full unsaved answer before choosing
 - Copy uses the draft snapshot even when the current idea changed or disappeared.
 - Clipboard failure preserves a selectable answer and never reloads or grades automatically.
 
-State: ready. Seam: journey. Effort: medium. Batch: recall.
+State: complete. Seam: journey. Effort: medium. Batch: recall.
 
 Dependencies: [S066](product.md#s066).
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/review.tsx`, `src/domain/reviews.ts`, `tests/learning.spec.ts`.
+Candidate ownership: `src/app/(tabs)/review.tsx`, `tests/stale-recall-copy.spec.ts`.
 
 Specification references: L03.
 

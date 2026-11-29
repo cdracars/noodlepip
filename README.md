@@ -2,7 +2,7 @@
 
 **Tiny ideas. Good for your noodle.**
 
-**Read. Watch. Try.** Version 0.11 adds a fourth original explainer and seasons lab, source-kind discovery, richer search, monthly learning history, collection study tools, safer recall and exact-preview copying. The pilot has **116 cards, 22 stories and 80 authored checks**, with four original clips, three publisher-video entries and four labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
+**Read. Watch. Try.** Trade a few minutes of scrolling for an idea worth keeping. Version 0.12 adds source-specific Snow and Webb diagrams, spoken-text highlighting where the speech engine supports it, and an explicit way to copy a stale recall draft. The pilot has **116 cards, 22 stories and 80 authored checks**, with four original clips, three publisher-video entries and four labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 
@@ -18,7 +18,8 @@ Remaining product work is decomposed in the [swarm backlog](docs/spec/swarm/READ
 - Four hands-on prediction-and-experiment lessons: natural selection, wavelength stretching, text contrast and seasons.
 - Eighty source-backed cards in sixteen book/article stories, plus 36 practical reads in six original series.
 - Ordered source stories with author links, exact-card links, saved reading position and optional self-assessed practice.
-- Foreground listening in the feed and story reader, with voice previews, 0.75×–1.5× speed choices and automatic stopping when you move to another card or screen. Explicit story queues can continue across app screens while foregrounded.
+- Original Snow water-supply and Webb wavelength diagrams on their matching story cards, with visible data, source citations and interpretation limits.
+- Foreground listening in the feed and story reader, with voice previews, 0.75×–1.5× speed choices and automatic stopping when you move to another card or screen. Single-card Story listening highlights engine-reported spoken spans; engines without boundary events keep plain text. Explicit story queues can continue across app screens while foregrounded, without this highlighting yet.
 - Local discovery preferences, exposure history and reversible dismissals. Looking at a card does not mark it learned.
 - Search across card and source text, Unicode-aware matching excerpts, source grouping, paged results and local spelling suggestions; filters and deterministic sorting compose.
 - Today with a chosen daily goal of 3, 5 or 10 ideas, seven days of explicit learning history, next-due recall and story continuation. Earlier reads without a recorded date remain undated.
@@ -32,7 +33,7 @@ Remaining product work is decomposed in the [swarm backlog](docs/spec/swarm/READ
 - Persistent For you / Explore / Library / Review tabs that keep unfinished recall answers and searches while switching.
 - Quick-check card backs and eighty original explained questions across sixteen sourced stories, with optional retry practice and a separate explicit learning action.
 - Interest-first opening sessions, reset/restore-aware discovery, exact-card readers and continuation shelves with explicit learned progress.
-- Collection-scoped recall with private reflections, actual schedule previews, session-only skip and due-based review intervals.
+- Collection-scoped recall with private reflections, actual schedule previews, session-only skip and due-based review intervals. Changed-content drafts stay available with an explicit Copy recall draft action and a selectable fallback.
 - Portable JSON backups, merge/replace preview, and recovery of the previous library.
 - An installable web export that caches its reads and screens for offline use.
 - Local persistence with validated data, serialized writes and recovery-aware failures.
@@ -68,7 +69,7 @@ npm run export:android
 npm run test:web
 ```
 
-The iOS export checks JavaScript bundling, not signing or native operation. See [validation](docs/validation.md) for exactly what was tested.
+Current release checks and their status are recorded in [validation](docs/validation.md); an implementation description is not a claim that every acceptance gate has passed. The iOS export checks JavaScript bundling, not signing or native operation. See [validation](docs/validation.md) for exactly what was tested.
 
 Browser tests use Chromium: install it once with `npx playwright install chromium`. The test command exports fresh web output before running the journeys. Regenerate the original vector-based icons with `npm run assets`.
 

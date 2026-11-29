@@ -4,10 +4,15 @@
 import type { NarrationRate, NarrationVoice } from "./narration-voices";
 import { claimPlayback } from "./playback-owner";
 import {
+  createSpeechBoundaryNormalizer,
+  type NarrationProgress,
+} from "../domain/speech-boundary";
+import {
   type NarrationEnd,
   getNarrationState,
   setNarrationState,
 } from "../ui/narration-state";
+export type { NarrationProgress, SpeechRange } from "../domain/speech-boundary";
 
 type Narration = {
   // Holding the utterance also keeps its event handlers from being collected.
@@ -16,6 +21,7 @@ type Narration = {
   onError: (message: string) => void;
   startTimer?: ReturnType<typeof setTimeout>;
   lease?: ReturnType<typeof claimPlayback>;
+  changing?: boolean;
 };
 
 // Some browsers without a usable voice accept speech and then report nothing.
@@ -89,11 +95,13 @@ async function changePause(pausing: boolean): Promise<boolean> {
   const synthesis = engine();
   if (
     !narration?.lease?.isCurrent() ||
+    narration.changing ||
     !synthesis ||
     !pauseSupported() ||
     getNarrationState() !== (pausing ? "playing" : "paused")
   )
     return false;
+  narration.changing = true;
   try {
     if (pausing) synthesis.pause();
     else synthesis.resume();
@@ -112,6 +120,8 @@ async function changePause(pausing: boolean): Promise<boolean> {
       );
     }
     return false;
+  } finally {
+    narration.changing = false;
   }
 }
 
@@ -153,6 +163,7 @@ export function speak(
   onError: (message: string) => void,
   voiceId?: string,
   rate: NarrationRate = 1,
+  onProgress?: NarrationProgress,
 ): void {
   stop();
   const synthesis = engine();
@@ -195,6 +206,25 @@ export function speak(
       if (current === next && getNarrationState() === "starting")
         setNarrationState("playing");
     };
+    const normalize = onProgress ? createSpeechBoundaryNormalizer(text) : null;
+    if (onProgress && normalize)
+      utterance.onboundary = (event) => {
+        if (
+          current !== next ||
+          !next.lease?.isCurrent() ||
+          next.changing ||
+          getNarrationState() !== "playing"
+        )
+          return;
+        const range = normalize(event.charIndex, event.charLength);
+        if (range) {
+          try {
+            onProgress(range);
+          } catch {
+            // A presentation callback cannot retain or end the playback lease.
+          }
+        }
+      };
     utterance.onend = () => {
       const wasPaused = getNarrationState() === "paused";
       if (!release(next)) return;

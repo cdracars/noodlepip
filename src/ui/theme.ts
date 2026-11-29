@@ -5,6 +5,7 @@ export const colors = {
   muted: "#55695D",
   accent: "#E7AB65",
   line: "#D6DDD1",
+  controlLine: "#6F8274",
   card: "#FFFFFF",
   soft: "#E8EEDD",
   danger: "#9A322B",
@@ -57,7 +58,7 @@ export const ui = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: colors.line,
+    borderColor: colors.controlLine,
     padding: 15,
     borderRadius: 14,
     backgroundColor: colors.card,

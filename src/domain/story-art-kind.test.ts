@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { ideaTopics } from "./catalog.ts";
 import { stories } from "./stories.ts";
 import {
+  auditStoryArtCoverage,
   buildPalette,
   buildStoryArtLabel,
   computeContrastRatio,
@@ -16,6 +17,130 @@ import {
   topicToArtKindMap,
   type StoryArtKind,
 } from "./story-art-kind.ts";
+
+test("a new article without a topic-art mapping names its implicit book fallback", () => {
+  const issues = auditStoryArtCoverage([
+    { id: "new-uncovered-article", topic: "Oceanography", kind: "article" },
+  ]);
+  assert.deepEqual(
+    issues.map(({ storyId, code }) => ({ storyId, code })),
+    [{ storyId: "new-uncovered-article", code: "implicit-book-fallback" }],
+  );
+  assert.match(issues[0].message, /new-uncovered-article/);
+});
+
+test("a book may retain generic book art when its topic has no mapping", () => {
+  assert.deepEqual(
+    auditStoryArtCoverage([
+      { id: "new-book", topic: "Oceanography", kind: "book" },
+    ]),
+    [],
+  );
+});
+
+test("an explicit story override can deliberately approve book art for one non-book", () => {
+  const sourceStories = [
+    { id: "approved-article", topic: "Oceanography", kind: "article" },
+    { id: "still-uncovered", topic: "Oceanography", kind: "original" },
+  ];
+  assert.deepEqual(
+    auditStoryArtCoverage(sourceStories, topicToArtKindMap, {
+      "approved-article": "book",
+    }).map((issue) => issue.storyId),
+    ["still-uncovered"],
+  );
+});
+
+test("an unapproved art kind is reported even when it comes from an explicit override", () => {
+  const fixture = [
+    { id: "invalid-topic-art", topic: "Science", kind: "article" },
+    { id: "invalid-override", topic: "History", kind: "book" },
+  ];
+  const issues = auditStoryArtCoverage(
+    fixture,
+    { ...topicToArtKindMap, science: "unimplemented-ocean-art" },
+    { "invalid-override": "unimplemented-map-art" },
+  );
+  assert.deepEqual(
+    issues.map(({ storyId, code }) => ({ storyId, code })),
+    [
+      { storyId: "invalid-topic-art", code: "unapproved-art-kind" },
+      { storyId: "invalid-override", code: "unapproved-art-kind" },
+    ],
+  );
+  assert.match(issues[0].message, /unimplemented-ocean-art/);
+});
+
+test("a generic topic-to-book mapping does not approve book art for every article", () => {
+  const issues = auditStoryArtCoverage(
+    [
+      {
+        id: "article-needs-specific-review",
+        topic: "Science",
+        kind: "article",
+      },
+    ],
+    { science: "book" },
+  );
+  assert.deepEqual(
+    issues.map(({ storyId, code }) => ({ storyId, code })),
+    [
+      {
+        storyId: "article-needs-specific-review",
+        code: "implicit-book-fallback",
+      },
+    ],
+  );
+});
+
+test("every assembled story has approved art coverage, including future catalog additions", () => {
+  assert.ok(stories.length > 0);
+  assert.deepEqual(auditStoryArtCoverage(stories), []);
+});
+
+test("removing Science from a copy names every affected non-book story without mutating the global map", () => {
+  const missingScience = { ...topicToArtKindMap };
+  delete missingScience.science;
+  const sourceStories = Object.freeze(
+    stories.map((story) => Object.freeze({ ...story })),
+  );
+  const expectedIds = stories
+    .filter((story) => story.topic === "Science" && story.kind !== "book")
+    .map((story) => story.id);
+  assert.ok(expectedIds.length > 0);
+
+  const issues = auditStoryArtCoverage(
+    sourceStories,
+    Object.freeze(missingScience),
+  );
+
+  assert.deepEqual(
+    issues.map((issue) => issue.storyId),
+    expectedIds,
+  );
+  for (const issue of issues) {
+    assert.equal(issue.code, "implicit-book-fallback");
+    assert.ok(issue.message.includes(issue.storyId));
+  }
+  assert.equal(topicToArtKindMap.science, "science");
+  assert.equal(Object.hasOwn(missingScience, "science"), false);
+});
+
+test("an inherited property cannot masquerade as a topic mapping or story override", () => {
+  const topicMappings = Object.setPrototypeOf({}, { astronomy: "science" });
+  const overrides = Object.setPrototypeOf(
+    {},
+    { "uncovered-astronomy": "book" },
+  );
+  assert.deepEqual(
+    auditStoryArtCoverage(
+      [{ id: "uncovered-astronomy", topic: "Astronomy", kind: "article" }],
+      topicMappings,
+      overrides,
+    ).map((issue) => issue.storyId),
+    ["uncovered-astronomy"],
+  );
+});
 
 test("all eight topic values map to explicit art kinds and practical topics do not fall back to book", () => {
   // Arrange

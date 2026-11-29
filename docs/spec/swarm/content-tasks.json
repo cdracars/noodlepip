@@ -643,7 +643,7 @@
     "dependsOn": ["S109"],
     "gate": null,
     "gateReason": "",
-    "files": ["docs/content.md"],
+    "files": ["docs/spec/subject-illustration-brief.md"],
     "seam": "research",
     "effort": "small",
     "batch": "visuals-review",
@@ -682,55 +682,58 @@
     "gate": null,
     "gateReason": "",
     "files": [
-      "src/ui/story-art.tsx",
-      "src/domain/subject-diagrams.ts",
-      "tests/story-navigation.spec.ts"
+      "src/domain/snow-diagram.ts",
+      "src/ui/snow-diagram.tsx",
+      "tests/snow-diagram.spec.ts"
     ],
     "seam": "journey",
     "effort": "medium",
-    "batch": "visuals-subject",
+    "batch": "visuals-snow",
     "specRefs": ["C01", "X01", "G02"]
   },
   {
     "id": "S114",
     "area": "visuals",
     "title": "Original Webb wavelength-band diagram",
-    "outcome": "Draw a band chart on the Webb infrared story that compares the instrument's verified wavelength coverage with visible light. The caption cites the source and states what the chart omits, such as images, sensitivity and detector details. It is labeled as an approximate band chart, not a telescope image.",
+    "outcome": "Draw a band chart on the Webb infrared story that compares the observatory's approximate fact-sheet wavelength coverage with visible light. The caption cites the source and states what the chart omits, such as images, sensitivity and detector details. It is labeled as an approximate band chart, not a telescope image.",
     "acceptance": [
       "Band edges match the verified S112 values, and the caption cites their source.",
       "The chart states what it does not show.",
       "Its text equivalent stays readable at 200 percent text size in a browser check."
     ],
-    "dependsOn": ["S113", "S112", "S111"],
+    "dependsOn": ["S112", "S111"],
     "gate": null,
     "gateReason": "",
     "files": [
-      "src/ui/story-art.tsx",
-      "src/domain/subject-diagrams.ts",
-      "tests/story-navigation.spec.ts"
+      "src/domain/webb-diagram.ts",
+      "src/ui/webb-diagram.tsx",
+      "tests/webb-diagram.spec.ts"
     ],
     "seam": "journey",
     "effort": "medium",
-    "batch": "visuals-subject",
+    "batch": "visuals-webb",
     "specRefs": ["C01", "C04", "X01"]
   },
   {
     "id": "S115",
     "area": "visuals",
     "title": "Art coverage invariant for every story",
-    "outcome": "Add a domain test that every story resolves to an approved art kind. A non-book story cannot resolve to the book kind unless it has a declared subject mapping. Each new story from Releases C and D is covered automatically.",
+    "outcome": "Add a domain test that every story resolves to an approved art kind. A non-book story cannot resolve to the book kind unless it has a declared subject mapping. Each new story from Releases C and D is covered automatically. This validates header-art coverage; subject-diagram factual and layout acceptance remains S113/S114.",
     "acceptance": [
       "The test covers all current stories and fails for a story with no declared kind.",
       "A non-book story resolving to the book kind fails with its story ID named.",
       "Removing a subject mapping fails the test with that mapping's story ID named."
     ],
-    "dependsOn": ["S109", "S113", "S114"],
+    "dependsOn": ["S109"],
     "gate": null,
     "gateReason": "",
-    "files": ["src/domain/story-art-kind.test.ts", "src/domain/stories.ts"],
+    "files": [
+      "src/domain/story-art-kind.ts",
+      "src/domain/story-art-kind.test.ts"
+    ],
     "seam": "rules",
     "effort": "small",
-    "batch": "visuals-art",
+    "batch": "visuals-coverage",
     "specRefs": ["C01", "G03"]
   },
   {
@@ -1017,7 +1020,7 @@
     "dependsOn": ["S084", "S126"],
     "gate": null,
     "gateReason": "",
-    "files": ["scripts/check-source-videos.mjs", "src/domain/videos.ts"],
+    "files": ["scripts/check-source-videos.mjs", "docs/source-video-health.md"],
     "seam": "research",
     "effort": "small",
     "batch": "src-tools",
@@ -1036,12 +1039,7 @@
     "dependsOn": [],
     "gate": null,
     "gateReason": "",
-    "files": [
-      "tests/video.spec.ts",
-      "tests/multimedia.spec.ts",
-      "src/ui/learning-video.web.tsx",
-      "src/ui/learning-video.tsx"
-    ],
+    "files": ["tests/source-consent-navigation.spec.ts"],
     "seam": "journey",
     "effort": "small",
     "batch": "video-journeys",
@@ -1342,9 +1340,9 @@
     "gate": null,
     "gateReason": "",
     "files": [
-      "src/domain/checks.test.ts",
-      "src/domain/checks.ts",
-      "docs/check-content.md"
+      "src/domain/check-format-audit.ts",
+      "src/domain/check-format-audit.test.ts",
+      "docs/check-format-audit.md"
     ],
     "seam": "rules",
     "effort": "medium",
