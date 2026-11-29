@@ -282,7 +282,8 @@ function Player({
         </Link>
       )}
       <Text style={ui.muted}>{lesson.license}</Text>
-      <Text accessibilityRole="header" tabIndex={0} style={ui.heading}>
+      {/* React Native Web supports tabIndex; native TextProps omit this web-only prop. */}
+      <Text accessibilityRole="header" {...{ tabIndex: 0 }} style={ui.heading}>
         {lesson.transcriptKind === "transcript"
           ? "Transcript"
           : "Viewing guide"}
