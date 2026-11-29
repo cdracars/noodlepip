@@ -1,5 +1,11 @@
 # Try the learning preview
 
+## New in 0.14
+
+While using single-card **Listen** in a Story, valid speech boundaries can bring the highlighted word into the viewport. Manual scrolling pauses following for five seconds; a later word event can resume it. Reduced Motion uses an instant jump. Turning off spoken-word highlighting also turns off this following. If the voice or layout provides no usable boundary/geometry, the ordinary readable text remains. **Listen to story** still uses its separate queue.
+
+Learning counts now use a shared plural formatter in Today, Library and Review; the interface remains English. Maintainers also have a measured 100-card browser benchmark and correction-register rules. The register has no verified entries yet, so those rules do not represent a new correction-history screen.
+
 ## New in 0.13
 
 In Settings, switch **Spoken-word highlighting** on or off. The saved choice controls Story's single-card Listen text; speech continues without highlights when disabled. Older libraries migrate with highlighting enabled. Continuous story listening still has no highlighting.

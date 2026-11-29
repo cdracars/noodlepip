@@ -331,7 +331,7 @@
     "id": "S174",
     "area": "listening",
     "title": "Add auto-scroll tracking for long card prose during narration",
-    "outcome": "Ensure card reader viewport smoothly scrolls to keep active spoken sentence visible on small screens.",
+    "outcome": "Keep valid engine-reported spoken text in the single-card Story viewport using measured geometry, with temporary manual-scroll suppression and reduced-motion behavior.",
     "acceptance": [
       "When active spoken sentence moves below viewport fold, container scrolls sentence into view.",
       "User manual drag temporarily suppresses auto-scroll to prevent touch fighting.",
@@ -340,7 +340,11 @@
     "dependsOn": ["S173"],
     "gate": null,
     "gateReason": "",
-    "files": ["src/ui/follow-along-text.tsx", "src/app/idea/[id].tsx"],
+    "files": [
+      "src/ui/follow-along-text.tsx",
+      "src/app/story.tsx",
+      "tests/follow-along-scroll.spec.ts"
+    ],
     "seam": "journey",
     "effort": "small",
     "batch": "platform-listening-follow",
@@ -1129,7 +1133,11 @@
     "dependsOn": [],
     "gate": null,
     "gateReason": "",
-    "files": ["tests/perf-100-cards.spec.ts", "scripts/measure-perf.mjs"],
+    "files": [
+      "tests/perf-100-cards.spec.ts",
+      "scripts/measure-perf.mjs",
+      "docs/performance-baseline.md"
+    ],
     "seam": "journey",
     "effort": "small",
     "batch": "platform-native-perf",
@@ -1427,7 +1435,14 @@
     "dependsOn": ["S221"],
     "gate": null,
     "gateReason": "",
-    "files": ["src/domain/i18n-plural.ts", "src/domain/i18n-plural.test.ts"],
+    "files": [
+      "src/domain/i18n-plural.ts",
+      "src/domain/i18n-plural.test.ts",
+      "src/app/today.tsx",
+      "src/app/(tabs)/pocket.tsx",
+      "src/app/(tabs)/review.tsx",
+      "tests/plural-counts.spec.ts"
+    ],
     "seam": "rules",
     "effort": "small",
     "batch": "platform-i18n-formatting",

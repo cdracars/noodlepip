@@ -1198,26 +1198,67 @@
       "limits": [
         "Design only; S177 policy/device prerequisites remain; no dependency/background mode/native controls added."
       ]
+    },
+    "S087": {
+      "summary": "Pure correction-register parsing and derived factual/source review flags preserve user data. Register remains unpopulated.",
+      "checks": [
+        "17 public-rule tests pass; root inspected references, invalidation and non-mutation paths.",
+        "Independent Claude review found documentation overclaims about permanent ID non-reuse; corrected to scope uniqueness to the supplied register.",
+        "Coordinated v0.14: 333 Node tests, 296 Playwright cases (286 browser journeys plus 10 pure Webb checks), typecheck/lint/content/backlog validation and web/iOS/Android JS exports pass; docs/validation.md."
+      ],
+      "limits": [
+        "No live correction history or retired-card support. Three audited candidate notes did not establish exact IDs/change dates/reviewer roles.",
+        "Author used coarse batch RED/GREEN rather than one assertion per cycle; no stronger TDD claim."
+      ]
+    },
+    "S174": {
+      "summary": "Measured single-card Story speech following respects five-second manual-scroll suppression, valid boundary lifecycle and reactive motion preferences.",
+      "checks": [
+        "Root tracer RED before implementation; stale-offset overshoot reproduced (3163 vs1474), fixed using measured content origin.",
+        "Manual-scroll RED and no-preference smooth-intent RED observed before respective fixes; four new journeys and seven prior follow/preference regressions pass.",
+        "Coordinated v0.14: 333 Node tests, 296 Playwright cases (286 browser journeys plus 10 pure Webb checks), typecheck/lint/content/backlog validation and web/iOS/Android JS exports pass; docs/validation.md."
+      ],
+      "limits": [
+        "Native inline-Text geometry, touch gestures and actual voice output unverified. Continuous story queue following remains separate."
+      ]
+    },
+    "S226": {
+      "summary": "Intl.PluralRules formatter supports supplied forms and explicit English fallback, used for Today/Pocket/Review count and interval copy.",
+      "checks": [
+        "Six public-rule tests and one real app journey pass; owner recorded sequential English/Polish/fallback/invalid-count RED/GREEN.",
+        "Independent review verified current English integration; inaccurate non-English fallback claims corrected.",
+        "Coordinated v0.14: 333 Node tests, 296 Playwright cases (286 browser journeys plus 10 pure Webb checks), typecheck/lint/content/backlog validation and web/iOS/Android JS exports pass; docs/validation.md."
+      ],
+      "limits": [
+        "No locale picker or translated UI; missing Intl uses English fallback for every requested locale and cannot guarantee non-English grammar."
+      ]
+    },
+    "S211": {
+      "summary": "Real sequential 100-card browser benchmark records wall latency, complete rAF intervals and distinct observer entry types, with retained partial failures.",
+      "checks": [
+        "Root rejected first module-loading error and false-positive repeated-refresh sample; scoped active recap controls and added zero-refresh/distinct-title guards.",
+        "Standalone v0.14 run: 100 advances,101 distinct titles,20 recaps,0refreshes/0failures; median64.94ms,p95123.49ms wall time.",
+        "Public report CLI verified against literal four-sample percentiles and malformed-row rejection.",
+        "Coordinated v0.14: 333 Node tests, 296 Playwright cases (286 browser journeys plus 10 pure Webb checks), typecheck/lint/content/backlog validation and web/iOS/Android JS exports pass; docs/validation.md."
+      ],
+      "limits": [
+        "Named desktop Chromium baseline, not native/GPU timing or a responsiveness budget; observer entries are delivery-window observations."
+      ]
     }
   },
   "claimed": {
-    "S211": {
-      "owner": "Antigravity 100-card benchmark",
-      "baseline": "0846add6dcff59fd8019f85b031c75452f6ca189",
-      "scope": "Next wave: independent new benchmark files only; root coordinates real browser run and publication."
-    },
-    "S087": {
-      "owner": "Claude correction register rules",
-      "baseline": "0846add6dcff59fd8019f85b031c75452f6ca189",
-      "scope": "Next wave: corrections.ts, corrections.test.ts, docs/corrections.md only. No persisted review or reflection mutation."
+    "S146": {
+      "owner": "Claude immutable revision archive proposal",
+      "baseline": "055c92fc7036972b6038d336eae075c99f3397a3",
+      "scope": "Nextwave design only: docs/spec/revision-archive.md. Root owns portability integration; no schema/state/runtime changes."
     }
   },
   "latestMilestone": {
-    "version": "0.13.0",
-    "baseline": "0846add6dcff59fd8019f85b031c75452f6ca189",
-    "tasks": ["S077", "S175", "S202", "S131", "S145", "S127", "S178"],
+    "version": "0.14.0",
+    "baseline": "055c92fc7036972b6038d336eae075c99f3397a3",
+    "tasks": ["S087", "S174", "S226", "S211"],
     "evidence": "docs/validation.md",
-    "limits": "Schema6 adds one boolean; no runtime dependency or catalog expansion. Physical/signing/hosting/video-rights gates remain."
+    "limits": "No schema/dependency/catalog/media expansion. Native/signing/rights/hosting gates remain."
   },
   "partial": {
     "S091": {
@@ -1316,6 +1357,13 @@
       ],
       "evidence": "docs/validation.md",
       "limits": "No physical/signing/hosted-service/source-survey approval. No new runtime dependency or portable-library schema change."
+    },
+    {
+      "version": "0.13.0",
+      "baseline": "0846add6dcff59fd8019f85b031c75452f6ca189",
+      "tasks": ["S077", "S175", "S202", "S131", "S145", "S127", "S178"],
+      "evidence": "docs/validation.md",
+      "limits": "Schema6 adds one boolean; no runtime dependency or catalog expansion. Physical/signing/hosting/video-rights gates remain."
     }
   ]
 }

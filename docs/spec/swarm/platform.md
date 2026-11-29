@@ -266,19 +266,19 @@ Specification references: A01, X01.
 
 **Add auto-scroll tracking for long card prose during narration**
 
-Ensure card reader viewport smoothly scrolls to keep active spoken sentence visible on small screens.
+Keep valid engine-reported spoken text in the single-card Story viewport using measured geometry, with temporary manual-scroll suppression and reduced-motion behavior.
 
 - When active spoken sentence moves below viewport fold, container scrolls sentence into view.
 - User manual drag temporarily suppresses auto-scroll to prevent touch fighting.
 - Auto-scroll respects prefers-reduced-motion by using instantaneous jump instead of smooth animation.
 
-State: ready. Seam: journey. Effort: small. Batch: platform-listening-follow.
+State: complete. Seam: journey. Effort: small. Batch: platform-listening-follow.
 
 Dependencies: [S173](platform.md#s173).
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/follow-along-text.tsx`, `src/app/idea/[id].tsx`.
+Candidate ownership: `src/ui/follow-along-text.tsx`, `src/app/story.tsx`, `tests/follow-along-scroll.spec.ts`.
 
 Specification references: A01, X01.
 
@@ -1012,13 +1012,13 @@ Create automated Playwright and native test script navigating through 100 consec
 - Report observed percentiles and long frames where measurement is supported; distinguish transition latency from frame duration.
 - Report baseline measurements before selecting pass/fail performance budgets; no universal 16.6ms transition target is assumed.
 
-State: claimed. Seam: journey. Effort: small. Batch: platform-native-perf.
+State: complete. Seam: journey. Effort: small. Batch: platform-native-perf.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `tests/perf-100-cards.spec.ts`, `scripts/measure-perf.mjs`.
+Candidate ownership: `tests/perf-100-cards.spec.ts`, `scripts/measure-perf.mjs`, `docs/performance-baseline.md`.
 
 Specification references: P02.
 
@@ -1032,7 +1032,7 @@ Unmount offscreen card views and release image/video memory caches during extend
 - Repeated paging preserves the correct card, failed-save retry and media cleanup behavior.
 - Report measured memory limits honestly; native process growth is verified by S215 rather than inferred from a rules test or an assumed 50MB budget.
 
-State: dependency. Seam: journey. Effort: medium. Batch: platform-native-perf.
+State: ready. Seam: journey. Effort: medium. Batch: platform-native-perf.
 
 Dependencies: [S211](platform.md#s211).
 
@@ -1312,13 +1312,13 @@ Build pluralization formatter utilizing Intl.PluralRules for card counts, days, 
 - Handles English (1 card / 2 cards) and languages with complex plural rules.
 - Replaces ad-hoc string concatenation across Today, Pocket, and Review screens.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-i18n-formatting.
+State: complete. Seam: rules. Effort: small. Batch: platform-i18n-formatting.
 
 Dependencies: [S221](platform.md#s221).
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/i18n-plural.ts`, `src/domain/i18n-plural.test.ts`.
+Candidate ownership: `src/domain/i18n-plural.ts`, `src/domain/i18n-plural.test.ts`, `src/app/today.tsx`, `src/app/(tabs)/pocket.tsx`, `src/app/(tabs)/review.tsx`, `tests/plural-counts.spec.ts`.
 
 Specification references: D02.
 

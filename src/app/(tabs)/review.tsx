@@ -3,11 +3,13 @@ import { useState } from "react";
 import { ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Idea } from "../../domain/catalog";
+import { formatCount } from "../../domain/i18n-plural";
 import { findIdea, isPersonalIdea } from "../../domain/personal-ideas";
 import {
   dueReviews,
   gradeReview,
   previewReviewDueAt,
+  reviewIntervals,
   type Rating,
 } from "../../domain/reviews";
 import { Button, LibraryStatus } from "../../ui/components";
@@ -347,6 +349,12 @@ function RecallCard({
     </View>
   );
 }
+
+const reviewIntervalLabel = `${reviewIntervals.slice(0, -1).join(", ")} and then ${formatCount(
+  reviewIntervals[reviewIntervals.length - 1],
+  { one: "{count} day", other: "{count} days" },
+)}`;
+
 export default function Review() {
   const { library, phase, store, baselineRevision } = useLibrary();
   const { now, refresh } = useClock();
@@ -568,9 +576,9 @@ export default function Review() {
               </View>
             )}
             <Text style={ui.muted}>
-              Remembered ideas return after 1, 3, 7, 14, 30, 60 and then 120
-              days. Keep practicing starts again tomorrow. Early rereading does
-              not move a review forward.
+              Remembered ideas return after {reviewIntervalLabel}. Keep
+              practicing starts again tomorrow. Early rereading does not move a
+              review forward.
             </Text>
           </>
         )}

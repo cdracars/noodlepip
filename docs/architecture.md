@@ -1,5 +1,13 @@
 # Architecture
 
+## Version 0.14 boundaries
+
+Story follows single-card speech using the validated highlighted span and the actual viewport/content rectangles. Targets use the measured content origin, not a throttled scroll-event offset. Cancelled effects and a manual-interaction epoch invalidate pending measurements; wheel, touch movement and native drag suppress following for five seconds. Motion preference is reactive, defaults to instant movement and cannot be overwritten by an older initial preference read. No valid span or usable geometry means no following. This does not bridge continuous-story boundaries or establish native inline-Text measurement behavior.
+
+`corrections.ts` is a pure, unpopulated correction-register contract. Factual/source changes derive flags for affected checks and existing nonblank reflections without changing user state. It does not retire catalog IDs, reconnect reviews or supply a history interface. The count formatter uses supplied forms with Intl.PluralRules and an explicit English fallback; current screens remain English. Neither feature changes schema 6.
+
+The 100-card browser harness drives ordinary feed controls, validates its sequential fixture and keeps partial failure reports. Its separate reader command summarizes observed wall latency, complete rAF intervals and supported observer entries. There is no production telemetry or inferred universal performance budget.
+
 ## Version 0.13 boundaries
 
 The portable library is now schema 6. Schemas 1–5 migrate in memory without a load write; `preferences.followAlongHighlight` defaults to true. Schema 6 requires that boolean, and schema 5 rejects the future field. The canonical cap is 540,736 UTF-16 units, with the prior schema-5 raw cap of 540,672 retained. This small migration allowance does not increase the separate recovery-journal limit. Merge keeps the current highlighting choice; Replace uses the imported choice. Canonical no-op imports preserve active and recovery bytes.

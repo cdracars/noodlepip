@@ -131,7 +131,7 @@ Define src/domain/corrections.ts: a register entry holds ID, date, affected card
 - A wording-only correction changes text without invalidating any review.
 - An entry naming an unknown card ID is rejected with a named error.
 
-State: claimed. Seam: rules. Effort: medium. Batch: corrections-rules.
+State: complete. Seam: rules. Effort: medium. Batch: corrections-rules.
 
 Dependencies: [S081](content.md#s081).
 
@@ -1306,7 +1306,7 @@ A concrete revision archive contract defines which original text remains availab
 - The proposal defines stable revision identity, bounded old-text retention, portable backup/migration behavior and what happens at the storage cap.
 - The proposal distinguishes a verified snapshot from a missing historical revision and preserves saved references without inventing old text.
 
-State: dependency. Seam: research. Effort: medium. Batch: revision-contract.
+State: claimed. Seam: research. Effort: medium. Batch: revision-contract.
 
 Dependencies: [S087](content.md#s087).
 

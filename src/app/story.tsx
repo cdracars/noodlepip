@@ -180,6 +180,36 @@ function Reader({
     end: boolean;
   } | null>(null);
   const cardTop = useRef(0);
+  const activeSpan = useRef<ComponentRef<typeof Text>>(null);
+  const manualFollowUntil = useRef(0);
+  const followEpoch = useRef(0);
+  const [reduceFollowMotion, setReduceFollowMotion] = useState(true);
+  useEffect(() => {
+    let active = true;
+    let changed = false;
+    const subscription = AccessibilityInfo.addEventListener(
+      "reduceMotionChanged",
+      (reduced) => {
+        changed = true;
+        if (active) setReduceFollowMotion(reduced);
+      },
+    );
+    void AccessibilityInfo.isReduceMotionEnabled()
+      .then((reduced) => {
+        if (active && !changed) setReduceFollowMotion(reduced);
+      })
+      .catch(() => {
+        /* Unknown preference keeps instant movement. */
+      });
+    return () => {
+      active = false;
+      subscription?.remove();
+    };
+  }, []);
+  function suspendTextFollowing() {
+    manualFollowUntil.current = Date.now() + 5000;
+    followEpoch.current++;
+  }
   const moving = useRef(false);
   // Null follows the saved place; a value is the card chosen on this screen.
   const [chosenId, setChosenId] = useState<string | null>(entryIdeaId ?? null);
@@ -265,6 +295,58 @@ function Reader({
     measuredCardId.current = card.id;
     measureTextPosition();
   }, [card.id, measureTextPosition]);
+  const activeRange =
+    spoken?.ideaId === card.id && library.preferences.followAlongHighlight
+      ? spoken.range
+      : null;
+  useEffect(() => {
+    // Each highlight change, stop, card change or unmount invalidates older
+    // measurements, so a late callback can never scroll for a retired word.
+    let cancelled = false;
+    const epoch = followEpoch.current;
+    const stale = () =>
+      cancelled ||
+      epoch !== followEpoch.current ||
+      Date.now() < manualFollowUntil.current;
+    const span = activeSpan.current;
+    if (
+      stale() ||
+      !activeRange ||
+      !span ||
+      typeof span.measureInWindow !== "function"
+    )
+      return;
+    span.measureInWindow((_x, spanY, _width, spanHeight) => {
+      if (stale()) return;
+      scroll.current?.measureInWindow((_vx, viewportY, _vw, viewportHeight) => {
+        if (stale()) return;
+        if (
+          ![spanY, spanHeight, viewportY, viewportHeight].every(
+            Number.isFinite,
+          ) ||
+          spanHeight <= 0 ||
+          viewportHeight <= 0
+        )
+          return;
+        const outside =
+          spanY < viewportY || spanY + spanHeight > viewportY + viewportHeight;
+        if (!outside) return;
+        // Measure the content origin instead of using throttled scroll events:
+        // a reader may have moved again before the event offset is delivered.
+        const content = scroll.current?.getInnerViewRef();
+        content?.measureInWindow((_cx, contentY) => {
+          if (stale() || !Number.isFinite(contentY)) return;
+          scroll.current?.scrollTo({
+            y: Math.max(0, spanY - contentY - 16),
+            animated: !reduceFollowMotion,
+          });
+        });
+      });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [activeRange, reduceFollowMotion]);
   const currentTextPosition =
     textPosition?.cardId === card.id ? textPosition : null;
   const followedAudioId =
@@ -458,6 +540,9 @@ function Reader({
         testID="story-reader-scroll"
         scrollEventThrottle={32}
         onScroll={measureTextPosition}
+        onScrollBeginDrag={suspendTextFollowing}
+        onTouchMove={suspendTextFollowing}
+        {...(Platform.OS === "web" ? { onWheel: suspendTextFollowing } : {})}
         onLayout={measureTextPosition}
         onContentSizeChange={measureTextPosition}
         keyboardShouldPersistTaps="handled"
@@ -599,6 +684,7 @@ function Reader({
                 text={card.body}
                 range={spoken?.ideaId === card.id ? spoken.range : null}
                 enabled={library.preferences.followAlongHighlight}
+                activeRef={activeSpan}
                 style={[styles.reading, readerTextStyle(reader.size)]}
               />
             </View>

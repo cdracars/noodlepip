@@ -1,5 +1,29 @@
 # Validation — 2026-11-29
 
+## Version 0.14 swarm checkpoint
+
+Baseline `055c92f` (v0.13) has [successful clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46316165001). Four further outcomes bring the recorded total to **118 of 240**. Coordinated verification passes: **333 Node tests**, typecheck, zero-warning lint, content/backlog checks, **296 Playwright cases** (286 browser journeys and ten pure Webb checks), plus web/iOS/Android JavaScript exports. Evidence: `.expo/swarm7-check.log`, `.expo/swarm7-web-export.log`, `.expo/swarm7-playwright.log`, `.expo/swarm7-ios.log` and `.expo/swarm7-android.log`.
+
+### Reader following
+
+Single-card Story narration follows valid measured spoken text when it lies outside the viewport. Manual wheel/touch/drag suppresses following for five seconds; the next valid boundary can resume it. Reduced-motion and unknown preferences use instant movement, otherwise the browser receives smooth-scroll intent. Highlighting disabled, absent/invalid boundaries and retired speech do not invent progress. Continuous-story highlighting/following is still separate work. Nested native Text geometry and physical touch behavior remain unverified.
+
+Root ran the single below-fold tracer RED before implementation. The first implementation still failed: a throttled offset was 3,163px while actual scroll position was 1,474px. Measuring the inner-content origin corrected the overshoot. Root then observed manual-scroll RED (user's 1,450px position was pulled to 3,148px), implemented the five-second suppression/epoch guard, and observed the missing smooth-scroll intent RED before motion handling. All four new journeys and seven existing following/preference regressions pass. Temporary `[DEBUG-follow]` probes were removed. Browser API fixtures establish geometry and requested behavior, not actual voice output or native animation quality.
+
+### Benchmark
+
+The standalone v0.14 benchmark completed **100 advances through 101 distinct titles, 20 recaps, zero refreshes and zero failures**, on Windows/Node 24.19.0/Chromium 159.0.8154.6 at 390×844. Wall-clock interaction latency: median **64.94ms**, p95 **123.49ms**, maximum **136.25ms**. Complete rAF intervals: 352 samples, median 16.7ms and maximum 16.8ms. No long-task or long-animation-frame entries were delivered in that sample. These are observations from this environment, not budgets, GPU timing or native results. Receipts: `.expo/swarm7-perf-final.json` and `.expo/swarm7-perf-final.log`; [methodology](performance-baseline.md).
+
+The first benchmark did not load due to an import-mode error. The next passed but clicked global Refresh feed repeatedly, so root rejected its figures as a sequential baseline. Active-recap scoping, zero-refresh and distinct-title guards corrected that false-positive harness. A partial first rAF interval is now excluded; stalls are not truncated. Long tasks and long animation frames remain distinct. The CLI was checked with independent literal four-sample percentiles and rejects malformed transition rows; no synthetic numbers are published as a baseline.
+
+### Rules and scope
+
+The correction-register foundation has 17 public-rule tests. It validates references/dates/types and derives factual/source review flags without modifying reflections, schedules or learned state. The register is **unpopulated**: three audited candidate notes did not establish exact IDs, change dates and reviewer roles together. This is a rules foundation, not shipped correction history or retired-card/tombstone support. Its original TDD handoff used a coarse batch, not one assertion per cycle; that limitation is retained.
+
+The plural formatter has six tests for English, supplied Polish/Arabic forms, invalid counts and missing Intl. Today, Pocket and Review now use it; one browser journey verifies current English copy. No translated interface or locale picker is added. Missing Intl uses English one-for-1/other fallback for every requested locale and cannot guarantee another language's grammar. Independent Claude review found documentation overclaims about that fallback and permanent correction-ID non-reuse; both were corrected. Duplicate flags from malformed duplicate reflection rows are outside validated Library invariants and were not reported as a reachable data-loss path.
+
+No dependency, schema, catalog or media-count change: schema 6, 116 cards, 22 stories, 80 checks, four original clips, three publisher entries and four labs. Physical device, signing, hosted services and rights gates remain open. The phone preview is served from a frozen tested export rather than current work-in-progress source.
+
 ## Version 0.13 swarm checkpoint
 
 Baseline `0846add` (v0.12) has [successful clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46313583757). This wave completes seven further outcomes, **114 of 240**. Coordinated checks pass: **310/310 Node tests**, strict TypeScript, zero-warning ESLint, content/backlog validation, **290/290 Playwright tests** (280 browser journeys and ten pure Webb-rule checks), and web/iOS/Android JavaScript exports. Logs are `.expo/swarm6-check.log`, `.expo/swarm6-export-web.log`, `.expo/swarm6-playwright.log`, `.expo/swarm6-ios.log` and `.expo/swarm6-android.log`. These do not establish signed builds, physical-device speech or native lifecycle behavior.

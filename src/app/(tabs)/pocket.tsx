@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { allIdeas, isPersonalIdea } from "../../domain/personal-ideas";
+import { formatCount } from "../../domain/i18n-plural";
 import { addCollection } from "../../domain/library";
 import type { Library } from "../../domain/library";
 import {
@@ -38,6 +39,14 @@ import { selectionState } from "../../ui/selection-state";
 import { normalizeSearch } from "../../domain/catalog-search";
 import { stories, storyForIdea } from "../../domain/stories";
 
+const savedIdeaForms = {
+  one: "{count} saved idea",
+  other: "{count} saved ideas",
+};
+const selectedIdeaForms = {
+  one: "{count} selected idea",
+  other: "{count} selected ideas",
+};
 export default function Pocket() {
   const { library, phase, store, baselineRevision } = useLibrary();
   const [selected, setSelected] = useState("pocket");
@@ -466,8 +475,8 @@ export default function Pocket() {
                     style={ui.input}
                   />
                   <Text style={ui.muted}>
-                    Copies all {collection.ideaIds.length} saved{" "}
-                    {collection.ideaIds.length === 1 ? "idea" : "ideas"} in
+                    Copies all{" "}
+                    {formatCount(collection.ideaIds.length, savedIdeaForms)} in
                     order into a new collection. Use 1 to 40 characters.
                   </Text>
                   <Button
@@ -952,7 +961,7 @@ export default function Pocket() {
                         },
                         alreadyPresent
                           ? `Selected ideas are already in ${target.name}.`
-                          : `Added ${chosen.length} selected ${chosen.length === 1 ? "idea" : "ideas"} to ${target.name}.`,
+                          : `Added ${formatCount(chosen.length, selectedIdeaForms)} to ${target.name}.`,
                       );
                     }}
                   />
@@ -982,7 +991,7 @@ export default function Pocket() {
                           setBulkSelectedIds([]);
                           setConfirmBulkRemove(false);
                         },
-                        `Moved ${chosen.length} selected ${chosen.length === 1 ? "idea" : "ideas"} to ${target.name}.`,
+                        `Moved ${formatCount(chosen.length, selectedIdeaForms)} to ${target.name}.`,
                       );
                     }}
                   />
@@ -990,9 +999,9 @@ export default function Pocket() {
                 {confirmBulkRemove && selection.totalSelected > 0 ? (
                   <View style={styles.management}>
                     <Text style={ui.body}>
-                      Remove {selection.totalSelected} selected{" "}
-                      {selection.totalSelected === 1 ? "idea" : "ideas"} from{" "}
-                      {collection.name}?
+                      Remove{" "}
+                      {formatCount(selection.totalSelected, selectedIdeaForms)}{" "}
+                      from {collection.name}?
                       {selection.outsideFilterCount > 0
                         ? ` Includes ${selection.outsideFilterCount} outside your current ${outsideViewLabel}.`
                         : ""}{" "}
@@ -1016,7 +1025,7 @@ export default function Pocket() {
                             setBulkSelectedIds([]);
                             setConfirmBulkRemove(false);
                           },
-                          `Removed ${chosen.length} selected ${chosen.length === 1 ? "idea" : "ideas"} from ${collection.name}.`,
+                          `Removed ${formatCount(chosen.length, selectedIdeaForms)} from ${collection.name}.`,
                         );
                       }}
                     />

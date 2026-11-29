@@ -17,6 +17,7 @@ import {
 import { findIdea, isPersonalIdea } from "../domain/personal-ideas";
 import type { Library } from "../domain/library";
 import { normalizeSearch } from "../domain/catalog-search";
+import { formatCount } from "../domain/i18n-plural";
 import { dueReviews } from "../domain/reviews";
 import { stories, storyForIdea } from "../domain/stories";
 import { Button, LibraryStatus } from "../ui/components";
@@ -49,6 +50,23 @@ function deviceTimeZone(): string | null {
     return null;
   }
 }
+
+const savedIdeaForms = {
+  one: "{count} saved idea",
+  other: "{count} saved ideas",
+};
+const learnedIdeaForms = {
+  one: "{count} idea learned",
+  other: "{count} ideas learned",
+};
+const undatedIdeaForms = {
+  one: "{count} earlier learned idea has",
+  other: "{count} earlier learned ideas have",
+};
+const dueIdeaForms = {
+  one: "{count} idea due now →",
+  other: "{count} ideas due now →",
+};
 
 export default function Today() {
   const { library, phase, store } = useLibrary();
@@ -267,7 +285,7 @@ export default function Today() {
             <View style={ui.row}>
               <Text style={styles.stat}>{seen} seen in discovery</Text>
               <Text style={styles.stat}>
-                {saved} saved {saved === 1 ? "idea" : "ideas"}
+                {formatCount(saved, savedIdeaForms)}
               </Text>
               <Text style={styles.stat}>
                 {library.readIds.length} learned overall
@@ -278,8 +296,8 @@ export default function Today() {
                 Your last seven days
               </Text>
               <Text style={ui.body}>
-                Seven-calendar-day total: {sevenDayTotal}{" "}
-                {sevenDayTotal === 1 ? "idea" : "ideas"} learned
+                Seven-calendar-day total:{" "}
+                {formatCount(sevenDayTotal, learnedIdeaForms)}
               </Text>
               <Text style={ui.muted}>
                 A seven-calendar-day count, not a streak or mastery score. Local
@@ -383,8 +401,7 @@ export default function Today() {
                 )}
                 {summary.totalUndated > 0 && (
                   <Text style={ui.muted}>
-                    {summary.totalUndated} earlier learned{" "}
-                    {summary.totalUndated === 1 ? "idea has" : "ideas have"} no
+                    {formatCount(summary.totalUndated, undatedIdeaForms)} no
                     recorded date.{" "}
                     {summary.totalUndated === 1 ? "It is" : "They are"} not
                     counted as learning today.
@@ -420,7 +437,7 @@ export default function Today() {
                 accessibilityLabel="Open due reviews"
                 style={[ui.body, styles.link]}
               >
-                {due.length} {due.length === 1 ? "idea" : "ideas"} due now →
+                {formatCount(due.length, dueIdeaForms)}
               </Link>
               {next && nextIdea ? (
                 <Text style={ui.muted}>

@@ -1,5 +1,7 @@
 # Product parity ledger
 
+Version 0.14 adds measured single-card Story text following with manual-scroll suppression and motion preferences. A real 100-card browser baseline, count formatter and unpopulated correction-register rules support further work. These do not add continuous-story following, native performance acceptance, a translated UI or correction history.
+
 Version 0.13 adds persisted single-card highlighting control, recall recaps based on successful saves, collection-aware save feedback and explicit publisher-video retry. Opaque cross-origin player errors retain source/guide/manual retry without an automatic detection claim. The reviewed lock-screen proposal and publisher candidate survey do not add background audio or clear new video rights. Library schema 6 adds one preference; catalog and media counts are unchanged.
 
 Version 0.12 adds original Snow and Webb diagrams on existing story cards, engine-driven highlighting for single-card Story speech, explicit stale-draft copying and stronger input boundaries. Continuous-story highlighting remains open. Public-card copying and source-player consent across navigation gained regression evidence; manual media-health, device-fixture and editorial-warning tools support delivery without establishing native or learning-quality acceptance. Catalog and media counts are unchanged. Coordinated results live in [validation](../validation.md).
