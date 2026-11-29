@@ -49,13 +49,13 @@ A reader can request books, articles or original series in discovery.
 - A books-only session contains only book-backed cards; restoring All includes all eligible kinds.
 - An unavailable kind offers a reachable reset without hiding learning history.
 
-State: ready. Seam: journey. Effort: small. Batch: discovery.
+State: complete. Seam: journey. Effort: small. Batch: discovery.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/feed.ts`, `src/ui/swipe-feed.tsx`, `tests/feed.spec.ts`.
+Candidate ownership: `src/domain/feed.ts`, `src/domain/feed.test.ts`, `src/ui/swipe-feed.tsx`, `tests/source-kind-feed.spec.ts`.
 
 Specification references: F02.
 
@@ -239,13 +239,13 @@ A reader can inspect older dated learning beyond the current seven-day view.
 - Previous/next month covers actual local calendar dates and handles February correctly.
 - Undated legacy learning is kept separate; month browsing changes no stored events.
 
-State: ready. Seam: journey. Effort: small. Batch: today.
+State: complete. Seam: journey. Effort: small. Batch: today.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/today.tsx`, `src/ui/learning-timeline.tsx`, `tests/today.spec.ts`.
+Candidate ownership: `src/app/today.tsx`, `tests/today-history.spec.ts`.
 
 Specification references: L02.
 
@@ -258,13 +258,13 @@ A reader can find a title among many ideas deliberately learned on one day.
 - Search filters only that selected day and opens the correct current idea.
 - Clearing the query restores all entries for that day without switching to today.
 
-State: ready. Seam: journey. Effort: small. Batch: today.
+State: complete. Seam: journey. Effort: small. Batch: today.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/today.tsx`, `src/ui/learning-timeline.tsx`, `tests/today.spec.ts`.
+Candidate ownership: `src/app/today.tsx`, `tests/today-history.spec.ts`.
 
 Specification references: L02.
 
@@ -353,13 +353,13 @@ Today explains a stale saved place and offers the surviving source overview.
 - A saved position no longer belonging to its known source is omitted from continuation with a visible explanation.
 - The recovery action opens the source overview without silently assigning a new learned card.
 
-State: ready. Seam: journey. Effort: medium. Batch: today.
+State: complete. Seam: journey. Effort: medium. Batch: today.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/today.tsx`, `src/ui/learning-timeline.tsx`, `tests/today.spec.ts`.
+Candidate ownership: `src/app/today.tsx`, `tests/today-history.spec.ts`.
 
 Specification references: L02.
 
@@ -524,7 +524,7 @@ A reader can explicitly copy one public card with its source attribution.
 - Copy payload includes public title, body and source only, excluding private reflection and history.
 - Clipboard permission failures retain a selectable fallback payload and make no copied claim.
 
-State: dependency. Seam: journey. Effort: small. Batch: reader.
+State: ready. Seam: journey. Effort: small. Batch: reader.
 
 Dependencies: [S066](product.md#s066).
 
@@ -543,13 +543,13 @@ A reader can tell whether more of the current card remains below the fold.
 - Progress is based on the current scroll viewport and content height, with an explicit reached-end label.
 - Reaching the end changes no exposure or learning state beyond existing deliberate operations.
 
-State: ready. Seam: journey. Effort: small. Batch: reader.
+State: complete. Seam: journey. Effort: small. Batch: reader.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/story.tsx`, `src/ui/story-contents.tsx`, `tests/reader-controls.spec.ts`.
+Candidate ownership: `src/app/story.tsx`, `tests/reader-progress.spec.ts`.
 
 Specification references: C02.
 
@@ -638,13 +638,13 @@ Search results show the real matching words in a short body excerpt.
 - Excerpt is drawn from the matched body and highlights the matching range without injecting HTML.
 - Screen-reader text remains a coherent sentence; no private metadata is added to the searchable text.
 
-State: ready. Seam: journey. Effort: small. Batch: search.
+State: complete. Seam: journey. Effort: small. Batch: search.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/catalog-search.ts`, `src/app/(tabs)/explore.tsx`, `tests/explore-search.spec.ts`.
+Candidate ownership: `src/domain/catalog-search.ts`, `src/domain/catalog-search.test.ts`, `src/app/(tabs)/explore.tsx`, `tests/search-results.spec.ts`.
 
 Specification references: C03.
 
@@ -657,13 +657,13 @@ A reader can switch the idea results between a flat list and source groups.
 - Grouped mode includes each matched idea once under its true source and separates personal ideas.
 - Changing grouping retains query, filters and sort and never changes collection ordering.
 
-State: ready. Seam: journey. Effort: small. Batch: search.
+State: complete. Seam: journey. Effort: small. Batch: search.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/catalog-search.ts`, `src/app/(tabs)/explore.tsx`, `tests/explore-search.spec.ts`.
+Candidate ownership: `src/domain/catalog-search.ts`, `src/domain/catalog-search.test.ts`, `src/app/(tabs)/explore.tsx`, `tests/search-results.spec.ts`.
 
 Specification references: C03.
 
@@ -733,13 +733,13 @@ Explore can reveal a bounded number of results at a time without rendering the e
 - Initial page and Show more preserve the full matching count and stable ordering.
 - Opening a later result and returning retains the expanded page and exact query.
 
-State: ready. Seam: journey. Effort: small. Batch: search.
+State: complete. Seam: journey. Effort: small. Batch: search.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/catalog-search.ts`, `src/app/(tabs)/explore.tsx`, `tests/explore-search.spec.ts`.
+Candidate ownership: `src/domain/catalog-search.ts`, `src/domain/catalog-search.test.ts`, `src/app/(tabs)/explore.tsx`, `tests/search-results.spec.ts`.
 
 Specification references: C03.
 
@@ -752,13 +752,13 @@ A reader can choose a local title/topic spelling suggestion after an empty searc
 - Suggestions come only from bundled metadata, are bounded and are never sent to a service.
 - Selecting a suggestion is explicit and updates the visible query; an unrelated query has a useful no-suggestion state.
 
-State: ready. Seam: rules. Effort: medium. Batch: search.
+State: complete. Seam: rules. Effort: medium. Batch: search.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/catalog-search.ts`, `src/app/(tabs)/explore.tsx`, `tests/explore-search.spec.ts`.
+Candidate ownership: `src/domain/catalog-search.ts`, `src/domain/catalog-search.test.ts`, `src/app/(tabs)/explore.tsx`, `tests/search-results.spec.ts`.
 
 Specification references: C03.
 
@@ -828,13 +828,13 @@ A reader can narrow saved cards to one of the collection actual sources.
 - Only sources represented in the current collection appear as filter options.
 - Select all shown selects only that source while reporting previously selected items outside the filter.
 
-State: ready. Seam: journey. Effort: small. Batch: collections.
+State: complete. Seam: journey. Effort: small. Batch: collections.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/pocket.tsx`, `src/domain/collections.ts`, `tests/collections.spec.ts`.
+Candidate ownership: `src/app/(tabs)/pocket.tsx`, `src/domain/collections.ts`, `src/domain/collections.test.ts`, `tests/collection-sources.spec.ts`.
 
 Specification references: F05.
 
@@ -923,13 +923,13 @@ A saved card can show which other local collections also contain it.
 - Membership names reflect the current library and exclude absent or duplicate IDs.
 - Opening membership details changes no save state and private names stay local.
 
-State: ready. Seam: journey. Effort: small. Batch: collections.
+State: complete. Seam: journey. Effort: small. Batch: collections.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/pocket.tsx`, `src/domain/collections.ts`, `tests/collections.spec.ts`.
+Candidate ownership: `src/app/(tabs)/pocket.tsx`, `src/domain/collections.ts`, `src/domain/collections.test.ts`, `tests/collection-sources.spec.ts`.
 
 Specification references: F05.
 
@@ -942,13 +942,13 @@ A reader can name a new collection and add selected ideas in one persisted actio
 - One Store update validates the new name/ID and inserts selected IDs in source order.
 - Failed writes preserve name and selection and publish neither an empty collection nor success.
 
-State: ready. Seam: store. Effort: small. Batch: collections.
+State: complete. Seam: store. Effort: small. Batch: collections.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/pocket.tsx`, `src/domain/collections.ts`, `tests/collections.spec.ts`.
+Candidate ownership: `src/app/(tabs)/pocket.tsx`, `src/domain/collections.ts`, `src/domain/collections.test.ts`, `tests/collection-sources.spec.ts`.
 
 Specification references: F05.
 
@@ -1208,13 +1208,13 @@ A reader can preview an attributed overview rather than sharing one card at a ti
 - Preview includes public source title/author, a bounded selection of original card titles and source URL.
 - Private saved status, notes, collection names and history remain absent.
 
-State: ready. Seam: journey. Effort: small. Batch: sharing.
+State: complete. Seam: journey. Effort: small. Batch: sharing.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/idea-sharing.ts`, `src/ui/share-idea-button.tsx`, `tests/sharing.spec.ts`.
+Candidate ownership: `src/domain/idea-sharing.ts`, `src/domain/idea-sharing.test.ts`, `src/ui/share-idea-button.tsx`, `src/app/source.tsx`, `src/platform/copy-text.ts`, `src/platform/copy-text.web.ts`, `tests/source-sharing.spec.ts`.
 
 Specification references: S01.
 
@@ -1227,13 +1227,13 @@ A reader can deliberately shorten a public share preview.
 - Two labelled modes produce the displayed exact payload and retain required attribution.
 - Mode selection never silently grants permission to include a personal idea.
 
-State: ready. Seam: journey. Effort: small. Batch: sharing.
+State: complete. Seam: journey. Effort: small. Batch: sharing.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/idea-sharing.ts`, `src/ui/share-idea-button.tsx`, `tests/sharing.spec.ts`.
+Candidate ownership: `src/domain/idea-sharing.ts`, `src/domain/idea-sharing.test.ts`, `src/ui/share-idea-button.tsx`, `src/app/source.tsx`, `src/platform/copy-text.ts`, `src/platform/copy-text.web.ts`, `tests/source-sharing.spec.ts`.
 
 Specification references: S01.
 
@@ -1246,13 +1246,13 @@ A reader can copy the existing preview without manually selecting text.
 - The copied string equals the visible preview snapshot, including attribution and excluding private reflection.
 - Unavailable clipboard support or rejection keeps selectable text and reports no false copied success.
 
-State: ready. Seam: journey. Effort: small. Batch: sharing.
+State: complete. Seam: journey. Effort: small. Batch: sharing.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/share-idea-button.tsx`, `src/platform/copy-text.ts`, `src/platform/copy-text.web.ts`, `tests/share-copy.spec.ts`.
+Candidate ownership: `src/domain/idea-sharing.ts`, `src/domain/idea-sharing.test.ts`, `src/ui/share-idea-button.tsx`, `src/app/source.tsx`, `src/platform/copy-text.ts`, `src/platform/copy-text.web.ts`, `tests/source-sharing.spec.ts`.
 
 Specification references: S01.
 
@@ -1379,13 +1379,13 @@ A reader can practice due cards from a chosen saved collection.
 - Only the intersection of current due IDs and collection members enters the session.
 - Changing collection while a draft exists requires keeping or explicitly discarding the draft.
 
-State: ready. Seam: journey. Effort: medium. Batch: recall.
+State: complete. Seam: journey. Effort: medium. Batch: recall.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/review.tsx`, `src/domain/reviews.ts`, `tests/learning.spec.ts`.
+Candidate ownership: `src/app/(tabs)/review.tsx`, `src/domain/reviews.ts`, `src/domain/reviews.test.ts`, `tests/recall-session.spec.ts`.
 
 Specification references: L03.
 
@@ -1398,13 +1398,13 @@ A reader can see the actual next due date for each available self-assessment.
 - Preview uses the same public scheduling rule and fixed assessment timestamp as the eventual save.
 - The date is recalculated after a retry or meaningful clock change and never advances anything until persisted.
 
-State: ready. Seam: rules. Effort: medium. Batch: recall.
+State: complete. Seam: rules. Effort: medium. Batch: recall.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/review.tsx`, `src/domain/reviews.ts`, `tests/learning.spec.ts`.
+Candidate ownership: `src/app/(tabs)/review.tsx`, `src/domain/reviews.ts`, `src/domain/reviews.test.ts`, `tests/recall-session.spec.ts`.
 
 Specification references: L03.
 
@@ -1417,13 +1417,13 @@ A reader can skip one due item without grading or rescheduling it.
 - Skip changes only the current session queue and leaves dueAt, attempts and reflection unchanged.
 - Skipping the last item shows an honest skipped count and the idea is still due on a new session.
 
-State: ready. Seam: journey. Effort: small. Batch: recall.
+State: complete. Seam: journey. Effort: small. Batch: recall.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/review.tsx`, `src/domain/reviews.ts`, `tests/learning.spec.ts`.
+Candidate ownership: `src/app/(tabs)/review.tsx`, `src/domain/reviews.ts`, `src/domain/reviews.test.ts`, `tests/recall-session.spec.ts`.
 
 Specification references: L03.
 
@@ -1436,7 +1436,7 @@ A reader facing changed content can copy the full unsaved answer before choosing
 - Copy uses the draft snapshot even when the current idea changed or disappeared.
 - Clipboard failure preserves a selectable answer and never reloads or grades automatically.
 
-State: dependency. Seam: journey. Effort: medium. Batch: recall.
+State: ready. Seam: journey. Effort: medium. Batch: recall.
 
 Dependencies: [S066](product.md#s066).
 
@@ -1455,7 +1455,7 @@ A completed recall session summarizes actual persisted outcomes.
 - Counts include only successful persisted grades, distinguishing remembered, again and skipped.
 - A failed last save remains in the active card and cannot appear as completed in the recap.
 
-State: dependency. Seam: journey. Effort: medium. Batch: recall.
+State: ready. Seam: journey. Effort: medium. Batch: recall.
 
 Dependencies: [S075](product.md#s075).
 

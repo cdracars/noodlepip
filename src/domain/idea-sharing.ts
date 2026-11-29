@@ -1,11 +1,22 @@
 import type { Idea } from "./catalog.ts";
 import { ideas } from "./catalog.ts";
 import { isPersonalIdea } from "./personal-ideas.ts";
-import { storyForIdea } from "./stories.ts";
+import { storyForIdea, type Story } from "./stories.ts";
 
 export interface IdeaShare {
   title: string;
   message: string;
+}
+
+/** The most original card titles one public source summary names. */
+export const sourceSummaryCardLimit = 6;
+
+/** Title-only omits card bodies; attribution and the source link stay in both modes. */
+export type SharePreviewMode = "title-only" | "full-card";
+
+export interface IdeaShareOptions {
+  includePersonal?: boolean;
+  mode?: SharePreviewMode;
 }
 
 /** A source link is a public citation, never a local preview or a credentialed URL. */
@@ -49,11 +60,12 @@ export function needsSharingPermission(idea: Idea): boolean {
 
 export function buildIdeaShare(
   idea: Idea,
-  options: { includePersonal?: boolean } = {},
+  options: IdeaShareOptions = {},
 ): IdeaShare {
   const personal = needsSharingPermission(idea);
   if (personal && options.includePersonal !== true)
     throw new Error("Give permission before sharing this personal idea.");
+  const mode = options.mode ?? "full-card";
   const source = storyForIdea(idea.id);
   const sourceUrl = source ? shareableSourceUrl(source.sourceUrl) : null;
   const attribution = personal
@@ -61,8 +73,38 @@ export function buildIdeaShare(
     : source && source.kind !== "original"
       ? `Noodlepip editorial takeaway\nSource: ${source.title} — ${source.author}${sourceUrl ? `\n${sourceUrl}` : ""}`
       : "An original idea from Noodlepip.";
+  const body = mode === "full-card" ? `${idea.body}\n\n` : "";
   return {
     title: idea.title,
-    message: `${idea.title}\n\n${idea.body}\n\n${attribution}`,
+    message: `${idea.title}\n\n${body}${attribution}`,
+  };
+}
+
+/** A public summary names catalog cards only; reader progress never enters it. */
+export function buildSourceShare(
+  story: Story,
+  options: { mode?: SharePreviewMode } = {},
+): IdeaShare {
+  const mode = options.mode ?? "title-only";
+  const cards = story.ideaIds.flatMap((id) => {
+    const card = ideas.find((idea) => idea.id === id);
+    return card ? [card] : [];
+  });
+  const named = cards.slice(0, sourceSummaryCardLimit);
+  const omitted = cards.length - named.length;
+  const sourceUrl = shareableSourceUrl(story.sourceUrl);
+  const attribution =
+    story.kind === "original"
+      ? `An original overview from Noodlepip.${sourceUrl ? `\n${sourceUrl}` : ""}`
+      : `Noodlepip editorial overview\nSource: ${story.title} — ${story.author}${sourceUrl ? `\n${sourceUrl}` : ""}`;
+  const cardText =
+    mode === "full-card"
+      ? named.map((card) => `${card.title}\n${card.body}`).join("\n\n")
+      : `Cards:\n${named.map((card) => `- ${card.title}`).join("\n")}`;
+  const more =
+    omitted > 0 ? `\n\nPlus ${omitted} more cards in the full story.` : "";
+  return {
+    title: story.title,
+    message: `${story.title}\nBy ${story.author}\n\n${cardText}${more}\n\n${attribution}`,
   };
 }

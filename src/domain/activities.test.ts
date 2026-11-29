@@ -2,9 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   activities,
+  createActivityRegistry,
   activityForIdea,
   findActivity,
   contrastRatio,
+  assessTextContrast,
   redshiftWavelength,
   selectionOutcome,
 } from "./activities.ts";
@@ -51,7 +53,7 @@ test("invalid model inputs fail instead of publishing misleading numbers", () =>
 });
 
 test("each lab has a stable identity and connects to its source-backed idea", () => {
-  assert.equal(activities.length, 3);
+  assert.equal(activities.length, 4);
   assert.equal(
     activityForIdea("discovery-darwin-natural-selection")?.id,
     "selection-lab",
@@ -84,4 +86,80 @@ test("no survivors means no surviving share; gray contrast stays below the unrou
   assert.ok(ratio > 4.47 && ratio < 4.48);
   assert.ok(ratio < 4.5);
   assert.equal(contrastRatio("#FFFFFF", "#777777"), ratio);
+});
+
+test("activity registration rejects duplicate IDs with the exact conflicting name", () => {
+  assert.throws(
+    () => createActivityRegistry([activities[0], activities[0]]),
+    /Duplicate activity ID: selection-lab/,
+  );
+});
+
+test("registry keeps the three lab links and exposes model limits and declarative inputs", () => {
+  assert.deepEqual(
+    activities.slice(0, 3).map(({ id, ideaId, sourceLabel }) => ({
+      id,
+      ideaId,
+      sourceLabel,
+    })),
+    [
+      {
+        id: "selection-lab",
+        ideaId: "discovery-darwin-natural-selection",
+        sourceLabel:
+          "Darwin, On the Origin of Species, chapter IV; our illustrative arithmetic model",
+      },
+      {
+        id: "redshift-lab",
+        ideaId: "discovery-nasa-webb-redshift",
+        sourceLabel: "NASA Webb FAQs: redshift and infrared astronomy",
+      },
+      {
+        id: "contrast-lab",
+        ideaId: "discovery-w3c-perceivable",
+        sourceLabel: "W3C WCAG 2.2: Contrast (Minimum)",
+      },
+    ],
+  );
+  assert.deepEqual(
+    activities.slice(0, 3).map((activity) => activity.model),
+    ["selection", "redshift", "contrast"],
+  );
+  for (const activity of activities) {
+    assert.ok(activity.modelLimit.length > 30);
+    assert.ok(activity.inputs.length >= 2);
+    for (const input of activity.inputs)
+      assert.ok(
+        input.options.some((option) => option.value === input.initialValue),
+      );
+  }
+  const custom = {
+    ...activities[0],
+    id: "selection-comparison",
+    title: "Compare two habitats",
+  };
+  const registered = createActivityRegistry([custom]);
+  assert.equal(
+    registered.find("selection-comparison")?.title,
+    "Compare two habitats",
+  );
+  assert.equal(registered.forIdea(custom.ideaId)?.id, "selection-comparison");
+  custom.title = "Changed after registration";
+  assert.equal(
+    registered.find("selection-comparison")?.title,
+    "Compare two habitats",
+  );
+});
+
+test("the same intermediate contrast pair passes only the large-text threshold without rounding", () => {
+  const normal = assessTextContrast("#777777", "#FFFFFF", "normal");
+  const large = assessTextContrast("#777777", "#FFFFFF", "large");
+  assert.ok(normal.ratio > 4.47 && normal.ratio < 4.48);
+  assert.equal(normal.ratio, large.ratio);
+  assert.equal(normal.threshold, 4.5);
+  assert.equal(normal.passes, false);
+  assert.equal(large.threshold, 3);
+  assert.equal(large.passes, true);
+  assert.equal(assessTextContrast("#000000", "#FFFFFF").passes, true);
+  assert.equal(assessTextContrast("#FFFFFF", "#FFFFFF", "large").passes, false);
 });

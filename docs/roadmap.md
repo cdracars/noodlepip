@@ -1,5 +1,9 @@
 # Roadmap
 
+## Verified 0.11 checkpoint
+
+The latest wave advances learning/discovery, saved study and delivery foundations: four original videos/four labs, source-kind sessions, bounded grouped search, calendar history, atomic collection creation, scoped recall and preview copying. The catalog remains116 cards/22stories/80checks. Ninety-one of240 remaining-work outcomes are recorded complete, with53 newly verified in0.11; these counts include research and foundations, not91 independent features. Catalog candidate surveys remain partial rights work. Physical devices, signed distribution and broader content/hosted decisions remain open; see validation and the generated swarm index.
+
 The [product specification](product-spec.md#12-delivery-sequence-and-review-gates) defines stages and review gates. Cody authorized a testable S1/S2 preview on 2026-11-28. This page records delivered foundation work; current preview scope is in the [preview contract](spec/preview-contract.md).
 
 On 2026-11-29 Cody explicitly selected both original explainers and source videos, alongside interactive learning. Version 0.5 implements the first [Read/Watch/Try milestone](spec/multimedia-preview-contract.md). The [parity ledger](spec/parity-ledger.md) is the current work map for broader discovery, source depth, content supply, collections, sharing, native polish and later hosted capabilities. Audio refinements alone do not close those gaps.

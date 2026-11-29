@@ -282,7 +282,7 @@ function Player({
         </Link>
       )}
       <Text style={ui.muted}>{lesson.license}</Text>
-      <Text accessibilityRole="header" style={ui.heading}>
+      <Text accessibilityRole="header" tabIndex={0} style={ui.heading}>
         {lesson.transcriptKind === "transcript"
           ? "Transcript"
           : "Viewing guide"}

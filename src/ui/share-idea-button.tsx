@@ -19,14 +19,75 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Idea } from "../domain/catalog";
-import { buildIdeaShare, needsSharingPermission } from "../domain/idea-sharing";
+import {
+  buildIdeaShare,
+  buildSourceShare,
+  needsSharingPermission,
+  type IdeaShare,
+  type SharePreviewMode,
+} from "../domain/idea-sharing";
+import type { Story } from "../domain/stories";
+import { copyText } from "../platform/copy-text";
 import { shareText } from "../platform/share-text";
 import { Button } from "./components";
 import { colors, ui } from "./theme";
 
+type Subject = { kind: "idea"; idea: Idea } | { kind: "source"; story: Story };
+
+const wording = {
+  idea: {
+    opener: "Share idea",
+    heading: "Preview sharing",
+    intro:
+      "Only the text below is included. Your reflections, review history and collections stay private.",
+    send: "Share this idea",
+    announce: "Preview sharing. Review the text before sharing.",
+    modes: { "title-only": "Title only", "full-card": "Full card" },
+  },
+  source: {
+    opener: "Share source summary",
+    heading: "Preview source summary",
+    intro:
+      "Only the attributed overview below is included. Saved status, notes, collections and history stay private.",
+    send: "Share this summary",
+    announce: "Preview source summary. Review the text before sharing.",
+    modes: { "title-only": "Titles only", "full-card": "Full cards" },
+  },
+} as const;
+
+function defaultMode(subject: Subject): SharePreviewMode {
+  return subject.kind === "idea" ? "full-card" : "title-only";
+}
+
+function needsPermission(subject: Subject): boolean {
+  return subject.kind === "idea" && needsSharingPermission(subject.idea);
+}
+
+/** Builds the text shown in the preview; personal text is shown before consent, never sent. */
+function previewText(
+  subject: Subject,
+  mode: SharePreviewMode,
+  permitted: boolean,
+): IdeaShare {
+  return subject.kind === "idea"
+    ? buildIdeaShare(subject.idea, { includePersonal: permitted, mode })
+    : buildSourceShare(subject.story, { mode });
+}
+
 /** A preview and explicit consent precede every outbound sharing request. */
 export function ShareIdeaButton({ idea }: { idea: Idea }) {
-  const [preview, setPreview] = useState<Idea | null>(null);
+  return <SharePreview subject={{ kind: "idea", idea }} />;
+}
+
+/** Shares an attributed overview of one public source, never reader progress. */
+export function ShareSourceButton({ story }: { story: Story }) {
+  return <SharePreview subject={{ kind: "source", story }} />;
+}
+
+function SharePreview({ subject }: { subject: Subject }) {
+  const copy = wording[subject.kind];
+  const [preview, setPreview] = useState<Subject | null>(null);
+  const [mode, setMode] = useState<SharePreviewMode>("full-card");
   const [permitted, setPermitted] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
@@ -40,11 +101,9 @@ export function ShareIdeaButton({ idea }: { idea: Idea }) {
   );
   const opener = useRef<ComponentRef<typeof Pressable>>(null);
   const text = useRef<ComponentRef<typeof TextInput>>(null);
-  const personal = preview ? needsSharingPermission(preview) : false;
-  // This builds only the visible local preview. The send path rechecks consent.
-  const payload = preview
-    ? buildIdeaShare(preview, { includePersonal: true })
-    : null;
+  const personal = preview ? needsPermission(preview) : false;
+  // This builds only the visible local preview. The send and copy paths recheck consent.
+  const payload = preview ? previewText(preview, mode, true) : null;
 
   useEffect(() => {
     if (status && Platform.OS === "ios")
@@ -61,15 +120,21 @@ export function ShareIdeaButton({ idea }: { idea: Idea }) {
       requestAnimationFrame(() => opener.current?.focus());
   }
 
+  function chooseMode(next: SharePreviewMode) {
+    if (busy || next === mode) return;
+    // Mode changes the text only; it never changes consent for personal writing.
+    setMode(next);
+    setStatus("");
+    setFailed(false);
+  }
+
   async function send() {
     if (!preview || busy || (personal && !permitted)) return;
     setBusy(true);
     setStatus("");
     setFailed(false);
     try {
-      const result = await shareText(
-        buildIdeaShare(preview, { includePersonal: permitted }),
-      );
+      const result = await shareText(previewText(preview, mode, permitted));
       setStatus(
         result === "dismissed"
           ? "Sharing cancelled. Nothing was marked as sent."
@@ -89,13 +154,41 @@ export function ShareIdeaButton({ idea }: { idea: Idea }) {
     }
   }
 
+  async function copyPreview() {
+    if (!preview || busy || (personal && !permitted)) return;
+    setBusy(true);
+    setStatus("");
+    setFailed(false);
+    try {
+      // The same text the reader sees; personal copies still need permission above.
+      const result = await copyText(
+        previewText(preview, mode, permitted).message,
+      );
+      setFailed(result !== "copied");
+      setStatus(
+        result === "copied"
+          ? "Copied the preview text. Only the text above was copied."
+          : result === "unavailable"
+            ? "Copying is not available in this browser. Select the preview text and copy it yourself."
+            : "Could not copy the preview text. Select it and copy it yourself.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <Pressable
         ref={opener}
         accessibilityRole="button"
         onPress={() => {
-          setPreview({ ...idea });
+          setPreview(
+            subject.kind === "idea"
+              ? { kind: "idea", idea: { ...subject.idea } }
+              : subject,
+          );
+          setMode(defaultMode(subject));
           setPermitted(false);
           setStatus("");
           setFailed(false);
@@ -103,7 +196,7 @@ export function ShareIdeaButton({ idea }: { idea: Idea }) {
         }}
         style={styles.opener}
       >
-        <Text style={styles.openerText}>Share idea</Text>
+        <Text style={styles.openerText}>{copy.opener}</Text>
       </Pressable>
       <Modal
         visible={preview !== null}
@@ -111,10 +204,7 @@ export function ShareIdeaButton({ idea }: { idea: Idea }) {
         onRequestClose={close}
         onShow={() => {
           if (Platform.OS === "web") text.current?.focus();
-          else
-            AccessibilityInfo.announceForAccessibility(
-              "Preview sharing. Review the text before sharing.",
-            );
+          else AccessibilityInfo.announceForAccessibility(copy.announce);
         }}
       >
         <SafeAreaView style={ui.page}>
@@ -123,16 +213,37 @@ export function ShareIdeaButton({ idea }: { idea: Idea }) {
             contentContainerStyle={ui.content}
           >
             <Text accessibilityRole="header" style={ui.heading}>
-              Preview sharing
+              {copy.heading}
             </Text>
-            <Text style={ui.body}>
-              Only the text below is included. Your reflections, review history
-              and collections stay private.
-            </Text>
+            <Text style={ui.body}>{copy.intro}</Text>
             <Text style={ui.muted}>
               When you share, this text may leave Noodlepip through the app or
-              service you choose. You can also select and copy it yourself.
+              service you choose. You can also copy it or select it yourself.
             </Text>
+            <View
+              accessibilityRole="radiogroup"
+              accessibilityLabel="Preview length"
+              style={styles.modes}
+            >
+              {(["title-only", "full-card"] as const).map((option) => {
+                const selected = mode === option;
+                return (
+                  <Pressable
+                    key={option}
+                    accessibilityRole="radio"
+                    accessibilityLabel={copy.modes[option]}
+                    accessibilityState={{ checked: selected, disabled: busy }}
+                    disabled={busy}
+                    onPress={() => chooseMode(option)}
+                    style={[styles.mode, selected && styles.modeSelected]}
+                  >
+                    <Text style={ui.body}>
+                      {selected ? "●" : "○"} {copy.modes[option]}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
             <TextInput
               ref={text}
               accessibilityLabel="Share preview text"
@@ -161,10 +272,17 @@ export function ShareIdeaButton({ idea }: { idea: Idea }) {
               No link to your local library or private reader is included.
             </Text>
             <Button
-              label="Share this idea"
+              label={copy.send}
               disabled={busy || (personal && !permitted)}
               onPress={() => {
                 void send();
+              }}
+            />
+            <Button
+              label="Copy preview text"
+              disabled={busy || (personal && !permitted)}
+              onPress={() => {
+                void copyPreview();
               }}
             />
             <View accessibilityLiveRegion="polite">
@@ -201,6 +319,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   openerText: { fontSize: 15, fontWeight: "600", color: colors.ink },
+  modes: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  mode: {
+    minHeight: 48,
+    padding: 14,
+    borderWidth: 1,
+    borderRadius: 14,
+    borderColor: colors.line,
+    backgroundColor: colors.soft,
+  },
+  modeSelected: { borderColor: colors.ink, backgroundColor: colors.card },
   permission: {
     minHeight: 48,
     padding: 14,

@@ -1,6 +1,13 @@
 import { Link, type Href } from "expo-router";
 import { useRef, useState } from "react";
-import { ScrollView, StyleSheet, Text, View, Pressable } from "react-native";
+import {
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+  Pressable,
+  TextInput,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
   learningDays,
@@ -9,6 +16,7 @@ import {
 } from "../domain/learning-history";
 import { findIdea, isPersonalIdea } from "../domain/personal-ideas";
 import type { Library } from "../domain/library";
+import { normalizeSearch } from "../domain/catalog-search";
 import { dueReviews } from "../domain/reviews";
 import { stories, storyForIdea } from "../domain/stories";
 import { Button, LibraryStatus } from "../ui/components";
@@ -50,6 +58,11 @@ export default function Today() {
     null,
   );
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [dayQuery, setDayQuery] = useState("");
+  const [historyMonth, setHistoryMonth] = useState<{
+    year: number;
+    month: number;
+  } | null>(null);
   const [expandContinuing, setExpandContinuing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -58,7 +71,49 @@ export default function Today() {
   const summary = learningSummary(library, now);
   const days = learningDays(library, now, 7);
   const sevenDayTotal = sevenCalendarDayTotal(days);
-  const day = days.find((item) => item.day === selectedDay) ?? days[0];
+  const currentDate = new Date(now);
+  const monthEnd = historyMonth
+    ? new Date(historyMonth.year, historyMonth.month + 1, 0, 12)
+    : null;
+  const historyDays = monthEnd
+    ? learningDays(library, monthEnd.getTime(), monthEnd.getDate())
+    : days;
+  const day =
+    historyDays.find((item) => item.day === selectedDay) ??
+    historyDays.find((item) => item.day === days[0].day) ??
+    historyDays[0];
+  const dayIdeas = (day?.ideaIds ?? []).flatMap((id) => {
+    const idea = findIdea(library, id);
+    return idea ? [idea] : [];
+  });
+  const dayMatches = dayIdeas.filter((idea) =>
+    normalizeSearch(idea.title).includes(normalizeSearch(dayQuery)),
+  );
+  function selectDay(dayKey: string | null) {
+    setSelectedDay(dayKey);
+    setDayQuery("");
+  }
+  const monthLabel = monthEnd?.toLocaleDateString(undefined, {
+    month: "long",
+    year: "numeric",
+  });
+  const isCurrentMonth =
+    historyMonth?.year === currentDate.getFullYear() &&
+    historyMonth?.month === currentDate.getMonth();
+  function browseMonth(direction: -1 | 1) {
+    if (!historyMonth) return;
+    const nextMonth = new Date(
+      historyMonth.year,
+      historyMonth.month + direction,
+      1,
+      12,
+    );
+    setHistoryMonth({
+      year: nextMonth.getFullYear(),
+      month: nextMonth.getMonth(),
+    });
+    selectDay(null);
+  }
   const chosenGoal = draftGoal ?? library.preferences.dailyGoal;
   const seen = library.discovery.seenIds.length;
   const saved = new Set(
@@ -78,6 +133,10 @@ export default function Today() {
       (entry, index, self) =>
         self.findIndex((item) => item.story.id === entry.story.id) === index,
     );
+  const stalePlaces = stories.filter((story) => {
+    const id = library.discovery.storyPositions[story.id];
+    return id !== undefined && !story.ideaIds.includes(id);
+  });
   const continuing = expandContinuing
     ? allContinuing
     : allContinuing.slice(0, 3);
@@ -227,33 +286,99 @@ export default function Today() {
                 calendar days, with the newest first. A quiet day does not erase
                 earlier learning.
               </Text>
+              <View style={ui.row}>
+                <Button
+                  label={
+                    historyMonth
+                      ? "Show last seven days"
+                      : "Browse history by month"
+                  }
+                  onPress={() => {
+                    setHistoryMonth(
+                      historyMonth
+                        ? null
+                        : {
+                            year: currentDate.getFullYear(),
+                            month: currentDate.getMonth(),
+                          },
+                    );
+                    selectDay(null);
+                  }}
+                />
+              </View>
+              {historyMonth && (
+                <View style={styles.section}>
+                  <Text
+                    accessibilityRole="header"
+                    accessibilityLiveRegion="polite"
+                    style={ui.heading}
+                  >
+                    {monthLabel}
+                  </Text>
+                  <View style={ui.row}>
+                    <Button
+                      label="Previous history month"
+                      disabled={
+                        historyMonth.year === 1970 && historyMonth.month === 0
+                      }
+                      onPress={() => browseMonth(-1)}
+                    />
+                    <Button
+                      label="Next history month"
+                      disabled={isCurrentMonth}
+                      onPress={() => browseMonth(1)}
+                    />
+                  </View>
+                  <Text style={ui.muted}>
+                    Local calendar dates, newest first. Browse earlier months
+                    without changing your learning record.
+                  </Text>
+                </View>
+              )}
               <LearningTimeline
-                days={days}
+                days={historyDays}
                 selectedDay={day?.day ?? null}
-                onSelect={setSelectedDay}
+                onSelect={selectDay}
               />
               <View style={ui.card}>
                 <Text accessibilityRole="header" style={ui.heading}>
                   {day?.label ?? "Your learning"}
                 </Text>
-                {day && day.ideaIds.length > 0 ? (
-                  day.ideaIds.map((id) => {
-                    const idea = findIdea(library, id);
-                    return idea ? (
-                      <Link
-                        key={id}
-                        href={ideaHref(library, id)}
-                        accessibilityLabel={`Read learned idea: ${idea.title}`}
-                        style={[ui.body, styles.link]}
-                      >
-                        {idea.title} →
-                      </Link>
-                    ) : null;
-                  })
+                <TextInput
+                  accessibilityLabel="Search selected learning day"
+                  placeholder="Find a learned title on this day"
+                  value={dayQuery}
+                  onChangeText={setDayQuery}
+                  style={ui.input}
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                {dayQuery.length > 0 && (
+                  <Button
+                    label="Clear day search"
+                    onPress={() => setDayQuery("")}
+                  />
+                )}
+                <Text accessibilityLiveRegion="polite" style={ui.muted}>
+                  {dayMatches.length} of {dayIdeas.length} learned ideas shown
+                  for this day
+                </Text>
+                {dayMatches.length > 0 ? (
+                  dayMatches.map((idea) => (
+                    <Link
+                      key={idea.id}
+                      href={ideaHref(library, idea.id)}
+                      accessibilityLabel={`Read learned idea: ${idea.title}`}
+                      style={[ui.body, styles.link]}
+                    >
+                      {idea.title} {"\u2192"}
+                    </Link>
+                  ))
                 ) : (
                   <Text style={ui.body}>
-                    No dated learning on this day. Choose one useful idea when
-                    it suits you.
+                    {dayIdeas.length > 0
+                      ? "No learned titles match this search on the selected day."
+                      : "No dated learning on this day. Choose one useful idea when it suits you."}
                   </Text>
                 )}
                 {summary.totalUndated > 0 && (
@@ -341,6 +466,32 @@ export default function Today() {
                     onPress={() => setExpandContinuing((prev) => !prev)}
                   />
                 )}
+              </View>
+            )}
+            {stalePlaces.length > 0 && (
+              <View style={ui.card}>
+                <Text accessibilityRole="header" style={ui.heading}>
+                  A saved source has changed
+                </Text>
+                {stalePlaces.map((story) => (
+                  <View key={story.id} style={styles.section}>
+                    <Text style={ui.body}>
+                      Saved place unavailable: {story.title}
+                    </Text>
+                    <Text style={ui.muted}>
+                      This card no longer belongs to this source. Your saved
+                      place was kept; opening the overview does not mark a
+                      replacement learned.
+                    </Text>
+                    <Link
+                      href={{ pathname: "/source", params: { id: story.id } }}
+                      accessibilityLabel={`Open source overview: ${story.title}`}
+                      style={[ui.body, styles.link]}
+                    >
+                      Open source overview {"\u2192"}
+                    </Link>
+                  </View>
+                ))}
               </View>
             )}
             {completedSources.length > 0 && (

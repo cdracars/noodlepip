@@ -1,4 +1,5 @@
 /** Original generated media only. Source videos are loaded from their publisher on demand. */
+import type { VideoLesson } from "../domain/media-types";
 export const videoAssets = {
   selection: {
     mp4: require("../../assets/lessons/selection.mp4"),
@@ -18,4 +19,13 @@ export const videoAssets = {
     // eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro registers VTT as a bundled asset.
     captions: require("../../assets/lessons/contrast.vtt"),
   },
-} satisfies Record<string, { mp4: number; poster: number; captions: number }>;
+  seasons: {
+    mp4: require("../../assets/lessons/seasons.mp4"),
+    poster: require("../../assets/lessons/seasons.png"),
+    // eslint-disable-next-line @typescript-eslint/no-require-imports -- Metro registers VTT as a bundled asset.
+    captions: require("../../assets/lessons/seasons.vtt"),
+  },
+} satisfies Record<
+  NonNullable<VideoLesson["asset"]>,
+  { mp4: number; poster: number; captions: number }
+>;

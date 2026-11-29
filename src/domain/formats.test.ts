@@ -6,11 +6,12 @@ import { recordExposure } from "./discovery.ts";
 import { ideaIds } from "./catalog.ts";
 import { videos } from "./videos.ts";
 
-test("Watch discovery contains only the three video-backed learning ideas", () => {
+test("Watch discovery contains only the four video-backed learning ideas", () => {
   const library = emptyLibrary();
   const before = structuredClone(library);
   const entries = buildFeed(library, { format: "watch" });
   assert.deepEqual(entries.map((entry) => entry.idea.id).sort(), [
+    "discovery-a-seasons-steady-axis",
     "discovery-darwin-natural-selection",
     "discovery-nasa-webb-redshift",
     "discovery-w3c-perceivable",
@@ -20,8 +21,8 @@ test("Watch discovery contains only the three video-backed learning ideas", () =
 });
 
 test("every pilot video opens a real idea and supplies an honest text alternative", () => {
-  assert.equal(videos.length, 6);
-  assert.equal(new Set(videos.map((video) => video.id)).size, 6);
+  assert.equal(videos.length, 7);
+  assert.equal(new Set(videos.map((video) => video.id)).size, 7);
   for (const video of videos) {
     assert.ok(ideaIds.has(video.ideaId));
     assert.equal(new URL(video.sourceUrl).protocol, "https:");
@@ -60,7 +61,7 @@ test("exposure and reranking retain a mixed card's presentation for resume", () 
 test("Try discovery offers activities without changing progress and can be exhausted", () => {
   const library = emptyLibrary();
   const entries = buildFeed(library, { format: "try" });
-  assert.equal(entries.length, 3);
+  assert.equal(entries.length, 4);
   assert.ok(entries.every((entry) => entry.presentation === "try"));
   assert.deepEqual(library.readIds, []);
   library.discovery.dismissedIds = entries.map((entry) => entry.idea.id);

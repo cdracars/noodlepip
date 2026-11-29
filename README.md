@@ -2,7 +2,7 @@
 
 **Tiny ideas. Good for your noodle.**
 
-**Read. Watch. Try.** Version 0.10 adds continuous foreground story listening, recommendation explanations, unseen sessions, story search and card citations, and safer private-writing tools. The pilot has **116 cards, 22 stories and 80 authored checks**. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
+**Read. Watch. Try.** Version 0.11 adds a fourth original explainer and seasons lab, source-kind discovery, richer search, monthly learning history, collection study tools, safer recall and exact-preview copying. The pilot has **116 cards, 22 stories and 80 authored checks**, with four original clips, three publisher-video entries and four labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 
@@ -12,27 +12,27 @@ Remaining product work is decomposed in the [swarm backlog](docs/spec/swarm/READ
 
 ## Learning preview
 
-- A swipeable For You feed, skippable interests, explicit learning actions and five-card sessions.
+- A swipeable For You feed, skippable interests, source-kind filters, explicit learning actions and five-card sessions.
 - Read, Watch and Try discovery modes, with video and interactive entries in mixed sessions.
-- Three original 20-second video explainers with captions/transcripts and three explicitly loaded publisher videos.
-- Three hands-on prediction-and-experiment lessons: natural selection, wavelength stretching and text contrast.
+- Four original 20-second video explainers with captions/transcripts and three explicitly loaded publisher videos.
+- Four hands-on prediction-and-experiment lessons: natural selection, wavelength stretching, text contrast and seasons.
 - Eighty source-backed cards in sixteen book/article stories, plus 36 practical reads in six original series.
 - Ordered source stories with author links, exact-card links, saved reading position and optional self-assessed practice.
 - Foreground listening in the feed and story reader, with voice previews, 0.75×–1.5× speed choices and automatic stopping when you move to another card or screen. Explicit story queues can continue across app screens while foregrounded.
 - Local discovery preferences, exposure history and reversible dismissals. Looking at a card does not mark it learned.
-- Search across card and source text, combinable topic/kind/saved/learned/media filters, deterministic sorting and an option to include hidden topics.
+- Search across card and source text, Unicode-aware matching excerpts, source grouping, paged results and local spelling suggestions; filters and deterministic sorting compose.
 - Today with a chosen daily goal of 3, 5 or 10 ideas, seven days of explicit learning history, next-due recall and story continuation. Earlier reads without a recorded date remain undated.
 - Saved Standard/Large/Largest reader text, selectable bodies and prompts, and story contents with distinct current-position and learned markers.
-- Write and edit your own ideas, then collect, search and practice recalling them.
+- Write and edit your own ideas, then collect, filter, copy independently and practice recalling them. Confirmed deletion protects drafts and stale edits.
 - Named collections, collection-scoped saved search, and a shelf for resuming stories you have opened.
 - Rename and reorder collections and saved ideas; confirmed deletion keeps every idea in Pocket.
 - Select filtered saves, add or atomically move them between collections, confirm removals and duplicate an ordered collection.
 - Source overviews with ordered contents, exact-card entry, explicit learned progress and related media.
-- Previewed sharing with source attribution, fresh consent for personal writing and no private reflections or history.
+- Previewed card and whole-source sharing with source attribution, title/full choices, exact-text copying and fresh personal-writing consent; no private reflections or history.
 - Persistent For you / Explore / Library / Review tabs that keep unfinished recall answers and searches while switching.
 - Quick-check card backs and eighty original explained questions across sixteen sourced stories, with optional retry practice and a separate explicit learning action.
 - Interest-first opening sessions, reset/restore-aware discovery, exact-card readers and continuation shelves with explicit learned progress.
-- Recall practice with private reflections and due-based review intervals.
+- Collection-scoped recall with private reflections, actual schedule previews, session-only skip and due-based review intervals.
 - Portable JSON backups, merge/replace preview, and recovery of the previous library.
 - An installable web export that caches its reads and screens for offline use.
 - Local persistence with validated data, serialized writes and recovery-aware failures.

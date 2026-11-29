@@ -1,0 +1,3011 @@
+{
+  "note": "Runtime content lacks full typed provenance records. Narrative rights and editorial evidence remain in docs/content.md and linked records; missing structured fields do not establish absent rights.",
+  "records": 225,
+  "gaps": [
+    {
+      "id": "leave-a-door-open",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "one-tab-experiment",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "friction-budget",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "attention-receipt",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "close-the-page",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "example-counterexample",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "question-pocket",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "small-demonstration",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "reversible-door",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "future-evidence",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "compare-with-today",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "smaller-promise",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "name-the-errand",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "guess-before-looking",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "add-a-third-option",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "clear-the-landing-strip",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "keep-a-confusion-log",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "decide-the-default",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "quiet-first-draft",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "compare-two-cases",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "set-a-good-enough-bar",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "batch-the-small-pings",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "stress-test-an-analogy",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-the-fragile-links",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "match-task-to-energy",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "revisit-after-a-gap",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "separate-choosing-from-doing",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "halfway-glance",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "read-for-one-change",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "who-lives-with-the-choice",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-for-ambiguity",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "trace-the-failure-back",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "separate-fact-from-guess",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "honest-break",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "ask-for-a-specific-critique",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "face-the-small-awkwardness",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-darwin-domestic-pigeons",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-darwin-struggle-existence",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-darwin-natural-selection",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-darwin-divergence-tree",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-darwin-theory-limits",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-epictetus-control-line",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-epictetus-judgments-disturb",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-epictetus-bathhouse-friction",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-epictetus-assigned-role",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-epictetus-digest-principles",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-w3c-perceivable",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-w3c-operable",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-w3c-understandable",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-w3c-robust",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-w3c-shared-chain",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-nasa-webb-redshift",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-nasa-webb-dust",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-nasa-webb-gold-beryllium",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-nasa-webb-sunshield",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-nasa-webb-l2-tradeoff",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-snow-miasma-challenge",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-snow-broad-street-cluster",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-snow-brewery-hampstead",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-snow-grand-experiment",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-snow-pump-handle-limit",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-shelley-rainy-constraint",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-shelley-blank-mornings",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-shelley-chaos-not-void",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-shelley-waking-dream",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-shelley-short-to-novel",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-seasons-distance",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-seasons-steady-axis",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-seasons-flashlight",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-seasons-equinox",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-seasons-two-calendars",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-tides-distance",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-tides-lunar-day",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-tides-spring-neap",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-tides-coast-shape",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-tides-weather",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-water-sponge",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-water-pores",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-water-clock",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-water-artesian",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-water-pumping",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-plates-echo",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-plates-thin-sediment",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-plates-stripes",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-plates-recycling",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-plates-earthquakes",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-climate-closet",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-climate-normals",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-climate-records",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-climate-stations",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-a-climate-scales",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-wright-control-first",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-wright-wind-tunnel",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-wright-rotary-wings",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-wright-december-flights",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-wright-ground-gust",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-fed51-interior-structure",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-fed51-counteracting-ambition",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-fed51-unequal-branches",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-fed51-compound-republic",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-fed51-extended-republic",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-dewey-reflective-thread",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-dewey-suspended-judgment",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-dewey-five-steps",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-dewey-concrete-familiar",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-dewey-signs-and-facts",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-poe-denouement-first",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-poe-single-sitting",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-poe-varied-refrain",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-poe-contrast-turn",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-poe-undercurrent-and-caveat",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-webarch-uri-aliases",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-webarch-uri-opacity",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-webarch-safe-interactions",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-webarch-uri-persistence",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "discovery-b-webarch-orthogonal-errors",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "sourceUrl",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "story-darwin-origin-of-species",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-epictetus-enchiridion",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-w3c-accessibility-principles",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-nasa-webb-infrared",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-snow-cholera-1854",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-shelley-frankenstein-1831",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-release-a-seasons",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-release-a-tides",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-release-a-groundwater",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-release-a-plate-tectonics",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-release-a-weather-climate",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-release-b-wright-flyer",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-release-b-federalist-51",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-release-b-dewey-how-we-think",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-release-b-poe-composition",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-release-b-w3c-webarch",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-original-attention-1",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-original-attention-2",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-original-learning-1",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-original-learning-2",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-original-decisions-1",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "story-original-decisions-2",
+      "fields": [
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "check-darwin-domestic-pigeons",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-darwin-struggle-existence",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-darwin-natural-selection",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-darwin-divergence-tree",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-darwin-theory-limits",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-epictetus-control-line",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-epictetus-judgments-disturb",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-epictetus-bathhouse-friction",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-epictetus-assigned-role",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-epictetus-digest-principles",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-w3c-perceivable",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-w3c-operable",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-w3c-understandable",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-w3c-robust",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-w3c-shared-chain",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-nasa-webb-redshift",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-nasa-webb-dust",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-nasa-webb-gold-beryllium",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-nasa-webb-sunshield",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-nasa-webb-l2-tradeoff",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-snow-miasma-challenge",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-snow-broad-street-cluster",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-snow-brewery-hampstead",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-snow-grand-experiment",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-snow-pump-handle-limit",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-shelley-rainy-constraint",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-shelley-blank-mornings",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-shelley-chaos-not-void",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-shelley-waking-dream",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-shelley-short-to-novel",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-seasons-distance",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-seasons-steady-axis",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-seasons-flashlight",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-seasons-equinox",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-seasons-two-calendars",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-tides-distance",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-tides-lunar-day",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-tides-spring-neap",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-tides-coast-shape",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-tides-weather",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-water-sponge",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-water-pores",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-water-clock",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-water-artesian",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-water-pumping",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-plates-echo",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-plates-thin-sediment",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-plates-stripes",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-plates-recycling",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-plates-earthquakes",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-climate-closet",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-climate-normals",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-climate-records",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-climate-stations",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-a-climate-scales",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-wright-control-first",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-wright-wind-tunnel",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-wright-rotary-wings",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-wright-december-flights",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-wright-ground-gust",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-fed51-interior-structure",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-fed51-counteracting-ambition",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-fed51-unequal-branches",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-fed51-compound-republic",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-fed51-extended-republic",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-dewey-reflective-thread",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-dewey-suspended-judgment",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-dewey-five-steps",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-dewey-concrete-familiar",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-dewey-signs-and-facts",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-poe-denouement-first",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-poe-single-sitting",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-poe-varied-refrain",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-poe-contrast-turn",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-poe-undercurrent-and-caveat",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-webarch-uri-aliases",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-webarch-uri-opacity",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-webarch-safe-interactions",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-webarch-uri-persistence",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "check-b-webarch-orthogonal-errors",
+      "fields": [
+        "kind",
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "license",
+        "attribution",
+        "changes",
+        "jurisdictionNote"
+      ]
+    },
+    {
+      "id": "video-selection",
+      "fields": [
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "video-infrared",
+      "fields": [
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "video-contrast",
+      "fields": [
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "video-seasons",
+      "fields": [
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "source-natural-selection",
+      "fields": [
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "source-webb-infrared",
+      "fields": [
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    },
+    {
+      "id": "source-accessible-contrast",
+      "fields": [
+        "author",
+        "editorialAuthor",
+        "retrievedAt",
+        "changes",
+        "jurisdictionNote",
+        "kind"
+      ]
+    }
+  ]
+}

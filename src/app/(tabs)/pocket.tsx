@@ -12,6 +12,7 @@ import { allIdeas, isPersonalIdea } from "../../domain/personal-ideas";
 import { addCollection } from "../../domain/library";
 import type { Library } from "../../domain/library";
 import {
+  createCollectionFromSelection,
   deleteCollection,
   moveCollection,
   moveSavedIdea,
@@ -42,6 +43,12 @@ export default function Pocket() {
   const [selected, setSelected] = useState("pocket");
   const [name, setName] = useState("");
   const [query, setQuery] = useState("");
+  const [sourceFilter, setSourceFilter] = useState("all");
+  const [membershipsOpen, setMembershipsOpen] = useState<string[]>([]);
+  const [selectionCollection, setSelectionCollection] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   const [viewOrder, setViewOrder] = useState<"manual" | "title">("manual");
   const [learningView, setLearningView] = useState<
     "all" | "learned" | "unlearned"
@@ -80,6 +87,9 @@ export default function Pocket() {
     setDeleting(null);
     setManageError(null);
     setNotice("");
+    setSourceFilter("all");
+    setMembershipsOpen([]);
+    setSelectionCollection(null);
   }
 
   const collection =
@@ -102,6 +112,26 @@ export default function Pocket() {
     const idea = knownIdeas.get(id);
     return idea ? [idea] : [];
   });
+  function sourceOf(idea: (typeof savedIdeas)[number]) {
+    const story = storyForIdea(idea.id);
+    return story
+      ? { id: story.id, title: story.title }
+      : {
+          id: isPersonalIdea(idea) ? "personal" : "standalone",
+          title: isPersonalIdea(idea) ? "Your writing" : "Independent ideas",
+        };
+  }
+  const sourceOptions = [
+    ...new Map(
+      savedIdeas.map((idea) => {
+        const source = sourceOf(idea);
+        return [source.id, source] as const;
+      }),
+    ).values(),
+  ];
+  const effectiveSource = sourceOptions.some((item) => item.id === sourceFilter)
+    ? sourceFilter
+    : "all";
   const needle = query.trim().toLocaleLowerCase();
   const learnedIds = new Set(library.readIds);
   const learnedSavedCount = new Set(
@@ -116,6 +146,8 @@ export default function Pocket() {
       ? storyForIdea(nextSaved.id)
       : undefined;
   const matchingIdeas = savedIdeas.filter((idea) => {
+    if (effectiveSource !== "all" && sourceOf(idea).id !== effectiveSource)
+      return false;
     if (learningView === "learned" && !learnedIds.has(idea.id)) return false;
     if (learningView === "unlearned" && learnedIds.has(idea.id)) return false;
     const story = storyForIdea(idea.id);
@@ -139,7 +171,8 @@ export default function Pocket() {
     savedIdeaIds,
   );
   const selectedSet = new Set(selection.selectedIds);
-  const outsideViewLabel = learningView === "all" ? "search" : "filters";
+  const outsideViewLabel =
+    learningView === "all" && effectiveSource === "all" ? "search" : "filters";
   const otherCollections = library.collections.filter(
     (item) => item.id !== collection.id,
   );
@@ -153,6 +186,7 @@ export default function Pocket() {
     setConfirmBulkRemove(false);
     setBulkError(null);
     setBulkNotice("");
+    setSelectionCollection(null);
   }
 
   async function create() {
@@ -229,7 +263,11 @@ export default function Pocket() {
     }
   }
   function select(id: string) {
-    if (id !== selected) resetBulkState();
+    if (id !== selected) {
+      resetBulkState();
+      setSourceFilter("all");
+      setMembershipsOpen([]);
+    }
     setSelected(id);
     setEditing(null);
     setDuplicating(null);
@@ -570,6 +608,39 @@ export default function Pocket() {
               onChangeText={setQuery}
               autoCorrect={false}
             />
+            <Text style={ui.eyebrow}>Filter saved sources</Text>
+            <View testID="saved-source-filters" style={ui.row}>
+              {[{ id: "all", title: "All sources" }, ...sourceOptions].map(
+                (source) => (
+                  <Pressable
+                    key={source.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={
+                      source.id === "all"
+                        ? "All saved sources"
+                        : `Saved source: ${source.title}`
+                    }
+                    {...selectionState(effectiveSource === source.id)}
+                    onPress={() => setSourceFilter(source.id)}
+                    style={[
+                      ui.chip,
+                      effectiveSource === source.id && ui.chipActive,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        ui.chipText,
+                        effectiveSource === source.id && {
+                          color: colors.paper,
+                        },
+                      ]}
+                    >
+                      {source.title}
+                    </Text>
+                  </Pressable>
+                ),
+              )}
+            </View>
             <Text style={ui.muted}>
               {learnedSavedCount} of {savedIdeas.length} saved ideas learned
             </Text>
@@ -737,6 +808,75 @@ export default function Pocket() {
                     onPress={resetBulkState}
                   />
                 </View>
+                {selectionCollection ? (
+                  <View style={styles.management}>
+                    <Text style={ui.body}>
+                      Create a collection with all {selection.totalSelected}{" "}
+                      selected ideas, including selections outside the current
+                      filters.
+                    </Text>
+                    <TextInput
+                      accessibilityLabel="Selection collection name"
+                      value={selectionCollection.name}
+                      editable={!busy}
+                      onChangeText={(value) =>
+                        setSelectionCollection({
+                          ...selectionCollection,
+                          name: value,
+                        })
+                      }
+                      style={ui.input}
+                    />
+                    <Button
+                      label="Save selected collection"
+                      disabled={
+                        busy ||
+                        selection.totalSelected === 0 ||
+                        !selectionCollection.name.trim()
+                      }
+                      onPress={() => {
+                        const draft = selectionCollection;
+                        const chosen = selection.selectedIds;
+                        void runBulk(
+                          (state) =>
+                            createCollectionFromSelection(
+                              state,
+                              collection.id,
+                              chosen,
+                              draft.name,
+                              draft.id,
+                            ),
+                          () => {
+                            setSelected(draft.id);
+                            setSourceFilter("all");
+                            resetBulkState();
+                          },
+                          "Collection created with your selected ideas.",
+                        );
+                      }}
+                    />
+                    <Button
+                      label="Cancel selected collection"
+                      disabled={busy}
+                      onPress={() => setSelectionCollection(null)}
+                    />
+                  </View>
+                ) : (
+                  <Button
+                    label="Create collection from selection"
+                    disabled={busy || selection.totalSelected === 0}
+                    onPress={() => {
+                      setSelectionCollection({
+                        id: makeCollectionId(
+                          library.collections.map((item) => item.id),
+                        ),
+                        name: "",
+                      });
+                      setBulkError(null);
+                      setBulkNotice("");
+                    }}
+                  />
+                )}
                 {otherCollections.length === 0 ? (
                   <Text style={ui.muted}>
                     Create another collection to add or move selected ideas.
@@ -937,6 +1077,40 @@ export default function Pocket() {
                       </Pressable>
                     )}
                     <IdeaCard idea={idea} />
+                    <Button
+                      label={`Other collections: ${idea.title}`}
+                      onPress={() =>
+                        setMembershipsOpen((open) =>
+                          open.includes(idea.id)
+                            ? open.filter((id) => id !== idea.id)
+                            : [...open, idea.id],
+                        )
+                      }
+                    />
+                    {membershipsOpen.includes(idea.id) && (
+                      <Text
+                        testID={`memberships-${idea.id}`}
+                        accessibilityLiveRegion="polite"
+                        style={ui.muted}
+                      >
+                        {(() => {
+                          const names = [
+                            ...new Map(
+                              library.collections
+                                .filter(
+                                  (item) =>
+                                    item.id !== collection.id &&
+                                    item.ideaIds.includes(idea.id),
+                                )
+                                .map((item) => [item.id, item.name]),
+                            ).values(),
+                          ];
+                          return names.length
+                            ? `Also saved in: ${names.join(", ")}`
+                            : "Not saved in another collection.";
+                        })()}
+                      </Text>
+                    )}
                     <View style={ui.row}>
                       <OrderAction
                         label={`Move earlier: ${idea.title}`}
@@ -946,6 +1120,7 @@ export default function Pocket() {
                           !!needle ||
                           viewOrder !== "manual" ||
                           learningView !== "all" ||
+                          effectiveSource !== "all" ||
                           position === 0
                         }
                         onPress={() => {
@@ -970,6 +1145,7 @@ export default function Pocket() {
                           !!needle ||
                           viewOrder !== "manual" ||
                           learningView !== "all" ||
+                          effectiveSource !== "all" ||
                           position === collection.ideaIds.length - 1
                         }
                         onPress={() => {

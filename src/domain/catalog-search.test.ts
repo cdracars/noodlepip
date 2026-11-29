@@ -2,8 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   cardLengthBands,
+  groupMatchesBySource,
   normalizeSearch,
   searchCatalog,
+  suggestCatalogSpelling,
 } from "./catalog-search.ts";
 import { emptyLibrary, toggleSaved, markRead } from "./library.ts";
 import type { PersonalIdea } from "./personal-ideas.ts";
@@ -386,4 +388,167 @@ test("an exclusion-only query stays bounded to eligible ideas and says what it e
     ),
     false,
   );
+});
+
+test("a body match extracts a coherent sentence excerpt and highlights the matched words without HTML", () => {
+  const library = emptyLibrary();
+  library.personalIdeas = [
+    personalCard(
+      "personal-finches",
+      "Field notes",
+      "Early observation in the islands. Darwin observed diverse finches on Galapagos. Further notes followed later.",
+    ),
+  ];
+  const result = searchCatalog(library, {
+    query: "diverse finches",
+    kind: "personal",
+  });
+  assert.equal(result.ideas.length, 1);
+  const match = result.ideas[0];
+  assert.ok(match.excerpt);
+  if (!match.excerpt) throw new Error("expected excerpt");
+  assert.equal(
+    match.excerpt.text,
+    "Darwin observed diverse finches on Galapagos.",
+  );
+  assert.equal(match.excerpt.match, "diverse finches");
+  assert.equal(match.excerpt.prefix, "Darwin observed ");
+  assert.equal(match.excerpt.suffix, " on Galapagos.");
+  assert.equal(
+    match.excerpt.prefix + match.excerpt.match + match.excerpt.suffix,
+    match.excerpt.text,
+  );
+  assert.doesNotMatch(match.excerpt.text, /<[^>]+>/);
+});
+
+test("grouped mode includes each matched idea once under its true source and separates personal ideas", () => {
+  const library = emptyLibrary();
+  library.personalIdeas = [
+    personalCard(
+      "personal-my-note",
+      "My reflection",
+      "Observations on evolution",
+    ),
+  ];
+  const results = searchCatalog(library, { query: "evolution" });
+  assert.ok(results.ideas.length >= 2);
+  const groups = groupMatchesBySource(results.ideas);
+
+  // Each matched idea must appear exactly once across all groups
+  const allGroupedIdeaIds = groups.flatMap((g) =>
+    g.ideas.map((m) => m.idea.id),
+  );
+  assert.deepEqual(
+    allGroupedIdeaIds.sort(),
+    results.ideas.map((m) => m.idea.id).sort(),
+  );
+  assert.equal(new Set(allGroupedIdeaIds).size, allGroupedIdeaIds.length);
+
+  // Separate personal ideas
+  const personalGroup = groups.find((g) => g.isPersonal);
+  assert.ok(personalGroup);
+  if (!personalGroup) throw new Error("expected personal group");
+  assert.equal(personalGroup.sourceId, "personal");
+  assert.deepEqual(
+    personalGroup.ideas.map((m) => m.idea.id),
+    ["personal-my-note"],
+  );
+
+  // Story sources have their true story title and author
+  const storyGroups = groups.filter((g) => !g.isPersonal);
+  assert.ok(storyGroups.length >= 1);
+  for (const group of storyGroups) {
+    assert.ok(group.sourceTitle);
+    assert.ok(group.story);
+    assert.ok(group.ideas.every((m) => m.story?.id === group.sourceId));
+  }
+});
+
+test("spelling suggestions offer nearby bundled topics or titles on empty results and omit unrelated queries", () => {
+  const library = emptyLibrary();
+
+  // Typo of a bundled topic
+  const topicResult = searchCatalog(library, { query: "sciense" });
+  assert.equal(topicResult.ideas.length, 0);
+  assert.ok(topicResult.suggestions && topicResult.suggestions.length > 0);
+  if (!topicResult.suggestions) throw new Error("expected suggestions");
+  assert.ok(topicResult.suggestions.includes("Science"));
+  assert.ok(topicResult.suggestions.length <= 3);
+
+  // Directly via rule helper
+  const suggestions = suggestCatalogSpelling("sciense");
+  assert.ok(suggestions.includes("Science"));
+  assert.ok(suggestions.length <= 3);
+
+  // Unrelated gibberish has empty suggestions (useful no-suggestion state)
+  const unrelatedResult = searchCatalog(library, {
+    query: "zzzz-unrelated-no-results-987",
+  });
+  assert.equal(unrelatedResult.ideas.length, 0);
+  assert.deepEqual(unrelatedResult.suggestions, []);
+  assert.deepEqual(suggestCatalogSpelling("zzzz-unrelated-no-results-987"), []);
+});
+
+test("normalized body excerpts preserve source offsets through whitespace, combining marks and compatibility letters", () => {
+  for (const [body, query] of [
+    ["Hello          world.", '"hello world"'],
+    [
+      "cafe\u0301 ".repeat(6).trim() + ".",
+      '"' + "cafe ".repeat(6).trim() + '"',
+    ],
+    [
+      "\u{1d421}\u{1d41e}\u{1d425}\u{1d425}\u{1d428}".repeat(2) + ".",
+      "hellohello",
+    ],
+  ]) {
+    const library = emptyLibrary();
+    library.personalIdeas = [
+      personalCard("personal-normalized", "Notes", body),
+    ];
+    const result = searchCatalog(library, { query, kind: "personal" });
+    assert.equal(result.ideas.length, 1);
+    const excerpt = result.ideas[0].excerpt;
+    assert(excerpt, `Missing excerpt for ${query}`);
+    assert.equal(
+      normalizeSearch(excerpt.match),
+      normalizeSearch(query.replaceAll('"', "")),
+    );
+    assert(body.includes(excerpt.match));
+  }
+});
+
+test("a punctuation-free long body yields bounded source context without broken surrogates", () => {
+  const library = emptyLibrary();
+  const body = "\u{1f33f}".repeat(1200) + " target " + "tail ".repeat(300);
+  library.personalIdeas = [personalCard("personal-long", "Long notes", body)];
+  const excerpt = searchCatalog(library, { query: "target", kind: "personal" })
+    .ideas[0].excerpt!;
+  assert(excerpt.text.length <= 282);
+  assert.equal(excerpt.match, "target");
+  assert.equal(excerpt.prefix + excerpt.match + excerpt.suffix, excerpt.text);
+  assert.equal(excerpt.text.isWellFormed(), true);
+  assert(excerpt.text.startsWith("\u2026"));
+});
+
+test("spelling suggestions reject oversized input without changing the query", () => {
+  const query = "x".repeat(50_000);
+  const started = performance.now();
+  assert.deepEqual(suggestCatalogSpelling(query), []);
+  assert(
+    performance.now() - started < 1000,
+    "oversized paste must not start an unbounded edit-distance scan",
+  );
+  assert.deepEqual(suggestCatalogSpelling("s".repeat(257)), []);
+  assert(suggestCatalogSpelling("sciense").includes("Science"));
+  assert.equal(query.length, 50_000);
+});
+
+test("a compatibility glyph retains its combining mark when part of its normalized spelling matches", () => {
+  const library = emptyLibrary();
+  library.personalIdeas = [
+    personalCard("personal-glyph", "Notes", "\ufb03\u0301 sample"),
+  ];
+  const excerpt = searchCatalog(library, { query: "f", kind: "personal" })
+    .ideas[0].excerpt!;
+  assert.equal(excerpt.match, "\ufb03\u0301");
 });

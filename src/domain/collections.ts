@@ -1,4 +1,5 @@
-import type { Library } from "./library.ts";
+import { addCollection, type Library } from "./library.ts";
+import { libraryHasIdea } from "./personal-ideas.ts";
 
 function collectionIndex(library: Library, id: string) {
   const index = library.collections.findIndex((item) => item.id === id);
@@ -93,6 +94,40 @@ export function moveSavedIdea(
     ...library,
     collections: library.collections.map((item, position) =>
       position === collectionPosition ? { ...item, ideaIds } : item,
+    ),
+  };
+}
+
+/** One immutable transform, so the new collection cannot be published empty. */
+export function createCollectionFromSelection(
+  library: Library,
+  sourceCollectionId: string,
+  selectedIds: readonly string[],
+  name: string,
+  id: string,
+): Library {
+  if (!/^[a-zA-Z0-9-]{1,80}$/.test(id) || id === "pocket")
+    throw new Error("Use a valid new collection ID.");
+  const source =
+    library.collections[collectionIndex(library, sourceCollectionId)];
+  const selected = new Set(selectedIds);
+  if (selected.size === 0)
+    throw new Error("Select at least one saved idea first.");
+  for (const ideaId of selected)
+    if (!source.ideaIds.includes(ideaId) || !libraryHasIdea(library, ideaId))
+      throw new Error(
+        "A selected idea is no longer in this collection. Review your selection and try again.",
+      );
+  const next = addCollection(library, name, id);
+  return {
+    ...next,
+    collections: next.collections.map((item) =>
+      item.id === id
+        ? {
+            ...item,
+            ideaIds: source.ideaIds.filter((ideaId) => selected.has(ideaId)),
+          }
+        : item,
     ),
   };
 }

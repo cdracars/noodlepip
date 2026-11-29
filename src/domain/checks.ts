@@ -22,6 +22,8 @@ export interface ComprehensionCheck {
   readonly prompt: string;
   readonly options: readonly { readonly id: string; readonly label: string }[];
   readonly correctOptionId: string;
+  /** Original choice-specific feedback; not displayed before submission. */
+  readonly distractorRationales?: Readonly<Record<string, string>>;
   readonly explanation: string;
   readonly sourceLabel: string;
   readonly sourceUrl: string;
@@ -82,6 +84,10 @@ const starterChecks: readonly ComprehensionCheck[] = [
       },
     ],
     correctOptionId: "a",
+    distractorRationales: {
+      b: "Separate wild ancestors miss this example's point: different domestic forms share descent, with inherited variation amplified through selection.",
+      c: "Wanting a trait does not supply the variation. Selection preserves and amplifies inherited differences that occur; it does not invent any desired trait.",
+    },
     explanation:
       "Domestic breeds made selection visible in familiar animals. The argument depends on inherited variation and shared descent, not selection inventing a desired trait.",
     sourceLabel: "Darwin, On the Origin of Species (1859), chapter I",

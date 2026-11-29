@@ -11,3 +11,11 @@ All 36 essays and reflection prompts in `src/domain/catalog.ts` (12 original sta
 The preview adds 30 original source-backed cards in six book/article stories; see [their source and editorial review record](discovery-content.md). No Deepstash content, Stash data, Sparks code or unlicensed clone material is bundled. An isolated Stash lesson retry mechanism has been adapted under MIT with its pinned notice in [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md). The Expo starter and dependencies retain their own notices.
 
 For future material, record author, source URL, retrieval date, exact license, attribution requirements, changes and applicable jurisdiction for public-domain claims. Starter material must be compatible with MIT redistribution. Public availability is not evidence of redistribution permission.
+
+## Structured provenance and link tooling
+
+`src/domain/content-provenance.ts` validates a read-only evidence record with author, editorial author, credential-free HTTPS source, real retrieval date, explicit license scope, attribution, changes and jurisdiction note. Missing fields produce named errors; a syntactically complete record does not establish truth or rights.
+
+Run `node scripts/audit-content-provenance.mjs` to regenerate [the structured-evidence gap inventory](provenance-gaps.json). The existing runtime objects are not full evidence records: narrative provenance remains in this document and the linked release/media records. The inventory deliberately reports those migration gaps instead of filling unknowns or calling the content cleared. No private library is read.
+
+`node scripts/check-source-links.mjs --output docs/source-link-report.json` manually checks distinct bundled citation URLs with a generic client identifier and saves only status, final URL, time and errors. It is outside `npm run check`, stores no page body, and excludes Deepstash access. Link availability is not a license grant or factual validation. Review site terms before running against additional sources. `--fixture --output .expo/link-fixture.json` verifies 200, 404, redirect, failure isolation and continuation using loopback endpoints without requesting publisher sites.

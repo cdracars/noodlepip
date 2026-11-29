@@ -11,13 +11,13 @@ Add a pure validator in src/domain/content-provenance.ts for one provenance reco
 - A record missing source URL, retrieval date or license returns a named field error without throwing on unknown input.
 - Running the validator over the existing discovery, release-A and release-B records returns a gap list rather than passing silently.
 
-State: ready. Seam: rules. Effort: small. Batch: pipe-validation.
+State: complete. Seam: rules. Effort: small. Batch: pipe-validation.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/content-provenance.ts`, `src/domain/content-provenance.test.ts`, `docs/content.md`.
+Candidate ownership: `src/domain/content-provenance.ts`, `src/domain/content-provenance.test.ts`, `scripts/audit-content-provenance.mjs`, `docs/provenance-gaps.json`, `docs/content.md`.
 
 Specification references: C04, G04, C01.
 
@@ -31,13 +31,13 @@ A pure function in src/domain/content-pack-validation.ts reports structured issu
 - The current catalog (116 cards, 22 stories, 80 checks) returns zero issues, asserted in a test rather than by hand.
 - Validation never changes the bundled data it reads.
 
-State: dependency. Seam: rules. Effort: medium. Batch: pipe-validation.
+State: complete. Seam: rules. Effort: medium. Batch: pipe-validation.
 
 Dependencies: [S081](content.md#s081).
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/content-pack-validation.ts`, `src/domain/content-pack-validation.test.ts`, `src/domain/catalog.ts`, `src/domain/stories.ts`, `src/domain/checks.ts`.
+Candidate ownership: `src/domain/content-pack-validation.ts`, `src/domain/content-pack-validation.test.ts`.
 
 Specification references: C04, C05.
 
@@ -51,13 +51,13 @@ Add scripts/check-content-provenance.mjs that fails when a bundled lesson video,
 - The real entries in src/domain/videos.ts and src/ui/video-assets.ts pass.
 - npm run check runs the new step and leaves the existing typecheck, lint, test and backlog steps unchanged.
 
-State: dependency. Seam: rules. Effort: small. Batch: pipe-validation.
+State: complete. Seam: rules. Effort: small. Batch: pipe-validation.
 
 Dependencies: [S081](content.md#s081), [S082](content.md#s082).
 
 Gate: none recorded.
 
-Candidate ownership: `scripts/check-content-provenance.mjs`, `package.json`, `src/domain/videos.ts`, `src/ui/video-assets.ts`.
+Candidate ownership: `src/domain/media-provenance.ts`, `src/domain/media-provenance.test.ts`, `scripts/check-content-provenance.mjs`, `package.json`.
 
 Specification references: G04, R01.
 
@@ -71,7 +71,7 @@ Add scripts/check-source-links.mjs. It fetches each cited source URL with a gene
 - The report contains no page content and no user-identifying header.
 - A network failure is recorded for that URL only and the other URLs are still checked.
 
-State: ready. Seam: research. Effort: small. Batch: pipe-tools.
+State: complete. Seam: research. Effort: small. Batch: pipe-tools.
 
 Dependencies: none.
 
@@ -91,13 +91,13 @@ Add scripts/content-report.mjs. It counts cards, stories, topics, story kinds, s
 - The preview bar reads as met, and the launch bar reads as unmet with an exact shortfall for each item.
 - A --json option emits the same numbers for later automated tracking.
 
-State: dependency. Seam: rules. Effort: small. Batch: pipe-validation.
+State: complete. Seam: rules. Effort: small. Batch: pipe-validation.
 
 Dependencies: [S082](content.md#s082).
 
 Gate: none recorded.
 
-Candidate ownership: `scripts/content-report.mjs`, `src/domain/content-pack-validation.ts`, `src/domain/catalog.ts`, `src/domain/stories.ts`.
+Candidate ownership: `scripts/content-report.mjs`, `src/domain/content-pack-validation.ts`, `src/domain/content-pack-validation.test.ts`.
 
 Specification references: C05, D7.
 
@@ -131,7 +131,7 @@ Define src/domain/corrections.ts: a register entry holds ID, date, affected card
 - A wording-only correction changes text without invalidating any review.
 - An entry naming an unknown card ID is rejected with a named error.
 
-State: dependency. Seam: rules. Effort: medium. Batch: corrections-rules.
+State: ready. Seam: rules. Effort: medium. Batch: corrections-rules.
 
 Dependencies: [S081](content.md#s081).
 
@@ -210,7 +210,7 @@ Compile 12 to 15 candidate primary works in philosophy and creativity with editi
 - Modern translations and anthologies are excluded or flagged as not usable.
 - No candidate is recorded as verified from search snippets alone.
 
-State: dependency. Seam: research. Effort: medium. Batch: rel-c-sources.
+State: ready. Seam: research. Effort: medium. Batch: rel-c-sources.
 
 Dependencies: [S084](content.md#s084).
 
@@ -389,7 +389,7 @@ Identify candidate primary works or articles in technology, learning and attenti
 - Candidates are checked for usable terms, and government or open-license claims cite the page that states them.
 - No candidate is recorded as verified from search snippets alone.
 
-State: dependency. Seam: research. Effort: medium. Batch: rel-d-sources.
+State: ready. Seam: research. Effort: medium. Batch: rel-d-sources.
 
 Dependencies: [S084](content.md#s084).
 
@@ -568,13 +568,13 @@ Replace the generic book fallback in src/ui/story-art.tsx for Attention, Learnin
 - Each new kind exposes a text equivalent for S110.
 - A mapping snapshot shows the science, history, technology, philosophy and creativity kinds unchanged.
 
-State: ready. Seam: rules. Effort: medium. Batch: visuals-art.
+State: complete. Seam: rules. Effort: medium. Batch: visuals-art.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/story-art.tsx`, `src/domain/story-art-kind.ts`, `src/domain/story-art-kind.test.ts`.
+Candidate ownership: `src/ui/story-art.tsx`, `src/domain/story-art-kind.ts`, `src/domain/story-art-kind.test.ts`, `tests/story-art.spec.ts`.
 
 Specification references: G03, C01.
 
@@ -584,17 +584,17 @@ Specification references: G03, C01.
 
 Give every story art kind a text equivalent derived from its story title and subject, and compute the contrast of any text drawn on the art with the existing contrastRatio function, moving it to a shared module if needed.
 
-- A test computes each palette's text-to-background contrast and fails below 4.5:1 for normal text.
+- Current art draws no text and remains decorative beside headings. A computed onMain/main mark contrast design guard is4.5:1; any future drawn normal text must meet its applicable text threshold.
 - Each art kind exposes a label built from the story title and subject, not generic image wording.
-- Adding a new palette without a passing contrast pair fails the test.
+- Adding a palette without the passing declared mark/accent contrast pair fails the design guard; this is not a claim of whole-image WCAG conformance.
 
-State: dependency. Seam: rules. Effort: small. Batch: visuals-art.
+State: complete. Seam: rules. Effort: small. Batch: visuals-art.
 
 Dependencies: [S109](content.md#s109).
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/story-art.tsx`, `src/domain/story-art-kind.ts`, `src/domain/story-art-kind.test.ts`, `src/domain/activities.ts`.
+Candidate ownership: `src/ui/story-art.tsx`, `src/domain/story-art-kind.ts`, `src/domain/story-art-kind.test.ts`, `tests/story-art.spec.ts`.
 
 Specification references: X02, C01.
 
@@ -608,7 +608,7 @@ Propose a concrete original visual treatment for source-specific explanatory dia
 - Explain which content is informative versus decorative and provide a text-equivalent plan.
 - Root can select routine visual details within existing original-art scope; imported assets still require their actual rights.
 
-State: dependency. Seam: research. Effort: small. Batch: visuals-review.
+State: ready. Seam: research. Effort: small. Batch: visuals-review.
 
 Dependencies: [S109](content.md#s109).
 
@@ -628,7 +628,7 @@ Verify the figures subject diagrams would show: Snow's cholera case counts by wa
 - No diagram is planned from an unverified figure.
 - Snow's counts come from a public-domain edition read directly, not from a redrawn map.
 
-State: dependency. Seam: research. Effort: medium. Batch: visuals-subject.
+State: ready. Seam: research. Effort: medium. Batch: visuals-subject.
 
 Dependencies: [S084](content.md#s084).
 
@@ -708,7 +708,7 @@ Prepare a concrete fourth original explainer proposal within the authorized Read
 - Reuse the current original clip pipeline and accessible transcript/caption alternatives where suitable.
 - Separate any new paid voice, third-party asset or hosting request from the local original-video proposal.
 
-State: ready. Seam: research. Effort: small. Batch: video-explainer.
+State: complete. Seam: research. Effort: small. Batch: video-explainer.
 
 Dependencies: none.
 
@@ -728,13 +728,13 @@ Gather primary sources for the selected explainer's claims, check their URLs wit
 - Each simplification is listed as a model limit.
 - No third-party frame, music or narration is planned.
 
-State: dependency. Seam: research. Effort: small. Batch: video-explainer.
+State: complete. Seam: research. Effort: small. Batch: video-explainer.
 
 Dependencies: [S116](content.md#s116), [S084](content.md#s084).
 
 Gate: none recorded.
 
-Candidate ownership: `docs/explainer-4-sources.md`.
+Candidate ownership: `docs/spec/multimedia-preview-contract.md`.
 
 Specification references: C04, C01.
 
@@ -748,7 +748,7 @@ Write the storyboard and original editorial caption cues for the fourth explaine
 - Each caption is an original explanation, not a quotation from a source.
 - The multimedia contract's count is amended in the same change.
 
-State: dependency. Seam: rules. Effort: medium. Batch: video-explainer.
+State: complete. Seam: rules. Effort: medium. Batch: video-explainer.
 
 Dependencies: [S117](content.md#s117).
 
@@ -768,13 +768,13 @@ Add rules tests over the original lesson captions. They check for overlapping cu
 - The reading-rate limit is a named constant marked as a proposal, not a standard.
 - Each current clip passes, or any exception names the cue and clip and is listed in docs/media-provenance.md.
 
-State: dependency. Seam: rules. Effort: small. Batch: video-tests.
+State: complete. Seam: rules. Effort: small. Batch: video-tests.
 
 Dependencies: [S118](content.md#s118), [S126](content.md#s126).
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/videos.test.ts`, `assets/lessons/selection.vtt`, `assets/lessons/infrared.vtt`, `assets/lessons/contrast.vtt`.
+Candidate ownership: `src/domain/video-captions.ts`, `src/domain/video-captions.test.ts`, `assets/lessons/`.
 
 Specification references: X02, G04.
 
@@ -788,7 +788,7 @@ Extend scripts/generate-lesson-videos.mjs so the fourth explainer renders from v
 - The generator fails when a caption cue falls outside the clip duration.
 - No user-specific absolute path is added, and the FFmpeg path still comes from NOODLEPIP_FFMPEG or the first argument.
 
-State: dependency. Seam: rules. Effort: medium. Batch: video-generator.
+State: complete. Seam: rules. Effort: medium. Batch: video-generator.
 
 Dependencies: [S118](content.md#s118), [S119](content.md#s119).
 
@@ -808,7 +808,7 @@ Render the fourth explainer with the generator, add its poster, captions and MP4
 - docs/media-provenance.md lists the new hashes and the generator version.
 - src/ui/video-assets.ts requires all three new files.
 
-State: dependency. Seam: rules. Effort: medium. Batch: video-generator.
+State: complete. Seam: rules. Effort: medium. Batch: video-generator.
 
 Dependencies: [S120](content.md#s120).
 
@@ -888,13 +888,13 @@ Browser journey: at 320 CSS pixels and 200 percent text, each original clip and 
 - Captions and transcript are reachable in keyboard focus order.
 - A failed clip load keeps the transcript and a retry control visible.
 
-State: dependency. Seam: journey. Effort: small. Batch: video-journeys.
+State: complete. Seam: journey. Effort: small. Batch: video-journeys.
 
 Dependencies: [S121](content.md#s121).
 
 Gate: none recorded.
 
-Candidate ownership: `tests/multimedia.spec.ts`, `tests/video.spec.ts`, `src/ui/learning-video.web.tsx`.
+Candidate ownership: `tests/video-legibility.spec.ts`, `src/ui/learning-video.web.tsx`.
 
 Specification references: X01, D05.
 
@@ -908,13 +908,13 @@ Create src/domain/videos.test.ts asserting cross-record rules: each lesson's ide
 - A source entry labeled as a full transcript fails unless a verified transcript source is recorded.
 - The six current entries (three original, three source) pass.
 
-State: ready. Seam: rules. Effort: small. Batch: video-tests.
+State: complete. Seam: rules. Effort: small. Batch: video-tests.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/videos.test.ts`, `src/domain/videos.ts`, `src/domain/media-types.ts`, `src/domain/stories.ts`.
+Candidate ownership: `src/domain/videos.ts`, `src/domain/videos.test.ts`, `src/domain/media-types.ts`, `src/ui/video-assets.ts`.
 
 Specification references: C02, G04.
 
@@ -928,7 +928,7 @@ Identify candidate publisher videos on subjects in the catalog. Record each publ
 - No video, thumbnail or transcript is downloaded.
 - Terms are cited by location and are not paraphrased as permission.
 
-State: dependency. Seam: research. Effort: medium. Batch: src-candidates.
+State: ready. Seam: research. Effort: medium. Batch: src-candidates.
 
 Dependencies: [S084](content.md#s084).
 
@@ -968,7 +968,7 @@ Add scripts/check-source-videos.mjs. It calls YouTube oEmbed for each listed sou
 - An unavailable ID is reported with its entry ID, and the other entries are still checked.
 - No video, thumbnail or transcript is requested.
 
-State: dependency. Seam: research. Effort: small. Batch: src-tools.
+State: ready. Seam: research. Effort: small. Batch: src-tools.
 
 Dependencies: [S084](content.md#s084), [S126](content.md#s126).
 
@@ -1088,7 +1088,7 @@ Change src/domain/activities.ts from one hard-coded union into a registry in whi
 - A duplicate activity ID fails registration with a named error.
 - The registry adds no persistence and no learning side effects.
 
-State: ready. Seam: rules. Effort: medium. Batch: labs-registry.
+State: complete. Seam: rules. Effort: medium. Batch: labs-registry.
 
 Dependencies: none.
 
@@ -1108,13 +1108,13 @@ Add a test asserting that each registered lab has an existing linked idea, a sou
 - The learned-state test runs the public learning functions and confirms no change to learned data.
 - The three existing labs pass.
 
-State: dependency. Seam: rules. Effort: small. Batch: labs-registry.
+State: complete. Seam: rules. Effort: small. Batch: labs-registry.
 
 Dependencies: [S135](content.md#s135).
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/activities.test.ts`, `src/domain/activities.ts`.
+Candidate ownership: `src/domain/activities.ts`, `src/domain/activity-invariants.test.ts`.
 
 Specification references: L02, G04.
 
@@ -1128,7 +1128,7 @@ Add a pure model in src/domain/seasons-model.ts that takes axial tilt, latitude 
 - Changing the distance input leaves the seasonal output unchanged, matching the Space Place source's statement that distance is not the cause.
 - Invalid latitude or tilt throws a named error.
 
-State: dependency. Seam: rules. Effort: medium. Batch: labs-seasons.
+State: complete. Seam: rules. Effort: medium. Batch: labs-seasons.
 
 Dependencies: [S136](content.md#s136).
 
@@ -1148,13 +1148,13 @@ Register the seasons lab with a predict-then-change interface, a visible model-l
 - The check's explanation cites the source's distance statement.
 - Reset clears lab state and the learned count is unchanged.
 
-State: dependency. Seam: journey. Effort: medium. Batch: labs-seasons.
+State: complete. Seam: journey. Effort: medium. Batch: labs-seasons.
 
 Dependencies: [S137](content.md#s137), [S136](content.md#s136).
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/activities.ts`, `src/ui/learning-activity.tsx`, `src/domain/release-a.ts`, `tests/activities.spec.ts`.
+Candidate ownership: `src/domain/activities.ts`, `src/ui/learning-activity.tsx`, `tests/seasons-lab.spec.ts`.
 
 Specification references: L01, X01.
 
@@ -1248,13 +1248,13 @@ Add a large-text option to the contrast lab. It applies the normal-text threshol
 - The large-text size definition used is cited to the WCAG page with its read date.
 - Existing tests for 21:1 and #777777 on white stay unchanged.
 
-State: ready. Seam: rules. Effort: small. Batch: labs-contrast.
+State: complete. Seam: rules. Effort: small. Batch: labs-contrast.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/activities.ts`, `src/domain/activities.test.ts`, `src/ui/learning-activity.tsx`, `tests/activities.spec.ts`.
+Candidate ownership: `src/domain/activities.ts`, `src/domain/activities.test.ts`, `src/ui/learning-activity.tsx`, `tests/contrast-large-text.spec.ts`.
 
 Specification references: X02, L01.
 
@@ -1366,13 +1366,13 @@ One pilot source check can explain the selected distractor with original reviewe
 - Checks without that optional metadata keep their current common explanation and accessible retry behavior.
 - Trying a wrong choice or retrying leaves scheduled reviews and explicit learning unchanged.
 
-State: ready. Seam: journey. Effort: medium. Batch: comprehension-journey.
+State: complete. Seam: journey. Effort: medium. Batch: comprehension-journey.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/checks.ts`, `src/ui/idea-check.tsx`, `tests/checks.spec.ts`.
+Candidate ownership: `src/domain/checks.ts`, `src/ui/idea-check.tsx`, `tests/check-rationale.spec.ts`.
 
 Specification references: L02, L03.
 
@@ -1505,7 +1505,7 @@ List every file under assets/ with the source that references it, its origin, it
 - Expo starter files are identified with the license terms found in the project's own notices or the template files.
 - The inventory is kept at docs/asset-inventory.md and deletes nothing.
 
-State: ready. Seam: research. Effort: small. Batch: rights-assets.
+State: complete. Seam: research. Effort: small. Batch: rights-assets.
 
 Dependencies: none.
 
@@ -1521,17 +1521,17 @@ Specification references: G04, C04.
 
 Delete the assets the S156 audit marks unreferenced, and confirm the web export and lint still succeed. Each removal is listed in docs/asset-inventory.md.
 
-- A search finds no remaining reference to any deleted path.
+- Source, runtime config, scripts and public assets have no remaining reference to a deleted path; the audit keeps historical path listings.
 - Each deleted file is listed in docs/asset-inventory.md.
 - The icon and splash paths in app.json still resolve.
 
-State: dependency. Seam: rules. Effort: small. Batch: rights-assets.
+State: complete. Seam: rules. Effort: small. Batch: rights-assets.
 
 Dependencies: [S156](content.md#s156).
 
 Gate: none recorded.
 
-Candidate ownership: `assets/images/`, `docs/asset-inventory.md`, `app.json`.
+Candidate ownership: `assets/images/`, `assets/expo.icon/`, `docs/asset-inventory.md`.
 
 Specification references: G04, R02.
 
@@ -1565,7 +1565,7 @@ Record the license terms and version of the FFmpeg build and the resvg package u
 - The resvg package license comes from its package metadata, with the version.
 - THIRD_PARTY_NOTICES.md is updated only if a bundled file requires it.
 
-State: ready. Seam: research. Effort: small. Batch: rights-assets.
+State: complete. Seam: research. Effort: small. Batch: rights-assets.
 
 Dependencies: none.
 

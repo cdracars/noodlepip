@@ -9,14 +9,49 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { videos } from "../src/domain/videos.ts";
+import { assertCaptionTiming } from "../src/domain/video-captions.ts";
 
 const ffmpeg = process.env.NOODLEPIP_FFMPEG || process.argv[2] || "ffmpeg";
 const width = 540;
 const height = 960;
 const fps = 12;
-const directory = new URL("../assets/lessons/", import.meta.url);
+const fixtureKind = process.env.NOODLEPIP_FIXTURE;
+if (fixtureKind && !["valid", "invalid"].includes(fixtureKind))
+  throw new Error("Unknown generator fixture.");
+const directory = new URL(
+  fixtureKind ? "../.expo/generator-fixture/" : "../assets/lessons/",
+  import.meta.url,
+);
 await mkdir(directory, { recursive: true });
-const original = videos.filter((video) => video.kind === "original");
+// NOODLEPIP_ONLY=seasons renders only the named clip; other clips' files are not touched.
+const only = process.env.NOODLEPIP_ONLY
+  ? new Set(process.env.NOODLEPIP_ONLY.split(",").map((item) => item.trim()))
+  : undefined;
+const selected = videos.filter(
+  (video) => video.kind === "original" && (!only || only.has(video.asset)),
+);
+const original = fixtureKind
+  ? [
+      {
+        ...videos.find((video) => video.asset === "seasons"),
+        id: "fixture-seasons",
+        asset: "seasons",
+        durationSeconds: 2,
+        transcript: [
+          {
+            start: 0,
+            end: fixtureKind === "invalid" ? 3 : 2,
+            text: "Fixture.",
+          },
+        ],
+      },
+    ]
+  : selected;
+// A fixture writes only under .expo; canonical lesson bytes are never touched.
+for (const video of original) assertCaptionTiming(video);
+// Every original clip's cues are checked before any frame is written.
+for (const video of videos.filter((item) => item.kind === "original"))
+  assertCaptionTiming(video);
 // Load one installed font, not the entire system font database for every frame.
 // No font software is bundled in the generated media or this repository.
 const installedFont = [
@@ -119,20 +154,51 @@ function contrast(time) {
     ${text(`${contrastRatio("#173F35")}:1 · above 4.5:1`, 270, 632, 25, "#90D5B8", 'text-anchor="middle"')}</g>
     ${text("Normal-text contrast is one check", 270, 682, 21, "#B4C7BC", 'text-anchor="middle"')}`;
 }
+function seasons(time) {
+  // Model only: the tilt is one fixed screen direction and the orbit is a circle.
+  const tilt = (23.5 * Math.PI) / 180;
+  const axis = { x: Math.sin(tilt), y: -Math.cos(tilt) };
+  const cx = 270;
+  const cy = 430;
+  const radius = 165;
+  // Earth holds the June position until 9 s, glides through the side of the orbit, then holds December from 13 s.
+  const progress = clamp((time - 9) / 4);
+  const angle = Math.PI / 2 - Math.PI * progress;
+  const earth = {
+    x: cx + radius * Math.cos(angle),
+    y: cy + radius * Math.sin(angle),
+  };
+  const ghosts = [0, Math.PI, Math.PI / 4, (-3 * Math.PI) / 4]
+    .map((a) => {
+      const gx = cx + radius * Math.cos(a);
+      const gy = cy + radius * Math.sin(a);
+      return `<line x1="${(gx - axis.x * 34).toFixed(1)}" y1="${(gy - axis.y * 34).toFixed(1)}" x2="${(gx + axis.x * 34).toFixed(1)}" y2="${(gy + axis.y * 34).toFixed(1)}" stroke="#B4C7BC" stroke-width="3" opacity="0.35"/>`;
+    })
+    .join("");
+  const northX = earth.x + axis.x * 52;
+  const northY = earth.y + axis.y * 52;
+  return `${ghosts}
+    <circle cx="${cx}" cy="${cy}" r="${radius}" fill="none" stroke="#31453B" stroke-width="2" stroke-dasharray="6 6"/>
+    <circle cx="${cx}" cy="${cy}" r="44" fill="#EAC374" opacity="0.15"/>
+    <circle cx="${cx}" cy="${cy}" r="30" fill="#EAC374"/>
+    ${text("SUN", cx, cy + 5, 14, "#173F35", 'text-anchor="middle"')}
+    <circle cx="${earth.x.toFixed(1)}" cy="${earth.y.toFixed(1)}" r="26" fill="#63B79B"/>
+    <line x1="${(earth.x - axis.x * 52).toFixed(1)}" y1="${(earth.y - axis.y * 52).toFixed(1)}" x2="${northX.toFixed(1)}" y2="${northY.toFixed(1)}" stroke="#F7F5ED" stroke-width="3"/>
+    <circle cx="${northX.toFixed(1)}" cy="${northY.toFixed(1)}" r="5" fill="#A9D4F0"/>
+    ${text("N", (earth.x + axis.x * 66).toFixed(1), (earth.y + axis.y * 66 + 5).toFixed(1), 16, "#A9D4F0", 'text-anchor="middle"')}
+    <g opacity="${(1 - clamp((time - 9) / 2)).toFixed(2)}">${text("JUNE", cx, 676, 20, "#F7F5ED", 'text-anchor="middle"')}</g>
+    <g opacity="${clamp((time - 12) / 1).toFixed(2)}">${text("DECEMBER", cx, 330, 20, "#F7F5ED", 'text-anchor="middle"')}</g>`;
+}
 function frame(video, time) {
   const cue =
     video.transcript.find((item) => time >= item.start && time < item.end) ||
     video.transcript.at(-1);
-  const scene =
-    video.asset === "selection"
-      ? selection(time)
-      : video.asset === "infrared"
-        ? infrared(time)
-        : contrast(time);
+  const scene = { selection, infrared, contrast, seasons }[video.asset](time);
   const titles = {
     selection: "How selection changes a population",
     infrared: "Watch a wavelength stretch",
     contrast: "Contrast changes what we can read",
+    seasons: "Watch a tilted axis keep its direction",
   };
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
     <rect width="540" height="960" fill="#0E1613"/>
@@ -142,7 +208,21 @@ function frame(video, time) {
     ${scene}
     <rect x="24" y="714" width="492" height="208" rx="24" fill="#F7F5ED"/>
     ${paragraph(cue.text, 46, 752, 23, 31, 36, "#173F35")}
-    ${text(`${Math.min(4, Math.floor(time / 5) + 1)} / 4 · SILENT LESSON · CAPTIONS ON`, 270, 946, 13, "#B4C7BC", 'text-anchor="middle"')}
+    ${text(
+      `${
+        Math.max(
+          0,
+          video.transcript.findIndex(
+            (item) => time >= item.start && time < item.end,
+          ),
+        ) + 1
+      } / ${video.transcript.length} · SILENT LESSON · CAPTIONS ON`,
+      270,
+      946,
+      13,
+      "#B4C7BC",
+      'text-anchor="middle"',
+    )}
   </svg>`;
 }
 function vttTime(seconds) {
@@ -215,9 +295,13 @@ async function render(video) {
   const [code] = await exited;
   if (code !== 0)
     throw new Error(`FFmpeg failed for ${video.id}: ${error.trim()}`);
-  const bytes = await readFile(destination);
-  process.stdout.write(
-    `${video.asset}: ${bytes.length} bytes, SHA256 ${createHash("sha256").update(bytes).digest("hex")}\n`,
-  );
+  for (const extension of ["mp4", "png", "vtt"]) {
+    const bytes = await readFile(
+      new URL(`${video.asset}.${extension}`, directory),
+    );
+    process.stdout.write(
+      `${video.asset}.${extension}: ${bytes.length} bytes, SHA256 ${createHash("sha256").update(bytes).digest("hex")}\n`,
+    );
+  }
 }
 for (const video of original) await render(video);

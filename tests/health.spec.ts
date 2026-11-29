@@ -54,7 +54,7 @@ test("health cold-opens offline, reports real content and contacts no other site
     `${ideas.length} cards`,
     `${stories.length} stories`,
     `${checks.length} checks`,
-    "3 original clips",
+    "4 original clips",
     `${activities.length} labs`,
   ])
     await expect(cold.getByTestId("content-inventory")).toContainText(line);
@@ -67,7 +67,7 @@ test("health cold-opens offline, reports real content and contacts no other site
   await expect(
     cold.getByText("This page: 1 of 1 files stored", { exact: true }),
   ).toBeVisible();
-  await expect(cold.getByText(/: 3 of 3 files stored$/)).toHaveCount(3);
+  await expect(cold.getByText(/: 3 of 3 files stored$/)).toHaveCount(4);
   await expect(cold.locator("iframe")).toHaveCount(0);
   await cold
     .getByRole("link", { name: "Open backups & recovery →", exact: true })
@@ -196,7 +196,7 @@ test("confirmed removal spares the library and foreign caches, and reload repair
   ).toBeVisible({ timeout: 15_000 });
   expect(await kept("noodlepip-static-someone-else")).toBe("kept");
   await button(page, "Refresh status").click();
-  await expect(page.getByText(/: 3 of 3 files stored$/)).toHaveCount(3);
+  await expect(page.getByText(/: 3 of 3 files stored$/)).toHaveCount(4);
   expect(await kept("another-app")).toBe("kept");
   expect(await stored()).toBe(raw);
 });
@@ -218,7 +218,7 @@ test("retry reports a current copy honestly and rebuilds an emptied one", async 
   await expect(
     page.getByText("Offline copy installed and active.", { exact: false }),
   ).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(/: 3 of 3 files stored$/)).toHaveCount(3);
+  await expect(page.getByText(/: 3 of 3 files stored$/)).toHaveCount(4);
 });
 
 test("a missing lesson file is reported rather than hidden by an active worker", async ({

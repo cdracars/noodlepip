@@ -1,4 +1,4 @@
-import { ideas as bundledIdeas, type Idea } from "./catalog.ts";
+import { ideas as bundledIdeas, ideaTopics, type Idea } from "./catalog.ts";
 import type { Library } from "./library.ts";
 import { allIdeas, isPersonalIdea } from "./personal-ideas.ts";
 import { stories, storyForIdea, type Story } from "./stories.ts";
@@ -25,6 +25,20 @@ export interface LengthBandRange {
   min: number;
   max: number;
 }
+export interface SearchExcerpt {
+  prefix: string;
+  match: string;
+  suffix: string;
+  text: string;
+}
+export interface SourceIdeaGroup {
+  sourceId: string;
+  sourceTitle: string;
+  sourceAuthor?: string;
+  story?: Story;
+  isPersonal: boolean;
+  ideas: SearchMatch[];
+}
 export interface SearchMatch {
   idea: Idea;
   story?: Story;
@@ -32,6 +46,7 @@ export interface SearchMatch {
   words: number;
   hasWatch: boolean;
   hasTry: boolean;
+  excerpt?: SearchExcerpt;
 }
 export interface StorySearchMatch {
   story: Story;
@@ -195,12 +210,258 @@ function clauseMatches(clause: SearchClause, fields: FieldTexts): boolean {
     : texts.join(" ").includes(clause.text);
 }
 
+export function extractBodyExcerpt(
+  body: string,
+  clauses: readonly SearchClause[],
+): SearchExcerpt | undefined {
+  const eligible = clauses.filter((clause) => !clause.negated && !clause.field);
+  if (eligible.length === 0) return undefined;
+
+  if (eligible.length > 1) {
+    const combined = eligible.map((c) => c.text).join(" ");
+    const span = findMatchSpanInBody(body, combined);
+    if (span) {
+      return extractSentenceAround(body, span.start, span.end);
+    }
+  }
+
+  for (const clause of eligible) {
+    const term = clause.text;
+    const matchSpan = findMatchSpanInBody(body, term);
+    if (matchSpan) {
+      return extractSentenceAround(body, matchSpan.start, matchSpan.end);
+    }
+  }
+  return undefined;
+}
+
+function findMatchSpanInBody(
+  body: string,
+  term: string,
+): { start: number; end: number } | undefined {
+  const normTerm = normalizeSearch(term);
+  if (!normTerm) return undefined;
+  const position = normalizeSearch(body).indexOf(normTerm);
+  if (position < 0) return undefined;
+  // Map every normalized UTF-16 unit to its complete original code point.
+  // Combining marks extend the preceding point; whitespace runs share one span.
+  const spans: { start: number; end: number }[] = [];
+  let offset = 0;
+  let previousSpace = false;
+  for (const point of body) {
+    const start = offset;
+    offset += point.length;
+    const normalized = point
+      .normalize("NFKD")
+      .replace(/\p{M}/gu, "")
+      .toLocaleLowerCase("en");
+    if (!normalized) {
+      const previousStart = spans[spans.length - 1]?.start;
+      for (
+        let index = spans.length - 1;
+        index >= 0 && spans[index].start === previousStart;
+        index--
+      )
+        spans[index].end = offset;
+      continue;
+    }
+    for (let unit = 0; unit < normalized.length; unit++) {
+      const space = /\s/u.test(normalized[unit]);
+      if (space && (!spans.length || previousSpace)) {
+        if (spans.length) spans[spans.length - 1].end = offset;
+      } else spans.push({ start, end: offset });
+      previousSpace = space;
+    }
+  }
+  const first = spans[position];
+  const last = spans[position + normTerm.length - 1];
+  return first && last ? { start: first.start, end: last.end } : undefined;
+}
+
+function extractSentenceAround(
+  body: string,
+  matchStart: number,
+  matchEnd: number,
+): SearchExcerpt {
+  let sentStart = 0;
+  for (let i = matchStart - 1; i >= 0; i--) {
+    if (/[.!?]/u.test(body[i])) {
+      if (i + 1 < body.length && /\s/u.test(body[i + 1])) {
+        sentStart = i + 2;
+        while (sentStart < matchStart && /\s/u.test(body[sentStart])) {
+          sentStart++;
+        }
+        break;
+      }
+    }
+  }
+
+  let sentEnd = body.length;
+  for (let i = matchEnd; i < body.length; i++) {
+    if (/[.!?]/u.test(body[i])) {
+      sentEnd = i + 1;
+      break;
+    }
+  }
+
+  // Keep short sentences intact; bound punctuation-free or very long sentences.
+  // Cuts are UTF-16 safe and explicit ellipses distinguish omitted source context.
+  function safeEnd(index: number) {
+    return index > 0 &&
+      index < body.length &&
+      /[\uDC00-\uDFFF]/u.test(body[index]) &&
+      /[\uD800-\uDBFF]/u.test(body[index - 1])
+      ? index - 1
+      : index;
+  }
+  const boundedMatchEnd = safeEnd(Math.min(matchEnd, matchStart + 160));
+  const rawLeft = Math.max(sentStart, matchStart - 60);
+  const left = safeEnd(rawLeft) === rawLeft ? rawLeft : rawLeft + 1;
+  const right =
+    boundedMatchEnd < matchEnd
+      ? boundedMatchEnd
+      : safeEnd(Math.min(sentEnd, boundedMatchEnd + 60));
+  const prefix =
+    (left > sentStart ? "\u2026" : "") + body.slice(left, matchStart);
+  const match = body.slice(matchStart, boundedMatchEnd);
+  const suffix =
+    body.slice(boundedMatchEnd, right) + (right < sentEnd ? "\u2026" : "");
+  const text = prefix + match + suffix;
+  return { prefix, match, suffix, text };
+}
+
+export function groupMatchesBySource(
+  matches: readonly SearchMatch[],
+): SourceIdeaGroup[] {
+  const groups: SourceIdeaGroup[] = [];
+  const sourceMap = new Map<string, SourceIdeaGroup>();
+  let personalGroup: SourceIdeaGroup | undefined;
+
+  for (const match of matches) {
+    if (isPersonalIdea(match.idea)) {
+      if (!personalGroup) {
+        personalGroup = {
+          sourceId: "personal",
+          sourceTitle: "Your private writing",
+          isPersonal: true,
+          ideas: [],
+        };
+      }
+      personalGroup.ideas.push(match);
+    } else {
+      const sourceId = match.story?.id ?? "other";
+      let group = sourceMap.get(sourceId);
+      if (!group) {
+        group = {
+          sourceId,
+          sourceTitle: match.story?.title ?? "Other ideas",
+          sourceAuthor: match.story?.author,
+          story: match.story,
+          isPersonal: false,
+          ideas: [],
+        };
+        sourceMap.set(sourceId, group);
+        groups.push(group);
+      }
+      group.ideas.push(match);
+    }
+  }
+
+  if (personalGroup) {
+    groups.push(personalGroup);
+  }
+
+  return groups;
+}
+
 export interface CatalogSearchResult {
   ideas: SearchMatch[];
   stories: StorySearchMatch[];
   syntaxError?: SearchSyntaxError;
   /** Explains a query that has exclusions but no positive terms. */
   description?: string;
+  /** Nearby bundled title/topic spelling suggestions when no ideas match. */
+  suggestions?: readonly string[];
+}
+
+const bundledSpellingCandidates: readonly string[] = (() => {
+  const set = new Set<string>();
+  for (const topic of ideaTopics) {
+    set.add(topic);
+  }
+  for (const idea of bundledIdeas) {
+    set.add(idea.title);
+    const words = idea.title.match(/[\p{L}\p{N}'-]+/gu) ?? [];
+    for (const word of words) {
+      if (word.length >= 4) {
+        set.add(word);
+      }
+    }
+  }
+  return Array.from(set);
+})();
+
+export function levenshteinDistance(a: string, b: string): number {
+  if (a === b) return 0;
+  if (a.length === 0) return b.length;
+  if (b.length === 0) return a.length;
+
+  let prevRow = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const currRow = [i];
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      currRow[j] = Math.min(
+        currRow[j - 1] + 1,
+        prevRow[j] + 1,
+        prevRow[j - 1] + cost,
+      );
+    }
+    prevRow = currRow;
+  }
+  return prevRow[b.length];
+}
+
+export function suggestCatalogSpelling(query: string): string[] {
+  // Keep paste/query drafts intact, but never run quadratic correction work on them.
+  if (query.length > 256) return [];
+  const normQuery = normalizeSearch(query);
+  if (!normQuery || normQuery.length < 3 || normQuery.length > 128) return [];
+
+  const maxDistance = normQuery.length <= 4 ? 1 : normQuery.length <= 7 ? 2 : 3;
+
+  interface ScoredCandidate {
+    candidate: string;
+    distance: number;
+    isTopic: boolean;
+  }
+
+  const scored: ScoredCandidate[] = [];
+  const seenNorm = new Set<string>();
+
+  for (const candidate of bundledSpellingCandidates) {
+    const normCand = normalizeSearch(candidate);
+    if (normCand === normQuery || seenNorm.has(normCand)) continue;
+    if (Math.abs(normCand.length - normQuery.length) > maxDistance) continue;
+
+    const distance = levenshteinDistance(normQuery, normCand);
+    if (distance <= maxDistance) {
+      seenNorm.add(normCand);
+      scored.push({
+        candidate,
+        distance,
+        isTopic: ideaTopics.includes(candidate as (typeof ideaTopics)[number]),
+      });
+    }
+  }
+
+  scored.sort((a, b) => {
+    if (a.distance !== b.distance) return a.distance - b.distance;
+    if (a.isTopic !== b.isTopic) return a.isTopic ? -1 : 1;
+    return a.candidate.localeCompare(b.candidate, "en");
+  });
+
+  return scored.slice(0, 3).map((item) => item.candidate);
 }
 
 export function searchCatalog(
@@ -273,6 +534,9 @@ export function searchCatalog(
     const texts: FieldTexts = Object.fromEntries(normalized);
     if (!clauses.every((clause) => clauseMatches(clause, texts))) return [];
     if (exclusions.some((clause) => clauseMatches(clause, texts))) return [];
+    const excerpt = clauses.length
+      ? extractBodyExcerpt(idea.body, clauses)
+      : undefined;
     return [
       {
         idea,
@@ -289,6 +553,7 @@ export function searchCatalog(
         words,
         hasWatch,
         hasTry,
+        excerpt,
       },
     ];
   });
@@ -358,5 +623,9 @@ export function searchCatalog(
         : matches.findIndex((match) => match.story?.id === a.story.id) -
           matches.findIndex((match) => match.story?.id === b.story.id),
   );
-  return { ideas: matches, stories: storyMatches, description };
+  const suggestions =
+    matches.length === 0 && query.length > 0
+      ? suggestCatalogSpelling(query)
+      : undefined;
+  return { ideas: matches, stories: storyMatches, description, suggestions };
 }

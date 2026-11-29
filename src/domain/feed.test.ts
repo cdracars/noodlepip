@@ -6,11 +6,13 @@ import {
   markRead,
   toggleSaved,
 } from "./library.ts";
-import { findStory, storyForIdea } from "./stories.ts";
-import { ideas } from "./catalog.ts";
+import { findStory, stories, storyForIdea } from "./stories.ts";
+import { ideas, ideaTopics } from "./catalog.ts";
 import {
   buildFeed,
   firstUnlearnedInSource,
+  kindLanding,
+  sourceKindOnly,
   summarizeMix,
   unseenOnly,
 } from "./feed.ts";
@@ -202,4 +204,128 @@ test("a tie-break signal appears when session order decided between equally rank
   const first = buildFeed(emptyLibrary(), { seed: 7 })[0];
   assert.ok(first.signals.some((signal) => signal.kind === "tie-break"));
   assert.equal(storyForIdea(first.idea.id)?.id, first.storyId);
+});
+
+/** Book-backed ideas, read from the story data rather than from the rule under test. */
+function bookIdeaIds(): Set<string> {
+  return new Set(
+    stories
+      .filter((story) => story.kind === "book")
+      .flatMap((story) => story.ideaIds),
+  );
+}
+
+test("a books-only session keeps only book-backed cards in their ranked order", () => {
+  const queue = buildFeed(emptyLibrary(), { seed: 7 });
+  const bookIds = bookIdeaIds();
+  const books = sourceKindOnly(queue, "book");
+  assert.equal(books.length, bookIds.size);
+  assert.deepEqual(
+    books.map((entry) => entry.idea.id),
+    queue.map((entry) => entry.idea.id).filter((id) => bookIds.has(id)),
+  );
+});
+
+test("restoring All brings back every kind, and each card is counted under exactly one kind", () => {
+  const queue = buildFeed(emptyLibrary(), { seed: 7 });
+  // The session stays frozen; All is the whole queue again, not a copy of the books.
+  assert.deepEqual(sourceKindOnly(queue, "all"), queue);
+  assert.ok(sourceKindOnly(queue, "book").length < queue.length);
+  for (const kind of ["book", "article", "original"] as const) {
+    const inStories = new Set(
+      stories
+        .filter((story) => story.kind === kind)
+        .flatMap((story) => story.ideaIds),
+    );
+    assert.equal(
+      sourceKindOnly(queue, kind).length,
+      queue.filter((entry) => inStories.has(entry.idea.id)).length,
+    );
+  }
+  const total = (["book", "article", "original"] as const).reduce(
+    (sum, kind) => sum + sourceKindOnly(queue, kind).length,
+    0,
+  );
+  assert.equal(total, queue.length);
+});
+
+test("a source kind composes with unseen-only and interests without adding or reordering cards", () => {
+  const library = emptyLibrary();
+  library.discovery.interests = ["Learning"];
+  const queue = buildFeed(library, { seed: 4 });
+  const seen = queue.slice(0, 3).map((entry) => entry.idea.id);
+  const composed = sourceKindOnly(unseenOnly(queue, seen), "article");
+  assert.deepEqual(
+    composed.map((entry) => entry.idea.id),
+    unseenOnly(sourceKindOnly(queue, "article"), seen).map(
+      (entry) => entry.idea.id,
+    ),
+  );
+  assert.ok(composed.every((entry) => queue.includes(entry)));
+  assert.ok(composed.every((entry) => !seen.includes(entry.idea.id)));
+});
+
+test("a kind with no cards in this session is empty instead of borrowed from another kind", () => {
+  const library = emptyLibrary();
+  library.preferences.hiddenTopics = ideaTopics.filter(
+    (topic) => topic !== "Science",
+  );
+  const queue = buildFeed(library, { seed: 3 });
+  assert.ok(queue.length > 0);
+  assert.ok(queue.every((entry) => entry.idea.topic === "Science"));
+  assert.deepEqual(sourceKindOnly(queue, "original"), []);
+  assert.ok(sourceKindOnly(queue, "book").length > 0);
+});
+
+test("a card still in the chosen kind stays on show when the kind changes", () => {
+  const queue = buildFeed(emptyLibrary(), { seed: 7 });
+  const bookIds = bookIdeaIds();
+  const book = queue.find((entry) => bookIds.has(entry.idea.id))!;
+  assert.equal(kindLanding(queue, "book", book.idea.id), book.idea.id);
+});
+
+test("a card that leaves the chosen kind lands on the nearest card of that kind after it", () => {
+  const queue = buildFeed(emptyLibrary(), { seed: 7 });
+  const bookIds = bookIdeaIds();
+  const start = queue.findIndex((entry) => !bookIds.has(entry.idea.id));
+  const expected = queue
+    .slice(start + 1)
+    .find((entry) => bookIds.has(entry.idea.id));
+  assert.ok(expected);
+  assert.equal(
+    kindLanding(queue, "book", queue[start].idea.id),
+    expected.idea.id,
+  );
+});
+
+test("with no matching card after it, a card that leaves the kind lands on the nearest one before it", () => {
+  const queue = buildFeed(emptyLibrary(), { seed: 7 });
+  const bookIds = bookIdeaIds();
+  const lastBook = queue.reduce(
+    (found, entry, index) => (bookIds.has(entry.idea.id) ? index : found),
+    -1,
+  );
+  assert.ok(lastBook < queue.length - 1);
+  assert.equal(
+    kindLanding(queue, "book", queue[queue.length - 1].idea.id),
+    queue[lastBook].idea.id,
+  );
+});
+
+test("a kind change with no card on show starts at the kind's first card, and an absent kind has no landing", () => {
+  const queue = buildFeed(emptyLibrary(), { seed: 7 });
+  const bookIds = bookIdeaIds();
+  assert.equal(
+    kindLanding(queue, "book", null),
+    queue.find((entry) => bookIds.has(entry.idea.id))?.idea.id,
+  );
+  const library = emptyLibrary();
+  library.preferences.hiddenTopics = ideaTopics.filter(
+    (topic) => topic !== "Science",
+  );
+  const scienceOnly = buildFeed(library, { seed: 3 });
+  assert.equal(
+    kindLanding(scienceOnly, "original", scienceOnly[0].idea.id),
+    undefined,
+  );
 });

@@ -1,5 +1,11 @@
 # Architecture
 
+## Version 0.11 boundaries
+
+The portable library stays v5. Source-kind discovery, month/day browsing, search grouping/paging, source filters and skips are view/session state. New collection creation is one immutable LibraryStore update. Recall pins original content and review state; the queued write verifies collection membership, expected review fields and the baseline captured at the explicit assessment. An unrelated completed reload may preserve a valid draft, while a changed review/content requires a deliberate new attempt. Clock synchronization responds to new ticks instead of overwriting a fresh assessment with stale timer state.
+
+`check:content` validates public catalog structure and explicit media target evidence; it binds video citations/playback identities and checks asset existence. Presence is not rights clearance: publisher/link-only and unknown terms remain explicit. `content-pack-types` is a strict manifest contract, not installed packs or crash-safe activation. The i18n catalog currently extracts only English main-tab labels; no locale preference/schema migration is implied. `expo-clipboard`58.0.4 (MIT, SDK58 matched) is the only added runtime dependency.
+
 ## Story audio queue (0.10)
 
 The pure `audio-queue` module owns immutable ordering and end rules. `AudioQueueProvider` bridges that state to narration through a playback lease held during both preparation and speech. A generation token rejects late callbacks, and a captured LibraryStore baseline is checked inside queued place updates and before speaking. Next place persistence precedes publication and playback. Narration terminal reasons distinguish natural `finished` from `stopped`; replacement cannot masquerade as a successful track finish.

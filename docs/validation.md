@@ -1,5 +1,39 @@
 # Validation — 2026-11-29
 
+## Version 0.11 swarm checkpoint
+
+Baseline `ff33eff` (0.10.0). Claude, Antigravity/Gemini and native ChatGPT owners supplied bounded product, content, platform and research batches; root integrated and corrected them. This checkpoint records **53 more completed outcomes, 91 of 240 total**. The source surveys S091 and S100 remain partial, and their source-selection gates remain unresolved. This is progress toward the specification, not full feature parity or public-launch acceptance.
+
+The catalog remains **116 cards, 22 stories and 80 checks**. Media now includes **four original clips, three online publisher-video entries and four labs**. New user flows include source-kind discovery, richer local search, calendar/day history, collection source filters and selection creation, previewed source sharing and clipboard copy, scoped recall with schedule previews and skipping, measured reader progress, and one pilot distractor rationale. Practical topics receive distinct original artwork. The seasons clip and lab add a small complete learning slice rather than a new catalog release.
+
+### Coordinated evidence
+
+- `npm run check` passed TypeScript, zero-warning ESLint, **279/279 domain tests**, media-provenance checks and both backlog validators. The content gate inspected 26 explicit targets: seven video records, twelve mapped asset paths and seven citation URLs. It checks presence, shape and binding, not ownership or factual truth. Local log: `.expo/swarm4-final-check.log`.
+- A fresh production web export and the full Chromium suite passed **232/232 journeys**. This supersedes the first combined run, which passed 225 and exposed six integration/harness failures. Local final log: `.expo/swarm4-full-web-final.log`. The added settled-feed journey verifies alignment after navigation and resize. It exposed a clipped Unseen only control at 320 pixels; the tools row now wraps within the phone width, with an observed RED then GREEN regression.
+- Final iOS and Android JavaScript exports both completed successfully. Logs: `.expo/swarm4-layout-ios.log` and `.expo/swarm4-layout-android.log`. These are exports, not signed installations or physical-device tests.
+- The final seasons generator reproduced the recorded MP4, poster and VTT hashes. The MP4 decoded to 240 frames over 20 seconds at 540 by 960, with no audio stream. A valid two-second fixture rendered only to an ignored fixture directory; an invalid timing fixture failed before rendering. All twelve canonical lesson assets were unchanged by those fixture runs. See [media provenance](media-provenance.md) for hashes, tools and limits.
+- The seasons poster and a six-frame contact sheet were visually inspected. Four clip journeys use doubled computed text sizes at a 320-pixel viewport, rather than assuming that changing a root font size scales React Native text. Keyboard checks reach the native video controls and Transcript heading; load-failure journeys retain transcript and retry controls. Browser evidence does not establish physical caption legibility or audible quality.
+
+### Review corrections and test limits
+
+TDD evidence is mixed. Owners observed public-rule tests fail before implementing several slices, and root observed new regressions fail before corrections. Some browser journeys were authored after UI work, then failed against the older export; they do not establish universal implementation-preceding browser TDD. The agreed boundaries remain public rules, LibraryStore save/restore and real app journeys.
+
+Root review and failing regressions corrected Unicode excerpt offsets, unbounded spelling work on a large paste, oversized excerpts, source-video/citation binding, original-source attribution, stale recall scope and schedules, queued restore/reload conflicts, a stale clock assessment, and source-kind/unseen recap positions. Recall keeps a changed review's draft visible while disabling stale grading; unrelated reloads still preserve usable drafts. New citation and sharing checks do not send reflections, collection names or history. Browser clipboard/share engines and speech are controlled boundary fixtures; they prove requested payload and lifecycle behavior, not successful delivery, real voices or operating-system permission behavior.
+
+The first whole-suite failures also exposed obsolete health counts and test selectors. Those were corrected against current user-visible behavior without dropping preservation assertions. The contrast-source selector now distinguishes an external citation from the separate internal source-story link. Existing learning and personal-writing journeys remain passing.
+
+### Foundations, rights and remaining gates
+
+- Provenance validators, structural content reports, media bindings and a manual source-link checker are implemented. Structured gaps are reported explicitly in [provenance-gaps.json](provenance-gaps.json); a URL or successful structural check is not content clearance. Link fixtures exercise success, redirect and failure handling without fetching Deepstash.
+- The UTF-16 text segmenter and strict MIT/CC0 pack-manifest parser are isolated foundations. They do not implement speech highlighting, pack installation, integrity verification or eviction recovery. English i18n registers the four tab labels and their accessibility labels only; there is no translated interface or locale picker.
+- Source surveys [C](release-c-sources.md) and [D](release-d-sources.md) contain candidate leads. Root removed unsupported worldwide public-domain claims and the inference that CERN's 1993 software release licenses the 1989 proposal. Exact editions, contributors, territories, source mix and representative samples still need verification or approval; no new release content was drafted from those surveys.
+- Twenty-three unreferenced starter assets were removed after source/config/script reference checks. The fifteen retained assets comprise twelve original lesson files and three project marks. Historical audit entries do not grant rights to removed files. FFmpeg and resvg remain development tools; no tool binary or font file was bundled. See [asset inventory](asset-inventory.md) and [media provenance](media-provenance.md).
+- Audio-session, pack-storage, translation, encrypted-sync, fragment-sharing, moderation and hosting documents are proposals. They do not activate a backend, select an encryption implementation, promise staffing, purchase infrastructure or authorize later gated work. Root corrected unsupported security and capacity claims before accepting the proposals.
+
+`expo-clipboard` 58.0.4 is the only added runtime dependency. There is no portable-library schema change, new account, hosted service, OS background mode or signing change. Physical iPhone/Android audio, interruption behavior, gestures, VoiceOver/TalkBack, Dynamic Type, airplane-mode acceptance and signed distribution remain open. Original clips are silent; publisher players remain deliberate online loads. No real-reader learning-outcome or expert-review claim is made.
+
+Earlier milestone evidence follows.
+
 ## Version 0.10 swarm wave
 
 Baseline `9439119` (0.9.0). Claude Haiku implemented discovery S001/S004/S007/S009/S010; Gemini Flash implemented reader S023/S024/S027/S030; native ChatGPT implemented private writing S051/S053/S054/S055/S059. Root implemented/integrated story audio S167-S171. Nineteen more work items bring verified completion to 38 of 240; these are cohesive task outcomes, not a parity or independent-feature count. Catalog and media quantities are unchanged.

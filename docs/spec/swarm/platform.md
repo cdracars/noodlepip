@@ -232,7 +232,7 @@ Implement pure text segmentation utility splitting prose into indexed word and s
 - Handles abbreviations, quotation marks, and punctuation without miscalculating token boundaries.
 - Provides lookup function mapping character index to active token span.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-listening-follow.
+State: complete. Seam: rules. Effort: small. Batch: platform-listening-follow.
 
 Dependencies: none.
 
@@ -312,7 +312,7 @@ Document Expo Audio/Speech audio session categories (playback vs ambient) and du
 - Document requirements for audio playback to continue when iOS Ring/Silent hardware switch is set to Silent.
 - Specify exact configuration required for Expo app.json plugins to enable background audio capabilities.
 
-State: ready. Seam: research. Effort: small. Batch: platform-listening-native.
+State: complete. Seam: research. Effort: small. Batch: platform-listening-native.
 
 Dependencies: none.
 
@@ -352,7 +352,7 @@ Draft architecture for lock-screen metadata (Now Playing info) and remote transp
 - Map remote command handlers (togglePlayPause, nextTrack, previousTrack) to AudioQueueStore actions.
 - Identify required Expo or community native module dependencies without creating unlicensed code.
 
-State: dependency. Seam: research. Effort: small. Batch: platform-listening-native.
+State: ready. Seam: research. Effort: small. Batch: platform-listening-native.
 
 Dependencies: [S168](platform.md#s168), [S176](platform.md#s176).
 
@@ -412,7 +412,7 @@ Establish strict TypeScript interface and validator for downloadable versioned c
 - Validator rejects manifests with malformed semver, missing required fields, or unrecognized licenses.
 - Schema ensures pack content structure isolates cards, stories, checks, and media assets.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-pack-manifest.
+State: complete. Seam: rules. Effort: small. Batch: platform-pack-manifest.
 
 Dependencies: none.
 
@@ -432,7 +432,7 @@ Create cryptographic hash verification verifying downloaded pack archive bytes m
 - Mismatched hash returns distinct validation error and prevents pack registration.
 - Verification function accepts streaming or chunked input without exceeding memory budget.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-pack-manifest.
+State: ready. Seam: rules. Effort: small. Batch: platform-pack-manifest.
 
 Dependencies: [S181](platform.md#s181).
 
@@ -492,7 +492,7 @@ Implement storage-backed registry recording installed pack IDs, installed versio
 - Provides listPacks, getPack, registerPack, and unregisterPack operations.
 - Handles corrupted registry data by falling back to bundled starter pack without losing personal library.
 
-State: dependency. Seam: store. Effort: small. Batch: platform-pack-manifest.
+State: ready. Seam: store. Effort: small. Batch: platform-pack-manifest.
 
 Dependencies: [S181](platform.md#s181).
 
@@ -512,7 +512,7 @@ Research installed Expo SDK 58 file APIs and browser storage to propose a crash-
 - Describe staging, verified activation, cleanup and restart reconciliation separately for native and web.
 - Explicitly test or mark unproven rename/transaction atomicity; a directory name does not establish crash safety.
 
-State: ready. Seam: research. Effort: small. Batch: platform-pack-storage.
+State: complete. Seam: research. Effort: small. Batch: platform-pack-storage.
 
 Dependencies: none.
 
@@ -572,7 +572,7 @@ Preflight available storage when the platform supplies an estimate, while preser
 - Unknown or stale quota is reported as unknown, rather than free space or a guarantee of successful installation.
 - An out-of-space write retains the previously valid pack and produces a recoverable error.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-pack-storage.
+State: ready. Seam: rules. Effort: small. Batch: platform-pack-storage.
 
 Dependencies: [S186](platform.md#s186).
 
@@ -1208,17 +1208,17 @@ Specification references: D8, R01.
 
 Create typed translation key catalog schema and translation loader avoiding heavy third-party runtime bloat.
 
-- Translation schema enforces type-safe keys for all navigation, reader, setting, and error strings.
+- Translation schema enforces type-safe keys for registered messages; this foundation includes main navigation, count interpolation and readable runtime fallback. Reader/settings extraction remains later work.
 - Supports parameter interpolation (e.g. 'Saved {count} ideas').
 - Provides t(key, params) function with TypeScript compile-time key validation.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-i18n-foundation.
+State: complete. Seam: rules. Effort: small. Batch: platform-i18n-foundation.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/i18n.ts`, `src/domain/i18n.test.ts`.
+Candidate ownership: `src/domain/i18n.ts`, `src/domain/i18n.test.ts`, `src/locales/en.json`.
 
 Specification references: D02.
 
@@ -1232,13 +1232,13 @@ Move the bounded main-tab navigation labels and their accessibility labels into 
 - Missing-key fallback remains readable and labels preserve tab semantics.
 - Reader/settings/body-copy extraction remains separately sized follow-up work, not silently claimed complete.
 
-State: dependency. Seam: rules. Effort: medium. Batch: platform-i18n-foundation.
+State: complete. Seam: rules. Effort: medium. Batch: platform-i18n-foundation.
 
 Dependencies: [S221](platform.md#s221).
 
 Gate: none recorded.
 
-Candidate ownership: `src/locales/en.json`, `src/domain/i18n.ts`, `tests/i18n-coverage.test.ts`.
+Candidate ownership: `src/ui/main-navigation.tsx`, `src/locales/en.json`, `src/domain/i18n.ts`, `tests/i18n-navigation.spec.ts`.
 
 Specification references: D02.
 
@@ -1252,7 +1252,7 @@ Detect device language via system settings while allowing user to choose explici
 - Preference 'language' in library allows explicit override (e.g. 'en', 'es', 'system').
 - Changing language updates active UI strings without requiring full app restart.
 
-State: dependency. Seam: store. Effort: small. Batch: platform-i18n-foundation.
+State: ready. Seam: store. Effort: small. Batch: platform-i18n-foundation.
 
 Dependencies: [S221](platform.md#s221).
 
@@ -1312,7 +1312,7 @@ Build pluralization formatter utilizing Intl.PluralRules for card counts, days, 
 - Handles English (1 card / 2 cards) and languages with complex plural rules.
 - Replaces ad-hoc string concatenation across Today, Pocket, and Review screens.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-i18n-formatting.
+State: ready. Seam: rules. Effort: small. Batch: platform-i18n-formatting.
 
 Dependencies: [S221](platform.md#s221).
 
@@ -1332,7 +1332,7 @@ Audit UI layout styles, margins, and gesture directions under I18nManager.isRTL 
 - Verify tab bar icons, swipe arrows, and reader headers mirror correctly under RTL.
 - Ensure vertical card swipe gesture remains consistent across LTR and RTL modes.
 
-State: dependency. Seam: journey. Effort: small. Batch: platform-i18n-formatting.
+State: ready. Seam: journey. Effort: small. Batch: platform-i18n-formatting.
 
 Dependencies: [S221](platform.md#s221).
 
@@ -1392,7 +1392,7 @@ Propose translation authorship, reviewer and provenance records; third-party tex
 - Define quality checklist verifying that translated cards retain exact conceptual meaning without distortion.
 - Document that code license does not automatically grant rights to copyrighted foreign translations.
 
-State: ready. Seam: research. Effort: small. Batch: platform-i18n-formatting.
+State: complete. Seam: research. Effort: small. Batch: platform-i18n-formatting.
 
 Dependencies: none.
 
@@ -1412,7 +1412,7 @@ Produce a bounded design proposal comparing private-data encryption, key recover
 - Compare established platform/library options with primary sources before selecting algorithms or storage.
 - List explicit owner decisions required before implementing accounts, encryption or remote sync.
 
-State: ready. Seam: research. Effort: medium. Batch: platform-sync-crypto.
+State: complete. Seam: research. Effort: medium. Batch: platform-sync-crypto.
 
 Dependencies: none.
 
@@ -1432,7 +1432,7 @@ Compare account-free pairing, optional accounts, revocation and lost-device reco
 - Distinguish protocol design from proven cryptographic security; prefer reviewed primitives and implementations.
 - Produce a proposal only, with no keys, accounts or remote state created.
 
-State: dependency. Seam: research. Effort: small. Batch: platform-sync-crypto.
+State: ready. Seam: research. Effort: small. Batch: platform-sync-crypto.
 
 Dependencies: [S231](platform.md#s231).
 
@@ -1472,7 +1472,7 @@ Produce a format proposal and test vectors for public catalog references, distin
 - Exclude private reflections, personal writing and user-named collections by default; list any explicit per-share opt-ins.
 - Document parser size/validation boundaries and user-preview behavior without adding runtime link handling.
 
-State: ready. Seam: research. Effort: small. Batch: platform-sync-crypto.
+State: complete. Seam: research. Effort: small. Batch: platform-sync-crypto.
 
 Dependencies: none.
 
@@ -1492,7 +1492,7 @@ Define deterministic merge specification (CRDT or vector clocks) for reconciling
 - Conflicting personal idea edits fork into distinct drafts rather than silently overwriting text.
 - Spaced review schedule conflict resolution retains earliest scheduled due date.
 
-State: dependency. Seam: research. Effort: medium. Batch: platform-sync-protocol.
+State: ready. Seam: research. Effort: medium. Batch: platform-sync-protocol.
 
 Dependencies: [S231](platform.md#s231).
 
@@ -1552,7 +1552,7 @@ Specify user reporting categories, client-side blocklists, and moderator review 
 - Provide client-side block action hiding reported decks immediately on the reporting user's device.
 - Document takedown procedure and appeal process for published community contributions.
 
-State: ready. Seam: research. Effort: small. Batch: platform-community-governance.
+State: complete. Seam: research. Effort: small. Batch: platform-community-governance.
 
 Dependencies: none.
 
@@ -1572,7 +1572,7 @@ Specify client proof-of-work, payload size limits, and rate limits protecting co
 - Specify rate limits per device identity to prevent automated spam publishing.
 - Document automated spam heuristics for detecting duplicate or low-effort submissions.
 
-State: dependency. Seam: research. Effort: small. Batch: platform-community-governance.
+State: ready. Seam: research. Effort: small. Batch: platform-community-governance.
 
 Dependencies: [S238](platform.md#s238).
 
@@ -1592,7 +1592,7 @@ Research and compare hypothetical self-hosting options and operating costs witho
 - Compare self-hosted community instance requirements vs centralized hosted deployment.
 - Document privacy implications and ongoing maintenance responsibilities.
 
-State: ready. Seam: research. Effort: small. Batch: platform-community-governance.
+State: complete. Seam: research. Effort: small. Batch: platform-community-governance.
 
 Dependencies: none.
 

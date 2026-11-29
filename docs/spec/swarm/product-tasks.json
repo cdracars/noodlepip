@@ -58,8 +58,9 @@
     "gateReason": "",
     "files": [
       "src/domain/feed.ts",
+      "src/domain/feed.test.ts",
       "src/ui/swipe-feed.tsx",
-      "tests/feed.spec.ts"
+      "tests/source-kind-feed.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -280,11 +281,7 @@
     "dependsOn": [],
     "gate": null,
     "gateReason": "",
-    "files": [
-      "src/app/today.tsx",
-      "src/ui/learning-timeline.tsx",
-      "tests/today.spec.ts"
-    ],
+    "files": ["src/app/today.tsx", "tests/today-history.spec.ts"],
     "seam": "journey",
     "effort": "small",
     "batch": "today",
@@ -302,11 +299,7 @@
     "dependsOn": [],
     "gate": null,
     "gateReason": "",
-    "files": [
-      "src/app/today.tsx",
-      "src/ui/learning-timeline.tsx",
-      "tests/today.spec.ts"
-    ],
+    "files": ["src/app/today.tsx", "tests/today-history.spec.ts"],
     "seam": "journey",
     "effort": "small",
     "batch": "today",
@@ -412,11 +405,7 @@
     "dependsOn": [],
     "gate": null,
     "gateReason": "",
-    "files": [
-      "src/app/today.tsx",
-      "src/ui/learning-timeline.tsx",
-      "tests/today.spec.ts"
-    ],
+    "files": ["src/app/today.tsx", "tests/today-history.spec.ts"],
     "seam": "journey",
     "effort": "medium",
     "batch": "today",
@@ -636,11 +625,7 @@
     "dependsOn": [],
     "gate": null,
     "gateReason": "",
-    "files": [
-      "src/app/story.tsx",
-      "src/ui/story-contents.tsx",
-      "tests/reader-controls.spec.ts"
-    ],
+    "files": ["src/app/story.tsx", "tests/reader-progress.spec.ts"],
     "seam": "journey",
     "effort": "small",
     "batch": "reader",
@@ -752,8 +737,9 @@
     "gateReason": "",
     "files": [
       "src/domain/catalog-search.ts",
+      "src/domain/catalog-search.test.ts",
       "src/app/(tabs)/explore.tsx",
-      "tests/explore-search.spec.ts"
+      "tests/search-results.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -774,8 +760,9 @@
     "gateReason": "",
     "files": [
       "src/domain/catalog-search.ts",
+      "src/domain/catalog-search.test.ts",
       "src/app/(tabs)/explore.tsx",
-      "tests/explore-search.spec.ts"
+      "tests/search-results.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -864,8 +851,9 @@
     "gateReason": "",
     "files": [
       "src/domain/catalog-search.ts",
+      "src/domain/catalog-search.test.ts",
       "src/app/(tabs)/explore.tsx",
-      "tests/explore-search.spec.ts"
+      "tests/search-results.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -886,8 +874,9 @@
     "gateReason": "",
     "files": [
       "src/domain/catalog-search.ts",
+      "src/domain/catalog-search.test.ts",
       "src/app/(tabs)/explore.tsx",
-      "tests/explore-search.spec.ts"
+      "tests/search-results.spec.ts"
     ],
     "seam": "rules",
     "effort": "medium",
@@ -971,7 +960,8 @@
     "files": [
       "src/app/(tabs)/pocket.tsx",
       "src/domain/collections.ts",
-      "tests/collections.spec.ts"
+      "src/domain/collections.test.ts",
+      "tests/collection-sources.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -1069,7 +1059,8 @@
     "files": [
       "src/app/(tabs)/pocket.tsx",
       "src/domain/collections.ts",
-      "tests/collections.spec.ts"
+      "src/domain/collections.test.ts",
+      "tests/collection-sources.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -1091,7 +1082,8 @@
     "files": [
       "src/app/(tabs)/pocket.tsx",
       "src/domain/collections.ts",
-      "tests/collections.spec.ts"
+      "src/domain/collections.test.ts",
+      "tests/collection-sources.spec.ts"
     ],
     "seam": "store",
     "effort": "small",
@@ -1403,8 +1395,12 @@
     "gateReason": "",
     "files": [
       "src/domain/idea-sharing.ts",
+      "src/domain/idea-sharing.test.ts",
       "src/ui/share-idea-button.tsx",
-      "tests/sharing.spec.ts"
+      "src/app/source.tsx",
+      "src/platform/copy-text.ts",
+      "src/platform/copy-text.web.ts",
+      "tests/source-sharing.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -1425,8 +1421,12 @@
     "gateReason": "",
     "files": [
       "src/domain/idea-sharing.ts",
+      "src/domain/idea-sharing.test.ts",
       "src/ui/share-idea-button.tsx",
-      "tests/sharing.spec.ts"
+      "src/app/source.tsx",
+      "src/platform/copy-text.ts",
+      "src/platform/copy-text.web.ts",
+      "tests/source-sharing.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -1446,10 +1446,13 @@
     "gate": null,
     "gateReason": "",
     "files": [
+      "src/domain/idea-sharing.ts",
+      "src/domain/idea-sharing.test.ts",
       "src/ui/share-idea-button.tsx",
+      "src/app/source.tsx",
       "src/platform/copy-text.ts",
       "src/platform/copy-text.web.ts",
-      "tests/share-copy.spec.ts"
+      "tests/source-sharing.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -1599,7 +1602,8 @@
     "files": [
       "src/app/(tabs)/review.tsx",
       "src/domain/reviews.ts",
-      "tests/learning.spec.ts"
+      "src/domain/reviews.test.ts",
+      "tests/recall-session.spec.ts"
     ],
     "seam": "journey",
     "effort": "medium",
@@ -1621,7 +1625,8 @@
     "files": [
       "src/app/(tabs)/review.tsx",
       "src/domain/reviews.ts",
-      "tests/learning.spec.ts"
+      "src/domain/reviews.test.ts",
+      "tests/recall-session.spec.ts"
     ],
     "seam": "rules",
     "effort": "medium",
@@ -1643,7 +1648,8 @@
     "files": [
       "src/app/(tabs)/review.tsx",
       "src/domain/reviews.ts",
-      "tests/learning.spec.ts"
+      "src/domain/reviews.test.ts",
+      "tests/recall-session.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",

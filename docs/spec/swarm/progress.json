@@ -9,7 +9,9 @@
         "tests/reader-controls.spec.ts: 11 regression journeys pass including failed jump/retry and keyboard focus",
         "Whole Chromium suite: 128/128 pass"
       ],
-      "limits": ["Native touch, VoiceOver and Dynamic Type remain untested."]
+      "limits": [
+        "Native touch, VoiceOver and Dynamic Type remain untested."
+      ]
     },
     "S052": {
       "summary": "Private-writing list searches normalized title/body/topic locally, with result count, clear and no-results recovery.",
@@ -18,7 +20,9 @@
         "Journey checks exact private route, order and unchanged storage bytes",
         "Whole Chromium suite: 128/128 pass"
       ],
-      "limits": ["Browser evidence; no physical device run."]
+      "limits": [
+        "Browser evidence; no physical device run."
+      ]
     },
     "S071": {
       "summary": "Recall keeps an entire over-limit paste, shows validation and disables reveal/grade until shortened; valid 4000-unit answer saves exactly once.",
@@ -49,7 +53,9 @@
         "Collection/bulk regression batch 8/8 passed",
         "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
       ],
-      "limits": ["Browser evidence only."]
+      "limits": [
+        "Browser evidence only."
+      ]
     },
     "S045": {
       "summary": "Collection progress counts explicitly learned saved IDs, including empty-state zero.",
@@ -417,34 +423,620 @@
       "limits": [
         "Browser/export evidence only; physical audio, native touch, VoiceOver/TalkBack and signed distribution are unverified."
       ]
+    },
+    "S081": {
+      "summary": "Typed read-only provenance validator returns named gaps without inventing rights or evidence.",
+      "checks": [
+        "3/3 public rule tests; observed missing-module and invalid-values RED then GREEN.",
+        "scripts/audit-content-provenance.mjs reports all224 existing runtime objects lack full structured evidence; narrative sources remain authoritative.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S084": {
+      "summary": "Manual metadata-only source-link checker records per-URL status, final URL/date and isolated network errors.",
+      "checks": [
+        "Loopback fixture passes200/404/redirect/network-failure/continuation; no publisher pages fetched during verification.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S082": {
+      "summary": "Read-only catalog structure validation reports duplicate IDs, dangling references, broken story ordering and orphan cards.",
+      "checks": [
+        "9/9 public rules pass with recorded RED/GREEN cycles; current116 cards/22 stories/80 checks return zero issues.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S085": {
+      "summary": "Measured content report compares inventory with preview and proposed launch quantities, including exact shortfalls.",
+      "checks": [
+        "Public report regression passes; human and --json output share one report. Preview met; launch quantities remain unmet.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S181": {
+      "summary": "Strict bounded MIT/CC0 pack manifest parser exposes named errors and detached typed values; payload sections are separate types.",
+      "checks": [
+        "6/6 public manifest tests pass after recorded RED/GREEN cycles; scoped ESLint/Prettier/strict TypeScript pass.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S126": {
+      "summary": "Video cross-record invariants reject missing idea/story/assets, missing publisher IDs and unrecorded full-transcript claims.",
+      "checks": [
+        "2/2 public video rule tests pass; observed missing-export/dangling and invalid-metadata RED then GREEN; actual6 entries pass.",
+        "TypeScript asset mapping requires all declared original asset keys.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S176": {
+      "summary": "Installed SDK58 audio-session and silent-mode research distinguishes Speech/Video side effects and physical unknowns.",
+      "checks": [
+        "docs/spec/audio-session-research.md; root rechecked usesApplicationAudioSession and Video playback-category source paths.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S186": {
+      "summary": "Native/web pack staging and restart reconciliation proposal documents actual installed filesystem APIs and unproven atomicity.",
+      "checks": [
+        "docs/spec/pack-storage-design.md, installed58.0.15 file operations and primary filesystem/IndexedDB references.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S230": {
+      "summary": "Translation authorship/reviewer/provenance standards preserve third-party rights and label AI drafting and review status.",
+      "checks": [
+        "docs/spec/localization-standards.md; documented MIT/CC0 payload limits and jurisdiction/translation unknowns.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S231": {
+      "summary": "Encrypted-sync design compares platform/library choices, recovery and metadata threats without selecting algorithms or deploying services.",
+      "checks": [
+        "docs/spec/sync-encryption-spec.md; root corrected nonce-misuse, mnemonic encoding and platform-guarantee claims using primary Libsodium/RFC/WebCrypto sources.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S234": {
+      "summary": "Public-catalog-only fragment link proposal gives validation bounds, missing-revision behavior and test vectors, with no runtime handler.",
+      "checks": [
+        "docs/spec/link-collection-sharing.md; root replaced unowned authority with .invalid examples and corrected HTTPS/fragment exposure claims.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S238": {
+      "summary": "Moderation proposal defines reporting, immediate local blocking, takedown and appeal workflows without claiming an operating service.",
+      "checks": [
+        "docs/spec/community-moderation-spec.md; all staffing/time windows are proposed, not accepted commitments.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S240": {
+      "summary": "Dated infrastructure framework computes conditional workload/cost scenarios, comparing managed and self-hosted responsibilities.",
+      "checks": [
+        "docs/spec/hosting-cost-evaluation.md; root rechecked official Workers/R2/DigitalOcean rates and corrected operation rounding/CPU/byte assumptions.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S159": {
+      "summary": "Actual generator binary/license flags and installed resvg metadata are recorded as development-tool evidence, separate from bundled output.",
+      "checks": [
+        "docs/media-provenance.md; FFmpeg9.0.2 GPL3+ flags/hash and resvg2.6.2 MPL2.0 metadata inspected; no tool binaries redistributed.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S156": {
+      "summary": "All35 pre-cleanup assets inventoried with references, origins, exported-raw evidence and explicit unknown starter rights.",
+      "checks": [
+        "docs/asset-inventory.md records all paths;23 unreferenced starter files subsequently removed without relicensing them.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S172": {
+      "summary": "Pure unchanged-source sentence/word spans and lookup preserve half-open UTF16 offsets with a labeled conservative fallback.",
+      "checks": [
+        "6/6 public segmentation tests pass; observed module/lookup/abbreviation/fallback RED then GREEN; no speech-engine behavior claimed.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": []
+    },
+    "S135": {
+      "summary": "Declarative lab registry carries bounded input definitions, source/model limits and explicit known-renderer selection, preserving original three IDs.",
+      "checks": [
+        "9/9 activity public rules pass; observed duplicate ID/declarative metadata RED then GREEN; existing six model tests unchanged.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser contrast and later seasons-lab integration are separate pending checks; no new persistence."
+      ]
+    },
+    "S003": {
+      "summary": "Source-kind filtering composes with frozen/unseen sessions; nearest matching landing preserves the current card where eligible. Choose source-kind discovery mix.",
+      "checks": [
+        "tests/source-kind-feed.spec.ts4/4, public feed22/22; source-filter/unseen recap regression observed RED then GREEN.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S013": {
+      "summary": "Calendar-month/day learning history preserves dated events, searches one selected day and explains stale known-source positions. Browse dated learning by month.",
+      "checks": [
+        "tests/today-history.spec.ts4/4; leap/ordinary February/year boundaries, day query/clear/current-card entry and no learning reassignment.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S014": {
+      "summary": "Calendar-month/day learning history preserves dated events, searches one selected day and explains stale known-source positions. Search ideas inside a history day.",
+      "checks": [
+        "tests/today-history.spec.ts4/4; leap/ordinary February/year boundaries, day query/clear/current-card entry and no learning reassignment.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S019": {
+      "summary": "Calendar-month/day learning history preserves dated events, searches one selected day and explains stale known-source positions. Recover a continuation whose source has changed.",
+      "checks": [
+        "tests/today-history.spec.ts4/4; leap/ordinary February/year boundaries, day query/clear/current-card entry and no learning reassignment.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S034": {
+      "summary": "Explore adds bounded Unicode-safe excerpts, source/private grouping, stable paged results and bounded local spelling suggestions. Highlight the matching passage accessibly.",
+      "checks": [
+        "tests/search-results.spec.ts4/4 and catalog-search.test.ts23/23; root RED/GREEN for Unicode/grapheme spans, long excerpts and expensive paste correction.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S035": {
+      "summary": "Explore adds bounded Unicode-safe excerpts, source/private grouping, stable paged results and bounded local spelling suggestions. Group idea results by source.",
+      "checks": [
+        "tests/search-results.spec.ts4/4 and catalog-search.test.ts23/23; root RED/GREEN for Unicode/grapheme spans, long excerpts and expensive paste correction.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S039": {
+      "summary": "Explore adds bounded Unicode-safe excerpts, source/private grouping, stable paged results and bounded local spelling suggestions. Page large idea-result lists.",
+      "checks": [
+        "tests/search-results.spec.ts4/4 and catalog-search.test.ts23/23; root RED/GREEN for Unicode/grapheme spans, long excerpts and expensive paste correction.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S040": {
+      "summary": "Explore adds bounded Unicode-safe excerpts, source/private grouping, stable paged results and bounded local spelling suggestions. Suggest a nearby catalog spelling for no results.",
+      "checks": [
+        "tests/search-results.spec.ts4/4 and catalog-search.test.ts23/23; root RED/GREEN for Unicode/grapheme spans, long excerpts and expensive paste correction.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S044": {
+      "summary": "Saved-source filters compose with views/bulk selection, membership details stay local, and selection-to-collection is one validated write. Filter a collection by source.",
+      "checks": [
+        "tests/collection-sources.spec.ts3/3; collections.test.ts10/10 includes failure/retry/reopen and one active-library write.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S049": {
+      "summary": "Saved-source filters compose with views/bulk selection, membership details stay local, and selection-to-collection is one validated write. Inspect other collection memberships.",
+      "checks": [
+        "tests/collection-sources.spec.ts3/3; collections.test.ts10/10 includes failure/retry/reopen and one active-library write.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S050": {
+      "summary": "Saved-source filters compose with views/bulk selection, membership details stay local, and selection-to-collection is one validated write. Create a collection from the current selection.",
+      "checks": [
+        "tests/collection-sources.spec.ts3/3; collections.test.ts10/10 includes failure/retry/reopen and one active-library write.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S064": {
+      "summary": "Public source and card previews retain attribution, support deliberate length choices and copy the exact consent-checked snapshot. Share a whole public source summary.",
+      "checks": [
+        "tests/source-sharing.spec.ts5/5; existing sharing journeys pass; idea-sharing.test.ts11/11. Original overview provenance URL regression observed RED/GREEN.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S065": {
+      "summary": "Public source and card previews retain attribution, support deliberate length choices and copy the exact consent-checked snapshot. Choose title-only versus full-card sharing.",
+      "checks": [
+        "tests/source-sharing.spec.ts5/5; existing sharing journeys pass; idea-sharing.test.ts11/11. Original overview provenance URL regression observed RED/GREEN.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S066": {
+      "summary": "Public source and card previews retain attribution, support deliberate length choices and copy the exact consent-checked snapshot. Copy the exact share preview with one action.",
+      "checks": [
+        "tests/source-sharing.spec.ts5/5; existing sharing journeys pass; idea-sharing.test.ts11/11. Original overview provenance URL regression observed RED/GREEN.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S073": {
+      "summary": "Recall filters due collection members, previews the actual fixed-stamp schedule and skips only within the current session while protecting drafts. Filter due recall by collection.",
+      "checks": [
+        "tests/recall-session.spec.ts6/6 plus old learning/personal regressions; public schedule/scope guard RED/GREEN; clock-without-tick and restore journeys pass.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S074": {
+      "summary": "Recall filters due collection members, previews the actual fixed-stamp schedule and skips only within the current session while protecting drafts. Preview the next recall date before grading.",
+      "checks": [
+        "tests/recall-session.spec.ts6/6 plus old learning/personal regressions; public schedule/scope guard RED/GREEN; clock-without-tick and restore journeys pass.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S075": {
+      "summary": "Recall filters due collection members, previews the actual fixed-stamp schedule and skips only within the current session while protecting drafts. Skip a due item for this session.",
+      "checks": [
+        "tests/recall-session.spec.ts6/6 plus old learning/personal regressions; public schedule/scope guard RED/GREEN; clock-without-tick and restore journeys pass.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S029": {
+      "summary": "Current story prose position is measured from real viewport geometry and has an honest end label without learning writes. Show scroll position within a long card.",
+      "checks": [
+        "tests/reader-progress.spec.ts2/2 at narrow size with reflow/card changes; initial missing-prose/status browser RED captured before fresh export.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S149": {
+      "summary": "One Darwin pigeon check explains the selected distractor only after submission; shared explanation/retry and grading boundaries remain intact. Explain a wrong choice with authored rationale.",
+      "checks": [
+        "tests/check-rationale.spec.ts3/3; root compared both rationales with existing card/check claims, without claiming subject-expert review.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S083": {
+      "summary": "The check command validates exact media targets and structure while retaining unknown/link-only rights as unknown. Provenance gate wired into the check script.",
+      "checks": [
+        "6 media provenance public tests, current26targets/7videos/12asset paths/7URLs; root binding regressions observed RED/GREEN; no network in check.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S109": {
+      "summary": "Practical topics have distinct original geometry, approved kind mappings and meaningful optional text equivalents; default accompanying art stays decorative. Distinct art for the practical-essay topics.",
+      "checks": [
+        "story-art-kind.test.ts8/8 and story-art.spec.ts3/3; palette mark/accent design guard is not a claim that decorative geometry is normal text.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S110": {
+      "summary": "Practical topics have distinct original geometry, approved kind mappings and meaningful optional text equivalents; default accompanying art stays decorative. Text equivalents and contrast for story art.",
+      "checks": [
+        "story-art-kind.test.ts8/8 and story-art.spec.ts3/3; palette mark/accent design guard is not a claim that decorative geometry is normal text.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S116": {
+      "summary": "Fourth original seasons explainer has a verified-source brief, original storyboard/captions, reproducible rendered assets and accessible text alternatives. Draft the fourth original explainer brief.",
+      "checks": [
+        "video-captions.test.ts10/10; generator valid/invalid fixtures and final20s240frame decode; original9asset hashes unchanged;12 legibility journeys pass with actual2x computed text and keyboard video/transcript focus.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S117": {
+      "summary": "Fourth original seasons explainer has a verified-source brief, original storyboard/captions, reproducible rendered assets and accessible text alternatives. Research: sources for the fourth explainer.",
+      "checks": [
+        "video-captions.test.ts10/10; generator valid/invalid fixtures and final20s240frame decode; original9asset hashes unchanged;12 legibility journeys pass with actual2x computed text and keyboard video/transcript focus.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S118": {
+      "summary": "Fourth original seasons explainer has a verified-source brief, original storyboard/captions, reproducible rendered assets and accessible text alternatives. Storyboard and original captions for the fourth explainer.",
+      "checks": [
+        "video-captions.test.ts10/10; generator valid/invalid fixtures and final20s240frame decode; original9asset hashes unchanged;12 legibility journeys pass with actual2x computed text and keyboard video/transcript focus.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S119": {
+      "summary": "Fourth original seasons explainer has a verified-source brief, original storyboard/captions, reproducible rendered assets and accessible text alternatives. Caption rules: timing, overlap and transcript parity.",
+      "checks": [
+        "video-captions.test.ts10/10; generator valid/invalid fixtures and final20s240frame decode; original9asset hashes unchanged;12 legibility journeys pass with actual2x computed text and keyboard video/transcript focus.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S120": {
+      "summary": "Fourth original seasons explainer has a verified-source brief, original storyboard/captions, reproducible rendered assets and accessible text alternatives. Generator scene for the fourth explainer.",
+      "checks": [
+        "video-captions.test.ts10/10; generator valid/invalid fixtures and final20s240frame decode; original9asset hashes unchanged;12 legibility journeys pass with actual2x computed text and keyboard video/transcript focus.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S121": {
+      "summary": "Fourth original seasons explainer has a verified-source brief, original storyboard/captions, reproducible rendered assets and accessible text alternatives. Render the fourth explainer and record its provenance.",
+      "checks": [
+        "video-captions.test.ts10/10; generator valid/invalid fixtures and final20s240frame decode; original9asset hashes unchanged;12 legibility journeys pass with actual2x computed text and keyboard video/transcript focus.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S125": {
+      "summary": "Fourth original seasons explainer has a verified-source brief, original storyboard/captions, reproducible rendered assets and accessible text alternatives. Caption legibility journey at 320 px and 200 percent text.",
+      "checks": [
+        "video-captions.test.ts10/10; generator valid/invalid fixtures and final20s240frame decode; original9asset hashes unchanged;12 legibility journeys pass with actual2x computed text and keyboard video/transcript focus.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S136": {
+      "summary": "Every registered lab has source/check/model limits; a fourth seasons lab exposes bounded solar geometry, explicit polar boundaries, prediction and reset. Invariants for every registered lab.",
+      "checks": [
+        "activity-invariants/seasons-model10/10 plus seasons-lab.spec.ts3/3; existing3lab identities/models retained, no learning or schedule writes.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S137": {
+      "summary": "Every registered lab has source/check/model limits; a fourth seasons lab exposes bounded solar geometry, explicit polar boundaries, prediction and reset. Seasons model: tilt, latitude and day.",
+      "checks": [
+        "activity-invariants/seasons-model10/10 plus seasons-lab.spec.ts3/3; existing3lab identities/models retained, no learning or schedule writes.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S138": {
+      "summary": "Every registered lab has source/check/model limits; a fourth seasons lab exposes bounded solar geometry, explicit polar boundaries, prediction and reset. Seasons lab screen and authored check.",
+      "checks": [
+        "activity-invariants/seasons-model10/10 plus seasons-lab.spec.ts3/3; existing3lab identities/models retained, no learning or schedule writes.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S143": {
+      "summary": "Contrast lab uses real24px regular large text with the3:1 threshold; the same4.477ratio fails normal4.5:1 without rounding comparisons. Large-text option in the contrast lab.",
+      "checks": [
+        "activities.test.ts9/9 and contrast-large-text.spec.ts2/2; WCAG2.2 primary source checked before coding and no learning mutation.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S157": {
+      "summary": "Exactly23 inventoried unreferenced starter files removed; original app icons and all12lesson files remain referenced. Remove unreferenced starter images.",
+      "checks": [
+        "Source/config/script reference checks, resolved path guards, full export/lint and health/offline journeys pass; inventory lists every removal.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S221": {
+      "summary": "Typed English translation keys/interpolation and safe runtime fallback back the four visible and accessible main-tab labels only. Design lightweight i18n architecture and string catalog schema.",
+      "checks": [
+        "i18n.test.ts5/5 including compile-time contracts; i18n-navigation.spec.ts1/1 and Metro web/iOS/Android JSON imports verified. No language picker or other-screen translation claimed.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
+    },
+    "S222": {
+      "summary": "Typed English translation keys/interpolation and safe runtime fallback back the four visible and accessible main-tab labels only. Extract main-navigation strings into the translation catalog.",
+      "checks": [
+        "i18n.test.ts5/5 including compile-time contracts; i18n-navigation.spec.ts1/1 and Metro web/iOS/Android JSON imports verified. No language picker or other-screen translation claimed.",
+        "Coordinated0.11:279domain tests,232Chromium journeys, content/backlog validators and platform exports; see docs/validation.md.",
+        "Coordinated v0.11 checkpoint: 279 domain tests, 232 Chromium journeys, TypeScript, ESLint, content/backlog checks and iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Browser/rule/export evidence, not physical-device or independent instructional/security/rights certification."
+      ]
     }
   },
   "claimed": {},
   "latestMilestone": {
-    "version": "0.10.0",
-    "baseline": "94391196630a126e51ea084591491678a74a99dc",
+    "version": "0.11.0",
+    "baseline": "ff33eff4ecfc3dc37d61392152fef8f683f6bc00",
     "tasks": [
-      "S001",
-      "S004",
-      "S007",
-      "S009",
-      "S010",
-      "S023",
-      "S024",
-      "S027",
-      "S030",
-      "S051",
-      "S053",
-      "S054",
-      "S055",
-      "S059",
-      "S167",
-      "S168",
-      "S169",
-      "S170",
-      "S171"
+      "S003",
+      "S013",
+      "S014",
+      "S019",
+      "S029",
+      "S034",
+      "S035",
+      "S039",
+      "S040",
+      "S044",
+      "S049",
+      "S050",
+      "S064",
+      "S065",
+      "S066",
+      "S073",
+      "S074",
+      "S075",
+      "S081",
+      "S082",
+      "S083",
+      "S084",
+      "S085",
+      "S109",
+      "S110",
+      "S116",
+      "S117",
+      "S118",
+      "S119",
+      "S120",
+      "S121",
+      "S125",
+      "S126",
+      "S135",
+      "S136",
+      "S137",
+      "S138",
+      "S143",
+      "S149",
+      "S156",
+      "S157",
+      "S159",
+      "S172",
+      "S176",
+      "S181",
+      "S186",
+      "S221",
+      "S222",
+      "S230",
+      "S231",
+      "S234",
+      "S238",
+      "S240"
     ],
     "evidence": "docs/validation.md",
-    "limits": "No physical-device execution, signed build, OS background audio, new dependency, schema or backend. Foreground queue is ephemeral."
+    "limits": "No signed/physical device acceptance, hosted service or locale picker. expo-clipboard58.0.4 added; no portable schema change. Source surveys remain partial rights research."
+  },
+  "partial": {
+    "S091": {
+      "summary": "Candidate survey and reported passage checks exist; root removed unsupported universal copyright and CERN-document clearance claims.",
+      "files": [
+        "docs/release-c-sources.md"
+      ],
+      "remaining": "Exact-edition/contributor/territorial rights bases need further verification; source mix and representative samples remain unapproved."
+    },
+    "S100": {
+      "summary": "Candidate survey and reported passage checks exist; root removed unsupported universal copyright and CERN-document clearance claims.",
+      "files": [
+        "docs/release-d-sources.md"
+      ],
+      "remaining": "Exact-edition/contributor/territorial rights bases need further verification; source mix and representative samples remain unapproved."
+    }
   }
 }

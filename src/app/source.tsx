@@ -13,6 +13,7 @@ import { saveStoryToPocket, sourceProgress } from "../domain/source-progress";
 import { videos } from "../domain/videos";
 import { Button, LibraryStatus } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
+import { ShareSourceButton } from "../ui/share-idea-button";
 import { StoryArt } from "../ui/story-art";
 import { colors, ui } from "../ui/theme";
 import { shareableSourceUrl } from "../domain/idea-sharing";
@@ -238,6 +239,16 @@ function SourceDetails({ story }: { story: Story }) {
             </Link>
           </View>
         ))}
+      </View>
+      <View style={[ui.card, styles.card]}>
+        <Text accessibilityRole="header" style={ui.heading}>
+          Share the overview
+        </Text>
+        <Text style={ui.muted}>
+          Preview one attributed summary of this source and its card titles
+          instead of sharing a single card.
+        </Text>
+        <ShareSourceButton story={story} />
       </View>
       {(relatedVideos.length > 0 || relatedActivities.length > 0) && (
         <View style={[ui.card, styles.card]}>

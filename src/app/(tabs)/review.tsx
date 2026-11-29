@@ -4,7 +4,12 @@ import { ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Idea } from "../../domain/catalog";
 import { findIdea, isPersonalIdea } from "../../domain/personal-ideas";
-import { dueReviews, gradeReview, type Rating } from "../../domain/reviews";
+import {
+  dueReviews,
+  gradeReview,
+  previewReviewDueAt,
+  type Rating,
+} from "../../domain/reviews";
 import { Button, LibraryStatus } from "../../ui/components";
 import { useLibrary } from "../../ui/library-context";
 import { colors, ui } from "../../ui/theme";
@@ -15,21 +20,41 @@ function RecallCard({
   onSaved,
   onBegin,
   onDismiss,
+  onSkip,
+  onBusyChange,
+  locked,
   eligible,
+  collectionId,
 }: {
   idea: Idea;
   onSaved: () => void;
   onBegin: (idea: Idea) => void;
   onDismiss: () => void;
+  onSkip: () => void;
+  onBusyChange: (busy: boolean) => void;
+  locked: boolean;
   eligible: boolean;
+  collectionId?: string;
 }) {
   const { library, store, phase } = useLibrary();
+  const [openedReview] = useState(() =>
+    library.reviews.find((item) => item.ideaId === initialIdea.id),
+  );
   const [idea] = useState(() => initialIdea);
   const [answer, setAnswer] = useState("");
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [discard, setDiscard] = useState(false);
+  const [confirmSkip, setConfirmSkip] = useState(false);
+  const [assessmentAt, setAssessmentAt] = useState(() => Date.now());
+  const { now: clockNow } = useClock();
+  const [observedClock, setObservedClock] = useState(clockNow);
+  if (clockNow !== observedClock) {
+    setObservedClock(clockNow);
+    if (revealed && Math.abs(clockNow - assessmentAt) >= 30_000 && !busy)
+      setAssessmentAt(clockNow);
+  }
   const previous = library.reviews.find((item) => item.ideaId === idea.id);
   const latest = findIdea(library, idea.id);
   const changed =
@@ -40,18 +65,70 @@ function RecallCard({
     latest.topic !== idea.topic ||
     (isPersonalIdea(idea) &&
       (!isPersonalIdea(latest) || latest.originId !== idea.originId));
-  const canGrade = eligible && !changed;
+  const reviewChanged =
+    previous?.dueAt !== openedReview?.dueAt ||
+    previous?.step !== openedReview?.step ||
+    previous?.attempts !== openedReview?.attempts ||
+    previous?.lastReviewedAt !== openedReview?.lastReviewedAt ||
+    previous?.reflection !== openedReview?.reflection;
+  const canGrade = eligible && !changed && !reviewChanged;
   const answerTooLong = answer.length > 4_000;
+  let againDue: number | null = null;
+  let rememberedDue: number | null = null;
+  if (canGrade && phase === "ready") {
+    try {
+      againDue = previewReviewDueAt(
+        library,
+        idea.id,
+        "again",
+        assessmentAt,
+        idea,
+      );
+      rememberedDue = previewReviewDueAt(
+        library,
+        idea.id,
+        "remembered",
+        assessmentAt,
+        idea,
+      );
+    } catch {
+      /* The existing changed/due state keeps grading disabled. */
+    }
+  }
   async function grade(rating: Rating) {
     if (answerTooLong) return;
+    const expectedBaseline = store.getSnapshot().baselineRevision;
+    const actualNow = Date.now();
+    if (Math.abs(actualNow - assessmentAt) >= 30_000) {
+      setAssessmentAt(actualNow);
+      setError(
+        "Schedule preview refreshed for your device clock. Choose your assessment again.",
+      );
+      return;
+    }
     setBusy(true);
+    onBusyChange(true);
     setError(null);
     try {
-      await store.update((state) =>
-        gradeReview(state, idea.id, rating, answer, Date.now(), idea),
-      );
+      await store.update((state) => {
+        if (store.getSnapshot().baselineRevision !== expectedBaseline)
+          throw new Error(
+            "Your library changed. Your recall draft is still here to copy before continuing.",
+          );
+        return gradeReview(
+          state,
+          idea.id,
+          rating,
+          answer,
+          assessmentAt,
+          idea,
+          collectionId,
+          openedReview,
+        );
+      });
       onSaved();
     } catch (problem) {
+      setAssessmentAt(Date.now());
       setError(
         problem instanceof Error
           ? problem.message
@@ -59,6 +136,7 @@ function RecallCard({
       );
     } finally {
       setBusy(false);
+      onBusyChange(false);
     }
   }
   return (
@@ -77,7 +155,7 @@ function RecallCard({
           onBegin(idea);
           setAnswer(text);
         }}
-        editable={!busy}
+        editable={!busy && !locked}
         style={[ui.input, { minHeight: 120, textAlignVertical: "top" }]}
         placeholder="Try explaining it without peeking…"
         placeholderTextColor={colors.muted}
@@ -92,9 +170,10 @@ function RecallCard({
         <>
           <Button
             label="Reveal idea"
-            disabled={answerTooLong}
+            disabled={answerTooLong || locked}
             onPress={() => {
               onBegin(idea);
+              setAssessmentAt(Date.now());
               setRevealed(true);
             }}
           />
@@ -120,28 +199,84 @@ function RecallCard({
               {error}
             </Text>
           )}
+          {againDue !== null && (
+            <Text testID="recall-again-date" style={ui.muted}>
+              Keep practicing next due: {new Date(againDue).toISOString()} (
+              {new Date(againDue).toLocaleString()})
+            </Text>
+          )}
+          {rememberedDue !== null && (
+            <Text testID="recall-remembered-date" style={ui.muted}>
+              Remembered next due: {new Date(rememberedDue).toISOString()} (
+              {new Date(rememberedDue).toLocaleString()})
+            </Text>
+          )}
           <Button
             label="Keep practicing · Tomorrow"
-            disabled={busy || phase !== "ready" || !canGrade || answerTooLong}
+            disabled={
+              busy ||
+              locked ||
+              phase !== "ready" ||
+              !canGrade ||
+              answerTooLong ||
+              againDue === null ||
+              rememberedDue === null
+            }
             onPress={() => {
               void grade("again");
             }}
           />
           <Button
             label="Remembered it"
-            disabled={busy || phase !== "ready" || !canGrade || answerTooLong}
+            disabled={
+              busy ||
+              locked ||
+              phase !== "ready" ||
+              !canGrade ||
+              answerTooLong ||
+              againDue === null ||
+              rememberedDue === null
+            }
             onPress={() => {
               void grade("remembered");
             }}
           />
         </>
       )}
+      {!confirmSkip ? (
+        <Button
+          label="Skip for this session"
+          disabled={busy || locked}
+          onPress={() => {
+            if (answer.length > 0 || revealed) setConfirmSkip(true);
+            else onSkip();
+          }}
+        />
+      ) : (
+        <View style={ui.error}>
+          <Text style={ui.body}>
+            Discard this unsaved recall draft and skip? Its saved schedule and
+            reflection will not change.
+          </Text>
+          <Button
+            label="Discard draft and skip"
+            disabled={locked || busy}
+            onPress={onSkip}
+          />
+          <Button
+            label="Keep draft and stay on this idea"
+            onPress={() => setConfirmSkip(false)}
+          />
+        </View>
+      )}
       {!canGrade && (
         <View style={ui.error}>
           <Text style={ui.body}>
             {changed
               ? "This idea changed or was removed. Your draft and the original text are still here to copy."
-              : "This idea is no longer due. Your draft is still here to copy."}
+              : reviewChanged
+                ? "This review schedule changed. Your draft and the original text are still here to copy."
+                : "This idea is no longer due. Your draft is still here to copy."}
           </Text>
           {!discard ? (
             <Button
@@ -163,16 +298,41 @@ function RecallCard({
   );
 }
 export default function Review() {
-  const { library, phase, store } = useLibrary();
+  const { library, phase, store, baselineRevision } = useLibrary();
   const { now, refresh } = useClock();
   const [completed, setCompleted] = useState(0);
+  const [grading, setGrading] = useState(false);
   const [pinnedIdea, setPinnedIdea] = useState<Idea | null>(null);
   const [cardRevision, setCardRevision] = useState(0);
-  const due = dueReviews(library, now);
+  const [collectionId, setCollectionId] = useState("");
+  const [pendingCollection, setPendingCollection] = useState<string | null>(
+    null,
+  );
+  const [skippedIds, setSkippedIds] = useState<string[]>([]);
+  const [sessionBaseline, setSessionBaseline] = useState(baselineRevision);
+  if (sessionBaseline !== baselineRevision) {
+    setSessionBaseline(baselineRevision);
+    setSkippedIds([]);
+    setCompleted(0);
+    setPendingCollection(null);
+  }
+  function changeCollection(id: string) {
+    if (id === collectionId) return;
+    if (pinnedIdea) setPendingCollection(id);
+    else setCollectionId(id);
+  }
+  const due = dueReviews(library, now, collectionId || undefined, skippedIds);
   const active =
     pinnedIdea ?? (due[0] ? findIdea(library, due[0].ideaId) : undefined);
   const next = library.reviews
-    .filter((item) => item.dueAt > now)
+    .filter(
+      (item) =>
+        item.dueAt > now &&
+        (!collectionId ||
+          library.collections
+            .find((collection) => collection.id === collectionId)
+            ?.ideaIds.includes(item.ideaId)),
+    )
     .sort((a, b) => a.dueAt - b.dueAt)[0];
   return (
     <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
@@ -204,15 +364,72 @@ export default function Review() {
         />
         {(phase === "ready" || !!active) && (
           <>
+            <Text style={ui.eyebrow}>Recall from a collection</Text>
+            <View style={ui.row}>
+              <Button
+                label="Recall collection: All due ideas"
+                disabled={grading}
+                onPress={() => changeCollection("")}
+              />
+              {library.collections.map((collection) => (
+                <Button
+                  key={collection.id}
+                  label={`Recall collection: ${collection.name}`}
+                  disabled={grading}
+                  onPress={() => changeCollection(collection.id)}
+                />
+              ))}
+            </View>
+            <Text style={ui.muted}>
+              Current recall scope:{" "}
+              {collectionId
+                ? (library.collections.find((item) => item.id === collectionId)
+                    ?.name ?? "Unavailable collection")
+                : "All due ideas"}
+            </Text>
+            {pendingCollection !== null && (
+              <View style={ui.error}>
+                <Text style={ui.body}>
+                  Changing collection will discard this unsaved recall draft.
+                  Saved reviews are unchanged.
+                </Text>
+                <Button
+                  label="Discard draft and change collection"
+                  onPress={() => {
+                    setCollectionId(pendingCollection);
+                    setPendingCollection(null);
+                    setPinnedIdea(null);
+                    setCardRevision((revision) => revision + 1);
+                  }}
+                />
+                <Button
+                  label="Keep current recall draft"
+                  onPress={() => setPendingCollection(null)}
+                />
+              </View>
+            )}
             <Text accessibilityLiveRegion="polite" style={ui.eyebrow}>
               {due.length} due · {completed} reviewed this session
+            </Text>
+            <Text testID="recall-session-skipped" style={ui.muted}>
+              {skippedIds.length} skipped this session. Skipped ideas stay due.
             </Text>
             {active ? (
               <RecallCard
                 key={`${active.id}-${cardRevision}`}
                 idea={active}
+                collectionId={collectionId || undefined}
+                locked={pendingCollection !== null}
+                onBusyChange={setGrading}
                 eligible={due.some((item) => item.ideaId === active.id)}
                 onBegin={setPinnedIdea}
+                onSkip={() => {
+                  setSkippedIds((ids) =>
+                    ids.includes(active.id) ? ids : [...ids, active.id],
+                  );
+                  setPinnedIdea(null);
+                  setCardRevision((revision) => revision + 1);
+                }}
                 onDismiss={() => {
                   setPinnedIdea(null);
                   setCardRevision((revision) => revision + 1);
@@ -226,15 +443,31 @@ export default function Review() {
             ) : (
               <View style={ui.card}>
                 <Text accessibilityRole="header" style={ui.heading}>
-                  {completed
-                    ? "A little wiser. Nicely done."
-                    : "You are all caught up."}
+                  {skippedIds.length
+                    ? "Skipped ideas are still due."
+                    : completed
+                      ? "A little wiser. Nicely done."
+                      : "You are all caught up."}
                 </Text>
                 <Text style={ui.body}>
                   {next
                     ? `Next review: ${findIdea(library, next.ideaId)?.title ?? "Your next idea"} · ${new Date(next.dueAt).toLocaleString()}. Your schedule is saved.`
-                    : "Mark an idea as read to add it to your recall queue."}
+                    : skippedIds.length
+                      ? "Start a new session to return to the ideas you skipped. Their schedules and saved reflections are unchanged."
+                      : collectionId
+                        ? "No due ideas in this collection. Choose All due ideas or save an idea to this collection."
+                        : "Mark an idea as read to add it to your recall queue."}
                 </Text>
+                {skippedIds.length > 0 && (
+                  <Button
+                    label="Start a new recall session"
+                    onPress={() => {
+                      setSkippedIds([]);
+                      setCompleted(0);
+                      refresh();
+                    }}
+                  />
+                )}
                 <Link href="/" style={ui.body}>
                   Discover another idea →
                 </Link>

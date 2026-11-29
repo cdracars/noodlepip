@@ -15,12 +15,16 @@ import {
   View,
 } from "react-native";
 import {
-  contrastRatio,
+  assessTextContrast,
+  contrastCriteria,
+  type ContrastTextSize,
   findActivity,
   redshiftWavelength,
   selectionOutcome,
   type LearningActivityDefinition,
 } from "../domain/activities";
+import { seasonsModel, seasonsReferences } from "../domain/seasons-model";
+import { checkForIdea } from "../domain/checks";
 import { Button } from "./components";
 import { selectionState } from "./selection-state";
 import { colors, ui } from "./theme";
@@ -171,16 +175,20 @@ function Result({ children }: { children: ReactNode }) {
   );
 }
 
-const percentages = [20, 50, 80].map((value) => ({
-  value: String(value),
-  label: `${value}%`,
-}));
+function activityInput(activity: LearningActivityDefinition, id: string) {
+  const input = activity.inputs.find((item) => item.id === id);
+  if (!input) throw new Error(`Missing activity input: ${activity.id}:${id}.`);
+  return input;
+}
 
-function SelectionLab() {
+function SelectionLab({ activity }: { activity: LearningActivityDefinition }) {
   const [prediction, setPrediction] = useState<string | null>(null);
-  const [start, setStart] = useState(50);
-  const [dark, setDark] = useState(80);
-  const [light, setLight] = useState(20);
+  const starting = activityInput(activity, "initialDarkPercent");
+  const darkInput = activityInput(activity, "darkSurvival");
+  const lightInput = activityInput(activity, "lightSurvival");
+  const [start, setStart] = useState(Number(starting.initialValue));
+  const [dark, setDark] = useState(Number(darkInput.initialValue));
+  const [light, setLight] = useState(Number(lightInput.initialValue));
   const result = selectionOutcome({
     initialDarkPercent: start,
     darkSurvival: dark,
@@ -201,20 +209,20 @@ function SelectionLab() {
       {prediction !== null && (
         <>
           <Choices
-            label="Starting dark share"
-            options={percentages}
+            label={starting.label}
+            options={starting.options}
             value={String(start)}
             onChange={(value) => setStart(Number(value))}
           />
           <Choices
-            label="Dark survival"
-            options={percentages}
+            label={darkInput.label}
+            options={darkInput.options}
             value={String(dark)}
             onChange={(value) => setDark(Number(value))}
           />
           <Choices
-            label="Light survival"
-            options={percentages}
+            label={lightInput.label}
+            options={lightInput.options}
             value={String(light)}
             onChange={(value) => setLight(Number(value))}
           />
@@ -267,12 +275,7 @@ function SelectionLab() {
               remains.
             </Text>
           </Result>
-          <Text style={ui.muted}>
-            This is an illustrative 100-organism expectation model, not a
-            population forecast. It leaves out reproduction, inheritance,
-            mutation, chance and changing environments. Survival alone is not a
-            complete model of evolution.
-          </Text>
+          <Text style={ui.muted}>{activity.modelLimit}</Text>
           <Check
             question="Which statement is supported by this lab?"
             correct="proportions"
@@ -316,10 +319,12 @@ function Wave({ wavelength }: { wavelength: number }) {
   );
 }
 
-function RedshiftLab() {
+function RedshiftLab({ activity }: { activity: LearningActivityDefinition }) {
   const [prediction, setPrediction] = useState<string | null>(null);
-  const [emitted, setEmitted] = useState(0.5);
-  const [redshift, setRedshift] = useState(1);
+  const wavelengthInput = activityInput(activity, "emittedMicrometers");
+  const redshiftInput = activityInput(activity, "redshift");
+  const [emitted, setEmitted] = useState(Number(wavelengthInput.initialValue));
+  const [redshift, setRedshift] = useState(Number(redshiftInput.initialValue));
   const observed = redshiftWavelength(emitted, redshift);
   return (
     <>
@@ -336,20 +341,14 @@ function RedshiftLab() {
       {prediction !== null && (
         <>
           <Choices
-            label="Emitted wavelength"
-            options={[0.4, 0.5, 0.65].map((value) => ({
-              value: String(value),
-              label: `${value.toFixed(2)} µm`,
-            }))}
+            label={wavelengthInput.label}
+            options={wavelengthInput.options}
             value={String(emitted)}
             onChange={(value) => setEmitted(Number(value))}
           />
           <Choices
-            label="Redshift"
-            options={[0, 1, 3, 7].map((value) => ({
-              value: String(value),
-              label: `z = ${value}`,
-            }))}
+            label={redshiftInput.label}
+            options={redshiftInput.options}
             value={String(redshift)}
             onChange={(value) => setRedshift(Number(value))}
           />
@@ -368,12 +367,7 @@ function RedshiftLab() {
               {emitted.toFixed(2)} × {1 + redshift} = {observed.toFixed(2)} µm.
             </Text>
           </Result>
-          <Text style={ui.muted}>
-            The waves are schematic, not a telescope image. This isolates
-            wavelength stretching; it does not calculate distance, age,
-            brightness or what a galaxy would look like. A longer wavelength can
-            move originally visible light into infrared wavelengths.
-          </Text>
+          <Text style={ui.muted}>{activity.modelLimit}</Text>
           <Check
             question="For an emitted wavelength of 0.50 µm and z = 3, what wavelength is observed?"
             correct="two"
@@ -390,23 +384,23 @@ function RedshiftLab() {
   );
 }
 
-const inkColors = [
-  { value: "#777777", label: "Gray" },
-  { value: "#000000", label: "Black" },
-  { value: "#FFFFFF", label: "White" },
-];
-const paperColors = [
-  { value: "#FFFFFF", label: "White" },
-  { value: "#173F35", label: "Deep green" },
-  { value: "#E7AB65", label: "Gold" },
-];
-
-function ContrastLab() {
+function ContrastLab({ activity }: { activity: LearningActivityDefinition }) {
   const [prediction, setPrediction] = useState<string | null>(null);
-  const [foreground, setForeground] = useState("#777777");
-  const [background, setBackground] = useState("#FFFFFF");
-  const ratio = contrastRatio(foreground, background);
-  const meetsNormalText = ratio >= 4.5;
+  const foregroundInput = activityInput(activity, "foreground");
+  const backgroundInput = activityInput(activity, "background");
+  const [foreground, setForeground] = useState(foregroundInput.initialValue);
+  const [background, setBackground] = useState(backgroundInput.initialValue);
+  const sizeInput = activityInput(activity, "textSize");
+  const [textSize, setTextSize] = useState<ContrastTextSize>(
+    sizeInput.initialValue === "large" ? "large" : "normal",
+  );
+  const { ratio, passes } = assessTextContrast(
+    foreground,
+    background,
+    textSize,
+  );
+  const thresholdLabel =
+    textSize === "large" ? "3:1 large-text" : "4.5:1 normal-text";
   return (
     <>
       <Prediction
@@ -421,19 +415,34 @@ function ContrastLab() {
       {prediction !== null && (
         <>
           <Choices
-            label="Text color"
-            options={inkColors}
+            label={foregroundInput.label}
+            options={foregroundInput.options}
             value={foreground}
             onChange={setForeground}
           />
           <Choices
-            label="Background color"
-            options={paperColors}
+            label={backgroundInput.label}
+            options={backgroundInput.options}
             value={background}
             onChange={setBackground}
           />
+          <Choices
+            label={sizeInput.label}
+            options={sizeInput.options}
+            value={textSize}
+            onChange={(value) => {
+              if (value === "normal" || value === "large") setTextSize(value);
+            }}
+          />
           <View style={[styles.sample, { backgroundColor: background }]}>
-            <Text style={{ color: foreground, fontSize: 18, lineHeight: 28 }}>
+            <Text
+              style={{
+                color: foreground,
+                fontSize: textSize === "large" ? 24 : 18,
+                lineHeight: textSize === "large" ? 34 : 28,
+                fontWeight: "400",
+              }}
+            >
               Learning should be legible.
             </Text>
           </View>
@@ -442,9 +451,7 @@ function ContrastLab() {
               Contrast ratio: {ratio.toFixed(2)}:1
             </Text>
             <Text style={styles.resultLabel}>
-              {meetsNormalText
-                ? "Meets the 4.5:1 normal-text threshold"
-                : "Below the 4.5:1 normal-text threshold"}
+              {passes ? "Meets" : "Below"} the {thresholdLabel} threshold
             </Text>
             <Text style={ui.body}>
               Foreground {foreground} · Background {background}. The pass/fail
@@ -452,11 +459,14 @@ function ContrastLab() {
             </Text>
           </Result>
           <Text style={ui.muted}>
-            Only the demonstration sample may deliberately have poor contrast.
-            This checks one color-pair condition for normal text, not whole-page
-            accessibility or every exception in WCAG. Font size, weight, images,
-            focus, meaning and interaction still matter.
+            {contrastCriteria.largeDefinition} The large specimen uses regular
+            weight at size 24.
           </Text>
+          <Text style={ui.muted}>
+            WCAG 2.2 Contrast (Minimum), checked {contrastCriteria.checkedAt}.
+            The source link below explains the size definition and exceptions.
+          </Text>
+          <Text style={ui.muted}>{activity.modelLimit}</Text>
           <Check
             question="Does 4.48:1 meet a threshold of at least 4.5:1?"
             correct="no"
@@ -472,9 +482,166 @@ function ContrastLab() {
   );
 }
 
+function SeasonsLab({ activity }: { activity: LearningActivityDefinition }) {
+  const [prediction, setPrediction] = useState<string | null>(null);
+  const tiltInput = activityInput(activity, "tiltDegrees");
+  const latitudeInput = activityInput(activity, "latitudeDegrees");
+  const dayInput = activityInput(activity, "dayOfYear");
+  const distanceInput = activityInput(activity, "distanceAu");
+  const [tilt, setTilt] = useState(Number(tiltInput.initialValue));
+  const [latitude, setLatitude] = useState(Number(latitudeInput.initialValue));
+  const [day, setDay] = useState(Number(dayInput.initialValue));
+  const [distance, setDistance] = useState(Number(distanceInput.initialValue));
+  const result = seasonsModel({
+    tiltDegrees: tilt,
+    latitudeDegrees: latitude,
+    dayOfYear: day,
+    distanceAu: distance,
+  });
+  const check = checkForIdea(activity.ideaId);
+  return (
+    <>
+      <Prediction
+        prompt="At 45 degrees north in the June-solstice model phase, what happens to the noon Sun if you remove Earth's 23.44-degree tilt?"
+        choices={[
+          { value: "lower", label: "Lower noon Sun" },
+          { value: "same", label: "Unchanged noon Sun" },
+          { value: "higher", label: "Higher noon Sun" },
+        ]}
+        selected={prediction}
+        onChoose={setPrediction}
+      />
+      {prediction !== null && (
+        <>
+          <Choices
+            label={tiltInput.label}
+            options={tiltInput.options}
+            value={String(tilt)}
+            onChange={(value) => setTilt(Number(value))}
+          />
+          <Choices
+            label={latitudeInput.label}
+            options={latitudeInput.options}
+            value={String(latitude)}
+            onChange={(value) => setLatitude(Number(value))}
+          />
+          <Choices
+            label={dayInput.label}
+            options={dayInput.options}
+            value={String(day)}
+            onChange={(value) => setDay(Number(value))}
+          />
+          <Choices
+            label={distanceInput.label}
+            options={distanceInput.options}
+            value={String(distance)}
+            onChange={(value) => setDistance(Number(value))}
+          />
+          <Result>
+            <Text
+              accessibilityRole="header"
+              testID="seasons-altitude"
+              style={ui.heading}
+            >
+              Solar-noon altitude: {result.noonAltitudeDegrees.toFixed(2)}{" "}
+              degrees
+            </Text>
+            <Text testID="seasons-daylight" style={styles.resultLabel}>
+              Geometric daylight:{" "}
+              {result.dayLengthHours === null
+                ? "not assigned at the horizon boundary"
+                : `${result.dayLengthHours.toFixed(2)} hours`}
+            </Text>
+            <Text style={ui.body}>
+              Solar declination: {result.declinationDegrees.toFixed(2)} degrees.
+              Model day {day} of 365; these are ideal orbit phases, not exact
+              calendar dates.
+            </Text>
+            {result.daylight === "horizon" && (
+              <Text style={ui.body}>
+                At this exact pole/equinox boundary, the point Sun stays on the
+                horizon all day. This model does not assign daylight hours.
+              </Text>
+            )}
+            {result.daylight === "polar-day" && (
+              <Text style={ui.body}>
+                In this model the point Sun is above the horizon throughout the
+                rotation, apart from any instant at the polar-circle boundary.
+              </Text>
+            )}
+            {result.daylight === "polar-night" && (
+              <Text style={ui.body}>
+                In this model the point Sun never rises above the horizon during
+                this rotation.
+              </Text>
+            )}
+            <Text style={ui.body}>
+              Changing the demonstration distance leaves the angular geometry
+              unchanged. Real distance can affect received energy; this model
+              does not calculate that effect or a temperature.
+            </Text>
+          </Result>
+          <Text style={ui.muted}>{activity.modelLimit}</Text>
+          <Text style={ui.muted}>
+            Geometry references consulted {seasonsReferences.checkedAt}:
+          </Text>
+          <Link
+            href={seasonsReferences.projection}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={[ui.body, styles.source]}
+          >
+            USNO coordinate projection (needs internet)
+          </Link>
+          <Link
+            href={seasonsReferences.hourAngle}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={[ui.body, styles.source]}
+          >
+            NOAA solar-position equations (needs internet)
+          </Link>
+          {check && (
+            <>
+              <Check
+                question={check.prompt}
+                correct={check.correctOptionId}
+                options={check.options.map((option) => ({
+                  value: option.id,
+                  label: option.label,
+                }))}
+                explanation={check.explanation}
+              />
+              <Text style={ui.muted}>{check.sourceLabel}</Text>
+              {isHttps(check.sourceUrl) && (
+                <Link
+                  href={check.sourceUrl}
+                  accessibilityLabel="Read the check source (needs internet)"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={[ui.body, styles.source]}
+                >
+                  Read the check source (needs internet)
+                </Link>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
 function isHttps(url: string): url is ExternalPathString {
   return url.startsWith("https://");
 }
+
+const modelRenderers = {
+  selection: SelectionLab,
+  redshift: RedshiftLab,
+  contrast: ContrastLab,
+  seasons: SeasonsLab,
+};
 
 function ActivitySession({
   activity,
@@ -485,6 +652,7 @@ function ActivitySession({
   compact: boolean;
   onReset: () => void;
 }) {
+  const Model = modelRenderers[activity.model];
   return (
     <View style={[ui.card, styles.shell, compact && { padding: 16 }]}>
       <Text style={ui.eyebrow}>Try · interactive lesson</Text>
@@ -492,13 +660,7 @@ function ActivitySession({
         {activity.title}
       </Text>
       <Text style={ui.body}>{activity.summary}</Text>
-      {activity.id === "selection-lab" ? (
-        <SelectionLab />
-      ) : activity.id === "redshift-lab" ? (
-        <RedshiftLab />
-      ) : (
-        <ContrastLab />
-      )}
+      <Model activity={activity} />
       <Button label="Reset activity" onPress={onReset} />
       <Text style={ui.muted}>
         This practice stays on this screen. It does not mark an idea learned,

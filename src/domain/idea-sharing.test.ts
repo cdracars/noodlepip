@@ -1,8 +1,75 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { ideas } from "./catalog.ts";
-import { buildIdeaShare, shareableSourceUrl } from "./idea-sharing.ts";
+import {
+  buildIdeaShare,
+  buildSourceShare,
+  shareableSourceUrl,
+} from "./idea-sharing.ts";
 import type { PersonalIdea } from "./personal-ideas.ts";
+import { findStory, type Story } from "./stories.ts";
+
+const darwinStory = findStory("story-darwin-origin-of-species")!;
+const darwinUrl =
+  "https://darwin-online.org.uk/content/frameset?itemID=F373&viewtype=text&pageseq=1";
+
+test("an original-series summary keeps its guarded public provenance link", () => {
+  const story = findStory("story-original-attention-1")!;
+  assert(buildSourceShare(story).message.includes(story.sourceUrl));
+});
+
+test("a whole public source summary names the source, bounded card titles and guarded URL only", () => {
+  const share = buildSourceShare(darwinStory);
+  assert.equal(share.title, "On the Origin of Species");
+  assert.equal(
+    share.message,
+    [
+      "On the Origin of Species",
+      "By Charles Darwin",
+      "",
+      "Cards:",
+      "- How pigeon breeders proved traits can diverge",
+      "- Why rapid reproduction creates a struggle for life",
+      "- Natural selection edits populations without a plan",
+      "- Specialization splits one lineage into a branching tree",
+      "- Why Darwin confronted missing fossils and complex eyes",
+      "",
+      "Noodlepip editorial overview",
+      "Source: On the Origin of Species — Charles Darwin",
+      darwinUrl,
+    ].join("\n"),
+  );
+  assert.doesNotMatch(
+    share.message,
+    /pocket|saved|collection|learned|history/i,
+  );
+});
+
+test("a source summary bounds long card lists and says how many cards were left out", () => {
+  const longStory: Story = {
+    ...darwinStory,
+    ideaIds: ideas.slice(0, 8).map((idea) => idea.id),
+  };
+  const share = buildSourceShare(longStory);
+  const cardLines = share.message
+    .split("\n")
+    .filter((line) => line.startsWith("- "));
+  assert.equal(cardLines.length, 6);
+  assert.ok(share.message.includes("Plus 2 more cards in the full story."));
+});
+
+test("a source summary with an unsafe source link keeps attribution but omits the link", () => {
+  const share = buildSourceShare({
+    ...darwinStory,
+    sourceUrl: "http://darwin-online.org.uk/",
+  });
+  assert.ok(
+    share.message.endsWith(
+      "Noodlepip editorial overview\nSource: On the Origin of Species — Charles Darwin",
+    ),
+  );
+  assert.ok(!share.message.includes("http"));
+});
 
 test("a sourced idea shares its text with source and editorial attribution", () => {
   const idea = ideas.find(
@@ -72,4 +139,67 @@ test("personal writing needs fresh explicit permission and shares no private met
   assert.ok(!share.message.includes(idea.reflection));
   assert.ok(!share.message.includes(idea.originId));
   assert.throws(() => buildIdeaShare(idea), /permission/i);
+});
+
+test("title-only and full-card idea previews keep attribution and differ only by card body", () => {
+  const idea = ideas.find(
+    (item) => item.id === "discovery-darwin-natural-selection",
+  )!;
+  const attribution = `Noodlepip editorial takeaway\nSource: On the Origin of Species — Charles Darwin\n${darwinUrl}`;
+  assert.equal(
+    buildIdeaShare(idea, { mode: "title-only" }).message,
+    `${idea.title}\n\n${attribution}`,
+  );
+  assert.equal(
+    buildIdeaShare(idea, { mode: "full-card" }).message,
+    buildIdeaShare(idea).message,
+  );
+  assert.ok(buildIdeaShare(idea).message.includes(idea.body));
+});
+
+test("title-only and full-card source summaries differ only by card bodies", () => {
+  const titleOnly = buildSourceShare(darwinStory, { mode: "title-only" });
+  const fullCard = buildSourceShare(darwinStory, { mode: "full-card" });
+  const firstCard = ideas.find(
+    (idea) => idea.id === "discovery-darwin-domestic-pigeons",
+  )!;
+  assert.ok(!titleOnly.message.includes(firstCard.body));
+  assert.ok(
+    fullCard.message.includes(
+      `How pigeon breeders proved traits can diverge\n${firstCard.body}`,
+    ),
+  );
+  assert.ok(fullCard.message.endsWith(titleOnly.message.split("\n\n").at(-1)!));
+  assert.ok(
+    titleOnly.message.endsWith(
+      "Noodlepip editorial overview\nSource: On the Origin of Species — Charles Darwin\n" +
+        darwinUrl,
+    ),
+  );
+});
+
+test("choosing a preview mode never grants permission to share personal writing", () => {
+  const personal: PersonalIdea = {
+    id: "personal-mode",
+    originId: "personal-origin",
+    createdAt: 10,
+    updatedAt: 20,
+    title: "My mode thought",
+    topic: "Attention",
+    body: "A short private note.",
+    prompt: "My question?",
+  };
+  assert.throws(
+    () => buildIdeaShare(personal, { mode: "title-only" }),
+    /permission/i,
+  );
+  assert.throws(
+    () => buildIdeaShare(personal, { mode: "full-card" }),
+    /permission/i,
+  );
+  assert.equal(
+    buildIdeaShare(personal, { mode: "title-only", includePersonal: true })
+      .message,
+    "My mode thought\n\nA personal idea, shared with Noodlepip.",
+  );
 });

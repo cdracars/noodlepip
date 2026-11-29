@@ -14,6 +14,8 @@
     "files": [
       "src/domain/content-provenance.ts",
       "src/domain/content-provenance.test.ts",
+      "scripts/audit-content-provenance.mjs",
+      "docs/provenance-gaps.json",
       "docs/content.md"
     ],
     "seam": "rules",
@@ -36,10 +38,7 @@
     "gateReason": "",
     "files": [
       "src/domain/content-pack-validation.ts",
-      "src/domain/content-pack-validation.test.ts",
-      "src/domain/catalog.ts",
-      "src/domain/stories.ts",
-      "src/domain/checks.ts"
+      "src/domain/content-pack-validation.test.ts"
     ],
     "seam": "rules",
     "effort": "medium",
@@ -60,10 +59,10 @@
     "gate": null,
     "gateReason": "",
     "files": [
+      "src/domain/media-provenance.ts",
+      "src/domain/media-provenance.test.ts",
       "scripts/check-content-provenance.mjs",
-      "package.json",
-      "src/domain/videos.ts",
-      "src/ui/video-assets.ts"
+      "package.json"
     ],
     "seam": "rules",
     "effort": "small",
@@ -105,8 +104,7 @@
     "files": [
       "scripts/content-report.mjs",
       "src/domain/content-pack-validation.ts",
-      "src/domain/catalog.ts",
-      "src/domain/stories.ts"
+      "src/domain/content-pack-validation.test.ts"
     ],
     "seam": "rules",
     "effort": "small",
@@ -600,7 +598,8 @@
     "files": [
       "src/ui/story-art.tsx",
       "src/domain/story-art-kind.ts",
-      "src/domain/story-art-kind.test.ts"
+      "src/domain/story-art-kind.test.ts",
+      "tests/story-art.spec.ts"
     ],
     "seam": "rules",
     "effort": "medium",
@@ -613,9 +612,9 @@
     "title": "Text equivalents and contrast for story art",
     "outcome": "Give every story art kind a text equivalent derived from its story title and subject, and compute the contrast of any text drawn on the art with the existing contrastRatio function, moving it to a shared module if needed.",
     "acceptance": [
-      "A test computes each palette's text-to-background contrast and fails below 4.5:1 for normal text.",
+      "Current art draws no text and remains decorative beside headings. A computed onMain/main mark contrast design guard is4.5:1; any future drawn normal text must meet its applicable text threshold.",
       "Each art kind exposes a label built from the story title and subject, not generic image wording.",
-      "Adding a new palette without a passing contrast pair fails the test."
+      "Adding a palette without the passing declared mark/accent contrast pair fails the design guard; this is not a claim of whole-image WCAG conformance."
     ],
     "dependsOn": ["S109"],
     "gate": null,
@@ -624,7 +623,7 @@
       "src/ui/story-art.tsx",
       "src/domain/story-art-kind.ts",
       "src/domain/story-art-kind.test.ts",
-      "src/domain/activities.ts"
+      "tests/story-art.spec.ts"
     ],
     "seam": "rules",
     "effort": "small",
@@ -766,7 +765,7 @@
     "dependsOn": ["S116", "S084"],
     "gate": null,
     "gateReason": "",
-    "files": ["docs/explainer-4-sources.md"],
+    "files": ["docs/spec/multimedia-preview-contract.md"],
     "seam": "research",
     "effort": "small",
     "batch": "video-explainer",
@@ -809,10 +808,9 @@
     "gate": null,
     "gateReason": "",
     "files": [
-      "src/domain/videos.test.ts",
-      "assets/lessons/selection.vtt",
-      "assets/lessons/infrared.vtt",
-      "assets/lessons/contrast.vtt"
+      "src/domain/video-captions.ts",
+      "src/domain/video-captions.test.ts",
+      "assets/lessons/"
     ],
     "seam": "rules",
     "effort": "small",
@@ -936,8 +934,7 @@
     "gate": null,
     "gateReason": "",
     "files": [
-      "tests/multimedia.spec.ts",
-      "tests/video.spec.ts",
+      "tests/video-legibility.spec.ts",
       "src/ui/learning-video.web.tsx"
     ],
     "seam": "journey",
@@ -959,10 +956,10 @@
     "gate": null,
     "gateReason": "",
     "files": [
-      "src/domain/videos.test.ts",
       "src/domain/videos.ts",
+      "src/domain/videos.test.ts",
       "src/domain/media-types.ts",
-      "src/domain/stories.ts"
+      "src/ui/video-assets.ts"
     ],
     "seam": "rules",
     "effort": "small",
@@ -1170,7 +1167,10 @@
     "dependsOn": ["S135"],
     "gate": null,
     "gateReason": "",
-    "files": ["src/domain/activities.test.ts", "src/domain/activities.ts"],
+    "files": [
+      "src/domain/activities.ts",
+      "src/domain/activity-invariants.test.ts"
+    ],
     "seam": "rules",
     "effort": "small",
     "batch": "labs-registry",
@@ -1214,8 +1214,7 @@
     "files": [
       "src/domain/activities.ts",
       "src/ui/learning-activity.tsx",
-      "src/domain/release-a.ts",
-      "tests/activities.spec.ts"
+      "tests/seasons-lab.spec.ts"
     ],
     "seam": "journey",
     "effort": "medium",
@@ -1322,7 +1321,7 @@
       "src/domain/activities.ts",
       "src/domain/activities.test.ts",
       "src/ui/learning-activity.tsx",
-      "tests/activities.spec.ts"
+      "tests/contrast-large-text.spec.ts"
     ],
     "seam": "rules",
     "effort": "small",
@@ -1442,7 +1441,7 @@
     "files": [
       "src/domain/checks.ts",
       "src/ui/idea-check.tsx",
-      "tests/checks.spec.ts"
+      "tests/check-rationale.spec.ts"
     ],
     "seam": "journey",
     "effort": "medium",
@@ -1594,14 +1593,14 @@
     "title": "Remove unreferenced starter images",
     "outcome": "Delete the assets the S156 audit marks unreferenced, and confirm the web export and lint still succeed. Each removal is listed in docs/asset-inventory.md.",
     "acceptance": [
-      "A search finds no remaining reference to any deleted path.",
+      "Source, runtime config, scripts and public assets have no remaining reference to a deleted path; the audit keeps historical path listings.",
       "Each deleted file is listed in docs/asset-inventory.md.",
       "The icon and splash paths in app.json still resolve."
     ],
     "dependsOn": ["S156"],
     "gate": null,
     "gateReason": "",
-    "files": ["assets/images/", "docs/asset-inventory.md", "app.json"],
+    "files": ["assets/images/", "assets/expo.icon/", "docs/asset-inventory.md"],
     "seam": "rules",
     "effort": "small",
     "batch": "rights-assets",

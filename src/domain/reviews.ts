@@ -1,4 +1,4 @@
-import type { Library } from "./library.ts";
+import type { Library, Review } from "./library.ts";
 import type { Idea } from "./catalog.ts";
 import {
   findIdea,
@@ -10,9 +10,27 @@ const day = 24 * 60 * 60 * 1000;
 export const reviewIntervals = [1, 3, 7, 14, 30, 60, 120] as const;
 export type Rating = "again" | "remembered";
 
-export function dueReviews(library: Library, now: number) {
+export function dueReviews(
+  library: Library,
+  now: number,
+  collectionId?: string,
+  skippedIds: readonly string[] = [],
+) {
+  const members =
+    collectionId === undefined
+      ? null
+      : new Set(
+          library.collections.find((item) => item.id === collectionId)
+            ?.ideaIds ?? [],
+        );
+  const skipped = new Set(skippedIds);
   return library.reviews
-    .filter((item) => item.dueAt <= now)
+    .filter(
+      (item) =>
+        item.dueAt <= now &&
+        (!members || members.has(item.ideaId)) &&
+        !skipped.has(item.ideaId),
+    )
     .sort((a, b) => a.dueAt - b.dueAt || a.ideaId.localeCompare(b.ideaId));
 }
 export function gradeReview(
@@ -22,7 +40,18 @@ export function gradeReview(
   reflection: string,
   now: number,
   expected?: Idea,
+  collectionId?: string,
+  expectedReview?: Readonly<Review>,
 ): Library {
+  if (
+    collectionId !== undefined &&
+    !library.collections
+      .find((item) => item.id === collectionId)
+      ?.ideaIds.includes(ideaId)
+  )
+    throw new Error(
+      "This idea is no longer in the selected collection. Your recall draft is still here.",
+    );
   const idea = findIdea(library, ideaId);
   if (
     !idea ||
@@ -42,6 +71,18 @@ export function gradeReview(
     throw new Error("Choose a review rating.");
   const current = library.reviews.find((item) => item.ideaId === ideaId);
   if (!current) throw new Error("Read this idea before reviewing it.");
+  if (
+    expectedReview &&
+    (current.ideaId !== expectedReview.ideaId ||
+      current.step !== expectedReview.step ||
+      current.dueAt !== expectedReview.dueAt ||
+      current.attempts !== expectedReview.attempts ||
+      current.lastReviewedAt !== expectedReview.lastReviewedAt ||
+      current.reflection !== expectedReview.reflection)
+  )
+    throw new Error(
+      "This review schedule changed. Your draft is still here; check the refreshed preview before assessing again.",
+    );
   if (current.dueAt > now)
     throw new Error("This idea is already scheduled for later.");
   if (reflection.length > 4000)
@@ -65,4 +106,17 @@ export function gradeReview(
           },
     ),
   };
+}
+
+/** Evaluate the actual grading rule on an immutable copy, without saving a grade. */
+export function previewReviewDueAt(
+  library: Library,
+  ideaId: string,
+  rating: Rating,
+  now: number,
+  expected?: Idea,
+): number {
+  return gradeReview(library, ideaId, rating, "", now, expected).reviews.find(
+    (item) => item.ideaId === ideaId,
+  )!.dueAt;
 }

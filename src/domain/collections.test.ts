@@ -8,6 +8,7 @@ import {
   toggleSaved,
 } from "./library.ts";
 import {
+  createCollectionFromSelection,
   deleteCollection,
   moveCollection,
   moveSavedIdea,
@@ -168,4 +169,105 @@ test("deleting a collection keeps every saved idea in pocket without changing le
   assert.equal(before.collections.length, 2);
   assert.throws(() => deleteCollection(before, "pocket"), /cannot delete/);
   assert.throws(() => deleteCollection(before, "missing"), /find/);
+});
+
+test("selected saves become one new collection in source order without changing learning", () => {
+  let before = toggleSaved(emptyLibrary(), ideas[0].id, "pocket");
+  before = toggleSaved(before, ideas[1].id, "pocket");
+  before = markRead(before, ideas[0].id);
+  const after = createCollectionFromSelection(
+    before,
+    "pocket",
+    [ideas[1].id, ideas[0].id, ideas[1].id],
+    "  Weekend  ",
+    "weekend",
+  );
+  assert.deepEqual(after.collections[1], {
+    id: "weekend",
+    name: "Weekend",
+    ideaIds: [ideas[0].id, ideas[1].id],
+  });
+  assert.deepEqual(after.collections[0], before.collections[0]);
+  assert.deepEqual(after.reviews, before.reviews);
+  assert.deepEqual(after.learningEvents, before.learningEvents);
+  assert.equal(before.collections.length, 1);
+});
+
+test("new selection collections validate names, identity and stale selections before changing state", () => {
+  const before = toggleSaved(emptyLibrary(), ideas[0].id, "pocket");
+  const create = (ids: readonly string[], name = "Weekend", id = "weekend") =>
+    createCollectionFromSelection(before, "pocket", ids, name, id);
+  assert.throws(() => create([]), /Select at least/);
+  assert.throws(() => create([ideas[1].id]), /no longer/);
+  assert.throws(() => create([ideas[0].id], " "), /1 and 40/);
+  assert.throws(() => create([ideas[0].id], "x".repeat(41)), /1 and 40/);
+  assert.throws(() => create([ideas[0].id], "my pocket"), /already exists/);
+  for (const id of ["pocket", "bad/id", "", "x".repeat(81)])
+    assert.throws(() => create([ideas[0].id], "Weekend", id), /valid new/);
+  const full = {
+    ...before,
+    collections: [
+      ...before.collections,
+      ...Array.from({ length: 99 }, (_, i) => ({
+        id: `shelf-${i}`,
+        name: `Shelf ${i}`,
+        ideaIds: [],
+      })),
+    ],
+  };
+  assert.throws(
+    () =>
+      createCollectionFromSelection(
+        full,
+        "pocket",
+        [ideas[0].id],
+        "Weekend",
+        "weekend",
+      ),
+    /100 collections/,
+  );
+  assert.equal(before.collections.length, 1);
+});
+
+test("creating a selected collection is one persisted action and failed writes publish nothing", async () => {
+  let before = toggleSaved(emptyLibrary(), ideas[0].id, "pocket");
+  before = toggleSaved(before, ideas[1].id, "pocket");
+  const values = new Map([[storageKey, JSON.stringify(before)]]);
+  let fail = true;
+  let commits = 0;
+  const adapter = {
+    async getItem(key: string) {
+      return values.get(key) ?? null;
+    },
+    async setItem(key: string, value: string) {
+      if (key === storageKey && fail) throw new Error("Disk full");
+      if (key === storageKey) commits++;
+      values.set(key, value);
+    },
+  };
+  const store = new LibraryStore(adapter);
+  await store.load();
+  const change = (state: typeof before) =>
+    createCollectionFromSelection(
+      state,
+      "pocket",
+      [ideas[1].id, ideas[0].id],
+      "Weekend",
+      "weekend",
+    );
+  await assert.rejects(store.update(change), /Disk full/);
+  assert.deepEqual(store.getSnapshot().library, before);
+  assert.equal(values.get(storageKey), JSON.stringify(before));
+  assert.equal(commits, 0);
+  fail = false;
+  await store.update(change);
+  assert.equal(commits, 1);
+  const reopened = new LibraryStore(adapter);
+  await reopened.load();
+  assert.deepEqual(reopened.getSnapshot().library.collections[1], {
+    id: "weekend",
+    name: "Weekend",
+    ideaIds: [ideas[0].id, ideas[1].id],
+  });
+  assert.deepEqual(reopened.getSnapshot().library.reviews, before.reviews);
 });

@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ideaTopics } from "../../domain/catalog";
 import {
   cardLengthBands,
+  groupMatchesBySource,
   normalizeSearch,
   searchCatalog,
   type CatalogSearchOptions,
@@ -40,10 +41,23 @@ const readingFace = Platform.select({
   default: "Georgia, serif",
 });
 
+const PAGE_SIZE = 12;
+const savedExploreState = {
+  query: "",
+  visibleCount: PAGE_SIZE,
+  groupMode: "flat" as "flat" | "source",
+};
+
 export default function Explore() {
   const { library, phase } = useLibrary();
   const [topic, setTopic] = useState<(typeof topics)[number]>("All ideas");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(savedExploreState.query);
+  const [visibleCount, setVisibleCount] = useState(
+    savedExploreState.visibleCount,
+  );
+  const [groupMode, setGroupMode] = useState<"flat" | "source">(
+    savedExploreState.groupMode,
+  );
   const [controlsOpen, setControlsOpen] = useState(false);
   const [kind, setKind] = useState<SearchKind>("all");
   const [savedOnly, setSavedOnly] = useState(false);
@@ -80,8 +94,29 @@ export default function Explore() {
     length !== "all" ||
     sort !== "relevance" ||
     includeHidden;
+
+  function handleQueryChange(text: string) {
+    setQuery(text);
+    setVisibleCount(PAGE_SIZE);
+    savedExploreState.query = text;
+    savedExploreState.visibleCount = PAGE_SIZE;
+  }
+
+  function handleShowMore() {
+    setVisibleCount((prev) => {
+      const next = prev + PAGE_SIZE;
+      savedExploreState.visibleCount = next;
+      return next;
+    });
+  }
+
+  function handleGroupModeChange(mode: "flat" | "source") {
+    setGroupMode(mode);
+    savedExploreState.groupMode = mode;
+  }
+
   function clearFilters() {
-    setQuery("");
+    handleQueryChange("");
     setTopic("All ideas");
     setKind("all");
     setSavedOnly(false);
@@ -90,6 +125,8 @@ export default function Explore() {
     setLength("all");
     setSort("relevance");
     setIncludeHidden(false);
+    setVisibleCount(PAGE_SIZE);
+    savedExploreState.visibleCount = PAGE_SIZE;
   }
   const continuing = stories
     .filter(
@@ -99,6 +136,7 @@ export default function Explore() {
           !library.preferences.hiddenTopics.includes(story.topic)),
     )
     .slice(0, 3);
+  const displayedMatches = filtered.slice(0, visibleCount);
   return (
     <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
       <ScrollView
@@ -168,7 +206,7 @@ export default function Explore() {
           placeholder="Title, author, topic or phrase"
           placeholderTextColor={colors.muted}
           value={query}
-          onChangeText={setQuery}
+          onChangeText={handleQueryChange}
           style={ui.input}
           autoCorrect={false}
         />
@@ -254,6 +292,15 @@ export default function Explore() {
                 ["relevance", "Relevance"],
                 ["title", "Title A to Z"],
                 ["shortest", "Shortest first"],
+              ]}
+            />
+            <ChoiceGroup
+              label="Idea grouping"
+              value={groupMode}
+              onChoose={handleGroupModeChange}
+              choices={[
+                ["flat", "Flat list"],
+                ["source", "Group by source"],
               ]}
             />
             <Toggle
@@ -398,6 +445,40 @@ export default function Explore() {
         <Text accessibilityRole="header" style={ui.heading}>
           Single ideas
         </Text>
+        <View style={ui.row}>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Flat list"
+            {...selectionState(groupMode === "flat")}
+            onPress={() => handleGroupModeChange("flat")}
+            style={[ui.chip, groupMode === "flat" && ui.chipActive]}
+          >
+            <Text
+              style={[
+                ui.chipText,
+                groupMode === "flat" && { color: colors.paper },
+              ]}
+            >
+              {groupMode === "flat" ? "✓ " : ""}Flat list
+            </Text>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Group by source"
+            {...selectionState(groupMode === "source")}
+            onPress={() => handleGroupModeChange("source")}
+            style={[ui.chip, groupMode === "source" && ui.chipActive]}
+          >
+            <Text
+              style={[
+                ui.chipText,
+                groupMode === "source" && { color: colors.paper },
+              ]}
+            >
+              {groupMode === "source" ? "✓ " : ""}Group by source
+            </Text>
+          </Pressable>
+        </View>
         <Text accessibilityLiveRegion="polite" style={ui.eyebrow}>
           {filtered.length} little {filtered.length === 1 ? "idea" : "ideas"} ·
           No rush
@@ -405,24 +486,104 @@ export default function Explore() {
         {results.description && (
           <Text style={ui.muted}>{results.description}</Text>
         )}
-        {filtered.map((match, index) => (
-          <View key={match.idea.id} style={styles.result}>
-            {needle && match.matchedIn.length > 0 && (
-              <Text style={ui.muted}>{matchDescription(match)}</Text>
-            )}
-            <Text style={ui.muted}>
-              {match.words} words{match.hasWatch ? " · Watch" : ""}
-              {match.hasTry ? " · Try" : ""}
-            </Text>
-            <IdeaCard idea={match.idea} index={index} />
-          </View>
-        ))}
-        {filtered.length === 0 && !results.syntaxError && (
-          <Text style={ui.body}>
-            No ideas match these filters. Try a different word or topic, or
-            clear filters to start again.
-          </Text>
+        {groupMode === "flat"
+          ? displayedMatches.map((match, index) => (
+              <View key={match.idea.id} style={styles.result}>
+                {needle && match.matchedIn.length > 0 && (
+                  <Text style={ui.muted}>{matchDescription(match)}</Text>
+                )}
+                {match.excerpt && (
+                  <Text
+                    accessibilityLabel={match.excerpt.text}
+                    style={[ui.body, styles.excerpt]}
+                  >
+                    “{match.excerpt.prefix}
+                    <Text style={styles.highlight}>{match.excerpt.match}</Text>
+                    {match.excerpt.suffix}”
+                  </Text>
+                )}
+                <Text style={ui.muted}>
+                  {match.words} words{match.hasWatch ? " · Watch" : ""}
+                  {match.hasTry ? " · Try" : ""}
+                </Text>
+                <IdeaCard idea={match.idea} index={index} />
+              </View>
+            ))
+          : groupMatchesBySource(displayedMatches).map((group) => (
+              <View key={group.sourceId} style={styles.shelf}>
+                <View style={styles.groupHeader}>
+                  <Text accessibilityRole="header" style={ui.heading}>
+                    {group.sourceTitle}
+                  </Text>
+                  {group.sourceAuthor && (
+                    <Text style={ui.muted}>By {group.sourceAuthor}</Text>
+                  )}
+                  {group.isPersonal && (
+                    <Text style={ui.muted}>Your private writing</Text>
+                  )}
+                </View>
+                {group.ideas.map((match, index) => (
+                  <View key={match.idea.id} style={styles.result}>
+                    {needle && match.matchedIn.length > 0 && (
+                      <Text style={ui.muted}>{matchDescription(match)}</Text>
+                    )}
+                    {match.excerpt && (
+                      <Text
+                        accessibilityLabel={match.excerpt.text}
+                        style={[ui.body, styles.excerpt]}
+                      >
+                        “{match.excerpt.prefix}
+                        <Text style={styles.highlight}>
+                          {match.excerpt.match}
+                        </Text>
+                        {match.excerpt.suffix}”
+                      </Text>
+                    )}
+                    <Text style={ui.muted}>
+                      {match.words} words{match.hasWatch ? " · Watch" : ""}
+                      {match.hasTry ? " · Try" : ""}
+                    </Text>
+                    <IdeaCard idea={match.idea} index={index} />
+                  </View>
+                ))}
+              </View>
+            ))}
+        {filtered.length > visibleCount && (
+          <Button label="Show more" onPress={handleShowMore} />
         )}
+        {filtered.length === 0 &&
+          !results.syntaxError &&
+          results.suggestions &&
+          results.suggestions.length > 0 && (
+            <View style={styles.suggestionBox}>
+              <Text style={ui.body}>
+                No ideas match “{query}”. Did you mean:
+              </Text>
+              <View style={ui.row}>
+                {results.suggestions.map((suggestion) => (
+                  <Pressable
+                    key={suggestion}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Search for ${suggestion}`}
+                    onPress={() => handleQueryChange(suggestion)}
+                    style={[ui.chip, ui.chipActive]}
+                  >
+                    <Text style={[ui.chipText, { color: colors.paper }]}>
+                      {suggestion}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            </View>
+          )}
+        {filtered.length === 0 &&
+          !results.syntaxError &&
+          (!results.suggestions || results.suggestions.length === 0) && (
+            <Text style={ui.body}>
+              No ideas match these filters. Try a different word or topic, or
+              clear filters to start again.
+            </Text>
+          )}
         <LearningStatus />
         <View style={styles.shelf}>
           <Text style={ui.eyebrow}>Your private writing</Text>
@@ -545,4 +706,19 @@ const styles = StyleSheet.create({
     marginTop: "auto",
     overflow: "hidden",
   },
+  excerpt: {
+    color: colors.ink,
+    backgroundColor: colors.card,
+    padding: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  highlight: {
+    backgroundColor: colors.accent,
+    color: colors.ink,
+    fontWeight: "700",
+  },
+  suggestionBox: { gap: 10 },
+  groupHeader: { gap: 4, paddingTop: 10 },
 });

@@ -1,5 +1,62 @@
 import type { VideoLesson } from "./media-types.ts";
 
+export function publisherVideoId(url: string): string | undefined {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || parsed.username || parsed.password)
+      return undefined;
+    if (
+      ["youtube.com", "www.youtube.com", "m.youtube.com"].includes(
+        parsed.hostname,
+      ) &&
+      parsed.pathname === "/watch" &&
+      parsed.searchParams.getAll("v").length === 1
+    )
+      return parsed.searchParams.get("v") ?? undefined;
+    if (parsed.hostname === "youtu.be" && /^\/[\w-]{11}$/.test(parsed.pathname))
+      return parsed.pathname.slice(1);
+  } catch {
+    /* Invalid URLs cannot identify publisher playback. */
+  }
+  return undefined;
+}
+
+/** Read-only cross-record checks; they do not establish publisher rights or factual truth. */
+export function validateVideoRecords(
+  lessons: readonly VideoLesson[],
+  ideaIds: ReadonlySet<string>,
+  sourceStories: readonly { readonly ideaIds: readonly string[] }[],
+): { readonly id: string; readonly code: string }[] {
+  return lessons.flatMap((lesson) => {
+    if (!ideaIds.has(lesson.ideaId))
+      return [{ id: lesson.id, code: "unknown-idea" }];
+    if (!sourceStories.some((story) => story.ideaIds.includes(lesson.ideaId)))
+      return [{ id: lesson.id, code: "idea-without-story" }];
+    if (lesson.kind === "original" && !lesson.asset)
+      return [{ id: lesson.id, code: "missing-original-asset" }];
+    if (lesson.kind === "source") {
+      if (!lesson.youtubeId || !/^[\w-]{11}$/.test(lesson.youtubeId))
+        return [{ id: lesson.id, code: "invalid-publisher-video" }];
+      if (publisherVideoId(lesson.sourceUrl) !== lesson.youtubeId)
+        return [{ id: lesson.id, code: "publisher-url-mismatch" }];
+      if (lesson.transcriptKind === "transcript") {
+        try {
+          const source = new URL(lesson.verifiedTranscriptUrl ?? "");
+          if (
+            source.protocol !== "https:" ||
+            source.username ||
+            source.password
+          )
+            throw new Error();
+        } catch {
+          return [{ id: lesson.id, code: "unverified-transcript" }];
+        }
+      }
+    }
+    return [];
+  });
+}
+
 /** Original lessons are MIT; linked source videos retain their publisher's terms. */
 export const videos: readonly VideoLesson[] = [
   {
@@ -113,6 +170,43 @@ export const videos: readonly VideoLesson[] = [
         start: 15,
         end: 20,
         text: "Contrast is one accessibility check. Passing it does not prove that a page works for everyone.",
+      },
+    ],
+  },
+  {
+    id: "video-seasons",
+    ideaId: "discovery-a-seasons-steady-axis",
+    title: "Watch a tilted axis keep its direction",
+    kind: "original",
+    summary:
+      "A simple drawing of Earth's tilted axis as the planet orbits, linked to Northern Hemisphere summer and winter.",
+    attribution:
+      "Original Noodlepip animation and editorial captions; AI-assisted, MIT licensed.",
+    sourceUrl: "https://spaceplace.nasa.gov/seasons/en/",
+    license: "MIT — original Noodlepip drawings, animation and text",
+    durationSeconds: 20,
+    asset: "seasons",
+    transcriptKind: "transcript",
+    transcript: [
+      {
+        start: 0,
+        end: 5,
+        text: "Earth's axis is tilted about 23.5 degrees and keeps pointing one way.",
+      },
+      {
+        start: 5,
+        end: 10,
+        text: "Around June the North Pole leans toward the Sun: summer in the north.",
+      },
+      {
+        start: 10,
+        end: 15,
+        text: "Around December the North Pole leans away: winter in the north.",
+      },
+      {
+        start: 15,
+        end: 20,
+        text: "A simple drawing: not to scale, and it shows one year, not long spans.",
       },
     ],
   },

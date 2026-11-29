@@ -1,5 +1,19 @@
 # Try the learning preview
 
+## New in 0.11
+
+For You can show All sources, Books, Articles or Original series without reranking the frozen session. Source kinds compose with unseen mode and preserve a five-card recap. Explore adds bounded matching excerpts, source groups, twelve results at a time with Show more, and explicit spelling suggestions from bundled metadata only. Search drafts are retained; oversized queries do not start an expensive spelling scan.
+
+Today can browse a calendar month and search one selected day's learned titles, including older dates. An invalid saved place is explained and links to its surviving source instead of inventing a new reading position. Library can filter a collection by actual source, inspect other memberships and create a named collection atomically from selected saves. Failure keeps the name and selection for retry.
+
+Recall can use one collection's due ideas. Skip leaves the persisted schedule unchanged; a typed answer needs explicit discard before skip or scope change. Once revealed, the next dates are previews of the actual assessment timestamp. A clock jump refreshes the preview before saving. Unrelated queue refreshes retain a usable draft; changed content/reviews and restores cannot silently consume it.
+
+Open a source overview to share its attributed summary, or choose title-only/full-card sharing. Copy sends exactly the visible preview to the clipboard and reports rejection honestly. Personal writing requires fresh consent for each preview; length choices do not grant it.
+
+The new twenty-second seasons explainer shows a fixed tilted axis around a drawn orbit. The seasons lab lets you predict, change tilt/latitude/model day/distance, inspect noon angle/day length and reset. Its circular non-leap geometry is a teaching model, with an explicit polar-horizon boundary and no weather forecast. Contrast also offers a real large-text specimen and its distinct threshold. Watching, trying, scrolling and sharing never mark learning automatically.
+
+Story readers show a measured prose-position/end indicator. One pigeon-breeding check now explains the selected distractor after submission, and practical topics have distinct original art. Video transcripts are keyboard-focusable; all four original clips retain captions and text if playback fails. Native text/speech/clipboard and device acceptance are still separate checks.
+
 ## New in 0.10
 
 In For You, open **Why this card?** to inspect the signals used when it was picked. **Unseen only** freezes a session window without moving your current card; its own exposures do not remove earlier cards mid-session. The recap can preview the next mix without exposing titles or recording views. Source continuation opens the first explicitly unlearned card.
@@ -10,7 +24,7 @@ Choose **Listen to story** at any card. The foreground queue starts there, advan
 
 Private writing now supports local topic filters and title/recently-updated views, independent duplication, and confirmed deletion with a consequence preview. Failed saves keep drafts and confirmations. The editor keeps over-limit pastes and shows raw word/UTF-16 counts; Save stays disabled until title (120), body (6000) and prompt (500) limits are met.
 
-This is the version 0.10 Read/Watch/Try preview, with 116 cards, 22 stories and 80 authored checks. It is intended for testing the experience, not an App Store release or a claim of full Deepstash parity. The [parity ledger](spec/parity-ledger.md) records the wider product gaps, and [validation](validation.md) records checks actually run.
+This is the version 0.11 Read/Watch/Try preview, with 116 cards, 22 stories and 80 authored checks. It is intended for testing the experience, not an App Store release or a claim of full Deepstash parity. The [parity ledger](spec/parity-ledger.md) records the wider product gaps, and [validation](validation.md) records checks actually run.
 
 ## Today, discovery and reading in 0.8
 

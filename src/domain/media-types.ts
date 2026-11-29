@@ -9,9 +9,11 @@ export interface VideoLesson {
   readonly sourceUrl: string;
   readonly license: string;
   readonly durationSeconds?: number;
-  readonly asset?: "selection" | "infrared" | "contrast";
+  readonly asset?: "selection" | "infrared" | "contrast" | "seasons";
   readonly youtubeId?: string;
   readonly transcriptKind: "transcript" | "viewing-guide";
+  /** Evidence pointer required before a publisher entry can claim a full transcript. */
+  readonly verifiedTranscriptUrl?: string;
   readonly transcript: readonly {
     readonly start: number;
     readonly end: number;

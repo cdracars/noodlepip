@@ -1,0 +1,12 @@
+{
+  "navigation.forYou": "For you",
+  "navigation.explore": "Explore",
+  "navigation.library": "Library",
+  "navigation.review": "Review",
+  "summary.savedIdeas": "Saved ideas: {count}",
+  "common.unavailable": "Text unavailable.",
+  "navigation.forYouAccessibility": "For you",
+  "navigation.exploreAccessibility": "Explore",
+  "navigation.libraryAccessibility": "Library",
+  "navigation.reviewAccessibility": "Review"
+}

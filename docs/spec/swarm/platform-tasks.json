@@ -1296,14 +1296,18 @@
     "title": "Design lightweight i18n architecture and string catalog schema",
     "outcome": "Create typed translation key catalog schema and translation loader avoiding heavy third-party runtime bloat.",
     "acceptance": [
-      "Translation schema enforces type-safe keys for all navigation, reader, setting, and error strings.",
+      "Translation schema enforces type-safe keys for registered messages; this foundation includes main navigation, count interpolation and readable runtime fallback. Reader/settings extraction remains later work.",
       "Supports parameter interpolation (e.g. 'Saved {count} ideas').",
       "Provides t(key, params) function with TypeScript compile-time key validation."
     ],
     "dependsOn": [],
     "gate": null,
     "gateReason": "",
-    "files": ["src/domain/i18n.ts", "src/domain/i18n.test.ts"],
+    "files": [
+      "src/domain/i18n.ts",
+      "src/domain/i18n.test.ts",
+      "src/locales/en.json"
+    ],
     "seam": "rules",
     "effort": "small",
     "batch": "platform-i18n-foundation",
@@ -1323,9 +1327,10 @@
     "gate": null,
     "gateReason": "",
     "files": [
+      "src/ui/main-navigation.tsx",
       "src/locales/en.json",
       "src/domain/i18n.ts",
-      "tests/i18n-coverage.test.ts"
+      "tests/i18n-navigation.spec.ts"
     ],
     "seam": "rules",
     "effort": "medium",

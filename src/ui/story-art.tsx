@@ -1,91 +1,33 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View, type ViewStyle } from "react-native";
+import {
+  BOOK_RULE,
+  INK_DEEP,
+  PAPER,
+  PAPER_FAINT,
+  PAPER_LINE,
+  PAPER_SOFT,
+  PAPER_WARM,
+  PLATE_BG,
+  SEED_GOLD,
+  buildPalette,
+  buildStoryArtLabel,
+  resolveStoryArtKind,
+  type Palette,
+  type StoryArtKind,
+} from "../domain/story-art-kind.ts";
 
-const INK_DEEP = "#0F1C23";
-const PLATE_BG = "#162831";
-const PAPER = "#F7F5ED";
-const PAPER_WARM = "#EFECE1";
-const PAPER_SOFT = "rgba(247, 245, 237, 0.72)";
-const PAPER_LINE = "rgba(247, 245, 237, 0.16)";
-const PAPER_FAINT = "rgba(247, 245, 237, 0.08)";
-const BOOK_RULE = "rgba(23, 63, 53, 0.42)";
-const SEED_GOLD = "#E7AB65";
+export type { Palette, StoryArtKind };
+export { buildPalette, buildStoryArtLabel, resolveStoryArtKind };
 
-interface Palette {
-  main: string;
-  mid: string;
-  soft: string;
-  glow: string;
-  border: string;
-  onMain: string;
-}
-
-type TopicKind =
-  "science" | "history" | "technology" | "philosophy" | "creativity" | "book";
-
-function parseHex(input: string): [number, number, number] | null {
-  const hex = input.trim().replace(/^#/, "");
-  if (/^[0-9a-fA-F]{3}$/.test(hex)) {
-    return [
-      Number.parseInt(hex[0] + hex[0], 16),
-      Number.parseInt(hex[1] + hex[1], 16),
-      Number.parseInt(hex[2] + hex[2], 16),
-    ];
-  }
-  if (/^[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(hex)) {
-    return [
-      Number.parseInt(hex.slice(0, 2), 16),
-      Number.parseInt(hex.slice(2, 4), 16),
-      Number.parseInt(hex.slice(4, 6), 16),
-    ];
-  }
-  return null;
-}
-
-function buildPalette(accent: string): Palette {
-  const rgb = parseHex(accent);
-  if (!rgb) {
-    return {
-      main: accent.trim() || SEED_GOLD,
-      mid: "rgba(231, 171, 101, 0.44)",
-      soft: "rgba(231, 171, 101, 0.20)",
-      glow: "rgba(247, 245, 237, 0.09)",
-      border: "rgba(247, 245, 237, 0.24)",
-      onMain: INK_DEEP,
-    };
-  }
-  const [r, g, b] = rgb;
-  const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  const lift = lum < 0.38 ? 0.48 : 0;
-  const mr = Math.round(r + (247 - r) * lift);
-  const mg = Math.round(g + (245 - g) * lift);
-  const mb = Math.round(b + (237 - b) * lift);
-  const mainLum = (0.299 * mr + 0.587 * mg + 0.114 * mb) / 255;
-  return {
-    main: lift > 0 ? `rgb(${mr}, ${mg}, ${mb})` : accent.trim(),
-    mid: `rgba(${mr}, ${mg}, ${mb}, 0.46)`,
-    soft: `rgba(${mr}, ${mg}, ${mb}, 0.22)`,
-    glow: `rgba(${mr}, ${mg}, ${mb}, 0.12)`,
-    border: `rgba(${mr}, ${mg}, ${mb}, 0.36)`,
-    onMain: mainLum >= 0.45 ? INK_DEEP : PAPER,
-  };
-}
-
-function resolveTopic(topic: string): TopicKind {
-  switch (topic.trim().toLowerCase()) {
-    case "science":
-      return "science";
-    case "history":
-      return "history";
-    case "technology":
-      return "technology";
-    case "philosophy":
-      return "philosophy";
-    case "creativity":
-      return "creativity";
-    default:
-      return "book";
-  }
+export interface StoryArtProps {
+  topic: string;
+  accent: string;
+  compact?: boolean;
+  title?: string;
+  subject?: string;
+  accessibilityLabel?: string;
+  decorative?: boolean;
 }
 
 const sc = (scale: number, value: number) => Math.round(value * scale * 2) / 2;
@@ -588,6 +530,266 @@ function CreativityMotif({ s, p, k }: { s: number; p: Palette; k: number }) {
   );
 }
 
+function AttentionMotif({ s, p, k }: { s: number; p: Palette; k: number }) {
+  return (
+    <>
+      <Box s={s} x={64} y={11} w={88} h={88} r={44} bg={p.glow} />
+      <Box s={s} x={18} y={55} w={180} h={1} bg={PAPER_LINE} />
+      <Box s={s} x={108} y={10} w={1} h={90} bg={PAPER_LINE} />
+      <Box s={s} x={18} y={51} w={1} h={9} bg={PAPER_SOFT} />
+      <Box s={s} x={197} y={51} w={1} h={9} bg={PAPER_SOFT} />
+      <Box s={s} x={48} y={52.5} w={1} h={6} bg={p.mid} />
+      <Box s={s} x={167} y={52.5} w={1} h={6} bg={p.mid} />
+      <Box s={s} x={58} y={20} w={100} h={70} r={35} bw={1} bc={PAPER_SOFT} />
+      <Box s={s} x={72} y={27} w={72} h={56} r={28} bw={k} bc={p.main} />
+      <Box
+        s={s}
+        x={84}
+        y={35}
+        w={48}
+        h={40}
+        r={20}
+        bg={p.soft}
+        bw={1}
+        bc={p.mid}
+      />
+      <Box
+        s={s}
+        x={94}
+        y={43}
+        w={28}
+        h={24}
+        r={12}
+        bg={p.main}
+        style={styles.center}
+      >
+        <Pip s={s} size={6} bg={p.onMain} />
+      </Box>
+      <Box s={s} x={105} y={14} w={6} h={6} r={3} bg={SEED_GOLD} />
+      <Box s={s} x={105} y={90} w={6} h={6} r={3} bg={PAPER_SOFT} />
+      <Box
+        s={s}
+        x={36}
+        y={48}
+        w={14}
+        h={14}
+        r={7}
+        bg={INK_DEEP}
+        bw={1}
+        bc={p.main}
+        style={styles.center}
+      >
+        <Pip s={s} size={4} bg={p.main} />
+      </Box>
+      <Box
+        s={s}
+        x={166}
+        y={48}
+        w={14}
+        h={14}
+        r={7}
+        bg={INK_DEEP}
+        bw={1}
+        bc={p.main}
+        style={styles.center}
+      >
+        <Pip s={s} size={4} bg={p.main} />
+      </Box>
+    </>
+  );
+}
+
+function LearningMotif({ s, p, k }: { s: number; p: Palette; k: number }) {
+  return (
+    <>
+      <Box s={s} x={126} y={10} w={72} h={72} r={36} bg={p.glow} />
+      <Box s={s} x={24} y={94} w={168} h={3} r={1.5} bg={PAPER_SOFT} />
+      <Box s={s} x={16} y={99} w={184} h={2} r={1} bg={p.mid} />
+      <Box
+        s={s}
+        x={34}
+        y={72}
+        w={32}
+        h={22}
+        r={4}
+        bg={p.soft}
+        bw={1}
+        bc={p.mid}
+      />
+      <Box s={s} x={32} y={70} w={36} h={3} r={1.5} bg={PAPER} />
+      <Box
+        s={s}
+        x={70}
+        y={56}
+        w={32}
+        h={38}
+        r={4}
+        bg={PLATE_BG}
+        bw={k}
+        bc={p.main}
+      >
+        <Box s={s} x={4} y={4} w={24} h={30} r={2} bg={p.soft} />
+      </Box>
+      <Box s={s} x={68} y={54} w={36} h={3} r={1.5} bg={SEED_GOLD} />
+      <Box
+        s={s}
+        x={106}
+        y={40}
+        w={32}
+        h={54}
+        r={4}
+        bg={p.mid}
+        bw={1}
+        bc={PAPER_SOFT}
+      />
+      <Box s={s} x={104} y={38} w={36} h={3} r={1.5} bg={PAPER} />
+      <Box
+        s={s}
+        x={142}
+        y={24}
+        w={32}
+        h={70}
+        r={4}
+        bg={p.main}
+        style={styles.center}
+      >
+        <Box
+          s={s}
+          x={6}
+          y={8}
+          w={20}
+          h={20}
+          r={10}
+          bg={INK_DEEP}
+          style={styles.center}
+        >
+          <Pip s={s} size={6} bg={p.onMain} />
+        </Box>
+      </Box>
+      <Box s={s} x={140} y={22} w={36} h={3} r={1.5} bg={p.main} />
+      <Box
+        s={s}
+        x={153}
+        y={11}
+        w={10}
+        h={10}
+        r={2}
+        bg={SEED_GOLD}
+        style={styles.tilt45}
+      />
+      <Box s={s} x={47} y={48} w={6} h={6} r={3} bg={PAPER} />
+    </>
+  );
+}
+
+function DecisionsMotif({ s, p, k }: { s: number; p: Palette; k: number }) {
+  return (
+    <>
+      <Box s={s} x={36} y={34} w={144} h={2} bg={PAPER_LINE} />
+      <Box s={s} x={106} y={44} w={4} h={36} bg={p.mid} />
+      <Box
+        s={s}
+        x={98}
+        y={86}
+        w={20}
+        h={12}
+        r={2}
+        bg={INK_DEEP}
+        bw={k}
+        bc={p.main}
+      />
+      <Box s={s} x={104} y={76} w={8} h={12} r={4} bg={SEED_GOLD} />
+      <Box
+        s={s}
+        x={62}
+        y={38}
+        w={52}
+        h={5}
+        r={2.5}
+        bg={p.main}
+        style={styles.tiltNeg30}
+      />
+      <Box
+        s={s}
+        x={102}
+        y={38}
+        w={52}
+        h={5}
+        r={2.5}
+        bg={p.main}
+        style={styles.tilt30}
+      />
+      <Box s={s} x={34} y={16} w={44} h={44} r={22} bg={p.glow} />
+      <Box
+        s={s}
+        x={40}
+        y={22}
+        w={32}
+        h={32}
+        r={16}
+        bg={PLATE_BG}
+        bw={k}
+        bc={p.main}
+      />
+      <Box
+        s={s}
+        x={46}
+        y={28}
+        w={20}
+        h={20}
+        r={10}
+        bg={p.main}
+        style={styles.center}
+      >
+        <Pip s={s} size={6} bg={p.onMain} />
+      </Box>
+      <Box s={s} x={55} y={54} w={2} h={16} bg={PAPER_SOFT} />
+      <Box s={s} x={52} y={70} w={8} h={8} r={4} bg={SEED_GOLD} />
+      <Box s={s} x={138} y={16} w={44} h={44} r={22} bg={p.glow} />
+      <Box
+        s={s}
+        x={144}
+        y={22}
+        w={32}
+        h={32}
+        r={16}
+        bg={PLATE_BG}
+        bw={k}
+        bc={PAPER}
+      />
+      <Box
+        s={s}
+        x={150}
+        y={28}
+        w={20}
+        h={20}
+        r={10}
+        bg={p.soft}
+        bw={1}
+        bc={PAPER_SOFT}
+        style={styles.center}
+      >
+        <Pip s={s} size={6} bg={PAPER} />
+      </Box>
+      <Box s={s} x={159} y={54} w={2} h={16} bg={PAPER_SOFT} />
+      <Box s={s} x={156} y={70} w={8} h={8} r={4} bg={p.main} />
+      <Box s={s} x={107} y={24} w={2} h={16} bg={p.mid} />
+      <Box
+        s={s}
+        x={102}
+        y={14}
+        w={12}
+        h={12}
+        r={3}
+        bg={SEED_GOLD}
+        bw={1}
+        bc={INK_DEEP}
+        style={styles.tilt45}
+      />
+    </>
+  );
+}
+
 function BookMotif({ s, p, k }: { s: number; p: Palette; k: number }) {
   const leftLeaf: ViewStyle = {
     borderTopLeftRadius: sc(s, 6),
@@ -694,22 +896,46 @@ export function StoryArt({
   topic,
   accent,
   compact = false,
-}: {
-  topic: string;
-  accent: string;
-  compact?: boolean;
-}) {
+  title,
+  subject,
+  accessibilityLabel,
+  decorative = true,
+}: StoryArtProps) {
   const palette = buildPalette(accent);
-  const kind = resolveTopic(topic);
+  const kind = resolveStoryArtKind(topic);
   const scale = compact ? 0.62 : 1;
   const stroke = compact ? 1.5 : 2;
 
+  // Preserve decorative semantics by default when accompanying an existing heading,
+  // preventing redundant screen-reader announcements, while supporting explicit labels when requested.
+  const isDecorative = decorative && !accessibilityLabel;
+  const computedLabel =
+    accessibilityLabel ??
+    (title
+      ? buildStoryArtLabel({
+          kind,
+          title,
+          subject: subject ?? topic,
+        })
+      : undefined);
+
+  const accessibilityProps = isDecorative
+    ? ({
+        "aria-hidden": true,
+        accessible: false,
+        accessibilityElementsHidden: true,
+        importantForAccessibility: "no-hide-descendants" as const,
+      } as const)
+    : ({
+        accessible: true,
+        accessibilityRole: "image" as const,
+        accessibilityLabel: computedLabel,
+        "aria-label": computedLabel,
+      } as const);
+
   return (
     <View
-      aria-hidden
-      accessible={false}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
+      {...accessibilityProps}
       pointerEvents="none"
       style={[
         styles.frame,
@@ -744,6 +970,15 @@ export function StoryArt({
         )}
         {kind === "creativity" && (
           <CreativityMotif s={scale} p={palette} k={stroke} />
+        )}
+        {kind === "attention" && (
+          <AttentionMotif s={scale} p={palette} k={stroke} />
+        )}
+        {kind === "learning" && (
+          <LearningMotif s={scale} p={palette} k={stroke} />
+        )}
+        {kind === "decisions" && (
+          <DecisionsMotif s={scale} p={palette} k={stroke} />
         )}
         {kind === "book" && <BookMotif s={scale} p={palette} k={stroke} />}
       </View>

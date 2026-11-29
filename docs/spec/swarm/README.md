@@ -48,3 +48,13 @@ An independent read-only review of the product/content plan found duplicated exi
 ## Version 0.10 delivery
 
 The next Claude/Gemini/ChatGPT wave closes 19 more outcomes: discovery reasons/unseen/session previews, story search/citations/return context, private writing management and continuous foreground story listening. There are now 38 completed of 240 tasks. Root verified 180 domain tests, 179 Chromium journeys and web/iOS/Android JavaScript exports; see [validation](../../validation.md) for observed RED/GREEN and device limits. Generated readiness counts are in [the task index](tasks.md).
+
+## Version 0.11 checkpoint
+
+The next integrated Claude/Gemini/ChatGPT wave records **53 more completed outcomes, 91 of 240 total**. The generated [task index](tasks.md) is the authority for current readiness; the checkpoint has 30 ready tasks and 51 waiting on dependencies, alongside the explicit decision, device, rights, hosting and signing gates. These are cohesive outcomes, including research and foundations, not 91 independent product features or full parity.
+
+Root verified 279 domain tests, 232 Chromium journeys against a fresh production web export, and successful iOS/Android JavaScript exports. The additional settled-feed journey verified alignment and caught a clipped narrow-screen control, now fixed. [Validation](../../validation.md#version-011-swarm-checkpoint) records the observed red/green cycles, integration corrections, controlled browser boundaries and native limits. New foundations do not imply working downloadable packs, text-following narration, translated UI or hosted sync.
+
+S091 and S100 have partial candidate surveys in progress.json, not completion credit or cleared rights. Exact-edition/contributor/territorial evidence and source/sample decisions remain open. Root removed unsupported worldwide public-domain and CERN-document licensing claims. A structured provenance record, a source URL and passing validation never replace those decisions.
+
+The checkpoint adds one original seasons clip and lab while the catalog stays at 116 cards, 22 stories and 80 checks. Scope and source rights remain per-task checks at dispatch. Continue with independent ready work in bounded waves; retain device, signing, paid-service and source-approval gates until their actual prerequisites are established.

@@ -43,8 +43,12 @@ function Question({
   const prompt = useRef<ComponentRef<typeof Text>>(null);
   const firstChoice = useRef<ComponentRef<typeof Pressable>>(null);
   const textStyle = dark ? styles.light : undefined;
+  const selectedRationale =
+    result && !result.correct && selected
+      ? check.distractorRationales?.[selected]
+      : undefined;
   const status = result
-    ? `${result.correct ? "Correct." : "Not quite."} ${result.explanation}`
+    ? `${result.correct ? "Correct." : "Not quite."} ${result.explanation}${selectedRationale ? ` ${selectedRationale}` : ""}`
     : "";
   useEffect(() => {
     if (Platform.OS === "ios")
@@ -126,6 +130,14 @@ function Question({
             >
               {result.correct ? "Correct." : "Not quite."}
             </Text>
+            {selectedRationale && (
+              <View style={{ gap: 8 }}>
+                <Text style={[ui.eyebrow, textStyle]}>
+                  Why this choice misses
+                </Text>
+                <Text style={[ui.body, textStyle]}>{selectedRationale}</Text>
+              </View>
+            )}
             <Text style={[ui.body, textStyle]}>{result.explanation}</Text>
             <Text style={[ui.eyebrow, textStyle]}>Key takeaway</Text>
             <Text style={[ui.body, textStyle]}>{check.takeaway}</Text>

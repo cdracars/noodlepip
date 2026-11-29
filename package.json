@@ -1,6 +1,6 @@
 {
   "name": "noodlepip",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Tiny ideas. Good for your noodle. An offline-first learning app.",
   "license": "MIT",
   "engines": {
@@ -17,6 +17,7 @@
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "~58.1.0",
     "expo-asset": "~58.0.21",
+    "expo-clipboard": "~58.0.4",
     "expo-constants": "~58.0.16",
     "expo-device": "~58.0.5",
     "expo-document-picker": "~58.0.5",
@@ -76,7 +77,8 @@
     "export:android": "expo export --platform android --output-dir .expo/builds/android",
     "check:backlog": "node scripts/check-hundred-backlog.mjs",
     "swarm": "node scripts/swarm-backlog.mjs",
-    "check": "npm run typecheck && npm run lint && npm test && npm run check:backlog && npm run swarm -- check"
+    "check": "npm run typecheck && npm run lint && npm test && npm run check:content && npm run check:backlog && npm run swarm -- check",
+    "check:content": "node scripts/check-content-provenance.mjs"
   },
   "private": true
 }

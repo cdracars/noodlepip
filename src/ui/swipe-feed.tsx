@@ -34,12 +34,16 @@ import {
 } from "../domain/discovery";
 import {
   feedFormats,
+  feedSourceKinds,
   feedTopics,
   firstUnlearnedInSource,
+  kindLanding,
+  sourceKindOnly,
   summarizeMix,
   unseenOnly,
   type FeedEntry,
   type FeedFormat,
+  type FeedSourceKind,
 } from "../domain/feed";
 import { activityForIdea } from "../domain/activities";
 import { videosForIdea } from "../domain/videos";
@@ -70,6 +74,12 @@ export const serif = Platform.select({
 /** Navigation chrome stops growing here so the card keeps most of the screen. */
 const chromeScale = 1.4;
 const sessionSize = 5;
+const sourceKindLabels: Record<FeedSourceKind, string> = {
+  all: "All",
+  book: "Books",
+  article: "Articles",
+  original: "Original series",
+};
 
 /** A learning signal to save, and what the feed shows once it has been saved. */
 interface Action {
@@ -119,6 +129,8 @@ export default function SwipeFeed({
   }));
   const [notice, setNotice] = useState<Notice | null>(null);
   const [failed, setFailed] = useState<Action | null>(null);
+  // Source kind lives in this one session, like unseen-only: a new session starts at All.
+  const [sourceKind, setSourceKind] = useState<FeedSourceKind>("all");
   // Unseen-only lives in this one session: it is never saved, and a new session resets it.
   const [unseenDeck, setUnseenDeck] = useState<readonly FeedEntry[] | null>(
     null,
@@ -127,7 +139,12 @@ export default function SwipeFeed({
   const dismissed = (id: string) => library.discovery.dismissedIds.includes(id);
   // Mode selection freezes eligibility. The session's own exposures must not
   // consume its navigation history or postpone the five-card recap.
-  const deck = unseenDeck ?? queue;
+  const base = unseenDeck ?? queue;
+  // A source kind is a view over the frozen cards: it adds none and reorders none.
+  const deck = sourceKindOnly(base, sourceKind);
+  const kindMissing =
+    sourceKind !== "all" &&
+    sourceKindOnly(queue, sourceKind).every((item) => dismissed(item.idea.id));
   const visible = deck
     .slice(0, limit)
     .filter((item) => !dismissed(item.idea.id));
@@ -198,7 +215,9 @@ export default function SwipeFeed({
     );
   }
   function showAllEligible() {
-    const first = queue.find((item) => !dismissed(item.idea.id))?.idea.id;
+    const first = sourceKindOnly(queue, sourceKind).find(
+      (item) => !dismissed(item.idea.id),
+    )?.idea.id;
     setUnseenDeck(null);
     show(first ?? null);
     setNotice(null);
@@ -206,7 +225,9 @@ export default function SwipeFeed({
   function toggleUnseen() {
     if (unseenOnlyOn) {
       setUnseenDeck(null);
-      const position = queue.findIndex((item) => item.idea.id === activeId);
+      const position = sourceKindOnly(queue, sourceKind).findIndex(
+        (item) => item.idea.id === activeId,
+      );
       setLimit(
         Math.max(
           sessionSize,
@@ -231,6 +252,25 @@ export default function SwipeFeed({
         : eligible,
     );
     setLimit(sessionSize);
+  }
+  /**
+   * Moves to where a kind change lands. Nothing is written: exposure and
+   * learning are recorded only by the reader's own navigation, never by a filter.
+   */
+  function chooseKind(kind: FeedSourceKind) {
+    if (kind === sourceKind) return;
+    setSourceKind(kind);
+    const usable = base.filter((item) => !dismissed(item.idea.id));
+    const target = kindLanding(usable, kind, activeId) ?? null;
+    const position = sourceKindOnly(base, kind).findIndex(
+      (item) => item.idea.id === target,
+    );
+    if (position >= limit)
+      setLimit(Math.ceil((position + 1) / sessionSize) * sessionSize);
+    if (target !== activeId) {
+      show(target);
+      setNotice(null);
+    }
   }
   function keepGoing() {
     const extended = limit + sessionSize;
@@ -358,8 +398,34 @@ export default function SwipeFeed({
             </Pressable>
           ))}
         </View>
+        <View style={[styles.row, { width: "100%" }]}>
+          {feedSourceKinds.map((value) => (
+            <Pressable
+              key={value}
+              accessibilityRole="button"
+              accessibilityLabel={
+                value === "all" ? "All sources" : sourceKindLabels[value]
+              }
+              {...selectionState(sourceKind === value)}
+              onPress={() => chooseKind(value)}
+              style={[
+                styles.chip,
+                sourceKind === value && { backgroundColor: feedColors.text },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.chipText,
+                  sourceKind === value && { color: feedColors.night },
+                ]}
+              >
+                {sourceKindLabels[value]}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
         <View style={[styles.row, styles.tools]}>
-          <View style={styles.row}>
+          <View style={[styles.row, { maxWidth: "100%" }]}>
             <Chip label="Choose interests" onPress={onChooseInterests} />
             {(active || !exhausted) && (
               <Chip
@@ -442,13 +508,15 @@ export default function SwipeFeed({
                   ending={
                     queue.length === 0
                       ? "empty"
-                      : unseenOnlyOn && exhausted
-                        ? "unseen-spent"
-                        : exhausted
-                          ? "exhausted"
-                          : stopped
-                            ? "stopped"
-                            : "session"
+                      : kindMissing
+                        ? "kind-unavailable"
+                        : unseenOnlyOn && exhausted
+                          ? "unseen-spent"
+                          : exhausted
+                            ? "exhausted"
+                            : stopped
+                              ? "stopped"
+                              : "session"
                   }
                   counts={sessionCounts(library, viewed, before)}
                   upcoming={upcoming}
@@ -458,6 +526,7 @@ export default function SwipeFeed({
                   onStop={() => setStopped(true)}
                   onRefresh={onRefresh}
                   onShowAll={showAllEligible}
+                  onShowAllSources={() => chooseKind("all")}
                 />
               )}
             </Page>
@@ -663,6 +732,10 @@ const endings = {
     title: "Nothing in this feed right now.",
     note: "Ideas you asked to see less of stay hidden. Your saved ideas are still in your pocket.",
   },
+  "kind-unavailable": {
+    title: "No cards from this source kind right now.",
+    note: "Your saves and learned marks are unchanged. Show all sources to bring back the other cards.",
+  },
   "unseen-spent": {
     title: "No unseen cards are left.",
     note: "Seen is not the same as learned. Choose All eligible cards to bring back the ones you have already seen.",
@@ -679,6 +752,7 @@ function Recap({
   onStop,
   onRefresh,
   onShowAll,
+  onShowAllSources,
 }: {
   ending: keyof typeof endings;
   counts: readonly string[];
@@ -689,6 +763,7 @@ function Recap({
   onStop: () => void;
   onRefresh: () => void;
   onShowAll: () => void;
+  onShowAllSources: () => void;
 }) {
   const more = ending === "session" || ending === "stopped";
   const [previewing, setPreviewing] = useState(false);
@@ -722,6 +797,13 @@ function Recap({
               primary
               disabled={!ready}
               onPress={onShowAll}
+            />
+          ) : ending === "kind-unavailable" ? (
+            <DockButton
+              label="Show all sources"
+              primary
+              disabled={!ready}
+              onPress={onShowAllSources}
             />
           ) : (
             <DockButton

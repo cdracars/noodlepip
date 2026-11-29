@@ -167,6 +167,14 @@ function Reader({
   const { library, phase, store } = useLibrary();
   const audio = useStoryAudio();
   const scroll = useRef<ScrollViewInstance>(null);
+  const prose = useRef<ComponentRef<typeof View>>(null);
+  const measuredCardId = useRef("");
+  const measurement = useRef(0);
+  const [textPosition, setTextPosition] = useState<{
+    cardId: string;
+    percent: number;
+    end: boolean;
+  } | null>(null);
   const cardTop = useRef(0);
   const moving = useRef(false);
   // Null follows the saved place; a value is the card chosen on this screen.
@@ -204,6 +212,53 @@ function Reader({
   const index = Math.max(0, found);
   const card = cards[index];
   const checking = checkingId === card.id;
+  const measureTextPosition = useCallback(() => {
+    if (checking) return;
+    const ticket = ++measurement.current;
+    const cardId = card.id;
+    scroll.current?.measureInWindow((_x, viewportY, _width, viewportHeight) => {
+      prose.current?.measureInWindow(
+        (_proseX, proseY, _proseWidth, proseHeight) => {
+          if (
+            ticket !== measurement.current ||
+            measuredCardId.current !== cardId ||
+            ![viewportY, viewportHeight, proseY, proseHeight].every(
+              Number.isFinite,
+            ) ||
+            viewportHeight <= 0 ||
+            proseHeight <= 0
+          )
+            return;
+          const viewportBottom = viewportY + viewportHeight;
+          const end =
+            proseY < viewportBottom &&
+            proseY + proseHeight <= viewportBottom + 2;
+          const percent = end
+            ? 100
+            : Math.max(
+                0,
+                Math.min(
+                  99,
+                  Math.floor(((viewportBottom - proseY) / proseHeight) * 100),
+                ),
+              );
+          setTextPosition((previous) =>
+            previous?.cardId === cardId &&
+            previous.percent === percent &&
+            previous.end === end
+              ? previous
+              : { cardId, percent, end },
+          );
+        },
+      );
+    });
+  }, [card.id, checking]);
+  useEffect(() => {
+    measuredCardId.current = card.id;
+    measureTextPosition();
+  }, [card.id, measureTextPosition]);
+  const currentTextPosition =
+    textPosition?.cardId === card.id ? textPosition : null;
   const followedAudioId =
     audio.session?.storyId === story.id &&
     ["playing", "paused", "completed"].includes(audio.session.phase)
@@ -392,6 +447,11 @@ function Reader({
     <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
       <ScrollView
         ref={scroll}
+        testID="story-reader-scroll"
+        scrollEventThrottle={32}
+        onScroll={measureTextPosition}
+        onLayout={measureTextPosition}
+        onContentSizeChange={measureTextPosition}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={ui.content}
       >
@@ -520,12 +580,20 @@ function Reader({
               setCheckingId(value ? card.id : null);
             }}
           >
-            <Text
-              selectable
-              style={[styles.reading, readerTextStyle(reader.size)]}
+            <View
+              key={`prose-${card.id}`}
+              ref={prose}
+              collapsable={false}
+              onLayout={measureTextPosition}
+              testID="story-card-prose"
             >
-              {card.body}
-            </Text>
+              <Text
+                selectable
+                style={[styles.reading, readerTextStyle(reader.size)]}
+              >
+                {card.body}
+              </Text>
+            </View>
           </CardInteraction>
           {!checking && (
             <Button
@@ -789,11 +857,29 @@ function Reader({
           </SafeAreaView>
         </Modal>
       </ScrollView>
+      {!checking && (
+        <View style={styles.textPosition}>
+          <Text testID="story-text-position" style={ui.muted}>
+            {currentTextPosition
+              ? currentTextPosition.end
+                ? "Card text end reached"
+                : `Card text: ${currentTextPosition.percent}% - More below`
+              : "Measuring card text position"}
+          </Text>
+        </View>
+      )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  textPosition: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
+    backgroundColor: colors.paper,
+  },
   navLink: { ...StyleSheet.flatten(ui.chipText), alignSelf: "flex-start" },
   header: { gap: 12 },
   band: { height: 12, width: 96, borderRadius: 6 },

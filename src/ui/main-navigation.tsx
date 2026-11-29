@@ -1,13 +1,34 @@
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "./theme";
+import { t, type MessageKey } from "../domain/i18n";
 
 const destinations = [
-  { name: "index", title: "For you" },
-  { name: "explore", title: "Explore" },
-  { name: "pocket", title: "Library" },
-  { name: "review", title: "Review" },
-];
+  {
+    name: "index",
+    title: "navigation.forYou",
+    accessibility: "navigation.forYouAccessibility",
+  },
+  {
+    name: "explore",
+    title: "navigation.explore",
+    accessibility: "navigation.exploreAccessibility",
+  },
+  {
+    name: "pocket",
+    title: "navigation.library",
+    accessibility: "navigation.libraryAccessibility",
+  },
+  {
+    name: "review",
+    title: "navigation.review",
+    accessibility: "navigation.reviewAccessibility",
+  },
+] as const satisfies readonly {
+  name: string;
+  title: MessageKey;
+  accessibility: MessageKey;
+}[];
 
 /** Main destinations are always reachable; focused readers keep their full canvas. */
 export function MainNavigation({
@@ -30,7 +51,7 @@ export function MainNavigation({
             <Pressable
               key={item.name}
               accessibilityRole="tab"
-              accessibilityLabel={item.title}
+              accessibilityLabel={t(item.accessibility)}
               accessibilityState={{ selected }}
               {...(Platform.OS === "web" ? { "aria-selected": selected } : {})}
               onPress={() => onSelect(item.name)}
@@ -44,7 +65,7 @@ export function MainNavigation({
                   selected && dark && styles.darkSelected,
                 ]}
               >
-                {item.title}
+                {t(item.title)}
               </Text>
             </Pressable>
           );

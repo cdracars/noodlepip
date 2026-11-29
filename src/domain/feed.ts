@@ -231,6 +231,42 @@ export function buildFeed(
   });
 }
 
+/** Source kinds a reader can request. "all" is the session as it was built. */
+export const feedSourceKinds = ["all", "book", "article", "original"] as const;
+export type FeedSourceKind = (typeof feedSourceKinds)[number];
+
+/**
+ * Keeps only cards whose story is of the requested kind, in their existing
+ * order. A subset never adds a card, so format, hidden topic, dismissed and
+ * unseen rules that shaped the queue still hold.
+ */
+export function sourceKindOnly(
+  queue: readonly FeedEntry[],
+  kind: FeedSourceKind,
+): readonly FeedEntry[] {
+  if (kind === "all") return queue;
+  return queue.filter((entry) => storyForIdea(entry.idea.id)?.kind === kind);
+}
+
+/**
+ * Where a source-kind change lands. A card on show stays while it still
+ * belongs. Otherwise the reader moves to the nearest card of the kind after it
+ * in the frozen order, or else the nearest before it. Undefined when the kind
+ * has no card left, so the reader meets a reset rather than a silent jump.
+ */
+export function kindLanding(
+  deck: readonly FeedEntry[],
+  kind: FeedSourceKind,
+  activeId: string | null,
+): string | undefined {
+  const matching = sourceKindOnly(deck, kind);
+  if (activeId === null) return matching[0]?.idea.id;
+  if (matching.some((entry) => entry.idea.id === activeId)) return activeId;
+  const at = deck.findIndex((entry) => entry.idea.id === activeId);
+  const after = matching.find((entry) => deck.indexOf(entry) > at);
+  return (after ?? matching[matching.length - 1])?.idea.id;
+}
+
 /** What a reader would meet in these cards, shown without revealing any title. */
 export function summarizeMix(entries: readonly FeedEntry[]): {
   cards: number;
