@@ -1,5 +1,5 @@
 import * as Speech from "expo-speech";
-import type { NarrationVoice } from "./narration-voices";
+import type { NarrationRate, NarrationVoice } from "./narration-voices";
 
 // Foreground system narration for iOS and Android. narration.web.ts follows the
 // same contract. Playback calls are synchronous; listVoices() is asynchronous.
@@ -41,7 +41,12 @@ export async function listVoices(): Promise<readonly NarrationVoice[]> {
   }));
 }
 
-async function start(narration: Narration, text: string, voiceId?: string) {
+async function start(
+  narration: Narration,
+  text: string,
+  voiceId: string | undefined,
+  rate: NarrationRate,
+) {
   try {
     // On Android this also waits for the engine to initialize. Speaking earlier
     // would queue text that stop() cannot remove.
@@ -62,6 +67,7 @@ async function start(narration: Narration, text: string, voiceId?: string) {
       return;
     }
     Speech.speak(text, {
+      rate,
       ...(voiceId ? { voice: voiceId } : {}),
       onDone: () => finish(narration),
       onStopped: () => finish(narration),
@@ -81,6 +87,7 @@ export function speak(
   onDone: () => void,
   onError: (message: string) => void,
   voiceId?: string,
+  rate: NarrationRate = 1,
 ): void {
   stop();
   const narration = { onDone, onError };
@@ -90,7 +97,7 @@ export function speak(
     fail(narration, "This text is too long for your device voice.");
     return;
   }
-  void start(narration, text, voiceId);
+  void start(narration, text, voiceId, rate);
 }
 
 export function stop(): void {

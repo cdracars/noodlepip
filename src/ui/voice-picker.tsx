@@ -7,6 +7,7 @@ import {
   type ComponentRef,
 } from "react";
 import {
+  AppState,
   Modal,
   Pressable,
   ScrollView,
@@ -15,13 +16,19 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { listVoices } from "../platform/narration";
-import type { NarrationVoice } from "../platform/narration-voices";
+import { listVoices, speak, stop } from "../platform/narration";
+import {
+  narrationRates,
+  type NarrationVoice,
+} from "../platform/narration-voices";
 import { Button } from "./components";
 import { selectionState } from "./selection-state";
 import { colors, ui } from "./theme";
 import {
   chooseVoice,
+  chooseNarrationRate,
+  getNarrationRate,
+  serverNarrationRate,
   getVoiceChoice,
   serverVoiceChoice,
   subscribeVoiceChoice,
@@ -40,23 +47,43 @@ export function VoicePicker({
     serverVoiceChoice,
   );
   const [open, setOpen] = useState(false);
+  const rate = useSyncExternalStore(
+    subscribeVoiceChoice,
+    getNarrationRate,
+    serverNarrationRate,
+  );
   const [voices, setVoices] = useState<readonly NarrationVoice[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(false);
   const [query, setQuery] = useState("");
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const previewOwner = useRef<object | null>(null);
   const attempt = useRef(0);
   const opener = useRef<ComponentRef<typeof Pressable>>(null);
+  const stopPreview = useCallback(() => {
+    if (!previewOwner.current) return;
+    previewOwner.current = null;
+    setPreviewId(null);
+    stop();
+  }, []);
   useFocusEffect(
-    useCallback(
-      () => () => {
+    useCallback(() => {
+      const subscription = AppState.addEventListener("change", (state) => {
+        if (state !== "active") stopPreview();
+      });
+      return () => {
+        subscription.remove();
         attempt.current++;
+        stopPreview();
         setOpen(false);
-      },
-      [],
-    ),
+      };
+    }, [stopPreview]),
   );
 
   async function load() {
+    stopPreview();
+    setPreviewError(null);
     const own = ++attempt.current;
     setLoading(true);
     setError(false);
@@ -83,12 +110,34 @@ export function VoicePicker({
   }
   function close() {
     attempt.current++;
+    stopPreview();
     setOpen(false);
     requestAnimationFrame(() => opener.current?.focus());
   }
   function select(voice: NarrationVoice | null) {
     chooseVoice(voice);
     close();
+  }
+  function preview(voice: NarrationVoice) {
+    stopPreview();
+    const own = {};
+    previewOwner.current = own;
+    setPreviewId(voice.id);
+    setPreviewError(null);
+    const finish = (problem: string | null) => {
+      if (previewOwner.current !== own) return;
+      previewOwner.current = null;
+      setPreviewId(null);
+      setPreviewError(problem);
+    };
+    // Audition only this fixed public phrase, never the reader's private writing.
+    speak(
+      "Tiny ideas. Good for your noodle.",
+      () => finish(null),
+      finish,
+      voice.id,
+      rate,
+    );
   }
   const needle = query.trim().toLocaleLowerCase();
   const filtered = voices.filter((voice) =>
@@ -99,7 +148,7 @@ export function VoicePicker({
       <Pressable
         ref={opener}
         accessibilityRole="button"
-        accessibilityLabel={`Choose voice. Current voice: ${choice ? `${choice.name}, ${choice.language}` : "device default"}`}
+        accessibilityLabel={`Choose voice and speed. Current voice: ${choice ? `${choice.name}, ${choice.language}` : "device default"}. Speed: ${rate} times normal`}
         onPress={() => {
           onOpen();
           setQuery("");
@@ -119,7 +168,8 @@ export function VoicePicker({
         <Text style={[ui.chipText, dark && { color: colors.paper }]}>
           {choice
             ? `Voice: ${choice.name} · ${choice.language}`
-            : "Choose voice · Device default"}
+            : "Choose voice · Device default"}{" "}
+          · {rate}×
         </Text>
       </Pressable>
       <Modal visible={open} animationType="slide" onRequestClose={close}>
@@ -129,25 +179,64 @@ export function VoicePicker({
             contentContainerStyle={[ui.content, { paddingHorizontal: 16 }]}
           >
             <Text accessibilityRole="header" style={ui.heading}>
-              Choose a reading voice
+              Voice and listening speed
             </Text>
             <Text style={ui.body}>
               Available voices come from your device or browser. Some need a
               download or send text to an online speech service. The choice
-              applies across cards until the app reloads.
+              applies across cards until the app reloads. Preview plays a short
+              sample without selecting that voice.
             </Text>
             <Button label="Close voice picker" onPress={close} />
             <Button label="Use device default" onPress={() => select(null)} />
+            <Text accessibilityRole="header" style={ui.heading}>
+              Playback speed
+            </Text>
+            <View style={ui.row}>
+              {narrationRates.map((value) => (
+                <Pressable
+                  key={value}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${value}× speed`}
+                  {...selectionState(rate === value)}
+                  onPress={() => {
+                    stopPreview();
+                    chooseNarrationRate(value);
+                  }}
+                  style={[ui.chip, rate === value && ui.chipActive]}
+                >
+                  <Text
+                    style={[
+                      ui.chipText,
+                      rate === value && { color: colors.paper },
+                    ]}
+                  >
+                    {value}×{value === 1 ? " · Normal" : ""}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
             <TextInput
               accessibilityLabel="Search voices"
               placeholder="Voice name or language"
               placeholderTextColor={colors.muted}
               value={query}
-              onChangeText={setQuery}
+              onChangeText={(value) => {
+                stopPreview();
+                setQuery(value);
+              }}
               style={ui.input}
               autoCorrect={false}
             />
             <View accessibilityLiveRegion="polite">
+              {previewError && (
+                <Text
+                  accessibilityRole="alert"
+                  style={{ color: colors.danger }}
+                >
+                  {previewError}
+                </Text>
+              )}
               {loading && (
                 <Text style={ui.muted}>Loading available voices…</Text>
               )}
@@ -173,12 +262,8 @@ export function VoicePicker({
             </View>
             {!loading &&
               filtered.map((voice) => (
-                <Pressable
+                <View
                   key={voice.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={`Use ${voice.name} (${voice.language})`}
-                  {...selectionState(choice?.id === voice.id)}
-                  onPress={() => select(voice)}
                   style={[
                     ui.card,
                     { padding: 16 },
@@ -190,7 +275,46 @@ export function VoicePicker({
                     {voice.name}
                   </Text>
                   <Text style={ui.muted}>{voice.language}</Text>
-                </Pressable>
+                  <View style={ui.row}>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Use ${voice.name} (${voice.language})`}
+                      {...selectionState(choice?.id === voice.id)}
+                      onPress={() => select(voice)}
+                      style={[
+                        ui.chip,
+                        choice?.id === voice.id && ui.chipActive,
+                      ]}
+                    >
+                      <Text
+                        style={[
+                          ui.chipText,
+                          choice?.id === voice.id && { color: colors.paper },
+                        ]}
+                      >
+                        Use voice
+                      </Text>
+                    </Pressable>
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={
+                        previewId === voice.id
+                          ? "Stop voice preview"
+                          : `Preview ${voice.name} (${voice.language})`
+                      }
+                      onPress={() =>
+                        previewId === voice.id ? stopPreview() : preview(voice)
+                      }
+                      style={ui.chip}
+                    >
+                      <Text style={ui.chipText}>
+                        {previewId === voice.id
+                          ? "Stop preview"
+                          : "Preview voice"}
+                      </Text>
+                    </Pressable>
+                  </View>
+                </View>
               ))}
             <Button
               label="Refresh voices"

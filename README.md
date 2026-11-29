@@ -13,7 +13,7 @@ An open-source learning app for keeping a little of what you read. Built with Ex
 - A swipeable For You feed, skippable interests, explicit learning actions and five-card sessions.
 - Thirty new cards in six book/article stories across five topics, plus the original 36 practical reads.
 - Ordered source stories with author links, exact-card links, saved reading position and optional self-assessed practice.
-- Foreground listening in the feed and story reader, with a device/browser voice picker and automatic stopping when you move to another card or screen.
+- Foreground listening in the feed and story reader, with voice previews, 0.75×–1.5× speed choices and automatic stopping when you move to another card or screen.
 - Local discovery preferences, exposure history and reversible dismissals. Looking at a card does not mark it learned.
 - Search, topic filters, a full reader and a reflection prompt for every idea.
 - Write and edit your own ideas, then collect, search and practice recalling them.

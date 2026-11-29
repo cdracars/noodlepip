@@ -1,7 +1,7 @@
 // Foreground browser narration. The contract is described in narration.ts.
 // Nothing here touches window until called, so static rendering can import it.
 // The browser chooses the voice, and some browser voices use a network service.
-import type { NarrationVoice } from "./narration-voices";
+import type { NarrationRate, NarrationVoice } from "./narration-voices";
 
 type Narration = {
   // Holding the utterance also keeps its event handlers from being collected.
@@ -79,6 +79,7 @@ export function speak(
   onDone: () => void,
   onError: (message: string) => void,
   voiceId?: string,
+  rate: NarrationRate = 1,
 ): void {
   stop();
   const synthesis = engine();
@@ -89,6 +90,7 @@ export function speak(
   let narration: Narration | null = null;
   try {
     const utterance = new window.SpeechSynthesisUtterance(text);
+    utterance.rate = rate;
     if (voiceId) {
       const voice = synthesis
         .getVoices()

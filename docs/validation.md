@@ -1,8 +1,18 @@
-# Validation — 2026-11-28
+# Validation — 2026-11-29
 
 Environment: Windows, Node 24.19.0, npm 12.2.2, Expo SDK 58.1.0.
 
-Version 0.4.0 is the microlearning preview. Current local coverage, including reading continuation and voice selection, is 79 domain tests and 45 browser journeys. It includes 66 editorial ideas in 12 stories, with 30 new source-backed cards. Earlier milestone evidence is retained below.
+Version 0.4.0 is the microlearning preview. Current local coverage, including reading continuation and audio controls, is 79 domain tests and 48 browser journeys. It includes 66 editorial ideas in 12 stories, with 30 new source-backed cards. Earlier milestone evidence is retained below.
+
+## Audio controls follow-up — 2026-11-29
+
+Against baseline `a2628ba`, the voice picker gains fixed-public-phrase auditions and 0.75×/1×/1.25×/1.5× speed choices. Speed follows the same session lifetime as voice choice; no library, backup or dependency changes are involved. Auditioning preserves the selected reader, and leaving the picker or foreground stops the sample.
+
+Strict TypeScript, ESLint, 79 domain tests and all 48 Chromium journeys pass against a fresh production web export. Three new journeys cover sample selection/closure, background cancellation and speed across cards with a normal-rate reset. Each went red before its implementation: missing speed control, missing Preview voice control and a sample still speaking after backgrounding. The speech engine is replaced only at the browser API boundary; these tests verify options and lifecycle, not real audible quality. An initial stopped-server error was resolved before counting feature red/green evidence.
+
+A read-only source review found no blocking regression in native/web rate mapping, ownership, cancellation, privacy or static-render snapshots. Physical iPhone sound, interruptions and VoiceOver remain unverified. The preview server was restarted with file watching enabled; it remains a development process, not an installed service or uptime guarantee.
+
+Fresh web, iOS and Android JavaScript exports pass for this follow-up. No new native dependency or signing change was introduced. These exports are not a signed build or proof of physical-device audio behavior.
 
 ## Voice selection
 

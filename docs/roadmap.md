@@ -28,4 +28,4 @@ Create and edit personal ideas, search and collect them, and practice recall. Ba
 
 ## Grow deliberately
 
-More original or rights-cleared stories, VoiceOver checks, native airplane-mode/restart acceptance and later TestFlight. Extend foreground narration with the approved audio controls after device validation. Sync and external AI processing require explicit choices and recovery designs. See [product target](product-target.md); overall superiority to Deepstash has not been established.
+More original or rights-cleared stories, VoiceOver checks, native airplane-mode/restart acceptance and later TestFlight. Validate voice previews and speed choices on iPhone, then extend toward pause/resume and the remaining audio controls. Sync and external AI processing require explicit choices and recovery designs. See [product target](product-target.md); overall superiority to Deepstash has not been established.

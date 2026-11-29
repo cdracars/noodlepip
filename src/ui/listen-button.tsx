@@ -4,7 +4,7 @@ import { AppState, Platform, Pressable, Text, View } from "react-native";
 import { speak, stop, supported } from "../platform/narration";
 import { colors, ui } from "./theme";
 import { VoicePicker } from "./voice-picker";
-import { getVoiceChoice } from "./voice-choice";
+import { getNarrationRate, getVoiceChoice } from "./voice-choice";
 
 // Support does not change while the app runs, so there is nothing to watch.
 const subscribe = () => () => {};
@@ -64,7 +64,7 @@ function Narrator({ text, dark }: { text: string; dark: boolean }) {
     session.current = own;
     setError(null);
     setPlaying(true);
-    speak(text, () => end(null), end, getVoiceChoice()?.id);
+    speak(text, () => end(null), end, getVoiceChoice()?.id, getNarrationRate());
   }
 
   const muted = [ui.muted, dark && { color: "#B4C7BC" }];
