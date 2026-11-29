@@ -41,7 +41,9 @@ function RecallCard({
     (isPersonalIdea(idea) &&
       (!isPersonalIdea(latest) || latest.originId !== idea.originId));
   const canGrade = eligible && !changed;
+  const answerTooLong = answer.length > 4_000;
   async function grade(rating: Rating) {
+    if (answerTooLong) return;
     setBusy(true);
     setError(null);
     try {
@@ -76,15 +78,21 @@ function RecallCard({
           setAnswer(text);
         }}
         editable={!busy}
-        maxLength={4000}
         style={[ui.input, { minHeight: 120, textAlignVertical: "top" }]}
         placeholder="Try explaining it without peeking…"
         placeholderTextColor={colors.muted}
       />
+      {answerTooLong && (
+        <Text accessibilityRole="alert" style={{ color: colors.danger }}>
+          Your full answer is still here. Shorten it to 4,000 characters or
+          fewer before saving your review.
+        </Text>
+      )}
       {!revealed ? (
         <>
           <Button
             label="Reveal idea"
+            disabled={answerTooLong}
             onPress={() => {
               onBegin(idea);
               setRevealed(true);
@@ -114,14 +122,14 @@ function RecallCard({
           )}
           <Button
             label="Keep practicing · Tomorrow"
-            disabled={busy || phase !== "ready" || !canGrade}
+            disabled={busy || phase !== "ready" || !canGrade || answerTooLong}
             onPress={() => {
               void grade("again");
             }}
           />
           <Button
             label="Remembered it"
-            disabled={busy || phase !== "ready" || !canGrade}
+            disabled={busy || phase !== "ready" || !canGrade || answerTooLong}
             onPress={() => {
               void grade("remembered");
             }}

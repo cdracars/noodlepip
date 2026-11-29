@@ -75,7 +75,8 @@
     "export:ios": "expo export --platform ios --output-dir dist-ios",
     "export:android": "expo export --platform android --output-dir .expo/builds/android",
     "check:backlog": "node scripts/check-hundred-backlog.mjs",
-    "check": "npm run typecheck && npm run lint && npm test && npm run check:backlog"
+    "swarm": "node scripts/swarm-backlog.mjs",
+    "check": "npm run typecheck && npm run lint && npm test && npm run check:backlog && npm run swarm -- check"
   },
   "private": true
 }

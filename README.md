@@ -8,6 +8,8 @@
 
 An open-source learning app for keeping a little of what you read. Built with Expo and React Native, starting with iPhone and shared Android/web targets. MIT licensed, including the original starter content.
 
+Remaining product work is decomposed in the [swarm backlog](docs/spec/swarm/README.md), with task criteria, dependencies, file ownership, explicit gates and verified progress. Use `npm run swarm -- wave 6` to propose an independent batch and `npm run swarm -- brief S001` to retrieve one assignment. These commands prepare work; they do not launch agents.
+
 ## Learning preview
 
 - A swipeable For You feed, skippable interests, explicit learning actions and five-card sessions.

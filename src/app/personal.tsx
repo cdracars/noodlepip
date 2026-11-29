@@ -1,8 +1,9 @@
 import { Link, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { learnIdea } from "../domain/discovery";
+import { normalizeSearch } from "../domain/catalog-search";
 import { Button, IdeaCard, LibraryStatus, SaveButton } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
 import { colors, ui } from "../ui/theme";
@@ -19,8 +20,14 @@ export default function Personal() {
   const reader = useReaderSize();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
   const selectedId = Array.isArray(id) ? id[0] : id;
   const idea = library.personalIdeas.find((item) => item.id === selectedId);
+  const tokens = normalizeSearch(query).split(" ").filter(Boolean);
+  const matches = library.personalIdeas.filter((item) => {
+    const text = normalizeSearch(`${item.title} ${item.body} ${item.topic}`);
+    return tokens.every((token) => text.includes(token));
+  });
 
   async function finish() {
     if (!idea) return;
@@ -157,6 +164,26 @@ export default function Personal() {
               automatically licensed under MIT. Include it in a backup to keep a
               copy elsewhere.
             </Text>
+            {library.personalIdeas.length > 0 && (
+              <>
+                <TextInput
+                  accessibilityLabel="Search your ideas"
+                  placeholder="Title, text or topic"
+                  placeholderTextColor={colors.muted}
+                  value={query}
+                  onChangeText={setQuery}
+                  autoCorrect={false}
+                  style={ui.input}
+                />
+                <Text accessibilityLiveRegion="polite" style={ui.muted}>
+                  {matches.length} of {library.personalIdeas.length} private
+                  ideas
+                </Text>
+                {query.length > 0 && (
+                  <Button label="Clear search" onPress={() => setQuery("")} />
+                )}
+              </>
+            )}
             {library.personalIdeas.length === 0 ? (
               <View style={ui.card}>
                 <Text style={ui.heading}>Start with one useful thought.</Text>
@@ -164,10 +191,18 @@ export default function Personal() {
                   What would you like your future self to remember?
                 </Text>
               </View>
+            ) : matches.length === 0 ? (
+              <View style={ui.card}>
+                <Text accessibilityRole="header" style={ui.heading}>
+                  No matching ideas
+                </Text>
+                <Text style={ui.body}>
+                  Try a different title, phrase or topic, or clear your search
+                  to see all your writing.
+                </Text>
+              </View>
             ) : (
-              library.personalIdeas.map((item) => (
-                <IdeaCard key={item.id} idea={item} />
-              ))
+              matches.map((item) => <IdeaCard key={item.id} idea={item} />)
             )}
             <Link href="/" style={ui.body}>
               Explore Noodlepip originals →

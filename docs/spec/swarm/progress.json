@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "baseline": "74d965e5620d80c63e348171134fe988e0f0e01f",
+  "completed": {
+    "S022": {
+      "summary": "Contents advances to the next unlearned card with an honest wrap label, through existing save-before-jump; all-learned state is explicit.",
+      "checks": [
+        "tests/next-unlearned.spec.ts: 2 RED failures before UI; 2 GREEN journeys after fresh web export",
+        "tests/reader-controls.spec.ts: 11 regression journeys pass including failed jump/retry and keyboard focus",
+        "Whole Chromium suite: 128/128 pass"
+      ],
+      "limits": ["Native touch, VoiceOver and Dynamic Type remain untested."]
+    },
+    "S052": {
+      "summary": "Private-writing list searches normalized title/body/topic locally, with result count, clear and no-results recovery.",
+      "checks": [
+        "tests/private-search.spec.ts: RED missing textbox before UI; GREEN after fresh export",
+        "Journey checks exact private route, order and unchanged storage bytes",
+        "Whole Chromium suite: 128/128 pass"
+      ],
+      "limits": ["Browser evidence; no physical device run."]
+    },
+    "S071": {
+      "summary": "Recall keeps an entire over-limit paste, shows validation and disables reveal/grade until shortened; valid 4000-unit answer saves exactly once.",
+      "checks": [
+        "tests/recall-draft.spec.ts: RED truncated paste before fix; GREEN after fresh export",
+        "Journey checks exact retained text, unchanged invalid-state bytes and exact saved reflection",
+        "Whole Chromium suite: 128/128 pass"
+      ],
+      "limits": [
+        "Limit measures UTF-16 code units, matching portable storage validation."
+      ]
+    }
+  },
+  "claimed": {}
+}

@@ -49,6 +49,14 @@ export function StoryContents({
   const scroll = useRef<ScrollViewInstance>(null);
   const wasOpen = useRef(false);
   const problem = `Could not save your place. You are still on card ${currentIndex + 1}.`;
+  const order = [
+    ...cards.slice(currentIndex + 1),
+    ...cards.slice(0, currentIndex + 1),
+  ];
+  const nextUnlearned = order.find((item) => !learnedIds.includes(item.id));
+  const wraps = nextUnlearned
+    ? cards.findIndex((item) => item.id === nextUnlearned.id) <= currentIndex
+    : false;
 
   useEffect(() => {
     const closed = wasOpen.current && !open;
@@ -134,6 +142,21 @@ export function StoryContents({
                 </Pressable>
               );
             })}
+            {nextUnlearned ? (
+              <Button
+                label={
+                  wraps
+                    ? "Read first remaining unlearned card"
+                    : "Read next unlearned card"
+                }
+                disabled={busy || blocked}
+                onPress={() => onJump(nextUnlearned.id)}
+              />
+            ) : (
+              <Text style={ui.body}>
+                Every card in this story is marked learned.
+              </Text>
+            )}
           </ScrollView>
         </View>
       </SafeAreaView>

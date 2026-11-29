@@ -1,0 +1,1650 @@
+[
+  {
+    "id": "S161",
+    "area": "listening",
+    "title": "Research Expo Speech and Web Speech pause and resume capabilities",
+    "outcome": "Document native iOS/Android expo-speech and browser SpeechSynthesis pause/resume API support, limitations, and bug workarounds in a technical reference.",
+    "acceptance": [
+      "Document whether Speech.pause() and Speech.resume() exist in Expo SDK 58 across iOS, Android, and Web.",
+      "Identify platform-specific failure modes such as Chrome 15-second pause timeout and Android Speech engine limitations.",
+      "Propose unified pause/resume contract signatures for src/platform/narration.ts and narration.web.ts."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": ["docs/spec/audio-capabilities.md"],
+    "seam": "research",
+    "effort": "small",
+    "batch": "platform-listening-core",
+    "specRefs": ["A01", "D05"]
+  },
+  {
+    "id": "S162",
+    "area": "listening",
+    "title": "Define pause and resume interfaces in platform narration adapters",
+    "outcome": "Extend narration platform adapters with pause() and resume() operations while preserving the single-playback lease.",
+    "acceptance": [
+      "Export pause() and resume() functions in narration.ts and narration.web.ts matching the established single-lease lifecycle.",
+      "Ensure calling pause() transitions narration state to paused without releasing playback lease to competing media.",
+      "Ensure resume() restarts speech at current position where supported or cleanly handles unsupported engine fallback."
+    ],
+    "dependsOn": ["S161"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/platform/narration.ts", "src/platform/narration.web.ts"],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-listening-core",
+    "specRefs": ["A01"]
+  },
+  {
+    "id": "S163",
+    "area": "listening",
+    "title": "Implement narration state machine with paused and playing statuses",
+    "outcome": "Provide a reactive playback state hook or store exposing idle, playing, paused, and error states to UI components.",
+    "acceptance": [
+      "State store transitions cleanly through idle, playing, paused, and stopped without dropping subscribers.",
+      "Stopping or releasing playback transitions state to idle and notifies listeners synchronously.",
+      "Server snapshot returns idle for static web rendering."
+    ],
+    "dependsOn": ["S162"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/ui/narration-state.ts", "src/ui/narration-state.test.ts"],
+    "seam": "store",
+    "effort": "small",
+    "batch": "platform-listening-core",
+    "specRefs": ["A01"]
+  },
+  {
+    "id": "S164",
+    "area": "listening",
+    "title": "Update ListenButton with explicit Play, Pause, and Resume controls",
+    "outcome": "Upgrade ListenButton UI to render pause and resume toggles with accessible labels and state announcements.",
+    "acceptance": [
+      "ListenButton displays Resume when paused and Pause when actively speaking.",
+      "Screen reader accessibilityLabel accurately reflects current toggle action: Listen, Pause, or Resume.",
+      "Switching cards stops previous speech and resets the button state to initial Listen."
+    ],
+    "dependsOn": ["S163"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/ui/listen-button.tsx", "tests/listen-button.spec.ts"],
+    "seam": "journey",
+    "effort": "small",
+    "batch": "platform-listening-core",
+    "specRefs": ["A01", "X02"]
+  },
+  {
+    "id": "S165",
+    "area": "listening",
+    "title": "Implement speech boundary tracking for word and sentence offsets",
+    "outcome": "Capture boundary events (word/sentence character indices) from speech engines and publish active utterance progress.",
+    "acceptance": [
+      "Attach onBoundary listeners in web SpeechSynthesis and native expo-speech adapters where available.",
+      "Emit normalized character range { start, end } to progress callback on spoken word transitions.",
+      "Safely ignore or approximate boundary events when the host engine does not fire them."
+    ],
+    "dependsOn": ["S162"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/platform/narration.ts",
+      "src/platform/narration.web.ts",
+      "src/platform/speech-boundary.ts"
+    ],
+    "seam": "rules",
+    "effort": "medium",
+    "batch": "platform-listening-core",
+    "specRefs": ["A01"]
+  },
+  {
+    "id": "S166",
+    "area": "listening",
+    "title": "Implement missing voice auto-fallback to device default",
+    "outcome": "Modify narration voice resolution to fall back gracefully to system default instead of hard error when a saved voice is uninstalled.",
+    "acceptance": [
+      "When specified voiceId is absent from available voices, log a warning and proceed with undefined voice (system default).",
+      "Only fail if zero voices exist on the device or synthesis engine is disabled.",
+      "Update voice-choice session store if a previously selected voice is no longer present."
+    ],
+    "dependsOn": ["S162"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/platform/narration.ts",
+      "src/platform/narration.web.ts",
+      "src/platform/narration.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-listening-core",
+    "specRefs": ["A01"]
+  },
+  {
+    "id": "S167",
+    "area": "listening",
+    "title": "Design audio queue domain model for multi-card continuous narration",
+    "outcome": "Specify immutable queue state, playlist ordering, card transitions, and auto-advance rules for continuous listening.",
+    "acceptance": [
+      "AudioQueue structure represents ordered card IDs, current index, playback status, and auto-advance flag.",
+      "Pure queue navigation functions nextTrack, previousTrack, and jumpToTrack return new state without mutating input.",
+      "Reaching the end of the queue transitions status to completed without throwing."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/domain/audio-queue.ts", "src/domain/audio-queue.test.ts"],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-listening-queue",
+    "specRefs": ["A01"]
+  },
+  {
+    "id": "S168",
+    "area": "listening",
+    "title": "Implement AudioQueueStore managing continuous playback across cards",
+    "outcome": "Build reactive store bridging audio queue state to platform narration speak/onDone handlers.",
+    "acceptance": [
+      "When current card finishes speaking, queue advances to next card and invokes speak() automatically if auto-advance is enabled.",
+      "Stopping or clearing queue halts active narration and releases playback owner lease.",
+      "Store exposes currentCardId, queueLength, currentIndex, isPlaying, and isPaused to consumers."
+    ],
+    "dependsOn": ["S167", "S163"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/ui/audio-queue-context.tsx",
+      "src/ui/audio-queue-context.test.ts"
+    ],
+    "seam": "store",
+    "effort": "medium",
+    "batch": "platform-listening-queue",
+    "specRefs": ["A01"]
+  },
+  {
+    "id": "S169",
+    "area": "listening",
+    "title": "Build persistent MiniPlayer component for continuous listening",
+    "outcome": "Create a compact floating mini-player bar showing playing card title, play/pause, next, and close actions.",
+    "acceptance": [
+      "MiniPlayer renders above bottom tab bar when audio queue is active and dismisses when stopped.",
+      "Tapping player navigates to current card reader without resetting audio position.",
+      "Next and Previous buttons trigger queue track advance and update displayed title."
+    ],
+    "dependsOn": ["S168"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/ui/mini-player.tsx",
+      "src/app/_layout.tsx",
+      "tests/mini-player.spec.ts"
+    ],
+    "seam": "journey",
+    "effort": "medium",
+    "batch": "platform-listening-queue",
+    "specRefs": ["A01", "X01"]
+  },
+  {
+    "id": "S170",
+    "area": "listening",
+    "title": "Integrate continuous story listening into StoryReader",
+    "outcome": "Add 'Listen to entire story' action in StoryReader that populates the queue with all story cards in sequence.",
+    "acceptance": [
+      "Tapping 'Listen to story' loads all story cards into audio queue starting from current card.",
+      "Story reader visually syncs displayed card as queue advances to subsequent cards.",
+      "User can cancel story playback at any time via MiniPlayer close button."
+    ],
+    "dependsOn": ["S169"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/app/story.tsx",
+      "src/ui/story-contents.tsx",
+      "tests/story-listening.spec.ts"
+    ],
+    "seam": "journey",
+    "effort": "small",
+    "batch": "platform-listening-queue",
+    "specRefs": ["A01", "C02"]
+  },
+  {
+    "id": "S171",
+    "area": "listening",
+    "title": "Handle route blur and screen dismissal during queued playback",
+    "outcome": "Ensure navigation between tabs does not terminate audio queue unless user explicitly closes player or plays competing media.",
+    "acceptance": [
+      "Navigating between Explore, Pocket, Today, and Review keeps background audio queue running.",
+      "Starting video playback in Watch screen successfully revokes queue playback lease and pauses audio.",
+      "Closing MiniPlayer releases lease and prevents next track from auto-starting."
+    ],
+    "dependsOn": ["S169"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/ui/listen-button.tsx",
+      "src/ui/mini-player.tsx",
+      "src/platform/playback-owner.ts"
+    ],
+    "seam": "journey",
+    "effort": "small",
+    "batch": "platform-listening-queue",
+    "specRefs": ["A01"]
+  },
+  {
+    "id": "S172",
+    "area": "listening",
+    "title": "Build text segmenter dividing card body into highlightable sentence chunks",
+    "outcome": "Implement pure text segmentation utility splitting prose into indexed word and sentence span tokens.",
+    "acceptance": [
+      "Splits card text into sentences and words with exact UTF-16 character offsets.",
+      "Handles abbreviations, quotation marks, and punctuation without miscalculating token boundaries.",
+      "Provides lookup function mapping character index to active token span."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/domain/text-segmenter.ts",
+      "src/domain/text-segmenter.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-listening-follow",
+    "specRefs": ["A01"]
+  },
+  {
+    "id": "S173",
+    "area": "listening",
+    "title": "Create FollowAlongText component with active word and sentence highlighting",
+    "outcome": "Render card text with dynamic highlight style applied to current spoken token based on speech boundary events.",
+    "acceptance": [
+      "Applies accessible highlight styling with sufficient color contrast to current spoken sentence.",
+      "Renders plain text without layout shifts or text jitter when highlighting updates.",
+      "Falls back to un-highlighted prose when speech boundary events are unavailable on the platform."
+    ],
+    "dependsOn": ["S172", "S165"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/ui/follow-along-text.tsx",
+      "src/ui/follow-along-text.test.tsx"
+    ],
+    "seam": "journey",
+    "effort": "medium",
+    "batch": "platform-listening-follow",
+    "specRefs": ["A01", "X01"]
+  },
+  {
+    "id": "S174",
+    "area": "listening",
+    "title": "Add auto-scroll tracking for long card prose during narration",
+    "outcome": "Ensure card reader viewport smoothly scrolls to keep active spoken sentence visible on small screens.",
+    "acceptance": [
+      "When active spoken sentence moves below viewport fold, container scrolls sentence into view.",
+      "User manual drag temporarily suppresses auto-scroll to prevent touch fighting.",
+      "Auto-scroll respects prefers-reduced-motion by using instantaneous jump instead of smooth animation."
+    ],
+    "dependsOn": ["S173"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/ui/follow-along-text.tsx", "src/app/idea/[id].tsx"],
+    "seam": "journey",
+    "effort": "small",
+    "batch": "platform-listening-follow",
+    "specRefs": ["A01", "X01"]
+  },
+  {
+    "id": "S175",
+    "area": "listening",
+    "title": "Add toggle setting for follow-along reading highlight",
+    "outcome": "Allow readers to enable or disable spoken text highlighting in Settings and reader preferences.",
+    "acceptance": [
+      "Preference 'followAlongHighlight' persists in library preferences and defaults to true.",
+      "When disabled, narration speaks normally without rendering visual highlight spans.",
+      "Toggling setting in Settings updates active reader immediately."
+    ],
+    "dependsOn": ["S173"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/domain/learning-history.ts",
+      "src/app/settings.tsx",
+      "src/ui/follow-along-text.tsx"
+    ],
+    "seam": "store",
+    "effort": "small",
+    "batch": "platform-listening-follow",
+    "specRefs": ["A01"]
+  },
+  {
+    "id": "S176",
+    "area": "listening",
+    "title": "Research iOS audio session category and hardware silent switch behavior",
+    "outcome": "Document Expo Audio/Speech audio session categories (playback vs ambient) and ducking behavior on iOS and Android.",
+    "acceptance": [
+      "Determine if expo-speech or expo-av/expo-audio controls AVAudioSessionCategoryPlayback on iOS in Expo SDK 58.",
+      "Document requirements for audio playback to continue when iOS Ring/Silent hardware switch is set to Silent.",
+      "Specify exact configuration required for Expo app.json plugins to enable background audio capabilities."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": ["docs/spec/audio-session-research.md"],
+    "seam": "research",
+    "effort": "small",
+    "batch": "platform-listening-native",
+    "specRefs": ["A02", "D05"]
+  },
+  {
+    "id": "S177",
+    "area": "listening",
+    "title": "Configure iOS background audio mode and audio session in app.json",
+    "outcome": "Add UIBackgroundModes audio declaration and configure audio session category for non-silent playback.",
+    "acceptance": [
+      "app.json ios.infoPlist includes UIBackgroundModes with 'audio'.",
+      "Audio session is initialized with AVAudioSessionCategoryPlayback so narration sounds with Silent switch on.",
+      "Exported iOS project contains background audio entitlement in Info.plist."
+    ],
+    "dependsOn": ["S176"],
+    "gate": "decision",
+    "gateReason": "Adding UIBackgroundModes requires review of Apple Store Guidelines before submission",
+    "files": ["app.json", "docs/spec/audio-session-research.md"],
+    "seam": "device",
+    "effort": "small",
+    "batch": "platform-listening-native",
+    "specRefs": ["A02"]
+  },
+  {
+    "id": "S178",
+    "area": "listening",
+    "title": "Design lock-screen and Control Center media command integration",
+    "outcome": "Draft architecture for lock-screen metadata (Now Playing info) and remote transport controls (play, pause, next, prev).",
+    "acceptance": [
+      "Specify API for publishing NowPlayingInfo: title, artist ('Noodlepip'), duration, and playback position.",
+      "Map remote command handlers (togglePlayPause, nextTrack, previousTrack) to AudioQueueStore actions.",
+      "Identify required Expo or community native module dependencies without creating unlicensed code."
+    ],
+    "dependsOn": ["S168", "S176"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["docs/spec/lock-screen-audio-design.md"],
+    "seam": "research",
+    "effort": "small",
+    "batch": "platform-listening-native",
+    "specRefs": ["A02"]
+  },
+  {
+    "id": "S179",
+    "area": "listening",
+    "title": "Model foreground audio interruption transitions",
+    "outcome": "Define and exercise adapter interruption events without claiming a model test reproduces real phone-call or alarm delivery.",
+    "acceptance": [
+      "An injected supported interruption event releases or pauses the current playback owner without losing queue position.",
+      "Interruption completion never autoplays without the explicitly selected resume policy.",
+      "Platform event availability and Android fallback are documented from S161; real device delivery remains S180."
+    ],
+    "dependsOn": ["S162"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/platform/narration.ts",
+      "src/platform/playback-owner.ts",
+      "src/platform/audio-interruption.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-listening-native",
+    "specRefs": ["A02"]
+  },
+  {
+    "id": "S180",
+    "area": "listening",
+    "title": "Physical iPhone test of audio playback under silent switch and lock screen",
+    "outcome": "Verify on physical iOS hardware that narration plays when device is in silent mode and obeys lock-screen pause.",
+    "acceptance": [
+      "Physical iPhone reproduces narration audio when the side silent switch is toggled to silent.",
+      "Locking physical device keeps queued narration playing without premature cutoff.",
+      "Record physical test results in docs/validation.md citing iOS version and device model."
+    ],
+    "dependsOn": ["S177", "S179"],
+    "gate": "device",
+    "gateReason": "Testing hardware silent switch and physical lock-screen playback requires an actual iPhone",
+    "files": ["docs/validation.md", "docs/spec/lock-screen-audio-design.md"],
+    "seam": "device",
+    "effort": "medium",
+    "batch": "platform-listening-native",
+    "specRefs": ["A02", "D8"]
+  },
+  {
+    "id": "S181",
+    "area": "offline-packs",
+    "title": "Define ContentPack schema and manifest validation rules",
+    "outcome": "Establish strict TypeScript interface and validator for downloadable versioned content packs.",
+    "acceptance": [
+      "ContentPackManifest defines packId, version, title, description, sizeBytes, sha256, license, cardCount, and minAppVersion.",
+      "Validator rejects manifests with malformed semver, missing required fields, or unrecognized licenses.",
+      "Schema ensures pack content structure isolates cards, stories, checks, and media assets."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/domain/content-pack-types.ts",
+      "src/domain/content-pack-types.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-pack-manifest",
+    "specRefs": ["O01", "D02"]
+  },
+  {
+    "id": "S182",
+    "area": "offline-packs",
+    "title": "Implement checksum and payload integrity verification for content packs",
+    "outcome": "Create cryptographic hash verification verifying downloaded pack archive bytes match manifest SHA-256.",
+    "acceptance": [
+      "Computes SHA-256 digest of binary payload and compares with manifest hash.",
+      "Mismatched hash returns distinct validation error and prevents pack registration.",
+      "Verification function accepts streaming or chunked input without exceeding memory budget."
+    ],
+    "dependsOn": ["S181"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/domain/pack-integrity.ts",
+      "src/domain/pack-integrity.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-pack-manifest",
+    "specRefs": ["O02", "D03"]
+  },
+  {
+    "id": "S183",
+    "area": "offline-packs",
+    "title": "Define pack item reference structure and tombstone specification",
+    "outcome": "Specify tombstone and deprecation format for retired cards to preserve saved collections upon pack update.",
+    "acceptance": [
+      "Tombstone record maps deprecated card ID to replacement card ID or retirement notice text.",
+      "Queries for retired idea IDs return structured tombstone rather than throwing missing-key error.",
+      "Tombstone preserves user-authored reflections and reviews attached to the retired card."
+    ],
+    "dependsOn": ["S181", "S089"],
+    "gate": "decision",
+    "gateReason": "Accept pack-qualified identity, retirement, missing-reference and reconnection semantics plus compatible portable-library migration before implementing tombstones.",
+    "files": [
+      "src/domain/pack-tombstones.ts",
+      "src/domain/pack-tombstones.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-pack-manifest",
+    "specRefs": ["C06", "D02"]
+  },
+  {
+    "id": "S184",
+    "area": "offline-packs",
+    "title": "Build static starter pack generator bundling default catalog",
+    "outcome": "Create build script generating standard manifest and package for the bundled starter content.",
+    "acceptance": [
+      "Script packages 116 starter cards, 22 stories, and 80 checks into a valid starter ContentPack structure.",
+      "Generates valid manifest with computed byte size and SHA-256 digest.",
+      "Validates that bundled starter pack passes pack integrity and schema tests."
+    ],
+    "dependsOn": ["S181", "S182"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "scripts/build-starter-pack.mjs",
+      "src/domain/starter-pack.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-pack-manifest",
+    "specRefs": ["O01", "R01"]
+  },
+  {
+    "id": "S185",
+    "area": "offline-packs",
+    "title": "Create ContentPackRegistry tracking installed pack manifests",
+    "outcome": "Implement storage-backed registry recording installed pack IDs, installed versions, file paths, and install dates.",
+    "acceptance": [
+      "Registry persists installed pack metadata in dedicated storage key separate from personal learning library.",
+      "Provides listPacks, getPack, registerPack, and unregisterPack operations.",
+      "Handles corrupted registry data by falling back to bundled starter pack without losing personal library."
+    ],
+    "dependsOn": ["S181"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/domain/pack-registry.ts",
+      "src/domain/pack-registry.test.ts"
+    ],
+    "seam": "store",
+    "effort": "small",
+    "batch": "platform-pack-manifest",
+    "specRefs": ["O01", "D04"]
+  },
+  {
+    "id": "S186",
+    "area": "offline-packs",
+    "title": "Design filesystem storage layout for downloaded packs across platforms",
+    "outcome": "Research installed Expo SDK 58 file APIs and browser storage to propose a crash-safe pack layout and commit protocol.",
+    "acceptance": [
+      "Cite matching Expo documentation and installed APIs rather than assuming legacy filesystem names.",
+      "Describe staging, verified activation, cleanup and restart reconciliation separately for native and web.",
+      "Explicitly test or mark unproven rename/transaction atomicity; a directory name does not establish crash safety."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": ["docs/spec/pack-storage-design.md"],
+    "seam": "research",
+    "effort": "small",
+    "batch": "platform-pack-storage",
+    "specRefs": ["O01", "D04"]
+  },
+  {
+    "id": "S187",
+    "area": "offline-packs",
+    "title": "Implement atomic pack downloader with progress reporting",
+    "outcome": "Build download manager that stages downloads in temporary files and emits progress percentages.",
+    "acceptance": [
+      "Download progress callback reports bytes written, total bytes expected, and percentage complete.",
+      "Writes to temporary staging path and does not touch active pack storage during download.",
+      "Rejects and cleans up staging file if connection terminates early or byte count mismatches."
+    ],
+    "dependsOn": ["S186", "S182"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/platform/pack-downloader.ts",
+      "src/platform/pack-downloader.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "medium",
+    "batch": "platform-pack-storage",
+    "specRefs": ["O02"]
+  },
+  {
+    "id": "S188",
+    "area": "offline-packs",
+    "title": "Implement cancellation and rollback for interrupted pack downloads",
+    "outcome": "Ensure cancelling or aborting a pack download safely removes incomplete staging files and preserves existing pack.",
+    "acceptance": [
+      "Calling cancelDownload(packId) aborts network request and removes temporary download artifact.",
+      "Pre-existing version of the pack remains fully functional and unmodified in the registry.",
+      "No orphaned temp files remain after download cancellation."
+    ],
+    "dependsOn": ["S187"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/platform/pack-downloader.ts",
+      "src/platform/pack-downloader-cancel.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-pack-storage",
+    "specRefs": ["O02"]
+  },
+  {
+    "id": "S189",
+    "area": "offline-packs",
+    "title": "Report pack storage estimates and handle unknown quota",
+    "outcome": "Preflight available storage when the platform supplies an estimate, while preserving rollback for quota or write failures after preflight.",
+    "acceptance": [
+      "Show archive and expanded-size estimates with honest units; any safety margin is a labeled configurable heuristic.",
+      "Unknown or stale quota is reported as unknown, rather than free space or a guarantee of successful installation.",
+      "An out-of-space write retains the previously valid pack and produces a recoverable error."
+    ],
+    "dependsOn": ["S186"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/platform/storage-quota.ts",
+      "src/platform/storage-quota.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-pack-storage",
+    "specRefs": ["O02", "D04"]
+  },
+  {
+    "id": "S190",
+    "area": "offline-packs",
+    "title": "Test physical airplane-mode pack verification and execution",
+    "outcome": "Verify that installed packs load and run all cards and checks with zero network access on physical hardware.",
+    "acceptance": [
+      "Physical device with airplane mode enabled launches app and navigates downloaded pack ideas without errors.",
+      "Offline search finds cards originating from installed packs.",
+      "Record verification results and device details in docs/validation.md."
+    ],
+    "dependsOn": ["S187"],
+    "gate": "device",
+    "gateReason": "Testing offline pack discovery and cold launch requires physical device in airplane mode",
+    "files": ["docs/validation.md", "src/platform/pack-downloader.ts"],
+    "seam": "device",
+    "effort": "medium",
+    "batch": "platform-pack-storage",
+    "specRefs": ["O01", "D8"]
+  },
+  {
+    "id": "S191",
+    "area": "offline-packs",
+    "title": "Implement safe pack removal rules protecting user collections and notes",
+    "outcome": "Build domain logic that uninstalls pack assets while keeping user notes, reflections, and collection references intact.",
+    "acceptance": [
+      "Removing a pack deletes on-disk pack files and updates ContentPackRegistry.",
+      "Collection items, dated learning events, and review reflections referencing pack ideas remain in the library.",
+      "Returns summary of affected saved ideas so UI can warn user before confirming removal."
+    ],
+    "dependsOn": ["S185", "S183", "S196"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/domain/pack-removal.ts", "src/domain/pack-removal.test.ts"],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-pack-lifecycle",
+    "specRefs": ["O03", "D03"]
+  },
+  {
+    "id": "S192",
+    "area": "offline-packs",
+    "title": "Implement 'Content not installed' placeholder reader for uninstalled cards",
+    "outcome": "Render informational placeholder screen when opening a saved idea whose pack is not currently installed on the device.",
+    "acceptance": [
+      "Displays 'Content not installed' banner with pack title, idea ID, and user's saved reflection if any.",
+      "Offers 'Install pack' button if pack source is known or 'Remove from collection' action.",
+      "Never throws or crashes when opening missing-card route."
+    ],
+    "dependsOn": ["S191"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/ui/missing-content-card.tsx",
+      "src/app/idea/[id].tsx",
+      "tests/missing-content.spec.ts"
+    ],
+    "seam": "journey",
+    "effort": "small",
+    "batch": "platform-pack-lifecycle",
+    "specRefs": ["O03", "O04"]
+  },
+  {
+    "id": "S193",
+    "area": "offline-packs",
+    "title": "Pause spaced reviews for cards belonging to uninstalled packs",
+    "outcome": "Filter out or pause review schedule items whose underlying card text is uninstalled, without deleting the schedule.",
+    "acceptance": [
+      "Reviews due calculation skips items belonging to missing packs and displays paused-review notice.",
+      "Reinstalling the pack immediately restores the review item to its existing schedule without resetting interval.",
+      "User cannot accidentally grade an uninstalled card with empty content."
+    ],
+    "dependsOn": ["S191"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/domain/reviews.ts",
+      "src/domain/reviews-uninstalled.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-pack-lifecycle",
+    "specRefs": ["O04", "L03"]
+  },
+  {
+    "id": "S194",
+    "area": "offline-packs",
+    "title": "Add Pack Management interface in Settings",
+    "outcome": "Provide UI screen in Settings showing installed packs, disk space used, available updates, and removal actions.",
+    "acceptance": [
+      "Lists installed packs with title, version, byte size, and card count.",
+      "Tapping remove presents confirmation dialog detailing how many saved ideas will become uninstalled.",
+      "Provides button to check for pack updates or reinstall missing packs."
+    ],
+    "dependsOn": ["S191", "S192"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/app/packs.tsx",
+      "src/app/settings.tsx",
+      "tests/pack-management.spec.ts"
+    ],
+    "seam": "journey",
+    "effort": "medium",
+    "batch": "platform-pack-lifecycle",
+    "specRefs": ["O01", "O03"]
+  },
+  {
+    "id": "S195",
+    "area": "offline-packs",
+    "title": "Handle missing pack reconnection upon backup restore on a new device",
+    "outcome": "Ensure restoring a backup from another phone gracefully reconciles pack references and prompts for pack installation.",
+    "acceptance": [
+      "Backup manifest includes array of referenced pack IDs and versions.",
+      "Restoring backup on device lacking those packs preserves all collections and marks ideas as uninstalled.",
+      "Subsequent installation of the missing pack reconnects cards without altering existing learning timestamps."
+    ],
+    "dependsOn": ["S192", "S193"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/domain/backup.ts", "src/domain/backup-packs.test.ts"],
+    "seam": "store",
+    "effort": "small",
+    "batch": "platform-pack-lifecycle",
+    "specRefs": ["O04", "D01"]
+  },
+  {
+    "id": "S196",
+    "area": "offline-packs",
+    "title": "Implement DynamicCatalog aggregator combining starter and installed packs",
+    "outcome": "Create unified catalog resolver that merges bundled content with all registered offline content packs in memory.",
+    "acceptance": [
+      "Resolve content by accepted pack/card/revision identity across bundled and active installed packs.",
+      "Unrelated packs with colliding card IDs are rejected or namespaced by the approved contract, never silently selected by a higher semver.",
+      "Retired, missing and incompatible revisions produce explicit results and preserve private references."
+    ],
+    "dependsOn": ["S185", "S183"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/domain/catalog-resolver.ts",
+      "src/domain/catalog-resolver.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "medium",
+    "batch": "platform-pack-catalog",
+    "specRefs": ["O01", "C05"]
+  },
+  {
+    "id": "S197",
+    "area": "offline-packs",
+    "title": "Integrate DynamicCatalog with catalog search index",
+    "outcome": "Update search query indexer in catalog-search.ts to index cards and stories from all installed content packs.",
+    "acceptance": [
+      "Search results include matching cards from installed packs alongside starter pack cards.",
+      "Filtering by topic or source kind works seamlessly across multiple installed packs.",
+      "Uninstalling a pack immediately purges its cards from search index."
+    ],
+    "dependsOn": ["S196"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/domain/catalog-search.ts",
+      "src/domain/catalog-search-packs.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-pack-catalog",
+    "specRefs": ["C03", "O01"]
+  },
+  {
+    "id": "S198",
+    "area": "offline-packs",
+    "title": "Implement pack update detection and non-destructive version upgrade",
+    "outcome": "Support upgrading an installed pack to a newer revision, preserving user review schedules and applying tombstones.",
+    "acceptance": [
+      "Upgrading pack replaces editorial text while retaining user collections, reflections, and scheduled recall.",
+      "Applies tombstone migrations for any cards retired in the new pack version.",
+      "Old pack files are deleted only after new pack successfully registers."
+    ],
+    "dependsOn": ["S183", "S196"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/domain/pack-upgrade.ts", "src/domain/pack-upgrade.test.ts"],
+    "seam": "store",
+    "effort": "medium",
+    "batch": "platform-pack-catalog",
+    "specRefs": ["C06", "D03"]
+  },
+  {
+    "id": "S199",
+    "area": "offline-packs",
+    "title": "Implement pack licensing boundary and attribution display",
+    "outcome": "Display distinct license, attribution, and source terms for each installed pack in Settings and idea details.",
+    "acceptance": [
+      "Settings displays license and attribution notices for each installed pack.",
+      "Card details sheet indicates owning pack and applicable content license (e.g. CC BY-SA or MIT).",
+      "Packs with separate terms are kept isolated from Noodlepip's MIT codebase."
+    ],
+    "dependsOn": ["S181", "S194"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/ui/pack-attribution.tsx",
+      "src/app/settings.tsx",
+      "tests/pack-license.spec.ts"
+    ],
+    "seam": "journey",
+    "effort": "small",
+    "batch": "platform-pack-catalog",
+    "specRefs": ["G04", "C04"]
+  },
+  {
+    "id": "S200",
+    "area": "offline-packs",
+    "title": "Verify content pack distribution rights before publishing",
+    "outcome": "Audit content pack asset licenses to ensure no copyrighted book covers, paid fonts, or unverified audio are included.",
+    "acceptance": [
+      "Every asset in the pack has documented author, source URL, and verified permissive license.",
+      "No proprietary covers or summaries from unlicensed repositories are included.",
+      "Record verification checklist in docs/content.md before signing off pack release."
+    ],
+    "dependsOn": ["S184"],
+    "gate": "rights",
+    "gateReason": "Third-party content and asset redistribution requires documented license terms",
+    "files": ["docs/content.md", "docs/spec/licensing-requests.md"],
+    "seam": "research",
+    "effort": "small",
+    "batch": "platform-pack-catalog",
+    "specRefs": ["G04", "D04"]
+  },
+  {
+    "id": "S201",
+    "area": "native",
+    "title": "Audit the rendered accessible tree of feed and readers",
+    "outcome": "Record browser accessibility-tree order and native source semantics, distinguishing them from actual VoiceOver/TalkBack device acceptance.",
+    "acceptance": [
+      "Inspect actual topic, title, prose, citation and action order in the rendered browser tree.",
+      "Offscreen-card hiding and existing focus behavior are recorded as regression evidence, not reimplemented as new features.",
+      "Record concrete remaining gaps; actual spoken traversal is separately verified under S205."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/ui/swipe-feed.tsx",
+      "src/app/idea/[id].tsx",
+      "tests/accessibility-order.spec.ts"
+    ],
+    "seam": "journey",
+    "effort": "small",
+    "batch": "platform-native-accessibility",
+    "specRefs": ["X02", "F04"]
+  },
+  {
+    "id": "S202",
+    "area": "native",
+    "title": "Fill announcement gaps found in the accessible-tree audit",
+    "outcome": "Fix only evidenced missing card/save/learning announcements while preserving current focus and polite feedback.",
+    "acceptance": [
+      "Card transitions identify the current card once through supported platform announcements.",
+      "Save confirmation uses the actual selected collection name or neutral wording, rather than assuming Pocket has not been renamed.",
+      "Announcing an action never publishes success before persistence; physical speech quality remains a device check."
+    ],
+    "dependsOn": ["S201"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/ui/swipe-feed.tsx", "src/ui/card-interaction.tsx"],
+    "seam": "journey",
+    "effort": "small",
+    "batch": "platform-native-accessibility",
+    "specRefs": ["X02", "F05"]
+  },
+  {
+    "id": "S203",
+    "area": "native",
+    "title": "Verify high contrast ratios across all theme color tokens",
+    "outcome": "Audit actual rendered foreground/background pairs against applicable primary accessibility guidance and fix evidenced failures.",
+    "acceptance": [
+      "Record text and meaningful control pairings from real surfaces; do not treat every token or decorative border as normal text.",
+      "Verify the applicable thresholds and large-text definitions against the primary guidance before enforcing them.",
+      "Keep intentional low-contrast lab specimens distinct from readable controls and source explanations."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/ui/theme.ts", "src/ui/theme-contrast.test.ts"],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-native-accessibility",
+    "specRefs": ["X02"]
+  },
+  {
+    "id": "S204",
+    "area": "native",
+    "title": "Close evidenced reduced-motion gaps in learning transitions",
+    "outcome": "Audit actual animated reader/media/feed paths and implement missing reduced-motion alternatives without inventing a new animation system.",
+    "acceptance": [
+      "An existing animated transition is tested with the corresponding system/browser reduced-motion preference.",
+      "Any changed path preserves focus, current-card identity and accessible controls.",
+      "Already-static artwork or instant card changes remain static and are recorded as existing behavior."
+    ],
+    "dependsOn": ["S201"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/ui/card-interaction.tsx", "src/ui/swipe-feed.tsx"],
+    "seam": "journey",
+    "effort": "small",
+    "batch": "platform-native-accessibility",
+    "specRefs": ["X02"]
+  },
+  {
+    "id": "S205",
+    "area": "native",
+    "title": "Physical device VoiceOver and TalkBack walkthrough validation",
+    "outcome": "Perform and record complete physical screen reader walkthrough on iOS and Android devices.",
+    "acceptance": [
+      "Complete 5-minute learning loop using only VoiceOver swipe and double-tap gestures on physical iPhone.",
+      "Verify modal contents sheet traps focus and dismissal returns focus to invoking trigger.",
+      "Document observations and test date in docs/validation.md."
+    ],
+    "dependsOn": ["S202", "S204"],
+    "gate": "device",
+    "gateReason": "Evaluating gesture-driven screen reader traversal requires a physical phone with VoiceOver",
+    "files": ["docs/validation.md"],
+    "seam": "device",
+    "effort": "medium",
+    "batch": "platform-native-accessibility",
+    "specRefs": ["X02", "D8"]
+  },
+  {
+    "id": "S206",
+    "area": "native",
+    "title": "Audit Dynamic Type scaling up to 200% without text clipping",
+    "outcome": "Verify that card text, buttons, and navigation bars expand gracefully under iOS Dynamic Type largest accessibility sizes.",
+    "acceptance": [
+      "Text elements use scalable fontSize and avoid fixed container heights that cause clipping.",
+      "At 200% text scale, card body scrolls internally while action buttons remain reachable.",
+      "Header titles wrap or truncate cleanly without overflowing screen boundaries."
+    ],
+    "dependsOn": [],
+    "gate": "device",
+    "gateReason": "Requires actual target-device evidence; a browser viewport, source audit or JavaScript export does not establish this behavior.",
+    "files": [
+      "src/ui/theme.ts",
+      "src/ui/reader-controls.tsx",
+      "tests/dynamic-type.spec.ts"
+    ],
+    "seam": "device",
+    "effort": "small",
+    "batch": "platform-native-display",
+    "specRefs": ["X01"]
+  },
+  {
+    "id": "S207",
+    "area": "native",
+    "title": "Verify physical safe-area layouts in portrait and landscape",
+    "outcome": "Ensure padding and margins adapt dynamically to SafeAreaInsets on iPhone portrait and landscape orientations.",
+    "acceptance": [
+      "Top navigation headers clear status bar and Dynamic Island cutout.",
+      "Bottom tab bar and floating action buttons clear iOS home indicator bar.",
+      "Landscape orientation pads content away from display notch cutouts."
+    ],
+    "dependsOn": [],
+    "gate": "device",
+    "gateReason": "Requires actual target-device evidence; a browser viewport, source audit or JavaScript export does not establish this behavior.",
+    "files": [
+      "src/app/(tabs)/_layout.tsx",
+      "src/app/_layout.tsx",
+      "src/ui/main-navigation.tsx"
+    ],
+    "seam": "device",
+    "effort": "small",
+    "batch": "platform-native-display",
+    "specRefs": ["X01"]
+  },
+  {
+    "id": "S208",
+    "area": "native",
+    "title": "Verify 320px viewport layout responsiveness",
+    "outcome": "Test and adapt all screens for narrow 320px mobile viewports (e.g. iPhone SE 1st gen) without horizontal scrolling.",
+    "acceptance": [
+      "320px CSS viewport displays complete card without horizontal document scrollbar.",
+      "Multi-button action bars wrap or collapse into accessible popover on narrow screens.",
+      "Card typography scales down margins to preserve reading column width."
+    ],
+    "dependsOn": ["S206"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/ui/components.tsx",
+      "src/ui/swipe-feed.tsx",
+      "tests/small-viewport.spec.ts"
+    ],
+    "seam": "journey",
+    "effort": "small",
+    "batch": "platform-native-display",
+    "specRefs": ["X01"]
+  },
+  {
+    "id": "S209",
+    "area": "native",
+    "title": "Audit landscape orientation reading and video layout",
+    "outcome": "Provide split or adapted landscape layout for card reader and video player without clipping actions.",
+    "acceptance": [
+      "Rotating device to landscape shows card text with two-column or comfortable max-width reading container.",
+      "Video player enters full-width landscape viewing mode with visible playback controls.",
+      "Rotating back to portrait restores exact reading scroll offset."
+    ],
+    "dependsOn": ["S207"],
+    "gate": "device",
+    "gateReason": "Requires actual target-device evidence; a browser viewport, source audit or JavaScript export does not establish this behavior.",
+    "files": [
+      "src/app/idea/[id].tsx",
+      "src/app/watch.tsx",
+      "tests/landscape-layout.spec.ts"
+    ],
+    "seam": "device",
+    "effort": "small",
+    "batch": "platform-native-display",
+    "specRefs": ["X01"]
+  },
+  {
+    "id": "S210",
+    "area": "native",
+    "title": "Verify native edge-back and feed gestures coexist",
+    "outcome": "Reproduce system edge-back, vertical paging and nested scrolling on actual iPhone hardware before choosing a targeted fix.",
+    "acceptance": [
+      "The OS-reserved edge-back gesture works on the recorded device and orientation.",
+      "Vertical feed navigation and internal text scrolling retain distinct usable gestures.",
+      "Inspect the actual existing input implementation before selecting APIs or constants; do not assume a new gesture library or universal 20px edge."
+    ],
+    "dependsOn": [],
+    "gate": "device",
+    "gateReason": "Requires actual target-device evidence; a browser viewport, source audit or JavaScript export does not establish this behavior.",
+    "files": ["src/ui/swipe-feed.tsx", "docs/spec/gesture-tuning.md"],
+    "seam": "device",
+    "effort": "small",
+    "batch": "platform-native-display",
+    "specRefs": ["X01", "D8"]
+  },
+  {
+    "id": "S211",
+    "area": "native",
+    "title": "Build 100-card navigation benchmark harness",
+    "outcome": "Create automated Playwright and native test script navigating through 100 consecutive cards while logging performance.",
+    "acceptance": [
+      "A reproducible 100-card journey records card-transition latency and failures against a named fixture and environment.",
+      "Report observed percentiles and long frames where measurement is supported; distinguish transition latency from frame duration.",
+      "Report baseline measurements before selecting pass/fail performance budgets; no universal 16.6ms transition target is assumed."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": ["tests/perf-100-cards.spec.ts", "scripts/measure-perf.mjs"],
+    "seam": "journey",
+    "effort": "small",
+    "batch": "platform-native-perf",
+    "specRefs": ["P02"]
+  },
+  {
+    "id": "S212",
+    "area": "native",
+    "title": "Implement memory leak detection and windowed card cleanup",
+    "outcome": "Unmount offscreen card views and release image/video memory caches during extended feed browsing sessions.",
+    "acceptance": [
+      "Mounted card count is bounded by a documented window policy justified by S211 measurements.",
+      "Repeated paging preserves the correct card, failed-save retry and media cleanup behavior.",
+      "Report measured memory limits honestly; native process growth is verified by S215 rather than inferred from a rules test or an assumed 50MB budget."
+    ],
+    "dependsOn": ["S211"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/ui/swipe-feed.tsx", "src/ui/swipe-feed.test.tsx"],
+    "seam": "journey",
+    "effort": "medium",
+    "batch": "platform-native-perf",
+    "specRefs": ["P02", "D04"]
+  },
+  {
+    "id": "S213",
+    "area": "native",
+    "title": "Implement image and asset cache size bounding",
+    "outcome": "Configure expo-image memory and disk cache limits to avoid unbounded image accumulation.",
+    "acceptance": [
+      "Configures expo-image maxMemoryCacheSize (32MB) and maxDiskCacheSize (128MB).",
+      "Older topic art and story illustrations are evicted when cache bounds are reached.",
+      "Bundled SVG icons and local assets bypass cache eviction."
+    ],
+    "dependsOn": ["S212"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/ui/story-art.tsx", "src/platform/image-cache.ts"],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-native-perf",
+    "specRefs": ["P02", "D04"]
+  },
+  {
+    "id": "S214",
+    "area": "native",
+    "title": "Measure warm and cold launch benchmarks against product targets",
+    "outcome": "Measure cold and warm launch to the first usable card on a named physical device and propose targets from the recorded baseline.",
+    "acceptance": [
+      "Record device, build, launch method and first-interactive-card criterion.",
+      "Distinguish terminated cold launch from suspended warm return and report repeated measurements.",
+      "Proposed budgets remain proposals until accepted; do not assume four/two-second targets were approved."
+    ],
+    "dependsOn": ["S211"],
+    "gate": "device",
+    "gateReason": "Requires actual target-device evidence; a browser viewport, source audit or JavaScript export does not establish this behavior.",
+    "files": ["scripts/measure-launch.mjs", "docs/validation.md"],
+    "seam": "device",
+    "effort": "small",
+    "batch": "platform-native-perf",
+    "specRefs": ["P01"]
+  },
+  {
+    "id": "S215",
+    "area": "native",
+    "title": "Profile memory and backgrounding recovery on physical iPhone",
+    "outcome": "Execute 100-card session on physical iOS device, background app for 5 minutes, and verify memory recovery.",
+    "acceptance": [
+      "Perform 100-card swipe session on physical iPhone while attached to Xcode Instruments or performance monitor.",
+      "Background the app for 5 minutes, reopen, and confirm state resumes without crash or blank screen.",
+      "Record memory metrics in docs/validation.md."
+    ],
+    "dependsOn": ["S212", "S214"],
+    "gate": "device",
+    "gateReason": "Profiling physical RAM pressure and OS suspension recovery requires physical iPhone",
+    "files": ["docs/validation.md"],
+    "seam": "device",
+    "effort": "medium",
+    "batch": "platform-native-perf",
+    "specRefs": ["P02", "D8"]
+  },
+  {
+    "id": "S216",
+    "area": "native",
+    "title": "Verify EAS configuration and build profiles in eas.json",
+    "outcome": "Validate eas.json build profiles for simulator, preview, and production builds against EAS CLI 27.11.0.",
+    "acceptance": [
+      "eas.json contains valid preview, simulator, and production profiles.",
+      "Production profile specifies release build type and correct distribution channel.",
+      "Validates configuration with eas config or json validation without errors."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": ["eas.json", "docs/ios-builds.md"],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-native-distribution",
+    "specRefs": ["R01"]
+  },
+  {
+    "id": "S217",
+    "area": "native",
+    "title": "Review the iOS encryption declaration against the actual build",
+    "outcome": "Prepare an owner-reviewable export-compliance declaration from current Apple guidance and actual dependencies, rather than setting a blanket exemption.",
+    "acceptance": [
+      "Document the actual encryption-relevant app/dependency behavior and link current primary Apple instructions.",
+      "Present the proposed declaration and uncertainties for the owner before changing submission metadata.",
+      "No task promises to bypass an App Store questionnaire or makes a legal determination from HTTPS use alone."
+    ],
+    "dependsOn": ["S216"],
+    "gate": "decision",
+    "gateReason": "The owner must confirm submission declarations against the actual build and current Apple requirements.",
+    "files": ["app.json", "docs/ios-builds.md"],
+    "seam": "research",
+    "effort": "small",
+    "batch": "platform-native-distribution",
+    "specRefs": ["R01"]
+  },
+  {
+    "id": "S218",
+    "area": "native",
+    "title": "Check Apple bundle identifier registration and ownership",
+    "outcome": "Check com.cdracars.noodlepip identifier against Apple Developer portal before initiating remote signing.",
+    "acceptance": [
+      "Verify bundle identifier com.cdracars.noodlepip conforms to Apple ID naming requirements.",
+      "Check that bundle ID is registered to the authorized Apple Developer Team.",
+      "Document registration status in docs/ios-builds.md."
+    ],
+    "dependsOn": ["S217"],
+    "gate": "signing",
+    "gateReason": "Registering App ID requires active Apple Developer account enrollment",
+    "files": ["app.json", "docs/ios-builds.md"],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-native-distribution",
+    "specRefs": ["D8", "R01"]
+  },
+  {
+    "id": "S219",
+    "area": "native",
+    "title": "Configure EAS remote signing credentials and ad hoc provisioning profile",
+    "outcome": "Set up EAS-managed distribution certificate and ad hoc provisioning profile containing test device UDIDs.",
+    "acceptance": [
+      "EAS remote credential store configured with iOS Distribution Certificate.",
+      "Ad hoc provisioning profile includes authorized test iPhone UDID.",
+      "Run eas credentials to verify valid signing configuration."
+    ],
+    "dependsOn": ["S218"],
+    "gate": "signing",
+    "gateReason": "Provisioning profiles and distribution certificates require paid Apple Developer membership credentials",
+    "files": ["docs/ios-builds.md", "eas.json"],
+    "seam": "device",
+    "effort": "medium",
+    "batch": "platform-native-distribution",
+    "specRefs": ["D8", "R01"]
+  },
+  {
+    "id": "S220",
+    "area": "native",
+    "title": "Produce and install signed iOS internal preview build on physical iPhone",
+    "outcome": "Trigger signed iOS preview build via EAS, download installable IPA, and verify installation on physical test iPhone.",
+    "acceptance": [
+      "EAS build succeeds producing signed .ipa artifact.",
+      "Install build onto registered physical iPhone via Expo preview link.",
+      "Verify app launches successfully on physical device without connecting to development server."
+    ],
+    "dependsOn": ["S219"],
+    "gate": "signing",
+    "gateReason": "Generating installable IPA requires signed EAS build and physical iOS installation",
+    "files": ["docs/ios-builds.md", "docs/validation.md"],
+    "seam": "device",
+    "effort": "medium",
+    "batch": "platform-native-distribution",
+    "specRefs": ["D8", "R01"]
+  },
+  {
+    "id": "S221",
+    "area": "localization",
+    "title": "Design lightweight i18n architecture and string catalog schema",
+    "outcome": "Create typed translation key catalog schema and translation loader avoiding heavy third-party runtime bloat.",
+    "acceptance": [
+      "Translation schema enforces type-safe keys for all navigation, reader, setting, and error strings.",
+      "Supports parameter interpolation (e.g. 'Saved {count} ideas').",
+      "Provides t(key, params) function with TypeScript compile-time key validation."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/domain/i18n.ts", "src/domain/i18n.test.ts"],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-i18n-foundation",
+    "specRefs": ["D02"]
+  },
+  {
+    "id": "S222",
+    "area": "localization",
+    "title": "Extract main-navigation strings into the translation catalog",
+    "outcome": "Move the bounded main-tab navigation labels and their accessibility labels into the approved translation resolver as the first vertical extraction slice.",
+    "acceptance": [
+      "The four tab names and associated navigation labels resolve through the catalog with unchanged English behavior.",
+      "Missing-key fallback remains readable and labels preserve tab semantics.",
+      "Reader/settings/body-copy extraction remains separately sized follow-up work, not silently claimed complete."
+    ],
+    "dependsOn": ["S221"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/locales/en.json",
+      "src/domain/i18n.ts",
+      "tests/i18n-coverage.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "medium",
+    "batch": "platform-i18n-foundation",
+    "specRefs": ["D02"]
+  },
+  {
+    "id": "S223",
+    "area": "localization",
+    "title": "Implement device locale detection with manual language override",
+    "outcome": "Detect device language via system settings while allowing user to choose explicit language in Settings.",
+    "acceptance": [
+      "Detects system language code using Intl or expo-localization.",
+      "Preference 'language' in library allows explicit override (e.g. 'en', 'es', 'system').",
+      "Changing language updates active UI strings without requiring full app restart."
+    ],
+    "dependsOn": ["S221"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/platform/locale.ts",
+      "src/platform/locale.web.ts",
+      "src/domain/learning-history.ts"
+    ],
+    "seam": "store",
+    "effort": "small",
+    "batch": "platform-i18n-foundation",
+    "specRefs": ["D02"]
+  },
+  {
+    "id": "S224",
+    "area": "localization",
+    "title": "Implement fallback mechanism for missing locale translations",
+    "outcome": "Ensure missing translation keys in non-English locales seamlessly fall back to English without crashing.",
+    "acceptance": [
+      "When a key is missing in active locale, t() returns the English fallback string.",
+      "Logs warning in development mode when falling back to English.",
+      "Never displays raw key path or empty text to the user."
+    ],
+    "dependsOn": ["S222", "S223"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/domain/i18n.ts", "src/domain/i18n-fallback.test.ts"],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-i18n-foundation",
+    "specRefs": ["D02"]
+  },
+  {
+    "id": "S225",
+    "area": "localization",
+    "title": "Prepare a reviewed Spanish navigation sample",
+    "outcome": "Provide a bounded Spanish prototype for the extracted navigation keys, with AI assistance and reviewer status recorded.",
+    "acceptance": [
+      "Only the extracted navigation key set is translated; remaining English is labeled as fallback.",
+      "A reviewer record distinguishes AI draft from language-reviewed text.",
+      "Changing the preview language preserves routes, saves and learning."
+    ],
+    "dependsOn": ["S224"],
+    "gate": "decision",
+    "gateReason": "Confirm the first supported language and a qualified reviewer before publishing translation-quality claims.",
+    "files": ["src/locales/es.json", "tests/es-locale.spec.ts"],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-i18n-foundation",
+    "specRefs": ["D02"]
+  },
+  {
+    "id": "S226",
+    "area": "localization",
+    "title": "Implement locale-aware pluralization rules",
+    "outcome": "Build pluralization formatter utilizing Intl.PluralRules for card counts, days, and review intervals.",
+    "acceptance": [
+      "Uses Intl.PluralRules to resolve zero, one, two, few, many, other categories.",
+      "Handles English (1 card / 2 cards) and languages with complex plural rules.",
+      "Replaces ad-hoc string concatenation across Today, Pocket, and Review screens."
+    ],
+    "dependsOn": ["S221"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["src/domain/i18n-plural.ts", "src/domain/i18n-plural.test.ts"],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-i18n-formatting",
+    "specRefs": ["D02"]
+  },
+  {
+    "id": "S227",
+    "area": "localization",
+    "title": "Audit Right-to-Left layout safety for Arabic and Hebrew support",
+    "outcome": "Audit UI layout styles, margins, and gesture directions under I18nManager.isRTL mode.",
+    "acceptance": [
+      "Replace physical left/right margin and padding with start/end where appropriate.",
+      "Verify tab bar icons, swipe arrows, and reader headers mirror correctly under RTL.",
+      "Ensure vertical card swipe gesture remains consistent across LTR and RTL modes."
+    ],
+    "dependsOn": ["S221"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/ui/theme.ts",
+      "src/ui/main-navigation.tsx",
+      "docs/spec/rtl-audit.md"
+    ],
+    "seam": "journey",
+    "effort": "small",
+    "batch": "platform-i18n-formatting",
+    "specRefs": ["X01"]
+  },
+  {
+    "id": "S228",
+    "area": "localization",
+    "title": "Localize date and relative time formatting in learning history",
+    "outcome": "Update learning-history.ts and today.tsx to format calendar days and relative due dates using Intl.DateTimeFormat.",
+    "acceptance": [
+      "Formats history day labels (e.g. 'Today', 'Yesterday', 'Monday') using active locale.",
+      "Formats review due dates using locale-specific short date patterns.",
+      "Handles timezone and daylight saving shifts consistently with active locale conventions."
+    ],
+    "dependsOn": ["S223"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/domain/learning-history.ts",
+      "src/ui/learning-timeline.tsx",
+      "src/domain/i18n-date.test.ts"
+    ],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-i18n-formatting",
+    "specRefs": ["P006", "D02"]
+  },
+  {
+    "id": "S229",
+    "area": "localization",
+    "title": "Support content pack language filtering and multi-language discovery",
+    "outcome": "Add language metadata to content packs and allow readers to filter Explore discovery by content language.",
+    "acceptance": [
+      "ContentPackManifest specifies language tag (e.g. 'en-US', 'es-ES').",
+      "Explore search includes language filter matching content pack language.",
+      "Discovery feed defaults to matching device language packs when available."
+    ],
+    "dependsOn": ["S223", "S181", "S196"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "src/domain/content-pack-types.ts",
+      "src/domain/catalog-search.ts",
+      "src/app/(tabs)/explore.tsx"
+    ],
+    "seam": "rules",
+    "effort": "small",
+    "batch": "platform-i18n-formatting",
+    "specRefs": ["C03", "D02"]
+  },
+  {
+    "id": "S230",
+    "area": "localization",
+    "title": "Define translation review and provenance standards for translated content",
+    "outcome": "Propose translation authorship, reviewer and provenance records; third-party text retains its actual license and requires verification before use.",
+    "acceptance": [
+      "Specify attribution requirements for human translators and AI translation disclosure.",
+      "Define quality checklist verifying that translated cards retain exact conceptual meaning without distortion.",
+      "Document that code license does not automatically grant rights to copyrighted foreign translations."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": ["docs/spec/localization-standards.md"],
+    "seam": "research",
+    "effort": "small",
+    "batch": "platform-i18n-formatting",
+    "specRefs": ["G04", "C04"]
+  },
+  {
+    "id": "S231",
+    "area": "sync-prerequisites",
+    "title": "Compare opt-in sync encryption and recovery designs",
+    "outcome": "Produce a bounded design proposal comparing private-data encryption, key recovery, metadata exposure and self-hosting trade-offs; deploy nothing.",
+    "acceptance": [
+      "Threat model covers server visibility, metadata, device compromise and key loss without claiming absolute zero knowledge.",
+      "Compare established platform/library options with primary sources before selecting algorithms or storage.",
+      "List explicit owner decisions required before implementing accounts, encryption or remote sync."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": ["docs/spec/sync-encryption-spec.md"],
+    "seam": "research",
+    "effort": "medium",
+    "batch": "platform-sync-crypto",
+    "specRefs": ["D05", "D6"]
+  },
+  {
+    "id": "S232",
+    "area": "sync-prerequisites",
+    "title": "Compare device identity and pairing models",
+    "outcome": "Compare account-free pairing, optional accounts, revocation and lost-device recovery for a future opt-in sync design.",
+    "acceptance": [
+      "Document trust establishment, consent, revocation and recovery trade-offs for at least two alternatives.",
+      "Distinguish protocol design from proven cryptographic security; prefer reviewed primitives and implementations.",
+      "Produce a proposal only, with no keys, accounts or remote state created."
+    ],
+    "dependsOn": ["S231"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["docs/spec/sync-device-pairing.md"],
+    "seam": "research",
+    "effort": "small",
+    "batch": "platform-sync-crypto",
+    "specRefs": ["D05", "D6"]
+  },
+  {
+    "id": "S233",
+    "area": "sync-prerequisites",
+    "title": "Specify right-to-be-forgotten remote deletion and export protocol",
+    "outcome": "Specify proposed remote export/deletion semantics with explicit limits for backups, third-party copies and acknowledgement trust.",
+    "acceptance": [
+      "List what a controlled server can delete and how clients acknowledge local deletion.",
+      "Retained backups, untrusted copies and offline devices are explicit limitations; no universal verifiable-erasure promise is made.",
+      "No remote deletion or account creation occurs while preparing the proposal."
+    ],
+    "dependsOn": ["S232"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["docs/spec/sync-deletion-protocol.md"],
+    "seam": "research",
+    "effort": "small",
+    "batch": "platform-sync-crypto",
+    "specRefs": ["D05", "D6"]
+  },
+  {
+    "id": "S234",
+    "area": "sync-prerequisites",
+    "title": "Propose a privacy-preserving public-deck link format",
+    "outcome": "Produce a format proposal and test vectors for public catalog references, distinct from actually enabling inbound or outbound links.",
+    "acceptance": [
+      "Compare bounded encoding options and identify canonical app authority and missing-revision behavior.",
+      "Exclude private reflections, personal writing and user-named collections by default; list any explicit per-share opt-ins.",
+      "Document parser size/validation boundaries and user-preview behavior without adding runtime link handling."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "docs/spec/link-collection-sharing.md",
+      "src/domain/idea-sharing.ts"
+    ],
+    "seam": "research",
+    "effort": "small",
+    "batch": "platform-sync-crypto",
+    "specRefs": ["S01"]
+  },
+  {
+    "id": "S235",
+    "area": "sync-prerequisites",
+    "title": "Specify multi-device conflict resolution model for collections and history",
+    "outcome": "Define deterministic merge specification (CRDT or vector clocks) for reconciling edits across offline devices.",
+    "acceptance": [
+      "Defines Last-Write-Wins and set-union rules for collection memberships and dated learning events.",
+      "Conflicting personal idea edits fork into distinct drafts rather than silently overwriting text.",
+      "Spaced review schedule conflict resolution retains earliest scheduled due date."
+    ],
+    "dependsOn": ["S231"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["docs/spec/sync-conflict-resolution.md"],
+    "seam": "research",
+    "effort": "medium",
+    "batch": "platform-sync-protocol",
+    "specRefs": ["D02", "D6"]
+  },
+  {
+    "id": "S236",
+    "area": "sync-prerequisites",
+    "title": "Define OpenAPI specification for self-hostable sync server",
+    "outcome": "Draft complete OpenAPI 3.1 specification for minimal, open-source self-hostable sync server.",
+    "acceptance": [
+      "OpenAPI spec defines endpoints: /v1/auth/pair, /v1/sync/push, /v1/sync/pull, and /v1/account/delete.",
+      "Specifies payload bounds, rate limiting headers, and ETag-based optimistic concurrency.",
+      "Ensures server can be implemented in a single lightweight Go, Node, or Rust service with SQLite."
+    ],
+    "dependsOn": ["S235"],
+    "gate": null,
+    "gateReason": "",
+    "files": [
+      "docs/spec/sync-server-api.yaml",
+      "docs/spec/sync-server-design.md"
+    ],
+    "seam": "research",
+    "effort": "medium",
+    "batch": "platform-sync-protocol",
+    "specRefs": ["D6"]
+  },
+  {
+    "id": "S237",
+    "area": "sync-prerequisites",
+    "title": "Design offline change queue and background sync manager",
+    "outcome": "Specify an offline mutation/retry protocol for the future approved sync model, using examples rather than a live queue implementation.",
+    "acceptance": [
+      "Example traces cover retry idempotency, conflicts, deletion and restart while preserving local use.",
+      "Describe proposed persistence and connectivity adapters with their trade-offs; no library/API is assumed available.",
+      "Deploy nothing and change no local user library while producing the proposal."
+    ],
+    "dependsOn": ["S235"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["docs/spec/offline-sync-queue.md"],
+    "seam": "research",
+    "effort": "small",
+    "batch": "platform-sync-protocol",
+    "specRefs": ["D03", "D6"]
+  },
+  {
+    "id": "S238",
+    "area": "sync-prerequisites",
+    "title": "Design content reporting and moderation workflow for community decks",
+    "outcome": "Specify user reporting categories, client-side blocklists, and moderator review procedures for published decks.",
+    "acceptance": [
+      "Define report categories: copyright infringement, misinformation, spam, harassment, and inappropriate content.",
+      "Provide client-side block action hiding reported decks immediately on the reporting user's device.",
+      "Document takedown procedure and appeal process for published community contributions."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": ["docs/spec/community-moderation-spec.md"],
+    "seam": "research",
+    "effort": "small",
+    "batch": "platform-community-governance",
+    "specRefs": ["D6"]
+  },
+  {
+    "id": "S239",
+    "area": "sync-prerequisites",
+    "title": "Design abuse prevention and rate-limiting framework for community sharing",
+    "outcome": "Specify client proof-of-work, payload size limits, and rate limits protecting community servers from abuse.",
+    "acceptance": [
+      "Set maximum payload limits: max 50 cards per deck, max 500KB total text size.",
+      "Specify rate limits per device identity to prevent automated spam publishing.",
+      "Document automated spam heuristics for detecting duplicate or low-effort submissions."
+    ],
+    "dependsOn": ["S238"],
+    "gate": null,
+    "gateReason": "",
+    "files": ["docs/spec/community-abuse-prevention.md"],
+    "seam": "research",
+    "effort": "small",
+    "batch": "platform-community-governance",
+    "specRefs": ["D6"]
+  },
+  {
+    "id": "S240",
+    "area": "sync-prerequisites",
+    "title": "Formulate hosting cost and infrastructure evaluation framework",
+    "outcome": "Research and compare hypothetical self-hosting options and operating costs without creating accounts, buying infrastructure or selecting a provider.",
+    "acceptance": [
+      "Calculate monthly hosting cost tiers for 1k, 10k, and 100k active users using VPS or serverless providers.",
+      "Compare self-hosted community instance requirements vs centralized hosted deployment.",
+      "Document privacy implications and ongoing maintenance responsibilities."
+    ],
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "",
+    "files": ["docs/spec/hosting-cost-evaluation.md"],
+    "seam": "research",
+    "effort": "small",
+    "batch": "platform-community-governance",
+    "specRefs": ["D6"]
+  }
+]

@@ -4,6 +4,14 @@ Environment: Windows, Node 24.19.0, npm 12.2.2, Expo SDK 58.1.0.
 
 Version 0.8.0 integrates the [100-outcome push](spec/hundred-item-push.md): Today and first-learning history, configurable goals, richer search/topic visibility, reader size and contents, bulk saved-learning operations, offline/library health and ten source-backed decks. The pilot now contains 116 cards in 22 stories with 80 authored checks. Three original clips, three publisher-video entries and three labs remain unchanged.
 
+## Swarm backlog and first wave ? 2026-11-29
+
+Baseline `74d965e`. Claude Haiku, Gemini Flash via Antigravity and native ChatGPT decomposed remaining work into 240 tasks, with root integration and independent product/content plan review. The [task index](spec/swarm/tasks.md), linked criteria and progress record distinguish planned work from implementation evidence. Structural checks validate ID coverage, uniqueness, dependencies/cycles, gate shape, claims and recorded completion; they do not establish factual or product correctness.
+
+First wave: S022 adds next-unlearned contents navigation through the existing persisted jump; S052 adds normalized private-writing search without storage changes; S071 preserves oversized recall drafts and blocks reveal/grade until corrected. Old-export browser runs failed for each missing behavior; the fresh-export coordinated suite passes 128/128. All 154 domain tests, TypeScript, zero-warning ESLint and web/iOS/Android JavaScript exports pass. Native devices remain untested. Recall limits count UTF-16 code units, matching portable validation.
+
+Planning review replaced tasks that recycled existing one-check/citation assertions, separated source selection from sample approval, retained explicit lab branch gates and added missing clipboard/revision-archive dependencies. The platform plan keeps native/signing/rights prerequisites explicit and treats SDK, encryption, export-declaration and performance assumptions as research or proposals. No new dependencies, accounts, paid infrastructure, signing credentials or live hosted service were introduced.
+
 ## Version 0.8 coordinated validation
 
 - `npm run check`: TypeScript, zero-warning ESLint, 154/154 domain tests and 100-ID backlog structure pass.

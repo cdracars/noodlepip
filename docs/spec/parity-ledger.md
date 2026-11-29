@@ -37,6 +37,12 @@ Checked 2026-11-29. This is the working delivery map, not a parity percentage or
 
 These are delivery priorities, not permission to omit later parity work. Every iteration should name the product capability it advances and update this ledger. A passing technical test count alone is not product acceptance.
 
+## Remaining-work execution
+
+The [swarm backlog](swarm/README.md) translates remaining gaps into S001–S240 assignments. The [generated index](swarm/tasks.md) distinguishes completed, claimed, ready, dependency-blocked and gated work. Task details retain their specification IDs and acceptance criteria; `progress.json` records actual verification separately. Root confirms current scope and exclusive files before each bounded wave. Hosted services, signing, device acceptance and rights decisions keep their gates.
+
+The first implementation wave covers S022 (next-unlearned contents navigation), S052 (private-writing search) and S071 (oversized recall-draft preservation). Its exact evidence lives in the progress file and validation record, rather than treating a task assignment as completion.
+
 ## Reference distinction
 
 The official [Apple listing](https://apps.apple.com/us/app/deepstash-smarter-every-day/id1445023295) and [Google Play description](https://play.google.com/store/apps/details?id=com.deepstash) describe a much broader learning product than our pilot. Apple publisher notes establish optional quizzes, card flipping, scanning and reading progress. Google's description includes video-derived ideas, which is different from proving built-in video playback. Noodlepip's native video lessons and manipulable labs are explicit user-selected scope even where competitor runtime behavior is unknown. No protected Deepstash content, assets or unlicensed clone code is imported to fill the gaps.
