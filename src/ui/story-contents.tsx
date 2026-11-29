@@ -1,3 +1,4 @@
+import { useReducedMotion } from "./use-reduced-motion";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   AccessibilityInfo,
@@ -51,6 +52,7 @@ export function StoryContents({
   searchQuery?: string;
   onSearchQueryChange?: (query: string) => void;
 }) {
+  const reduceMotion = useReducedMotion();
   const heading = useRef<ComponentRef<typeof Text>>(null);
   const scroll = useRef<ScrollViewInstance>(null);
   const wasOpen = useRef(false);
@@ -97,7 +99,7 @@ export function StoryContents({
     <Modal
       visible={open}
       // The web focus trap holds focus until an exit animation ends.
-      animationType={Platform.OS === "web" ? "none" : "slide"}
+      animationType={Platform.OS === "web" || reduceMotion ? "none" : "slide"}
       {...(Platform.OS === "web" ? { "aria-label": "Story contents" } : {})}
       onRequestClose={onClose}
       onDismiss={Platform.OS === "android" ? undefined : onClosed}

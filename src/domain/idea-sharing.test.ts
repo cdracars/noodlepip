@@ -203,3 +203,61 @@ test("choosing a preview mode never grants permission to share personal writing"
     "My mode thought\n\nA personal idea, shared with Noodlepip.",
   );
 });
+
+test("source share optionally removes named UTM keys while preserving raw resource query and fragment", () => {
+  const sourceUrl =
+    "https://example.org/read?itemID=F373&%75tm_source=feed&UTM_MEDIUM=email&signature=a%20b&tag=one&tag=two#section-4";
+  const story = { ...darwinStory, sourceUrl };
+  assert.ok(buildSourceShare(story).message.includes(sourceUrl));
+  const share = buildSourceShare(story, { omitTracking: true });
+  assert.ok(
+    share.message.includes(
+      "https://example.org/read?itemID=F373&signature=a%20b&tag=one&tag=two#section-4",
+    ),
+  );
+  assert.doesNotMatch(share.message, /utm_/i);
+  assert.equal(story.sourceUrl, sourceUrl);
+});
+
+test("tracking choice is limited to the exact documented keys and never makes an unsafe URL shareable", () => {
+  const keys = [
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_term",
+    "utm_content",
+    "utm_id",
+    "utm_source_platform",
+    "utm_creative_format",
+    "utm_marketing_tactic",
+  ];
+  const story = {
+    ...darwinStory,
+    sourceUrl: `https://example.org/read?${keys.map((key) => `${key}=x`).join("&")}&utm_custom=keep&cursor=a+b#utm_source=inside-fragment`,
+  };
+  const message = buildSourceShare(story, { omitTracking: true }).message;
+  assert.ok(
+    message.endsWith(
+      "https://example.org/read?utm_custom=keep&cursor=a+b#utm_source=inside-fragment",
+    ),
+  );
+  for (const sourceUrl of [
+    "https://example.org/read?token=secret&utm_source=x",
+    "https://localhost/read?utm_source=x",
+  ]) {
+    assert.doesNotMatch(
+      buildSourceShare({ ...darwinStory, sourceUrl }, { omitTracking: true })
+        .message,
+      /https:/,
+    );
+  }
+  assert.ok(
+    buildSourceShare(
+      {
+        ...darwinStory,
+        sourceUrl: "https://example.org/read?utm_source=x#part",
+      },
+      { omitTracking: true },
+    ).message.endsWith("https://example.org/read#part"),
+  );
+});

@@ -1,10 +1,12 @@
 import { File, Paths } from "expo-file-system";
 import * as Sharing from "expo-sharing";
 
+export type BackupFilePurpose = "backup" | "diagnostics" | "learning-report";
+
 export async function saveBackupFile(
   raw: string,
   name: string,
-  purpose: "backup" | "diagnostics" = "backup",
+  purpose: BackupFilePurpose = "backup",
 ): Promise<string> {
   if (!(await Sharing.isAvailableAsync()))
     throw new Error("File sharing is not available on this device.");
@@ -16,7 +18,12 @@ export async function saveBackupFile(
     dialogTitle:
       purpose === "diagnostics"
         ? "Keep your Noodlepip diagnostic report"
-        : "Keep your Noodlepip backup",
+        : purpose === "learning-report"
+          ? "Keep your Noodlepip learning report"
+          : "Keep your Noodlepip backup",
   });
-  return "Share sheet closed. If you saved the file to Files or another app, your backup is ready there.";
+  // Share sheets resolve for both saved and dismissed outcomes, so only the sheet closing is known.
+  return purpose === "learning-report"
+    ? "Share sheet closed. Noodlepip cannot confirm whether the learning report was saved."
+    : "Share sheet closed. If you saved the file to Files or another app, your backup is ready there.";
 }

@@ -47,3 +47,22 @@ association between reflections and the exact catalog text displayed when edited
 It is a design proposal: current backups remain schema 6, use the current limits,
 and do not pin historical catalog revisions. Its schema, retention and conflict
 choices have not been implemented or approved by this document.
+
+## Optional outgoing citation cleaning
+
+Share previews offer an unchecked, per-opening choice to omit known UTM fields
+from the outgoing public source link. Copy and Share use that exact preview;
+bundled citations and personal text are never rewritten. The exact allowlist is
+`utm_source`, `utm_medium`, `utm_campaign`, `utm_term`, `utm_content`, `utm_id`,
+`utm_source_platform`, `utm_creative_format`, and `utm_marketing_tactic`.
+Names are matched case-insensitively after query-name decoding. Other raw query
+entries, repeated values, encoding and fragments remain. This is not a guarantee
+that a destination performs no tracking. Unsafe source links remain excluded.
+
+## Public learning reports
+
+Today can export an explicitly previewed local-date range containing only public
+catalog IDs, current titles and recorded first-learning timestamps. Private ideas,
+reflections and undated legacy reads are excluded. This JSON report has no import
+path and cannot restore your library. A requested download or a closed native
+share sheet does not prove that the report was saved.

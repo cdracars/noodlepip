@@ -992,7 +992,7 @@ function Reader({
         />
         <Modal
           visible={practice}
-          animationType="slide"
+          animationType={reduceFollowMotion ? "none" : "slide"}
           onRequestClose={() => setPracticeClose((request) => request + 1)}
         >
           <SafeAreaView style={ui.page}>

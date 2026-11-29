@@ -1,7 +1,9 @@
+export type BackupFilePurpose = "backup" | "diagnostics" | "learning-report";
+
 export async function saveBackupFile(
   raw: string,
   name: string,
-  purpose: "backup" | "diagnostics" = "backup",
+  purpose: BackupFilePurpose = "backup",
 ): Promise<string> {
   const url = URL.createObjectURL(
     new Blob([raw], { type: "application/json" }),
@@ -13,5 +15,7 @@ export async function saveBackupFile(
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
+  if (purpose === "learning-report")
+    return "Learning report download requested. The browser cannot confirm that the file was saved.";
   return `${purpose === "diagnostics" ? "Diagnostic report" : "Backup"} download requested. Keep the downloaded file somewhere safe.`;
 }

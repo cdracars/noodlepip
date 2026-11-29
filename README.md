@@ -2,7 +2,7 @@
 
 **Tiny ideas. Good for your noodle.**
 
-**Read. Watch. Try.** Trade a few minutes of scrolling for an idea worth keeping. Version 0.14 adds measured single-card spoken-text following that respects manual scrolling and reduced motion, plus a 100-card browser benchmark. Saved highlighting choice, persisted-outcome recall recaps, collection-aware save feedback and publisher-video retry remain available. Snow and Webb diagrams and supported single-card spoken-text following remain available. The pilot has **116 cards, 22 stories and 80 authored checks**, with four original clips, three publisher-video entries and four labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
+**Read. Watch. Try.** Trade a few minutes of scrolling for an idea worth keeping. Version 0.15 adds optional five- or ten-assessment recall sessions, public learning-history report previews, optional UTM omission in shared source links, and reduced-motion handling for sheets. Single-card spoken-text following, original diagrams and Read/Watch/Try discovery remain available. The pilot has **116 cards, 22 stories and 80 authored checks**, with four original clips, three publisher-video entries and four labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 

@@ -1,5 +1,7 @@
 # Product parity ledger
 
+Version 0.15 adds session-only recall limits, exact-preview public history reports, optional UTM omission for outgoing citation links, and system reduced-motion handling across sheets. Reports exclude private ideas and reflections. The starter-pack generator and integrity adapters remain development foundations: there is no downloadable-pack installer, sync runtime, translation rollout or catalog expansion in this wave.
+
 Version 0.14 adds measured single-card Story text following with manual-scroll suppression and motion preferences. A real 100-card browser baseline, count formatter and unpopulated correction-register rules support further work. These do not add continuous-story following, native performance acceptance, a translated UI or correction history.
 
 Version 0.13 adds persisted single-card highlighting control, recall recaps based on successful saves, collection-aware save feedback and explicit publisher-video retry. Opaque cross-origin player errors retain source/guide/manual retry without an automatic detection claim. The reviewed lock-screen proposal and publisher candidate survey do not add background audio or clear new video rights. Library schema 6 adds one preference; catalog and media counts are unchanged.

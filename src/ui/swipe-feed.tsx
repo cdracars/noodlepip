@@ -1,3 +1,4 @@
+import { useReducedMotion } from "./use-reduced-motion";
 // One frozen discovery session: a snapped vertical pager, one card per viewport.
 // Paging behaviour was informed by Stash's Feed.java at commit 1787c668 (MIT):
 // settle on a whole card and finish on an explicit end page. No code was copied.
@@ -644,19 +645,6 @@ export default function SwipeFeed({
       </SafeAreaView>
     </View>
   );
-}
-
-function useReducedMotion() {
-  const [reduced, setReduced] = useState(true);
-  useEffect(() => {
-    void AccessibilityInfo.isReduceMotionEnabled().then(setReduced);
-    const listener = AccessibilityInfo.addEventListener(
-      "reduceMotionChanged",
-      setReduced,
-    );
-    return () => listener.remove();
-  }, []);
-  return reduced;
 }
 
 /**

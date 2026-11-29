@@ -986,7 +986,17 @@
     "dependsOn": ["S201"],
     "gate": null,
     "gateReason": "",
-    "files": ["src/ui/card-interaction.tsx", "src/ui/swipe-feed.tsx"],
+    "files": [
+      "src/ui/use-reduced-motion.ts",
+      "src/ui/components.tsx",
+      "src/ui/swipe-feed.tsx",
+      "src/ui/share-idea-button.tsx",
+      "src/ui/voice-picker.tsx",
+      "src/ui/story-contents.tsx",
+      "src/app/story.tsx",
+      "src/app/(tabs)/index.tsx",
+      "tests/reduced-motion.spec.ts"
+    ],
     "seam": "journey",
     "effort": "small",
     "batch": "platform-native-accessibility",
@@ -1168,11 +1178,11 @@
     "id": "S213",
     "area": "native",
     "title": "Implement image and asset cache size bounding",
-    "outcome": "Configure expo-image memory and disk cache limits to avoid unbounded image accumulation.",
+    "outcome": "Define and implement cache policy for actual raster consumers where the installed SDK supports it, without applying unused expo-image settings to View-based story art.",
     "acceptance": [
-      "Configures expo-image maxMemoryCacheSize (32MB) and maxDiskCacheSize (128MB).",
-      "Older topic art and story illustrations are evicted when cache bounds are reached.",
-      "Bundled SVG icons and local assets bypass cache eviction."
+      "Identify actual consumers and supported platform controls before adding a configuration call. expo-image iOS configureCache supports maxMemoryCost/maxDiskSize; the original maxMemoryCacheSize/maxDiskCacheSize names do not exist.",
+      "For a real consumer, document platform-specific bounds and verify supported eviction behavior; Android defaults and browser-managed caches are not claimed to obey an iOS cap.",
+      "Bundled asset files remain available, but decoded memory still needs separate measurement. No completion credit from absence of an expo-image consumer alone."
     ],
     "dependsOn": ["S212"],
     "gate": null,

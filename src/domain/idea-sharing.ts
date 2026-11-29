@@ -17,6 +17,7 @@ export type SharePreviewMode = "title-only" | "full-card";
 export interface IdeaShareOptions {
   includePersonal?: boolean;
   mode?: SharePreviewMode;
+  omitTracking?: boolean;
 }
 
 /** A source link is a public citation, never a local preview or a credentialed URL. */
@@ -46,6 +47,42 @@ export function shareableSourceUrl(value: string): string | null {
   }
 }
 
+/** Only these conventional UTM keys may be omitted, and only by explicit share choice. */
+const trackingQueryKeys = new Set([
+  "utm_source",
+  "utm_medium",
+  "utm_campaign",
+  "utm_term",
+  "utm_content",
+  "utm_id",
+  "utm_source_platform",
+  "utm_creative_format",
+  "utm_marketing_tactic",
+]);
+
+function shareCitationUrl(value: string, omitTracking = false): string | null {
+  const safe = shareableSourceUrl(value);
+  if (!safe || !omitTracking) return safe;
+  const fragmentAt = safe.indexOf("#");
+  const resource = fragmentAt < 0 ? safe : safe.slice(0, fragmentAt);
+  const fragment = fragmentAt < 0 ? "" : safe.slice(fragmentAt);
+  const queryAt = resource.indexOf("?");
+  if (queryAt < 0) return safe;
+  // Filter raw entries rather than reserializing functional values or signatures.
+  const retained = resource
+    .slice(queryAt + 1)
+    .split("&")
+    .filter((entry) => {
+      const key = new URLSearchParams(entry).keys().next().value;
+      return key === undefined || !trackingQueryKeys.has(key.toLowerCase());
+    });
+  return (
+    resource.slice(0, queryAt) +
+    (retained.length ? `?${retained.join("&")}` : "") +
+    fragment
+  );
+}
+
 export function needsSharingPermission(idea: Idea): boolean {
   const catalog = ideas.find((item) => item.id === idea.id);
   return (
@@ -67,7 +104,9 @@ export function buildIdeaShare(
     throw new Error("Give permission before sharing this personal idea.");
   const mode = options.mode ?? "full-card";
   const source = storyForIdea(idea.id);
-  const sourceUrl = source ? shareableSourceUrl(source.sourceUrl) : null;
+  const sourceUrl = source
+    ? shareCitationUrl(source.sourceUrl, options.omitTracking)
+    : null;
   const attribution = personal
     ? "A personal idea, shared with Noodlepip."
     : source && source.kind !== "original"
@@ -83,7 +122,7 @@ export function buildIdeaShare(
 /** A public summary names catalog cards only; reader progress never enters it. */
 export function buildSourceShare(
   story: Story,
-  options: { mode?: SharePreviewMode } = {},
+  options: { mode?: SharePreviewMode; omitTracking?: boolean } = {},
 ): IdeaShare {
   const mode = options.mode ?? "title-only";
   const cards = story.ideaIds.flatMap((id) => {
@@ -92,7 +131,7 @@ export function buildSourceShare(
   });
   const named = cards.slice(0, sourceSummaryCardLimit);
   const omitted = cards.length - named.length;
-  const sourceUrl = shareableSourceUrl(story.sourceUrl);
+  const sourceUrl = shareCitationUrl(story.sourceUrl, options.omitTracking);
   const attribution =
     story.kind === "original"
       ? `An original overview from Noodlepip.${sourceUrl ? `\n${sourceUrl}` : ""}`

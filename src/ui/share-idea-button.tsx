@@ -1,3 +1,4 @@
+import { useReducedMotion } from "./use-reduced-motion";
 import {
   useCallback,
   useEffect,
@@ -68,10 +69,15 @@ function previewText(
   subject: Subject,
   mode: SharePreviewMode,
   permitted: boolean,
+  omitTracking: boolean,
 ): IdeaShare {
   return subject.kind === "idea"
-    ? buildIdeaShare(subject.idea, { includePersonal: permitted, mode })
-    : buildSourceShare(subject.story, { mode });
+    ? buildIdeaShare(subject.idea, {
+        includePersonal: permitted,
+        mode,
+        omitTracking,
+      })
+    : buildSourceShare(subject.story, { mode, omitTracking });
 }
 
 /** A preview and explicit consent precede every outbound sharing request. */
@@ -85,10 +91,12 @@ export function ShareSourceButton({ story }: { story: Story }) {
 }
 
 function SharePreview({ subject }: { subject: Subject }) {
+  const reduceMotion = useReducedMotion();
   const copy = wording[subject.kind];
   const [preview, setPreview] = useState<Subject | null>(null);
   const [mode, setMode] = useState<SharePreviewMode>("full-card");
   const [permitted, setPermitted] = useState(false);
+  const [omitTracking, setOmitTracking] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [failed, setFailed] = useState(false);
@@ -103,7 +111,9 @@ function SharePreview({ subject }: { subject: Subject }) {
   const text = useRef<ComponentRef<typeof TextInput>>(null);
   const personal = preview ? needsPermission(preview) : false;
   // This builds only the visible local preview. The send and copy paths recheck consent.
-  const payload = preview ? previewText(preview, mode, true) : null;
+  const payload = preview
+    ? previewText(preview, mode, true, omitTracking)
+    : null;
 
   useEffect(() => {
     if (status && Platform.OS === "ios")
@@ -134,7 +144,9 @@ function SharePreview({ subject }: { subject: Subject }) {
     setStatus("");
     setFailed(false);
     try {
-      const result = await shareText(previewText(preview, mode, permitted));
+      const result = await shareText(
+        previewText(preview, mode, permitted, omitTracking),
+      );
       setStatus(
         result === "dismissed"
           ? "Sharing cancelled. Nothing was marked as sent."
@@ -162,7 +174,7 @@ function SharePreview({ subject }: { subject: Subject }) {
     try {
       // The same text the reader sees; personal copies still need permission above.
       const result = await copyText(
-        previewText(preview, mode, permitted).message,
+        previewText(preview, mode, permitted, omitTracking).message,
       );
       setFailed(result !== "copied");
       setStatus(
@@ -189,6 +201,7 @@ function SharePreview({ subject }: { subject: Subject }) {
               : subject,
           );
           setMode(defaultMode(subject));
+          setOmitTracking(false);
           setPermitted(false);
           setStatus("");
           setFailed(false);
@@ -200,7 +213,7 @@ function SharePreview({ subject }: { subject: Subject }) {
       </Pressable>
       <Modal
         visible={preview !== null}
-        animationType="slide"
+        animationType={reduceMotion ? "none" : "slide"}
         onRequestClose={close}
         onShow={() => {
           if (Platform.OS === "web") text.current?.focus();
@@ -244,6 +257,28 @@ function SharePreview({ subject }: { subject: Subject }) {
                 );
               })}
             </View>
+            {!personal && (
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityLabel="Omit known UTM tracking fields"
+                aria-checked={omitTracking}
+                accessibilityState={{ checked: omitTracking, disabled: busy }}
+                disabled={busy}
+                onPress={() => {
+                  setOmitTracking(!omitTracking);
+                  setStatus("");
+                  setFailed(false);
+                }}
+                style={styles.permission}
+              >
+                <Text style={ui.body}>
+                  {omitTracking ? "On" : "Off"}: Omit known UTM tracking fields
+                </Text>
+                <Text style={ui.muted}>
+                  Affects the shared source link. Other query fields stay.
+                </Text>
+              </Pressable>
+            )}
             <TextInput
               ref={text}
               accessibilityLabel="Share preview text"

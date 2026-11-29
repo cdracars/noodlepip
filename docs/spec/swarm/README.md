@@ -64,3 +64,14 @@ The checkpoint adds one original seasons clip and lab while the catalog stays at
 Sixteen more outcomes bring the total to107/240. The wave adds original Snow/Webb story diagrams, single-card engine-boundary highlighting, stale recall draft copying, stronger editable-input boundaries and corrected card-flip expansion metadata. Existing public-card copying and publisher navigation consent were verified rather than duplicated. Manual metadata/device-fixture tools, check-format warnings, header-art coverage and offline EAS profile validation support delivery.
 
 Root verified299 Node domain tests,278 Playwright tests (268 browser journeys and ten pure Webb-rule cases), type/lint/content/backlog checks and web/iOS/Android JavaScript exports. [Validation](../../validation.md#version-012-swarm-checkpoint) records corrections, sources and limits. Physical devices, signing, source/sample approvals and hosted scope remain separate. Missing-voice auto-substitution is decision-gated because it changes the established explicit voice choice.
+
+## Version 0.15 checkpoint
+
+The latest preview work records 127 of 240 outcomes. It adds public-only history
+report previews, optional outgoing UTM omission, session-only recall limits and
+reduced-motion sheets. Schema 6 and catalog/media counts are unchanged. The
+starter generator and image-cache audit remain partial work, not installed packs
+or verified cache eviction. See [validation](../../validation.md) for exact local
+checks, corrected harness assumptions and native limits. Continue independent
+work through the generated task index; completion totals include reviewed designs
+and verification as well as product features.

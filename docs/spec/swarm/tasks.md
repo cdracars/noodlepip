@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":123,"gated:decision":47,"dependency":34,"ready":11,"gated:device":15,"gated:rights":3,"gated:hosting":1,"claimed":3,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":127,"gated:decision":44,"dependency":34,"ready":13,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S013](product.md#s013) | home | Browse dated learning by month | complete | — | today |
 | [S014](product.md#s014) | home | Search ideas inside a history day | complete | — | today |
 | [S015](product.md#s015) | home | Explain timezone regrouping beside history | complete | — | today |
-| [S016](product.md#s016) | home | Export a selected learning-history date range | gated:decision | — | today |
+| [S016](product.md#s016) | home | Export a selected learning-history date range | complete | — | today |
 | [S017](product.md#s017) | home | Show a calm seven-day total | complete | — | today |
 | [S018](product.md#s018) | home | Browse completed sources | complete | — | today |
 | [S019](product.md#s019) | home | Recover a continuation whose source has changed | complete | — | today |
@@ -75,9 +75,9 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S067](product.md#s067) | sharing | Export an original public card image | gated:decision | — | sharing |
 | [S068](product.md#s068) | sharing | Redact personal source URLs from a private share | dependency | S057 | sharing |
 | [S069](product.md#s069) | sharing | Review rights before exporting a personal deck | gated:decision | S056 | sharing |
-| [S070](product.md#s070) | sharing | Remove tracking parameters from displayed public share URLs | gated:decision | — | sharing |
+| [S070](product.md#s070) | sharing | Remove tracking parameters from displayed public share URLs | complete | — | sharing |
 | [S071](product.md#s071) | recall | Preserve oversized recall drafts | complete | — | recall |
-| [S072](product.md#s072) | recall | Limit one recall session deliberately | gated:decision | — | recall |
+| [S072](product.md#s072) | recall | Limit one recall session deliberately | complete | — | recall |
 | [S073](product.md#s073) | recall | Filter due recall by collection | complete | — | recall |
 | [S074](product.md#s074) | recall | Preview the next recall date before grading | complete | — | recall |
 | [S075](product.md#s075) | recall | Skip a due item for this session | complete | — | recall |
@@ -189,7 +189,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S181](platform.md#s181) | offline-packs | Define ContentPack schema and manifest validation rules | complete | — | platform-pack-manifest |
 | [S182](platform.md#s182) | offline-packs | Implement checksum and payload integrity verification for content packs | complete | S181, S186 | platform-pack-manifest |
 | [S183](platform.md#s183) | offline-packs | Define pack item reference structure and tombstone specification | gated:decision | S181, S089 | platform-pack-manifest |
-| [S184](platform.md#s184) | offline-packs | Build static starter pack generator bundling default catalog | claimed | S181, S182 | platform-pack-manifest |
+| [S184](platform.md#s184) | offline-packs | Build static starter pack generator bundling default catalog | ready | S181, S182 | platform-pack-manifest |
 | [S185](platform.md#s185) | offline-packs | Create ContentPackRegistry tracking installed pack manifests | ready | S181, S186, S182 | platform-pack-manifest |
 | [S186](platform.md#s186) | offline-packs | Design filesystem storage layout for downloaded packs across platforms | complete | — | platform-pack-storage |
 | [S187](platform.md#s187) | offline-packs | Implement atomic pack downloader with progress reporting | ready | S186, S182 | platform-pack-storage |
@@ -209,7 +209,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S201](platform.md#s201) | native | Audit the rendered accessible tree of feed and readers | complete | — | platform-native-accessibility |
 | [S202](platform.md#s202) | native | Fill announcement gaps found in the accessible-tree audit | complete | S201 | platform-native-accessibility |
 | [S203](platform.md#s203) | native | Verify high contrast ratios across all theme color tokens | complete | — | platform-native-contrast |
-| [S204](platform.md#s204) | native | Close evidenced reduced-motion gaps in learning transitions | claimed | S201 | platform-native-accessibility |
+| [S204](platform.md#s204) | native | Close evidenced reduced-motion gaps in learning transitions | complete | S201 | platform-native-accessibility |
 | [S205](platform.md#s205) | native | Physical device VoiceOver and TalkBack walkthrough validation | gated:device | S202, S204 | platform-native-accessibility |
 | [S206](platform.md#s206) | native | Audit Dynamic Type scaling up to 200% without text clipping | gated:device | — | platform-native-display |
 | [S207](platform.md#s207) | native | Verify physical safe-area layouts in portrait and landscape | gated:device | — | platform-native-display |
@@ -218,7 +218,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S210](platform.md#s210) | native | Verify native edge-back and feed gestures coexist | gated:device | — | platform-native-display |
 | [S211](platform.md#s211) | native | Build 100-card navigation benchmark harness | complete | — | platform-native-perf |
 | [S212](platform.md#s212) | native | Verify the bounded feed window and retired media cleanup | complete | S211 | platform-native-perf |
-| [S213](platform.md#s213) | native | Implement image and asset cache size bounding | claimed | S212 | platform-native-perf |
+| [S213](platform.md#s213) | native | Implement image and asset cache size bounding | ready | S212 | platform-native-perf |
 | [S214](platform.md#s214) | native | Measure warm and cold launch benchmarks against product targets | gated:device | S211 | platform-native-perf |
 | [S215](platform.md#s215) | native | Profile memory and backgrounding recovery on physical iPhone | gated:device | S212, S214 | platform-native-perf |
 | [S216](platform.md#s216) | native | Verify EAS configuration and build profiles in eas.json | complete | — | platform-native-distribution |

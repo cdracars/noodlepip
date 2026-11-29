@@ -8,9 +8,11 @@ import { findIdea, isPersonalIdea } from "../../domain/personal-ideas";
 import {
   dueReviews,
   gradeReview,
+  limitSessionQueue,
   previewReviewDueAt,
   reviewIntervals,
   type Rating,
+  type SessionCap,
 } from "../../domain/reviews";
 import { Button, LibraryStatus } from "../../ui/components";
 import { useLibrary } from "../../ui/library-context";
@@ -368,6 +370,7 @@ export default function Review() {
     null,
   );
   const [skippedIds, setSkippedIds] = useState<string[]>([]);
+  const [sessionCap, setSessionCap] = useState<SessionCap>("all");
   const [sessionBaseline, setSessionBaseline] = useState(baselineRevision);
   if (sessionBaseline !== baselineRevision) {
     setSessionBaseline(baselineRevision);
@@ -385,8 +388,12 @@ export default function Review() {
     }
   }
   const due = dueReviews(library, now, collectionId || undefined, skippedIds);
+  const queue = limitSessionQueue(due, sessionCap, completed);
+  const capReached =
+    sessionCap !== "all" && completed >= sessionCap && due.length > 0;
+  const stillDue = dueReviews(library, now, collectionId || undefined).length;
   const active =
-    pinnedIdea ?? (due[0] ? findIdea(library, due[0].ideaId) : undefined);
+    pinnedIdea ?? (queue[0] ? findIdea(library, queue[0].ideaId) : undefined);
   const next = library.reviews
     .filter(
       (item) =>
@@ -450,6 +457,24 @@ export default function Review() {
                     ?.name ?? "Unavailable collection")
                 : "All due ideas"}
             </Text>
+            <Text style={ui.eyebrow}>Session limit</Text>
+            <View style={ui.row}>
+              {([5, 10, "all"] as const).map((cap) => (
+                <Button
+                  key={String(cap)}
+                  label={
+                    cap === "all"
+                      ? "Session limit: All due ideas"
+                      : `Session limit: ${cap} ideas`
+                  }
+                  disabled={grading}
+                  onPress={() => setSessionCap(cap)}
+                />
+              ))}
+            </View>
+            <Text style={ui.muted}>
+              {`Current session limit: ${sessionCap === "all" ? "All due ideas" : `${sessionCap} ideas`}`}
+            </Text>
             {pendingCollection !== null && (
               <View style={ui.error}>
                 <Text style={ui.body}>
@@ -473,7 +498,11 @@ export default function Review() {
                 />
               </View>
             )}
-            <Text accessibilityLiveRegion="polite" style={ui.eyebrow}>
+            <Text
+              testID="recall-session-counts"
+              accessibilityLiveRegion="polite"
+              style={ui.eyebrow}
+            >
               {due.length} due · {completed} reviewed this session
             </Text>
             <Text testID="recall-session-skipped" style={ui.muted}>
@@ -513,21 +542,43 @@ export default function Review() {
             ) : (
               <View style={ui.card}>
                 <Text accessibilityRole="header" style={ui.heading}>
-                  {skippedIds.length
-                    ? "Skipped ideas are still due."
-                    : completed
-                      ? "A little wiser. Nicely done."
-                      : "You are all caught up."}
-                </Text>
-                <Text style={ui.body}>
-                  {next
-                    ? `Next review: ${findIdea(library, next.ideaId)?.title ?? "Your next idea"} · ${new Date(next.dueAt).toLocaleString()}. Your schedule is saved.`
+                  {capReached
+                    ? "Session limit reached."
                     : skippedIds.length
-                      ? "Start a new session to return to the ideas you skipped. Their schedules and saved reflections are unchanged."
-                      : collectionId
-                        ? "No due ideas in this collection. Choose All due ideas or save an idea to this collection."
-                        : "Mark an idea as read to add it to your recall queue."}
+                      ? "Skipped ideas are still due."
+                      : completed
+                        ? "A little wiser. Nicely done."
+                        : "You are all caught up."}
                 </Text>
+                {capReached ? (
+                  <View testID="recall-session-cap" style={{ gap: 8 }}>
+                    <Text style={ui.body}>
+                      {formatCount(stillDue, {
+                        one: "{count} more idea is still due.",
+                        other: "{count} more ideas are still due.",
+                      })}{" "}
+                      Stopping here is fine. They wait for your next session and
+                      your schedule is saved.
+                    </Text>
+                    <Button
+                      label="Continue with the remaining due ideas"
+                      onPress={() => setSessionCap("all")}
+                    />
+                    <Link href="/" style={ui.body}>
+                      Stop for now and return to Discover →
+                    </Link>
+                  </View>
+                ) : (
+                  <Text style={ui.body}>
+                    {next
+                      ? `Next review: ${findIdea(library, next.ideaId)?.title ?? "Your next idea"} · ${new Date(next.dueAt).toLocaleString()}. Your schedule is saved.`
+                      : skippedIds.length
+                        ? "Start a new session to return to the ideas you skipped. Their schedules and saved reflections are unchanged."
+                        : collectionId
+                          ? "No due ideas in this collection. Choose All due ideas or save an idea to this collection."
+                          : "Mark an idea as read to add it to your recall queue."}
+                  </Text>
+                )}
                 {(completed > 0 || skippedIds.length > 0) && (
                   <View testID="recall-session-recap" style={{ gap: 8 }}>
                     <Text accessibilityRole="header" style={ui.heading}>

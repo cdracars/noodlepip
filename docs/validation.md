@@ -1,5 +1,24 @@
 # Validation — 2026-11-29
 
+## Version 0.15 swarm checkpoint
+
+Four more outcomes bring the verified local total to **127 of 240**: S016 public history reports, S070 optional outgoing UTM omission, S072 session-only recall limits and S204 sheet motion preferences. These are routine preview defaults under the standing swarm authorization: public-only report fields, opt-in cleaning of nine exact keys, and five/ten/all recall choices with All due as the reload default. No public-launch, rights, account, hosting or background-audio approval is inferred.
+
+Coordinated checks pass: **372 Node tests**, strict typecheck, zero-warning lint, content/backlog checks, fresh web export and iOS/Android JavaScript exports. The first full browser run passed **314 of 316** cases. Its two failures were test assumptions: equal due times sort by ID rather than catalog order, and the rendered report already retains its trailing newline. Corrected fixtures and exact-byte comparison pass. After the final notice fix, **all 15 new focused journeys pass**. Receipts: `.expo/swarm9-final-check.log`, `.expo/swarm9-final-web.log`, `.expo/swarm9-final-playwright.log`, `.expo/swarm9-final-focused.log`, `.expo/swarm9-final-ios.log`, `.expo/swarm9-final-android.log`. Clean-install CI will independently run the complete 316-case inventory on the pushed commit.
+
+### Observed implementation cycles
+
+- **History report:** root observed the missing export control RED. An additional public regression proved that reconstructing midnight included the preceding evening on Santiago's 2019-09-08 transition. Comparing each event's local Gregorian date fixes it. The eight rules tests cover valid ranges, DST, private-data exclusions and serialization. Root also corrected an invalid duplicate-review browser fixture before using it as evidence. Preview/save/cancel/date-validation journeys preserve the library. A subsequent close-after-download RED exposed a false "no file created" notice; closing now says only "Export preview closed." Controls disable while a report request is pending. Native and browser messages do not claim a file was saved.
+- **Recall limit:** the missing public rule and missing five-idea control were observed RED. Five queue/grade rules and four browser journeys pass. Skips and failed writes do not consume the limit; a pinned draft remains visible. Remaining schedules/history are unchanged. Continue and stop are explicit actions, and the choice is not stored.
+- **Sharing:** the source-share rule initially retained encoded/case-folded UTM fields. The exact allowlist removes only those keys while preserving other raw query entries and fragments. The browser tracer caught missing rendered checked metadata; explicit `aria-checked` now exposes the choice correctly. Copy uses the exact visible preview. Existing private-sharing gates and source URL rejection remain.
+- **Motion:** the save sheet still slid under reduced motion in the observed RED. The shared reactive hook defaults to reduced motion, catches unavailable APIs and rejects stale initial answers after newer events. Root integrated all sheet callers and the existing pager. Six journeys cover both preferences, static backs and actual computed modal animation. Optional checks intentionally focus their question; the original contrary test assumption was corrected. Native motion delivery remains untested.
+
+### Partial foundations and limits
+
+The deterministic text-only starter generator has seven passing CLI/public-data tests. Root strengthened them to compare complete bundled records rather than fixed counts. This remains **partial S184**: no shared unknown-input payload/compatibility validator or installed-pack activation exists. The cache audit remains **partial S213**: the proposed API names do not exist, current story art uses Views, and no application expo-image consumer exists. No unused configuration or eviction claim was added. Bundled file availability does not prove decoded-memory release.
+
+Package/app version is 0.15.0. Portable schema stays 6; dependencies and catalog/media quantities stay unchanged at 116 cards, 22 stories, 80 checks, four original clips, three publisher entries and four labs. Physical native playback/motion/file sharing, signing, rights and hosting remain separate acceptance work. This checkpoint is progress toward parity, not parity completion.
+
 ## Post-0.14 integrity and verification checkpoint
 
 Baseline `fbd1871` has successful [clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46319438423). Five more outcomes bring the recorded total to **123 of 240**: S146, S182, S212, S232 and S235. These include three design proposals and existing-behavior verification, not five new user-facing features. Package version remains 0.14.0; app entry points, schema and dependencies are unchanged.

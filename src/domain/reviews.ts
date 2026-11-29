@@ -33,6 +33,24 @@ export function dueReviews(
     )
     .sort((a, b) => a.dueAt - b.dueAt || a.ideaId.localeCompare(b.ideaId));
 }
+
+/** A session-only limit on how many saved assessments one recall session offers. */
+export type SessionCap = 5 | 10 | "all";
+
+/**
+ * Limit a session's due queue without touching any schedule. Only saved
+ * assessments consume the cap: skipped ideas stay due and failed saves never
+ * reach this count.
+ */
+export function limitSessionQueue(
+  queue: readonly Review[],
+  cap: SessionCap,
+  savedThisSession: number,
+): Review[] {
+  if (cap === "all") return [...queue];
+  return queue.slice(0, Math.max(0, cap - savedThisSession));
+}
+
 export function gradeReview(
   library: Library,
   ideaId: string,

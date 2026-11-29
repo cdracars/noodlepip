@@ -1,3 +1,4 @@
+import { useReducedMotion } from "./use-reduced-motion";
 import { useFocusEffect } from "expo-router";
 import {
   useCallback,
@@ -41,6 +42,7 @@ export function VoicePicker({
   onOpen: () => void;
   dark: boolean;
 }) {
+  const reduceMotion = useReducedMotion();
   const choice = useSyncExternalStore(
     subscribeVoiceChoice,
     getVoiceChoice,
@@ -172,7 +174,11 @@ export function VoicePicker({
           · {rate}×
         </Text>
       </Pressable>
-      <Modal visible={open} animationType="slide" onRequestClose={close}>
+      <Modal
+        visible={open}
+        animationType={reduceMotion ? "none" : "slide"}
+        onRequestClose={close}
+      >
         <SafeAreaView style={ui.page}>
           <ScrollView
             keyboardShouldPersistTaps="handled"

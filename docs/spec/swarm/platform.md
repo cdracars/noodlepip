@@ -472,7 +472,7 @@ Create build script generating standard manifest and package for the bundled sta
 - Generates valid manifest with computed byte size and SHA-256 digest.
 - Validates that bundled starter pack passes pack integrity and schema tests.
 
-State: claimed. Seam: rules. Effort: small. Batch: platform-pack-manifest.
+State: ready. Seam: rules. Effort: small. Batch: platform-pack-manifest.
 
 Dependencies: [S181](platform.md#s181), [S182](platform.md#s182).
 
@@ -872,13 +872,13 @@ Audit actual animated reader/media/feed paths and implement missing reduced-moti
 - Any changed path preserves focus, current-card identity and accessible controls.
 - Already-static artwork or instant card changes remain static and are recorded as existing behavior.
 
-State: claimed. Seam: journey. Effort: small. Batch: platform-native-accessibility.
+State: complete. Seam: journey. Effort: small. Batch: platform-native-accessibility.
 
 Dependencies: [S201](platform.md#s201).
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/card-interaction.tsx`, `src/ui/swipe-feed.tsx`.
+Candidate ownership: `src/ui/use-reduced-motion.ts`, `src/ui/components.tsx`, `src/ui/swipe-feed.tsx`, `src/ui/share-idea-button.tsx`, `src/ui/voice-picker.tsx`, `src/ui/story-contents.tsx`, `src/app/story.tsx`, `src/app/(tabs)/index.tsx`, `tests/reduced-motion.spec.ts`.
 
 Specification references: X02.
 
@@ -1046,13 +1046,13 @@ Specification references: P02, D04.
 
 **Implement image and asset cache size bounding**
 
-Configure expo-image memory and disk cache limits to avoid unbounded image accumulation.
+Define and implement cache policy for actual raster consumers where the installed SDK supports it, without applying unused expo-image settings to View-based story art.
 
-- Configures expo-image maxMemoryCacheSize (32MB) and maxDiskCacheSize (128MB).
-- Older topic art and story illustrations are evicted when cache bounds are reached.
-- Bundled SVG icons and local assets bypass cache eviction.
+- Identify actual consumers and supported platform controls before adding a configuration call. expo-image iOS configureCache supports maxMemoryCost/maxDiskSize; the original maxMemoryCacheSize/maxDiskCacheSize names do not exist.
+- For a real consumer, document platform-specific bounds and verify supported eviction behavior; Android defaults and browser-managed caches are not claimed to obey an iOS cap.
+- Bundled asset files remain available, but decoded memory still needs separate measurement. No completion credit from absence of an expo-image consumer alone.
 
-State: claimed. Seam: rules. Effort: small. Batch: platform-native-perf.
+State: ready. Seam: rules. Effort: small. Batch: platform-native-perf.
 
 Dependencies: [S212](platform.md#s212).
 

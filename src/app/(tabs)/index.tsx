@@ -1,3 +1,4 @@
+import { useReducedMotion } from "../../ui/use-reduced-motion";
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useRef, useState } from "react";
@@ -54,6 +55,7 @@ function openingSession(
 }
 
 export default function Home() {
+  const reduceMotion = useReducedMotion();
   const params = useLocalSearchParams<{ format?: string | string[] }>();
   const router = useRouter();
   const requested = Array.isArray(params.format)
@@ -125,7 +127,7 @@ export default function Home() {
       )}
       <Modal
         visible={choosing}
-        animationType="slide"
+        animationType={reduceMotion ? "none" : "slide"}
         onRequestClose={() => setChoosing(false)}
       >
         <SafeAreaView style={styles.page}>

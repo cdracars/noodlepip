@@ -143,3 +143,12 @@ Library offers temporary title sorting and All/Learned/Not learned views. These 
 Listen retains Stop and adds Pause/Resume where the system supports them: iOS and compatible browsers. Android's installed speech module supplies no pause/resume API, so it keeps Stop/Listen and explains that restarting begins again. Paused narration retains foreground ownership and stops on card/screen changes, backgrounding or replacement by other media. Browser fixtures verify command behavior; physical audio, paused position and VoiceOver still need a real device.
 
 Today can show all saved story positions, identify its local timezone, and list fully learned sources separately. Its total covers seven local calendar days, including daylight-saving boundaries; it is not an elapsed 168-hour score.
+
+## Version 0.15 controls
+
+- In Review, choose five, ten or all due assessments for this session. Only successful grades consume the limit. Skips and failed saves stay due. The cap screen offers continuation or a stop; reloading returns the choice to All due.
+- In Today, choose Export learning history, enter inclusive local dates and preview the JSON. The report contains public catalog identifiers, current titles and first-learning timestamps. It excludes all private ideas, reflections and undated legacy reads. Save report file requests a download or native share; it does not confirm a saved file and is not an importable backup.
+- In a public share preview, optionally select Omit known UTM tracking fields. Inspect the outgoing link and copy or share the exact preview. The choice starts off each time the preview opens; it changes no bundled citation or private text.
+- With system reduced motion enabled, sheets open without a slide. Unknown motion preference also starts without animation. Feed paging and Story spoken-text following retain their reduced-motion behavior.
+
+These controls use the existing local library schema. No account or remote sync is created. The text-only starter-pack generation command is a development tool, not an installed-pack management screen.

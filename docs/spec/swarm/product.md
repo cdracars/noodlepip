@@ -291,18 +291,18 @@ Specification references: L02.
 
 **Export a selected learning-history date range**
 
-A reader can export only the learning records they explicitly selected.
+Preview and explicitly export a public-card learning-history JSON report for an inclusive local date range. All private idea identifiers, titles and text are excluded.
 
-- Preview names the range and exact allowed fields before file creation; private idea titles are excluded unless separately selected.
-- Cancelling creates no success claim and no learning-history mutation.
+- Preview names inclusive local dates, timezone and the exact allowlist version/range/timeZone/ideaId/title/learnedAt before file creation. Private ideas and undated legacy reads are excluded without inventing timestamps.
+- Cancelling creates no success claim or learning-history mutation; report is not represented as an importable backup.
 
-State: gated:decision. Seam: journey. Effort: medium. Batch: today.
+State: complete. Seam: journey. Effort: medium. Batch: today.
 
 Dependencies: none.
 
-Gate: Approve the export fields and private-title consent policy before adding a narrower export format..
+Gate: none recorded.
 
-Candidate ownership: `src/app/today.tsx`, `src/ui/learning-timeline.tsx`, `tests/today.spec.ts`.
+Candidate ownership: `src/app/today.tsx`, `src/domain/history-export.ts`, `src/domain/history-export.test.ts`, `tests/history-export.spec.ts`, `src/platform/backup-files.ts`, `src/platform/backup-files.web.ts`.
 
 Specification references: L02.
 
@@ -1317,18 +1317,18 @@ Specification references: S01.
 
 **Remove tracking parameters from displayed public share URLs**
 
-Public source shares can omit recognized tracking keys without changing the cited resource.
+Offer optional removal of nine named UTM keys from outgoing public citation URLs only; preserve bundled citations, functional query entries and fragments.
 
-- Strip only a documented allowlist such as utm_* while preserving functional query parameters and fragments.
-- A URL whose resource depends on a query remains a valid link; tests include encoded parameter names.
+- Cleaning is off by default and resets on reopening the share preview. An explicit choice changes only outgoing share/copy text, never bundled citations or personal writing.
+- Remove only the documented nine UTM keys, case-insensitively after query-name decoding. Preserve other raw query entries and fragments; invalid/private destinations still fail the source URL guard.
 
-State: gated:decision. Seam: rules. Effort: small. Batch: sharing.
+State: complete. Seam: rules. Effort: small. Batch: sharing.
 
 Dependencies: none.
 
-Gate: Approve which keys are safely removable and whether cleaning affects only share payloads..
+Gate: none recorded.
 
-Candidate ownership: `src/domain/idea-sharing.ts`, `src/ui/share-idea-button.tsx`, `tests/sharing.spec.ts`.
+Candidate ownership: `src/domain/idea-sharing.ts`, `src/domain/idea-sharing.test.ts`, `src/ui/share-idea-button.tsx`, `tests/share-url-cleaning.spec.ts`.
 
 Specification references: S01.
 
@@ -1355,18 +1355,18 @@ Specification references: L03.
 
 **Limit one recall session deliberately**
 
-A reader can choose a bounded number of currently due ideas for a session.
+Choose a session-only cap of5,10 or All due (default) without changing the remaining due schedules.
 
 - Session cap changes only the selected queue, not due dates or whether the rest are due.
 - Finishing the cap offers remaining due work and a calm stop choice.
 
-State: gated:decision. Seam: journey. Effort: medium. Batch: recall.
+State: complete. Seam: journey. Effort: medium. Batch: recall.
 
 Dependencies: none.
 
-Gate: Approve session-size options and whether the choice is remembered..
+Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/review.tsx`, `src/domain/reviews.ts`, `tests/learning.spec.ts`.
+Candidate ownership: `src/app/(tabs)/review.tsx`, `src/domain/reviews.ts`, `src/domain/review-session.test.ts`, `tests/recall-session-cap.spec.ts`.
 
 Specification references: L03.
 

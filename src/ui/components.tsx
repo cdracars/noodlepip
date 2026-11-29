@@ -15,6 +15,7 @@ import { toggleSaved } from "../domain/library";
 import { isPersonalIdea } from "../domain/personal-ideas";
 import { storyForIdea } from "../domain/stories";
 import { useLibrary } from "./library-context";
+import { useReducedMotion } from "./use-reduced-motion";
 import { colors, ui } from "./theme";
 
 export function Button({
@@ -67,6 +68,7 @@ export function LibraryStatus() {
 }
 export function SaveButton({ idea }: { idea: Idea }) {
   const { library, phase, store } = useLibrary();
+  const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -115,7 +117,7 @@ export function SaveButton({ idea }: { idea: Idea }) {
       />
       <Modal
         visible={open}
-        animationType="slide"
+        animationType={reduceMotion ? "none" : "slide"}
         onRequestClose={() => setOpen(false)}
       >
         <SafeAreaView style={ui.page}>

@@ -1301,31 +1301,59 @@
       "limits": [
         "Design only; conflict, budget, membership and recovery policies remain open. No sync runtime or schema change."
       ]
-    }
-  },
-  "claimed": {
-    "S184": {
-      "owner": "Claude deterministic starter pack",
-      "baseline": "fbd187144fec2dde30efbebc44e089d72f2d39c7",
-      "scope": "Exclusive scripts/build-starter-pack.mjs and src/domain/starter-pack.test.ts; return missing payload prerequisites rather than invent installed-pack schema."
+    },
+    "S070": {
+      "summary": "Explicit per-preview opt-in omits nine exact UTM keys from outgoing public citation links while preserving other raw query entries and fragments.",
+      "checks": [
+        "Public rule RED showed encoded/case-folded UTM fields were retained; GREEN after exact allowlist filtering.",
+        "Browser RED for missing choice, then real DOM assertion caught missing checked metadata; explicit aria-checked fixes the rendered control.",
+        "13 sharing rule tests and the new explicit-choice/copy/reset journey pass. Existing sharing/privacy regressions passed in the whole run."
+      ],
+      "limits": [
+        "Off by default each opening. No citation or private-text mutation and no tracking-free destination guarantee."
+      ]
     },
     "S204": {
-      "owner": "Claude reduced motion tracer",
-      "baseline": "fbd187144fec2dde30efbebc44e089d72f2d39c7",
-      "scope": "Exclusive src/ui/card-interaction.tsx, src/ui/swipe-feed.tsx, tests/reduced-motion.spec.ts; test and diagnosis first, root runs RED before runtime fix."
+      "summary": "Shared reduced-motion hook now controls all animated sheets and existing feed pager; Story uses its existing motion state.",
+      "checks": [
+        "Root observed save-sheet slide under reduce: expected0 animations, actual1 before fix.",
+        "Six journeys pass for feed smooth/instant requests, static card backs and sheet motion under both preferences.",
+        "Corrected false focus expectation: optional checks intentionally focus their question. Computed styles replace timing-sensitive running-animation observations."
+      ],
+      "limits": [
+        "Browser/API preference evidence, not physical native animation or VoiceOver acceptance. Unknown preference defaults to no animation; stale initial replies are ignored after newer events."
+      ]
     },
-    "S213": {
-      "owner": "Claude asset cache prerequisite audit",
-      "baseline": "fbd187144fec2dde30efbebc44e089d72f2d39c7",
-      "scope": "Audit only docs/image-cache-audit.md; no runtime implementation or completion credit. Verify actual installed APIs and consumers before correcting brief."
+    "S072": {
+      "summary": "Session-only five/ten/all recall caps count committed grades, preserve skipped/failed work and offer remaining due ideas or a real stop link.",
+      "checks": [
+        "Root reproduced missing public cap export and missing browser session-control REDs.",
+        "Five public queue/grade tests and four browser journeys pass, including failed writes, skip behavior and reload default All due.",
+        "Root corrected a browser fixture that assumed catalog order despite equal due times; distinct historical due times now establish the intended remaining rows."
+      ],
+      "limits": [
+        "Choice is not persisted. A pinned draft stays visible across cap changes. No schedule/history/schema change from choosing a cap."
+      ]
+    },
+    "S016": {
+      "summary": "Today previews and explicitly exports an allowlisted public learning-history report for inclusive local calendar dates; private identities/text and undated reads are excluded.",
+      "checks": [
+        "Root reproduced missing export control browser RED and a Santiago skipped-midnight boundary RED; per-event Gregorian date keys fix the date error.",
+        "Eight public report-rule tests and four browser journeys pass for exact JSON download, private exclusions, invalid dates and closing without creating a request.",
+        "Root corrected duplicate-review fixture and trailing-newline assumptions, then observed and fixed misleading close-after-download notice."
+      ],
+      "limits": [
+        "This report cannot restore a library; titles come from the current bundled catalog. Missing timezone blocks preview. Native share completion and browser download requests do not prove a file was saved. No physical device run."
+      ]
     }
   },
+  "claimed": {},
   "latestMilestone": {
-    "version": "0.14.0",
-    "baseline": "055c92fc7036972b6038d336eae075c99f3397a3",
-    "tasks": ["S087", "S174", "S226", "S211"],
+    "version": "0.15.0",
+    "baseline": "6e4535d8afe8a41363bc6fd2e83767cf8d1c5d60",
+    "tasks": ["S070", "S204", "S072", "S016"],
     "evidence": "docs/validation.md",
-    "limits": "No schema/dependency/catalog/media expansion. Native/signing/rights/hosting gates remain."
+    "limits": "Schema6/dependencies/catalog/media unchanged. Generator and cache audit remain partial foundations, not installed-pack or eviction delivery. Native/signing/rights/hosting gates remain."
   },
   "partial": {
     "S091": {
@@ -1337,6 +1365,19 @@
       "summary": "Candidate survey and reported passage checks exist; root removed unsupported universal copyright and CERN-document clearance claims.",
       "files": ["docs/release-d-sources.md"],
       "remaining": "Exact-edition/contributor/territorial rights bases need further verification; source mix and representative samples remain unapproved."
+    },
+    "S213": {
+      "summary": "Installed-source audit found no expo-image consumer, unsupported API names in the original brief, and vector View story art. No cache controls added.",
+      "files": ["docs/image-cache-audit.md"],
+      "remaining": "Define a policy for actual raster consumers before implementation; bundled file presence does not prove decoded-memory eviction. Native/browser behavior unmeasured."
+    },
+    "S184": {
+      "summary": "Seven deterministic generator CLI/public-data tests pass; output retains exact bundled arrays and computed size/hash. No installed-pack activation.",
+      "files": [
+        "scripts/build-starter-pack.mjs",
+        "src/domain/starter-pack.test.ts"
+      ],
+      "remaining": "Shared unknown-input payload validation and compatibility/activation contract remain missing. No downloadable-pack publication or rights approval. Pack version must be reviewed before release."
     }
   },
   "milestones": [
@@ -1431,6 +1472,13 @@
       "tasks": ["S077", "S175", "S202", "S131", "S145", "S127", "S178"],
       "evidence": "docs/validation.md",
       "limits": "Schema6 adds one boolean; no runtime dependency or catalog expansion. Physical/signing/hosting/video-rights gates remain."
+    },
+    {
+      "version": "0.14.0",
+      "baseline": "055c92fc7036972b6038d336eae075c99f3397a3",
+      "tasks": ["S087", "S174", "S226", "S211"],
+      "evidence": "docs/validation.md",
+      "limits": "No schema/dependency/catalog/media expansion. Native/signing/rights/hosting gates remain."
     }
   ]
 }

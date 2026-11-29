@@ -15,6 +15,15 @@ import {
   setDailyGoal,
 } from "../domain/learning-history";
 import { findIdea, isPersonalIdea } from "../domain/personal-ideas";
+import {
+  buildLearningHistoryReport,
+  describeLearningHistoryReport,
+  learningHistoryFileName,
+  serializeLearningHistoryReport,
+  type HistoryExportDescription,
+  type LearningHistoryReport,
+} from "../domain/history-export";
+import { saveBackupFile } from "../platform/backup-files";
 import type { Library } from "../domain/library";
 import { normalizeSearch } from "../domain/catalog-search";
 import { formatCount } from "../domain/i18n-plural";
@@ -51,6 +60,20 @@ function deviceTimeZone(): string | null {
   }
 }
 
+// Device-local calendar date, used only as the export form's starting value.
+function localDayText(instant: number): string {
+  const date = new Date(instant);
+  return `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+// Frozen when previewed: saving writes exactly this text, never a recomputed report.
+type ExportPreview = {
+  report: LearningHistoryReport;
+  text: string;
+  fileName: string;
+  description: HistoryExportDescription;
+};
+
 const savedIdeaForms = {
   one: "{count} saved idea",
   other: "{count} saved ideas",
@@ -85,6 +108,77 @@ export default function Today() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [exportOpen, setExportOpen] = useState(false);
+  const [exportStart, setExportStart] = useState(() => localDayText(now));
+  const [exportEnd, setExportEnd] = useState(() => localDayText(now));
+  const [exportPreview, setExportPreview] = useState<ExportPreview | null>(
+    null,
+  );
+  const [exportError, setExportError] = useState<string | null>(null);
+  const [exportNotice, setExportNotice] = useState("");
+  const [exportBusy, setExportBusy] = useState(false);
+  function changeExportDate(which: "start" | "end", value: string) {
+    if (which === "start") setExportStart(value);
+    else setExportEnd(value);
+    // Any edit invalidates the frozen preview so it cannot be saved out of date.
+    setExportPreview(null);
+    setExportError(null);
+    setExportNotice("");
+  }
+  function previewExport() {
+    setExportNotice("");
+    setExportPreview(null);
+    if (!timeZone) {
+      setExportError(
+        "This device's timezone is unavailable, so a learning report cannot be dated. Nothing was previewed.",
+      );
+      return;
+    }
+    try {
+      const report = buildLearningHistoryReport(library, {
+        start: exportStart,
+        end: exportEnd,
+        timeZone,
+      });
+      setExportError(null);
+      setExportPreview({
+        report,
+        text: serializeLearningHistoryReport(report),
+        fileName: learningHistoryFileName(report),
+        description: describeLearningHistoryReport(report),
+      });
+    } catch (caught) {
+      setExportError(
+        caught instanceof Error
+          ? caught.message
+          : "The learning report could not be previewed.",
+      );
+    }
+  }
+  function cancelExport() {
+    setExportPreview(null);
+    setExportError(null);
+    setExportNotice("Export preview closed.");
+  }
+  async function saveExport() {
+    const preview = exportPreview;
+    if (!preview || exportBusy) return;
+    setExportBusy(true);
+    setExportError(null);
+    setExportNotice("");
+    try {
+      setExportNotice(
+        await saveBackupFile(preview.text, preview.fileName, "learning-report"),
+      );
+    } catch (caught) {
+      // The preview stays so the reader can retry without rebuilding it.
+      setExportError(
+        `${caught instanceof Error ? caught.message : "The learning report could not be saved."} The preview is still here, so you can try again.`,
+      );
+    } finally {
+      setExportBusy(false);
+    }
+  }
   const saving = useRef(false);
   const summary = learningSummary(library, now);
   const days = learningDays(library, now, 7);
@@ -430,6 +524,104 @@ export default function Today() {
             </View>
             <View style={ui.card}>
               <Text accessibilityRole="header" style={ui.heading}>
+                Learning report
+              </Text>
+              <Text style={ui.muted}>
+                A read-only report of public ideas learned between two local
+                dates. It is not an importable backup.
+              </Text>
+              {!exportOpen ? (
+                <Button
+                  label="Export learning history"
+                  onPress={() => setExportOpen(true)}
+                />
+              ) : (
+                <View style={styles.section}>
+                  <TextInput
+                    accessibilityLabel="Export start date"
+                    placeholder="YYYY-MM-DD"
+                    placeholderTextColor={colors.muted}
+                    style={ui.input}
+                    value={exportStart}
+                    editable={!exportBusy}
+                    onChangeText={(value) => changeExportDate("start", value)}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+                  <TextInput
+                    accessibilityLabel="Export end date"
+                    placeholder="YYYY-MM-DD"
+                    placeholderTextColor={colors.muted}
+                    style={ui.input}
+                    value={exportEnd}
+                    editable={!exportBusy}
+                    onChangeText={(value) => changeExportDate("end", value)}
+                    autoCapitalize="none"
+                    autoCorrect={false}
+                  />
+                  <Button
+                    label="Preview export"
+                    onPress={previewExport}
+                    disabled={exportBusy}
+                  />
+                  {exportError && (
+                    <Text accessibilityRole="alert" style={ui.muted}>
+                      {exportError}
+                    </Text>
+                  )}
+                  {exportPreview && (
+                    <View style={styles.section}>
+                      <Text accessibilityRole="header" style={ui.heading}>
+                        Export preview
+                      </Text>
+                      <Text style={ui.body}>
+                        {exportPreview.description.rangeLabel}
+                      </Text>
+                      <Text style={ui.muted}>
+                        {`Timezone: ${exportPreview.description.timeZone}`}
+                      </Text>
+                      <Text style={ui.muted}>
+                        {`Fields: ${exportPreview.description.fields.join(", ")}`}
+                      </Text>
+                      {exportPreview.description.exclusions.map((line) => (
+                        <Text key={line} style={ui.muted}>
+                          {line}
+                        </Text>
+                      ))}
+                      <Text style={ui.muted}>
+                        {exportPreview.description.notBackup}
+                      </Text>
+                      <View
+                        accessibilityRole="region"
+                        accessibilityLabel="Export preview JSON"
+                        style={styles.preview}
+                      >
+                        <Text selectable style={ui.body}>
+                          {exportPreview.text}
+                        </Text>
+                      </View>
+                      <Button
+                        label="Save report file"
+                        onPress={saveExport}
+                        disabled={exportBusy}
+                      />
+                      <Button
+                        label="Cancel export"
+                        onPress={cancelExport}
+                        disabled={exportBusy}
+                      />
+                    </View>
+                  )}
+                </View>
+              )}
+              {exportNotice !== "" && (
+                <Text accessibilityLiveRegion="polite" style={ui.muted}>
+                  {exportNotice}
+                </Text>
+              )}
+            </View>
+            <View style={ui.card}>
+              <Text accessibilityRole="header" style={ui.heading}>
                 Ready to remember?
               </Text>
               <Link
@@ -561,6 +753,7 @@ export default function Today() {
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 16 },
+  preview: { padding: 12, backgroundColor: colors.soft },
   goal: { padding: 18, backgroundColor: colors.soft },
   section: { gap: 14 },
   link: { minHeight: 44, paddingVertical: 10, textDecorationLine: "underline" },
