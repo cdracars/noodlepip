@@ -31,9 +31,14 @@ interface Session {
   number: number;
   queue: readonly FeedEntry[];
   format: FeedFormat;
+  baselineRevision: number;
 }
 /** The first session after opening continues from the card last on show. */
-function openingSession(library: Library, format: FeedFormat): Session {
+function openingSession(
+  library: Library,
+  format: FeedFormat,
+  baselineRevision: number,
+): Session {
   const ranked = buildFeed(library, { format });
   const resume = ranked.find(
     (entry) => entry.idea.id === library.discovery.resumeId,
@@ -41,6 +46,7 @@ function openingSession(library: Library, format: FeedFormat): Session {
   return {
     number: 0,
     format,
+    baselineRevision,
     queue: resume
       ? [resume, ...ranked.filter((entry) => entry !== resume)]
       : ranked,
@@ -54,26 +60,41 @@ export default function Home() {
     ? params.format[0]
     : params.format;
   const format = feedFormats.find((value) => value === requested) ?? "all";
-  const { library, phase, store } = useLibrary();
+  const { library, phase, store, baselineRevision } = useLibrary();
   const focused = useIsFocused();
   const [opened, setOpened] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [choosing, setChoosing] = useState(false);
   const onboarded = library.discovery.onboardingDone;
   if (!opened && phase === "ready") setOpened(true);
-  if (phase === "ready" && onboarded && (!session || session.format !== format))
+  if (phase === "ready" && !onboarded && session) setSession(null);
+  if (
+    phase === "ready" &&
+    choosing &&
+    (!onboarded || session?.baselineRevision !== baselineRevision)
+  )
+    setChoosing(false);
+  if (
+    phase === "ready" &&
+    onboarded &&
+    (!session ||
+      session.format !== format ||
+      session.baselineRevision !== baselineRevision)
+  )
     setSession({
-      ...openingSession(library, format),
+      ...openingSession(library, format, baselineRevision),
       number: (session?.number ?? -1) + 1,
     });
 
   function startOver() {
     setSession((previous) => {
       const number = (previous?.number ?? 0) + 1;
+      const current = store.getSnapshot();
       return {
         number,
         format,
-        queue: buildFeed(store.getSnapshot().library, { seed: number, format }),
+        baselineRevision: current.baselineRevision,
+        queue: buildFeed(current.library, { seed: number, format }),
       };
     });
   }
@@ -81,7 +102,9 @@ export default function Home() {
   return (
     <SafeAreaView edges={["top", "left", "right"]} style={styles.page}>
       {focused && <StatusBar style="light" />}
-      {session ? (
+      {session &&
+      (phase !== "ready" ||
+        (onboarded && session.baselineRevision === baselineRevision)) ? (
         <SwipeFeed
           key={session.number}
           queue={session.queue}

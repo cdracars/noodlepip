@@ -43,6 +43,8 @@ import { LearningActivity } from "./learning-activity";
 import { selectionState } from "./selection-state";
 import { useLibrary } from "./library-context";
 import { colors } from "./theme";
+import { ShareIdeaButton } from "./share-idea-button";
+import { CardInteraction } from "./card-interaction";
 
 export const feedColors = {
   night: "#0E1613",
@@ -258,15 +260,6 @@ export default function SwipeFeed({
           For you
         </Text>
         <View style={styles.nav}>
-          <Link href="/explore" style={styles.link}>
-            Explore
-          </Link>
-          <Link href="/pocket" style={styles.link}>
-            Pocket
-          </Link>
-          <Link href="/review" style={styles.link}>
-            Review
-          </Link>
           <Link href="/settings" style={styles.link}>
             Settings
           </Link>
@@ -690,6 +683,8 @@ function Card({
   seen: boolean;
 }) {
   const { idea, source, accent } = entry;
+  const [checking, setChecking] = useState(false);
+  if (!active && checking) setChecking(false);
   const clips = videosForIdea(idea.id);
   const clip = clips.find((item) => item.kind === "original") ?? clips[0];
   const activity = activityForIdea(idea.id);
@@ -718,7 +713,7 @@ function Card({
         <Text accessibilityRole="header" style={styles.title}>
           {idea.title}
         </Text>
-        {active && entry.presentation === "watch" && clip && (
+        {active && !checking && entry.presentation === "watch" && clip && (
           <View
             style={{
               backgroundColor: colors.paper,
@@ -756,7 +751,7 @@ function Card({
               ))}
           </View>
         )}
-        {active && entry.presentation === "try" && activity && (
+        {active && !checking && entry.presentation === "try" && activity && (
           <View
             style={{
               backgroundColor: colors.paper,
@@ -782,10 +777,21 @@ function Card({
         {entry.hook !== idea.title && (
           <Text style={[styles.hook, { color: accent }]}>{entry.hook}</Text>
         )}
-        <Text selectable style={styles.body}>
-          {idea.body}
-        </Text>
-        {active && (
+        {active ? (
+          <CardInteraction
+            key={idea.id}
+            idea={idea}
+            dark
+            onChange={setChecking}
+          >
+            <Text selectable style={styles.body}>
+              {idea.body}
+            </Text>
+          </CardInteraction>
+        ) : (
+          <Text style={styles.body}>{idea.body}</Text>
+        )}
+        {active && !checking && (
           <ListenButton
             key={`listen-${idea.id}`}
             dark
@@ -800,6 +806,15 @@ function Card({
         )}
         <Text style={styles.meta}>{entry.reason}</Text>
         <View style={styles.attribution}>
+          {entry.storyId && (
+            <Link
+              href={{ pathname: "/source", params: { id: entry.storyId } }}
+              accessibilityLabel="About this source"
+              style={styles.source}
+            >
+              About this source →
+            </Link>
+          )}
           {activity && entry.presentation !== "try" && (
             <Link
               accessibilityLabel={`Open interactive: ${activity.title}`}
@@ -845,6 +860,7 @@ function Card({
             </Link>
           )}
         </View>
+        {active && <ShareIdeaButton key={`share-${idea.id}`} idea={idea} />}
       </View>
     </ScrollView>
   );

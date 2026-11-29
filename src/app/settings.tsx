@@ -403,11 +403,11 @@ function IdeaEntry({
   const personal = isPersonalIdea(idea);
   const story = personal ? undefined : storyForIdea(id);
   // Book and article cards open in their story, where the source is credited.
-  const sourced = story && story.kind !== "original" ? story : undefined;
+  const sourced = story;
   const href: Href = personal
     ? { pathname: "/personal", params: { id } }
     : sourced
-      ? { pathname: "/story", params: { id: sourced.id } }
+      ? { pathname: "/story", params: { id: sourced.id, idea: id } }
       : { pathname: "/idea/[id]", params: { id } };
   return (
     <View style={styles.entry}>
@@ -427,16 +427,8 @@ function IdeaEntry({
       </Link>
       {sourced && (
         <Text style={ui.muted}>
-          In “{sourced.title}”. The story opens at your saved place.
+          In “{sourced.title}”. Opens this exact card.
         </Text>
-      )}
-      {story && !sourced && (
-        <Link
-          href={{ pathname: "/story", params: { id: story.id } }}
-          style={styles.storyLink}
-        >
-          Open story: {story.title}
-        </Link>
       )}
       {children}
     </View>

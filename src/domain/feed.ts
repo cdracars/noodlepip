@@ -85,10 +85,19 @@ export function buildFeed(
   const ordered: Idea[] = [];
   const presentations: Exclude<FeedFormat, "all">[] = [];
   while (pending.length) {
-    const unseen = pending.filter(
+    const unlearned = pending.filter(
+      (idea) => !library.readIds.includes(idea.id),
+    );
+    const learning = unlearned.length ? unlearned : pending;
+    const unseen = learning.filter(
       (idea) => !library.discovery.seenIds.includes(idea.id),
     );
-    const base = unseen.length ? unseen : pending;
+    const fresh = unseen.length ? unseen : learning;
+    const interested = fresh.filter((idea) =>
+      library.discovery.interests.includes(idea.topic),
+    );
+    // Format variety is a tie-break inside the reader's interests, not an override.
+    const base = interested.length ? interested : fresh;
     const wanted =
       options.format && options.format !== "all"
         ? options.format

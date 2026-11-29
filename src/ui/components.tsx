@@ -127,7 +127,7 @@ export function IdeaCard({ idea, index }: { idea: Idea; index?: number }) {
   const { library } = useLibrary();
   const personal = isPersonalIdea(idea);
   const story = personal ? undefined : storyForIdea(idea.id);
-  const sourceStory = story?.kind !== "original" ? story : undefined;
+  const sourceStory = story;
   const minutes = Math.max(
     1,
     Math.ceil(idea.body.trim().split(/\s+/).length / 200),

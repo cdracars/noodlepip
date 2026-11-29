@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ComponentRef } from "react";
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type ComponentRef,
+} from "react";
 import {
   AccessibilityInfo,
   Platform,
@@ -22,9 +28,11 @@ const answerLimit = 4000;
 export function StoryCheck({
   ideas,
   onClose,
+  closeRequest = 0,
 }: {
   ideas: readonly Idea[];
   onClose: () => void;
+  closeRequest?: number;
 }) {
   const [initial, setInitial] = useState(ideas);
   if (initial.length === 0 && ideas.length > 0) setInitial(ideas);
@@ -38,15 +46,19 @@ export function StoryCheck({
         <Button label="End practice" onPress={onClose} />
       </View>
     );
-  return <Practice ideas={initial} onClose={onClose} />;
+  return (
+    <Practice ideas={initial} onClose={onClose} closeRequest={closeRequest} />
+  );
 }
 
 function Practice({
   ideas,
   onClose,
+  closeRequest,
 }: {
   ideas: readonly Idea[];
   onClose: () => void;
+  closeRequest: number;
 }) {
   const [cards] = useState(() => new Map(ideas.map((idea) => [idea.id, idea])));
   const [lesson, setLesson] = useState(() => createLesson([...cards.keys()]));
@@ -60,6 +72,16 @@ function Practice({
   const remembered = lesson.completedIds.length;
   const retried = lesson.missedIds.length;
   const tooLong = answer.length > answerLimit;
+  const handledClose = useRef(closeRequest);
+  const requestEnd = useEffectEvent(() => {
+    if (card && (answer.trim() || remembered || retried)) setConfirmEnd(true);
+    else onClose();
+  });
+  useEffect(() => {
+    if (handledClose.current === closeRequest) return;
+    handledClose.current = closeRequest;
+    requestEnd();
+  }, [closeRequest]);
   const announcement = revealed
     ? `Explanation: ${card?.body ?? ""}`
     : card

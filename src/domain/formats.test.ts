@@ -67,13 +67,17 @@ test("Try discovery offers activities without changing progress and can be exhau
   assert.deepEqual(buildFeed(library, { format: "try" }), []);
 });
 
-test("a mixed first session offers reading, video and an activity while preserving interests", () => {
+test("a mixed first session offers reading, video and an activity without overriding interests", () => {
   const library = emptyLibrary();
-  library.discovery.interests = ["Learning"];
   const first = buildFeed(library).slice(0, 5);
-  assert.equal(first[0].idea.topic, "Learning");
   assert.deepEqual(
     [...new Set(first.map((entry) => entry.presentation))].sort(),
     ["read", "try", "watch"],
+  );
+  library.discovery.interests = ["Learning"];
+  assert.ok(
+    buildFeed(library)
+      .slice(0, 5)
+      .every((entry) => entry.idea.topic === "Learning"),
   );
 });

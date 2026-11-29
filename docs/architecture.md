@@ -1,5 +1,11 @@
 # Architecture
 
+## Active learning, version 0.7
+
+`checks.ts` is original bundled editorial metadata, separate from library state. `evaluateCheck` returns feedback without writing learning. `CardInteraction` hides a card's reading face during a quick check; `IdeaCheck` owns choice/submission/retry state. `/practice?id=` uses the existing MIT-derived lesson queue to revisit misses and keeps an honest temporary recap. Only the explicit recap action calls `learnPracticedIdeas` through one Store update. It preserves existing schedules and gives new learning its established 24-hour delay.
+
+LibraryStore's runtime `baselineRevision` changes after a successful changed baseline read or committed restore/recovery. It is absent from the persisted library, export and recovery bytes. Home keys its frozen session to that revision and clears it when onboarding is reset; ordinary save/exposure updates do not rebuild it. This closes the stale mounted-tab queue without introducing schema version 5.
+
 ## Saved learning, version 0.6
 
 The main routes live in `src/app/(tabs)` under a persistent Expo Tabs layout, within the root Stack. Their URLs remain `/`, `/explore`, `/pocket` and `/review`. Readers, source overviews, editors and media routes remain Stack destinations. Keeping the four main screens mounted preserves temporary answers, searches and the frozen feed session; a process restart or full page reload does not preserve unsaved drafts.

@@ -23,7 +23,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ideas, type Idea } from "../domain/catalog";
 import { learnIdea, setStoryPosition } from "../domain/discovery";
-import { toggleSaved } from "../domain/library";
+import { saveStoryToPocket } from "../domain/source-progress";
 import { findStory, stories, type Story } from "../domain/stories";
 import { Button, LibraryStatus, SaveButton } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
@@ -32,6 +32,10 @@ import { StoryCheck } from "../ui/story-check";
 import { ListenButton } from "../ui/listen-button";
 import { StoryArt } from "../ui/story-art";
 import { ShareIdeaButton } from "../ui/share-idea-button";
+import { CardInteraction } from "../ui/card-interaction";
+import { videosForIdea } from "../domain/videos";
+import { activityForIdea } from "../domain/activities";
+import { checksForStory } from "../domain/checks";
 
 const readingFace = Platform.select({
   ios: "Georgia",
@@ -127,6 +131,8 @@ function Reader({
   const [learnError, setLearnError] = useState<string | null>(null);
   const [storySaveError, setStorySaveError] = useState(false);
   const [practice, setPractice] = useState(false);
+  const [practiceClose, setPracticeClose] = useState(0);
+  const [checkingId, setCheckingId] = useState<string | null>(null);
   const handledEntry = useRef<string | undefined>(undefined);
   const heading = useRef<ComponentRef<typeof Text>>(null);
 
@@ -137,6 +143,12 @@ function Reader({
   const found = cards.findIndex((card) => card.id === (chosenId ?? resumeId));
   const index = Math.max(0, found);
   const card = cards[index];
+  const checking = checkingId === card.id;
+  const companion = videosForIdea(card.id).find(
+    (item) => item.kind === "original",
+  );
+  const activity = activityForIdea(card.id);
+  if (checkingId !== null && checkingId !== card.id) setCheckingId(null);
   const placeUnsaved = chosenId !== null && chosenId !== resumeId;
   const learned = library.readIds.includes(card.id);
   const pocket = library.collections.find((item) => item.id === "pocket");
@@ -227,16 +239,7 @@ function Reader({
     void exclusively(async () => {
       setStorySaveError(false);
       try {
-        await store.update((state) =>
-          cards.reduce((next, item) => {
-            const target = next.collections.find(
-              (collection) => collection.id === "pocket",
-            );
-            return target?.ideaIds.includes(item.id)
-              ? next
-              : toggleSaved(next, item.id, "pocket");
-          }, state),
-        );
+        await store.update((state) => saveStoryToPocket(state, story));
       } catch {
         setStorySaveError(true);
       }
@@ -321,16 +324,22 @@ function Reader({
             importantForAccessibility="no-hide-descendants"
             style={styles.track}
           >
-            {cards.map((item, position) => (
+            {cards.map((item) => (
               <View
                 key={item.id}
                 style={[
                   styles.segment,
-                  position <= index && { backgroundColor: colors.ink },
+                  library.readIds.includes(item.id) && {
+                    backgroundColor: colors.ink,
+                  },
                 ]}
               />
             ))}
           </View>
+          <Text style={ui.muted}>
+            {learnedCount} of {cards.length} cards learned. Reading position is
+            shown above.
+          </Text>
           <Text style={ui.muted}>
             {card.topic}
             {learned ? " · Learned" : ""}
@@ -343,13 +352,47 @@ function Reader({
           >
             {card.title}
           </Text>
-          <Text selectable style={styles.reading}>
-            {card.body}
-          </Text>
-          <ListenButton
-            key={`listen-${card.id}`}
-            text={`${card.title}. ${card.body}`}
-          />
+          <CardInteraction
+            key={`check-${card.id}`}
+            idea={card}
+            onChange={(value) => setCheckingId(value ? card.id : null)}
+          >
+            <Text selectable style={styles.reading}>
+              {card.body}
+            </Text>
+          </CardInteraction>
+          {!checking && (
+            <ListenButton
+              key={`listen-${card.id}`}
+              text={`${card.title}. ${card.body}`}
+            />
+          )}
+          <View style={ui.row}>
+            {companion && (
+              <Link
+                href={{ pathname: "/watch", params: { id: companion.id } }}
+                style={[ui.body, styles.sourceLink]}
+              >
+                Watch this idea
+              </Link>
+            )}
+            {activity && (
+              <Link
+                href={{ pathname: "/activity", params: { id: activity.id } }}
+                style={[ui.body, styles.sourceLink]}
+              >
+                Try this idea
+              </Link>
+            )}
+            {checksForStory(story.id).length > 0 && (
+              <Link
+                href={{ pathname: "/practice", params: { id: story.id } }}
+                style={[ui.body, styles.sourceLink]}
+              >
+                Practice with checks
+              </Link>
+            )}
+          </View>
           <View style={styles.question}>
             <Text style={ui.eyebrow}>Optional question</Text>
             <Text style={ui.body}>{card.prompt}</Text>
@@ -492,7 +535,7 @@ function Reader({
         <Modal
           visible={practice}
           animationType="slide"
-          onRequestClose={() => {}}
+          onRequestClose={() => setPracticeClose((request) => request + 1)}
         >
           <SafeAreaView style={ui.page}>
             <ScrollView
@@ -502,6 +545,7 @@ function Reader({
               <StoryCheck
                 key={story.id}
                 ideas={cards}
+                closeRequest={practiceClose}
                 onClose={() => {
                   setPractice(false);
                   if (Platform.OS === "web")

@@ -65,7 +65,7 @@ test("feed listening reads the current idea and stops on navigation", async ({
       page.evaluate(() => document.documentElement.dataset.spokenText),
     )
     .toContain(nextTitle);
-  await page.getByRole("link", { name: "Explore", exact: true }).click();
+  await page.getByRole("tab", { name: "Explore", exact: true }).click();
   await expect(
     page.getByRole("textbox", { name: "Search ideas", exact: true }),
   ).toBeVisible();

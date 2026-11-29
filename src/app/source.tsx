@@ -16,6 +16,7 @@ import { useLibrary } from "../ui/library-context";
 import { StoryArt } from "../ui/story-art";
 import { colors, ui } from "../ui/theme";
 import { shareableSourceUrl } from "../domain/idea-sharing";
+import { checksForStory } from "../domain/checks";
 
 function sourceLink(value: string): ExternalPathString | null {
   try {
@@ -185,6 +186,14 @@ function SourceDetails({ story }: { story: Story }) {
           disabled={busy || phase !== "ready" || allSaved}
           onPress={() => void save()}
         />
+        {checksForStory(story.id).length > 0 && (
+          <Link
+            href={{ pathname: "/practice", params: { id: story.id } }}
+            style={[ui.body, styles.link]}
+          >
+            Practice with checks
+          </Link>
+        )}
         {error && (
           <View style={ui.error}>
             <Text accessibilityRole="alert" style={ui.body}>

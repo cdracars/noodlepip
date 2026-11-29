@@ -2,7 +2,7 @@
 
 **Tiny ideas. Good for your noodle.**
 
-**Read. Watch. Try.** Version 0.6 adds source overviews, collection management, previewed sharing and persistent phone tabs to the mixed-media preview. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). This is a pilot toward the full product, not a claim of complete Deepstash parity.
+**Read. Watch. Try.** Version 0.7 adds thirty authored comprehension checks, interactive card backs, optional story practice and a more consistent learning loop to the mixed-media preview. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). This is a pilot toward the full product, not a claim of complete Deepstash parity.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 
@@ -25,6 +25,8 @@ An open-source learning app for keeping a little of what you read. Built with Ex
 - Source overviews with ordered contents, exact-card entry, explicit learned progress and related media.
 - Previewed sharing with source attribution, fresh consent for personal writing and no private reflections or history.
 - Persistent For you / Explore / Library / Review tabs that keep unfinished recall answers and searches while switching.
+- Quick-check card backs and thirty original explained questions across the six sourced stories, with optional retry practice and a separate explicit learning action.
+- Interest-first opening sessions, reset/restore-aware discovery, exact-card readers and continuation shelves with explicit learned progress.
 - Recall practice with private reflections and due-based review intervals.
 - Portable JSON backups, merge/replace preview, and recovery of the previous library.
 - An installable web export that caches its reads and screens for offline use.

@@ -2,7 +2,22 @@
 
 Environment: Windows, Node 24.19.0, npm 12.2.2, Expo SDK 58.1.0.
 
-Version 0.6.0 advances saved learning and source discovery. Current local coverage is 104 domain tests and 72 browser journeys. The content pilot remains 66 editorial ideas in 12 stories, three original captioned clips, three curated source-video entries and three manipulable labs. Earlier milestone evidence is retained below.
+Version 0.7.0 advances active comprehension and learning continuity. Current local coverage is 115 domain tests and 82 browser journeys. The content pilot remains 66 editorial ideas in 12 stories, now with thirty authored checks, plus three original captioned clips, three curated source-video entries and three manipulable labs. Earlier milestone evidence is retained below.
+
+## Active comprehension and continuity — 2026-11-29
+
+Baseline `f41bc9f` (0.6). The user authorized implementing the [Antigravity findings](spec/antigravity-v06-findings.md). That review was source-only; the [active-learning contract](spec/active-learning-contract.md) bounded implementation to checks, retry practice, discovery correctness and cross-screen continuity, retaining library schema 4 and existing dependencies.
+
+- Strict TypeScript, zero-warning ESLint and **115/115 domain tests** pass. New rules cover thirty check references and choice evaluation, batch learning with the existing first-day delay, failed writes/retry, interest-first recommendations, learned-card ordering, and runtime baseline invalidation after successful restores/reloads while ordinary saves stay frozen.
+- Fresh web, iOS and Android JavaScript exports pass with the existing bundled media. These exports do not sign, install or exercise a native app on a device.
+- A fresh production web export passes **82/82 Chromium journeys**. New flows exercise card backs with no body/explanation leakage before submission, answer retry, no automatic learning, missed-item requeue, explicit batch-learning failure/retry, selection/recap exit protection, offline practice, mounted recommendation reset and both fresh and already-onboarded backup replacement. Existing storage/recovery/offline/video/sharing journeys remain green.
+- Original catalog cards now open the same exact-card story reader as sourced cards. The first two parent tracers failed on the legacy reader URL and missing video/lab links, then passed after integration. Recall shows its tailored prompt before reveal. Story progress uses explicit learned IDs, and Explore adds continuation and media availability. Feed source/sharing and card-back return behavior have browser coverage.
+- The first combined run passed 77/80. Two older journeys expected removed top navigation or the legacy read label; they now use the real bottom tab and learned action. The third caught the authored recall prompt appearing twice after reveal; the duplicate was removed. The next run caught an Escape test acting before the animated modal registered as a dialog; it now waits for the visible dialog, then verifies the actual close confirmation and draft preservation without a sleep.
+- Claude's independent static review caught a wrong keyed Snow period, several unlabelled editorial applications, misleading source-work labels, a strong answer-length cue, unguarded failed-save recaps and stale card-back state. The parent corrected these and added regressions for failed-recap exit/retry and returning to an inactive feed card. The revised content was not independently re-reviewed; [check provenance](check-content.md) records the boundaries.
+
+Quiz answers, temporary practice results and card flips do not persist or claim mastery. Only an explicit learning action writes through LibraryStore; new learning waits 24 hours and existing review dates remain intact. No dated learning history or topic-hide schema is added. Native speech now stops on any non-active AppState; physical iOS inactive/interruption behavior still needs device verification.
+
+This pass does not increase the catalog, demonstrate learning outcomes, or establish full parity. Native touch, VoiceOver/Dynamic Type, signed installation, publisher playback and physical offline acceptance remain open. Storefront evidence remains separate from unobserved Deepstash runtime behavior.
 
 ## Saved learning and source discovery — 2026-11-29
 

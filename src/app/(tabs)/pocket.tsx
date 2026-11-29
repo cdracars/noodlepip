@@ -135,9 +135,6 @@ export default function Pocket() {
           <Link href="/explore" style={[ui.chip, styles.navLink]}>
             Discover ideas →
           </Link>
-          <Link href="/" style={[ui.chip, styles.navLink]}>
-            Back to feed →
-          </Link>
           <Link href="/settings" style={[ui.chip, styles.navLink]}>
             Your learning and interests →
           </Link>

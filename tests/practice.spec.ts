@@ -14,10 +14,21 @@ test("optional practice hides the reading answer and protects a typed draft when
     exact: true,
   });
   await expect(answer).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeVisible();
   await expect(
     page.getByRole("button", { name: "Remembered", exact: true }),
   ).toHaveCount(0);
   await answer.fill("Variation exists before selection can preserve it.");
+  await page.keyboard.press("Escape");
+  await expect(
+    page.getByRole("button", { name: "Confirm end practice", exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "Keep practicing", exact: true })
+    .click();
+  await expect(answer).toHaveValue(
+    "Variation exists before selection can preserve it.",
+  );
   await page.getByRole("button", { name: "End practice", exact: true }).click();
   await expect(
     page.getByRole("button", { name: "Confirm end practice", exact: true }),

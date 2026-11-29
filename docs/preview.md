@@ -25,6 +25,14 @@ In Library, create or choose a collection and use **Rename collection**, **Move 
 
 In a reader, choose **Share idea**, inspect the complete preview, then choose **Share this idea**. Personal writing requires permission each time the preview opens. Reflections, prompts, history and collection names are excluded. Without a supported share sheet, select and copy the preview text. External sharing uses the service you choose and is not a public Noodlepip page. Android cannot reliably distinguish a cancelled share sheet, so it reports only that the sheet opened.
 
+## Active learning in 0.7
+
+Open a sourced story and choose **Quick check**. Its card back hides the reading body; choose an option and **Submit choice** for an explanation, takeaway and citation. **Try check again** hides the feedback again; **Back to idea** restores the front. Original practical essays offer **Reflect on this** instead. These interactions never mark learning automatically.
+
+From a source overview or any sourced story card, choose **Practice with checks**. A missed question returns later in the session. At the recap, **Mark practiced cards learned** is a separate optional action; new learning is first due after 24 hours. Unsaved selections and results require confirmation before leaving, and a failed learning save preserves the recap for retry. Reloading the entire app can still lose temporary answers.
+
+Feed ranking respects chosen interests before adding media variety. Reset recommendations now reopens setup immediately in a mounted tab, and replacing or recovering a library rebuilds the old queue. Ordinary saves do not reorder the current session. Explore shows continuation and explicit learned counts; the story reader links directly to companion videos/labs. The Recall screen shows each idea's specific prompt before reveal.
+
 ## Start
 
 Use Node 24 and run `npm ci`, then `npm start`. Open the web address printed by Expo, or use a compatible SDK 58 Expo Go client. On the development machine the current preview server uses `http://localhost:8082`. Another device needs the machine's LAN address, not its own localhost.

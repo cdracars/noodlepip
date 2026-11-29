@@ -44,7 +44,7 @@ function Narrator({ text, dark }: { text: string; dark: boolean }) {
   useFocusEffect(
     useCallback(() => {
       const subscription = AppState.addEventListener("change", (state) => {
-        if (state === "background") halt();
+        if (state !== "active") halt();
       });
       return () => {
         subscription.remove();

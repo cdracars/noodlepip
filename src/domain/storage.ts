@@ -9,6 +9,8 @@ export type Snapshot = {
   phase: "loading" | "ready" | "error";
   library: Library;
   message: string | null;
+  /** Runtime-only signal for mounted sessions after a loaded/restored baseline changes. */
+  baselineRevision: number;
 };
 export const storageKey = "microlearning.library.v1";
 export const recoveryKey = "noodlepip.library.recovery.v1";
@@ -67,6 +69,7 @@ export class LibraryStore {
     phase: "loading",
     library: emptyLibrary(),
     message: null,
+    baselineRevision: 0,
   };
   private snapshot: Snapshot = this.initialSnapshot;
   private listeners = new Set<() => void>();
@@ -132,7 +135,14 @@ export class LibraryStore {
       this.persistedRaw = raw;
       this.readSucceeded = true;
       const library = raw === null ? emptyLibrary() : parseLibrary(raw);
-      this.publish({ phase: "ready", library, message: null });
+      const changed =
+        JSON.stringify(library) !== JSON.stringify(this.snapshot.library);
+      this.publish({
+        phase: "ready",
+        library,
+        message: null,
+        baselineRevision: this.snapshot.baselineRevision + (changed ? 1 : 0),
+      });
     } catch {
       this.publish({
         ...this.snapshot,
@@ -168,7 +178,12 @@ export class LibraryStore {
         );
       await this.adapter.setItem(storageKey, serialized);
       this.persistedRaw = serialized;
-      this.publish({ phase: "ready", library, message: null });
+      this.publish({
+        ...this.snapshot,
+        phase: "ready",
+        library,
+        message: null,
+      });
     });
   }
   private enqueue<T>(action: () => Promise<T>): Promise<T> {
@@ -266,6 +281,7 @@ export class LibraryStore {
       phase: "ready",
       library: parseLibrary(serialized),
       message: null,
+      baselineRevision: this.snapshot.baselineRevision + 1,
     });
     return { changed: true, recovery };
   }

@@ -26,9 +26,9 @@ test("read, collect and reopen a saved idea on a phone-sized web viewport", asyn
   await expect(
     page.getByText("Which current decision could become a small trial?"),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Mark as read" }).click();
+  await page.getByRole("button", { name: "Mark learned" }).click();
   await expect(
-    page.getByRole("button", { name: "Read ✓", exact: true }),
+    page.getByRole("button", { name: "Learned ✓", exact: true }),
   ).toBeDisabled();
   await page.getByRole("button", { name: "Save idea +" }).click();
   await page.getByRole("button", { name: "+ My pocket", exact: true }).click();

@@ -72,6 +72,11 @@ export default function Explore() {
     const match = matchStory(story, needle);
     return match ? [match] : [];
   });
+  const continuing = stories
+    .filter((story) =>
+      story.ideaIds.includes(library.discovery.storyPositions[story.id]),
+    )
+    .slice(0, 3);
   return (
     <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
       <ScrollView
@@ -79,11 +84,8 @@ export default function Explore() {
         contentContainerStyle={ui.content}
       >
         <View style={ui.row}>
-          <Link href="/" dismissTo style={[ui.chip, styles.navLink]}>
-            ← For you
-          </Link>
-          <Link href="/pocket" style={[ui.chip, styles.navLink]}>
-            Your pocket ↗
+          <Link href="/settings" style={[ui.chip, styles.navLink]}>
+            Learning settings
           </Link>
         </View>
         <View style={styles.hero}>
@@ -97,6 +99,32 @@ export default function Explore() {
           </Text>
         </View>
         <LibraryStatus />
+        {phase === "ready" && continuing.length > 0 && !needle && (
+          <View style={ui.card}>
+            <Text accessibilityRole="header" style={ui.heading}>
+              Continue reading
+            </Text>
+            <Text style={ui.muted}>
+              Your saved place, separate from cards marked learned.
+            </Text>
+            {continuing.map((story) => (
+              <Link
+                key={story.id}
+                href={{
+                  pathname: "/story",
+                  params: {
+                    id: story.id,
+                    idea: library.discovery.storyPositions[story.id],
+                  },
+                }}
+                accessibilityLabel={`Continue: ${story.title}`}
+                style={[ui.body, styles.details]}
+              >
+                {story.title} →
+              </Link>
+            ))}
+          </View>
+        )}
         <View style={ui.row}>
           <Link
             href="/watch"
@@ -189,6 +217,24 @@ export default function Explore() {
                           {cards.length} {cards.length === 1 ? "card" : "cards"}
                           {position >= 0
                             ? ` · Your place: card ${position + 1}`
+                            : ""}
+                        </Text>
+                        <Text style={ui.muted}>
+                          {
+                            cards.filter((card) =>
+                              library.readIds.includes(card.id),
+                            ).length
+                          }{" "}
+                          learned
+                          {videos.some((video) =>
+                            story.ideaIds.includes(video.ideaId),
+                          )
+                            ? " · Watch"
+                            : ""}
+                          {activities.some((activity) =>
+                            story.ideaIds.includes(activity.ideaId),
+                          )
+                            ? " · Try"
                             : ""}
                         </Text>
                         {matchedCard && (

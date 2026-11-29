@@ -65,9 +65,7 @@ function RecallCard({
       <Text accessibilityRole="header" style={ui.heading}>
         {idea.title}
       </Text>
-      <Text style={ui.body}>
-        What is the key idea, and where could you use it?
-      </Text>
+      <Text style={ui.body}>{idea.prompt}</Text>
       <TextInput
         accessibilityLabel="Your recall answer"
         multiline
@@ -99,7 +97,6 @@ function RecallCard({
       ) : (
         <>
           <Text style={ui.body}>{idea.body}</Text>
-          <Text style={ui.heading}>{idea.prompt}</Text>
           {!!previous?.reflection && (
             <View style={{ gap: 8 }}>
               <Text style={ui.eyebrow}>Your last reflection</Text>
@@ -184,6 +181,12 @@ export default function Review() {
           something to build on.
         </Text>
         <LibraryStatus />
+        <Link
+          href="/settings"
+          style={[ui.body, { minHeight: 44, paddingVertical: 10 }]}
+        >
+          Learning settings
+        </Link>
         <Button
           label="Refresh schedule"
           disabled={phase === "loading"}
@@ -221,7 +224,7 @@ export default function Review() {
                 </Text>
                 <Text style={ui.body}>
                   {next
-                    ? `Next review: ${new Date(next.dueAt).toLocaleString()}. Your schedule is saved.`
+                    ? `Next review: ${findIdea(library, next.ideaId)?.title ?? "Your next idea"} · ${new Date(next.dueAt).toLocaleString()}. Your schedule is saved.`
                     : "Mark an idea as read to add it to your recall queue."}
                 </Text>
                 <Link href="/" style={ui.body}>
