@@ -1,6 +1,6 @@
 import { Link } from "expo-router";
 import { useState } from "react";
-import { ScrollView, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Idea } from "../../domain/catalog";
 import { formatCount } from "../../domain/i18n-plural";
@@ -17,8 +17,43 @@ import {
 import { Button, LibraryStatus } from "../../ui/components";
 import { useLibrary } from "../../ui/library-context";
 import { colors, ui } from "../../ui/theme";
+import { selectionState } from "../../ui/selection-state";
 import { useClock } from "../../ui/use-clock";
 import { copyText } from "../../platform/copy-text";
+
+function RecallChoice({
+  label,
+  text,
+  selected,
+  disabled,
+  onPress,
+}: {
+  label: string;
+  text: string;
+  selected: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      {...selectionState(selected, disabled)}
+      disabled={disabled}
+      onPress={onPress}
+      style={[
+        ui.chip,
+        { maxWidth: "100%" },
+        selected && ui.chipActive,
+        disabled && { opacity: 0.45 },
+      ]}
+    >
+      <Text style={[ui.chipText, selected && { color: colors.paper }]}>
+        {text}
+      </Text>
+    </Pressable>
+  );
+}
 
 function RecallCard({
   idea: initialIdea,
@@ -436,15 +471,19 @@ export default function Review() {
           <>
             <Text style={ui.eyebrow}>Recall from a collection</Text>
             <View style={ui.row}>
-              <Button
+              <RecallChoice
                 label="Recall collection: All due ideas"
+                text="All due ideas"
+                selected={!collectionId}
                 disabled={grading}
                 onPress={() => changeCollection("")}
               />
               {library.collections.map((collection) => (
-                <Button
+                <RecallChoice
                   key={collection.id}
                   label={`Recall collection: ${collection.name}`}
+                  text={collection.name}
+                  selected={collectionId === collection.id}
                   disabled={grading}
                   onPress={() => changeCollection(collection.id)}
                 />
@@ -460,8 +499,10 @@ export default function Review() {
             <Text style={ui.eyebrow}>Session limit</Text>
             <View style={ui.row}>
               {([5, 10, "all"] as const).map((cap) => (
-                <Button
+                <RecallChoice
                   key={String(cap)}
+                  text={cap === "all" ? "All due" : `${cap} ideas`}
+                  selected={sessionCap === cap}
                   label={
                     cap === "all"
                       ? "Session limit: All due ideas"
