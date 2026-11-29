@@ -1,5 +1,15 @@
 # Architecture
 
+## Version 0.13 boundaries
+
+The portable library is now schema 6. Schemas 1–5 migrate in memory without a load write; `preferences.followAlongHighlight` defaults to true. Schema 6 requires that boolean, and schema 5 rejects the future field. The canonical cap is 540,736 UTF-16 units, with the prior schema-5 raw cap of 540,672 retained. This small migration allowance does not increase the separate recovery-journal limit. Merge keeps the current highlighting choice; Replace uses the imported choice. Canonical no-op imports preserve active and recovery bytes.
+
+Settings publishes highlighting changes only after the Store write succeeds. Story's single-card boundary highlighting reads that preference without restarting narration. The continuous queue still has no boundary-highlighting bridge. Recall's temporary recap counts committed remembered/again assessments separately from skipped cards that remain due; failed writes cannot increase its saved totals.
+
+Collection-save feedback names the destination resolved inside the queued transform and appears only after persistence. Web feedback uses a persistent atomic status; a compatibility prop works around the pinned React Native Web 0.21.4 atomic-property mapping defect. Feed transitions expose the full current-card title through one status channel. These DOM checks do not establish native spoken output.
+
+The web publisher player detects browser-offline and reported iframe errors, preserves its source/guide, and offers an explicit retry. Opaque cross-origin blocked or removed-video pages cannot be inspected; they retain a manual retry without claiming automatic detection. Each explicit retry remounts one player. No publisher SDK, media download or new runtime dependency is added.
+
 ## Version 0.12 boundaries
 
 Single-card Story listening passes optional speech-boundary events through the narration adapter and Listen control to `FollowAlongText`. The boundary normalizer checks UTF-16 offsets against the exact utterance; Story removes the spoken title prefix before highlighting a body range. Invalid, absent or late events do not invent progress. The original prose remains one selectable reading element, and highlight changes do not generate live announcements. Stop, replacement, route/background cleanup and card changes clear transient progress. The continuous `AudioQueueProvider` remains a separate path and does not drive this highlighter yet. Voice-engine event quality and physical-device behavior remain acceptance work.
@@ -30,7 +40,7 @@ Explore parses phrases, exclusions and author/title/source clauses locally. Inva
 
 ## Learning history and reader preferences, schema 5 / version 0.8
 
-The current portable library is schema 5. Versions 1–4 migrate in memory without writing on load. `learningEvents` records at most 1,000 first explicit learning actions as `{ ideaId, learnedAt }`; prior read IDs do not acquire invented dates. Repeated learning does not append an event or change an existing review schedule. The history identifies an idea, not a frozen text revision: reopening a historical entry shows its current text. Deleting a personal idea through the domain operation removes its references and dated event.
+At version 0.8 the portable library became schema 5. Versions 1–4 migrate in memory without writing on load. `learningEvents` records at most 1,000 first explicit learning actions as `{ ideaId, learnedAt }`; prior read IDs do not acquire invented dates. Repeated learning does not append an event or change an existing review schedule. The history identifies an idea, not a frozen text revision: reopening a historical entry shows its current text. Deleting a personal idea through the domain operation removes its references and dated event.
 
 `learning-history.ts` groups timestamps using the device's current local timezone and constructs calendar dates across daylight-saving changes. Changing timezone can therefore move an event between displayed days. Calendar-day goals are separate from recall intervals, which remain elapsed 24-hour periods. `preferences` stores `dailyGoal` (3, 5 or 10), `readerSize` (standard, large or largest) and canonical `hiddenTopics`. Defaults are 5, standard and no hidden topics. Merge retains the earliest known date for each remapped identity, retains current goal/text size and unions hidden topics.
 

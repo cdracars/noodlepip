@@ -106,6 +106,7 @@ test("history merge keeps the earliest known date and current preferences withou
     dailyGoal: 10,
     readerSize: "standard",
     hiddenTopics: ["Science", "History"],
+    followAlongHighlight: true,
   });
   assert.deepEqual(mergeLibraries(merged, incoming), merged);
   assert.deepEqual(mergeLibraries(merged, merged), merged);
@@ -185,6 +186,7 @@ test("learning preferences validate, preserve learning and hide topics only from
     hiddenTopics: ["Science", "History"],
     dailyGoal: 10,
     readerSize: "largest",
+    followAlongHighlight: true,
   });
   assert.deepEqual(after.readIds, []);
   assert.deepEqual(after.learningEvents, []);

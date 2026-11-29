@@ -598,6 +598,7 @@ function Reader({
               <FollowAlongText
                 text={card.body}
                 range={spoken?.ideaId === card.id ? spoken.range : null}
+                enabled={library.preferences.followAlongHighlight}
                 style={[styles.reading, readerTextStyle(reader.size)]}
               />
             </View>

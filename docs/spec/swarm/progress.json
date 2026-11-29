@@ -1126,32 +1126,98 @@
       "limits": [
         "Physical/native voice and accessibility acceptance remains untested. See recorded feature-specific scope and source limits in docs/validation.md."
       ]
+    },
+    "S077": {
+      "summary": "Recall recap separates committed remembered/again grades from skipped cards that remain due. Failed saves and changed baselines cannot add saved counts.",
+      "checks": [
+        "Four recall-recap journeys pass; old export failed for missing recap. Fixture order assumption corrected by identifying visible card IDs.",
+        "Coordinated v0.13: 310 Node tests, 290 Playwright cases (280 browser journeys plus 10 pure Webb checks), TypeScript, lint, content/backlog checks and web/iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Session recap is temporary; browser restart does not preserve it."
+      ]
+    },
+    "S175": {
+      "summary": "Schema6 persists the single-card highlighting choice, migrating schemas1-5 in memory with true default while preserving version-specific raw caps and recovery guards.",
+      "checks": [
+        "Six public Store tests and three browser journeys pass; independent near-cap/malformed-data review found no scoped data-loss defect.",
+        "Merge retains current preference; Replace imports it; canonical no-op old backups preserve recovery bytes.",
+        "Coordinated v0.13: 310 Node tests, 290 Playwright cases (280 browser journeys plus 10 pure Webb checks), TypeScript, lint, content/backlog checks and web/iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Continuous audio queue highlighting remains unwired; native speech delivery untested."
+      ]
+    },
+    "S202": {
+      "summary": "Feed current-card status includes full title and collection save feedback uses the actual committed destination, including renamed collections.",
+      "checks": [
+        "Three browser journeys verify actual atomic status DOM, renamed destinations and failed-save/retry behavior.",
+        "Pinned RN-web atomic-property defect reproduced and worked around using supported compatibility prop.",
+        "Coordinated v0.13: 310 Node tests, 290 Playwright cases (280 browser journeys plus 10 pure Webb checks), TypeScript, lint, content/backlog checks and web/iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": ["Physical native spoken announcements remain untested."]
+    },
+    "S131": {
+      "summary": "Web source-video offline/reported-error fallback and explicit retry preserve source/guide; opaque online failures retain manual retry without fabricated detection.",
+      "checks": [
+        "Two browser journeys count requests and frames through offline and opaque online error paths; manual retry observed RED before control added.",
+        "Coordinated v0.13: 310 Node tests, 290 Playwright cases (280 browser journeys plus 10 pure Webb checks), TypeScript, lint, content/backlog checks and web/iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Cross-origin internal errors cannot be automatically inspected; native external-open path unchanged."
+      ]
+    },
+    "S145": {
+      "summary": "Read-only per-deck cue command reports answer slots, extreme lengths, coverage and exact flagged check IDs.",
+      "checks": [
+        "Five maintained CLI tests pass; report covers22 stories/80checks with16 full and6 zero-check stories.",
+        "Heuristic warnings are not factual or pedagogical correctness judgments.",
+        "Coordinated v0.13: 310 Node tests, 290 Playwright cases (280 browser journeys plus 10 pure Webb checks), TypeScript, lint, content/backlog checks and web/iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Original author RED/GREEN CLI fixtures were temporary; maintained tests characterize the completed command."
+      ]
+    },
+    "S127": {
+      "summary": "Publisher candidate survey records captured metadata, scoped terms evidence and unresolved rights; no entry activated.",
+      "checks": [
+        "Root independently retrieved all six oEmbed responses; four provisionally relevant subjects retained, weak tides match excluded and Smithsonian terms-held.",
+        "Claude condensed and corrected approval/public-domain claims; blocked USGS recheck distinguished from earlier root policy read.",
+        "Coordinated v0.13: 310 Node tests, 290 Playwright cases (280 browser journeys plus 10 pure Webb checks), TypeScript, lint, content/backlog checks and web/iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "All four useful candidates remain unverified for video-specific rights; S128 gate remains."
+      ]
+    },
+    "S178": {
+      "summary": "Reviewed lock-screen proposal documents truthful unknown TTS timing, ownership-scoped commands and unproven native integration options.",
+      "checks": [
+        "Independent review corrected Control Center promises against actual inactive-state queue closure and official platform references.",
+        "Coordinated v0.13: 310 Node tests, 290 Playwright cases (280 browser journeys plus 10 pure Webb checks), TypeScript, lint, content/backlog checks and web/iOS/Android JS exports pass; see docs/validation.md."
+      ],
+      "limits": [
+        "Design only; S177 policy/device prerequisites remain; no dependency/background mode/native controls added."
+      ]
     }
   },
-  "claimed": {},
+  "claimed": {
+    "S211": {
+      "owner": "Antigravity 100-card benchmark",
+      "baseline": "0846add6dcff59fd8019f85b031c75452f6ca189",
+      "scope": "Next wave: independent new benchmark files only; root coordinates real browser run and publication."
+    },
+    "S087": {
+      "owner": "Claude correction register rules",
+      "baseline": "0846add6dcff59fd8019f85b031c75452f6ca189",
+      "scope": "Next wave: corrections.ts, corrections.test.ts, docs/corrections.md only. No persisted review or reflection mutation."
+    }
+  },
   "latestMilestone": {
-    "version": "0.12.0",
-    "baseline": "06ff8bbd64d68374aa9da09b3ef7c086fd445f5e",
-    "tasks": [
-      "S028",
-      "S076",
-      "S111",
-      "S112",
-      "S113",
-      "S114",
-      "S115",
-      "S129",
-      "S130",
-      "S144",
-      "S151",
-      "S165",
-      "S173",
-      "S201",
-      "S203",
-      "S216"
-    ],
+    "version": "0.13.0",
+    "baseline": "0846add6dcff59fd8019f85b031c75452f6ca189",
+    "tasks": ["S077", "S175", "S202", "S131", "S145", "S127", "S178"],
     "evidence": "docs/validation.md",
-    "limits": "No physical/signing/hosted-service/source-survey approval. No new runtime dependency or portable-library schema change."
+    "limits": "Schema6 adds one boolean; no runtime dependency or catalog expansion. Physical/signing/hosting/video-rights gates remain."
   },
   "partial": {
     "S091": {
@@ -1226,6 +1292,30 @@
       ],
       "evidence": "docs/validation.md",
       "limits": "No signed/physical device acceptance, hosted service or locale picker. expo-clipboard58.0.4 added; no portable schema change. Source surveys remain partial rights research."
+    },
+    {
+      "version": "0.12.0",
+      "baseline": "06ff8bbd64d68374aa9da09b3ef7c086fd445f5e",
+      "tasks": [
+        "S028",
+        "S076",
+        "S111",
+        "S112",
+        "S113",
+        "S114",
+        "S115",
+        "S129",
+        "S130",
+        "S144",
+        "S151",
+        "S165",
+        "S173",
+        "S201",
+        "S203",
+        "S216"
+      ],
+      "evidence": "docs/validation.md",
+      "limits": "No physical/signing/hosted-service/source-survey approval. No new runtime dependency or portable-library schema change."
     }
   ]
 }

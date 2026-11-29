@@ -18,6 +18,7 @@ import {
   undoDismissIdea,
 } from "../domain/discovery";
 import type { Library } from "../domain/library";
+import { setFollowAlongHighlight } from "../domain/learning-history";
 import { findIdea, isPersonalIdea } from "../domain/personal-ideas";
 import { storyForIdea } from "../domain/stories";
 import { Button, LibraryStatus } from "../ui/components";
@@ -36,7 +37,7 @@ const destinations: readonly { href: Href; label: string }[] = [
   { href: "/backups", label: "Backups & restore →" },
 ];
 
-type Section = "interests" | "dismissed" | "reset";
+type Section = "interests" | "dismissed" | "reset" | "highlight";
 interface Feedback {
   section: Section;
   failed: boolean;
@@ -172,6 +173,59 @@ export default function Settings() {
           </Link>
         </View>
         {preferencesOpened && <TopicVisibility key={baselineRevision} />}
+        {preferencesOpened && (
+          <View style={ui.card}>
+            <Text accessibilityRole="header" style={ui.heading}>
+              Follow spoken words
+            </Text>
+            <Text style={ui.body}>
+              Highlight words reported by your speech engine in the story
+              reader. Turning this off keeps the prose selectable and does not
+              stop audio or change what is learned. Some voices do not report
+              word positions.
+            </Text>
+            <Text style={ui.body}>
+              Spoken-word highlighting:{" "}
+              {library.preferences.followAlongHighlight ? "On" : "Off"}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Spoken-word highlighting"
+              {...selectionState(
+                library.preferences.followAlongHighlight,
+                busy || phase !== "ready",
+              )}
+              disabled={busy || phase !== "ready"}
+              style={[
+                ui.chip,
+                library.preferences.followAlongHighlight && ui.chipActive,
+              ]}
+              onPress={() => {
+                const enabled = !library.preferences.followAlongHighlight;
+                void save(
+                  "highlight",
+                  (current) => setFollowAlongHighlight(current, enabled),
+                  `Spoken-word highlighting ${enabled ? "enabled" : "disabled"}.`,
+                  "Could not save spoken-word highlighting. Your previous choice is unchanged. Please try again.",
+                );
+              }}
+            >
+              <Text
+                style={[
+                  ui.chipText,
+                  library.preferences.followAlongHighlight && {
+                    color: colors.paper,
+                  },
+                ]}
+              >
+                {library.preferences.followAlongHighlight
+                  ? "Turn highlighting off"
+                  : "Turn highlighting on"}
+              </Text>
+            </Pressable>
+            {status("highlight")}
+          </View>
+        )}
         {phase !== "ready" && feedback?.failed && (
           <Text accessibilityRole="alert" style={ui.body}>
             {feedback.text} Reload your library above before retrying.

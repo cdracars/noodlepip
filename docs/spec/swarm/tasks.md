@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":107,"gated:decision":47,"dependency":41,"ready":23,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":114,"gated:decision":47,"dependency":41,"claimed":2,"ready":14,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
 
 | ID                       | Area                | Outcome                                                                     | State          | Depends on       | Batch                         |
 | ------------------------ | ------------------- | --------------------------------------------------------------------------- | -------------- | ---------------- | ----------------------------- |
@@ -82,7 +82,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S074](product.md#s074)  | recall              | Preview the next recall date before grading                                 | complete       | —                | recall                        |
 | [S075](product.md#s075)  | recall              | Skip a due item for this session                                            | complete       | —                | recall                        |
 | [S076](product.md#s076)  | recall              | Copy a stale recall draft before reload                                     | complete       | S066             | recall                        |
-| [S077](product.md#s077)  | recall              | Review an explicit session recap                                            | ready          | S075             | recall                        |
+| [S077](product.md#s077)  | recall              | Review an explicit session recap                                            | complete       | S075             | recall                        |
 | [S078](product.md#s078)  | recall              | Edit a saved reflection without changing its schedule                       | gated:decision | —                | recall                        |
 | [S079](product.md#s079)  | recall              | Pause an idea from future recall                                            | gated:decision | —                | recall                        |
 | [S080](product.md#s080)  | recall              | Resume a suspended recall item                                              | dependency     | S079             | recall                        |
@@ -92,7 +92,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S084](content.md#s084)  | provenance-pipeline | Source link checker with a dated report                                     | complete       | —                | pipe-tools                    |
 | [S085](content.md#s085)  | provenance-pipeline | Content report against the preview and launch bars                          | complete       | S082             | pipe-validation               |
 | [S086](content.md#s086)  | provenance-pipeline | Subject-expert review protocol and sign-off fields                          | gated:decision | S081             | pipe-review                   |
-| [S087](content.md#s087)  | corrections         | Correction register and review-invalidation rule                            | ready          | S081             | corrections-rules             |
+| [S087](content.md#s087)  | corrections         | Correction register and review-invalidation rule                            | claimed        | S081             | corrections-rules             |
 | [S088](content.md#s088)  | corrections         | Retired-card tombstones in the library                                      | gated:decision | S087             | corrections-store             |
 | [S089](content.md#s089)  | corrections         | Revision IDs for bundled cards                                              | gated:decision | S088, S146       | corrections-store             |
 | [S090](content.md#s090)  | corrections         | Stale-revision reflection journey                                           | dependency     | S089             | corrections-ui                |
@@ -132,11 +132,11 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S124](content.md#s124)  | original-video      | Decision: narration for lesson videos                                       | gated:decision | —                | video-explainer               |
 | [S125](content.md#s125)  | original-video      | Caption legibility journey at 320 px and 200 percent text                   | complete       | S121             | video-journeys                |
 | [S126](content.md#s126)  | original-video      | Cross-record invariants for lesson and source videos                        | complete       | —                | video-tests                   |
-| [S127](content.md#s127)  | curated-video       | Research: publisher-video candidates and embed terms                        | ready          | S084             | src-candidates                |
+| [S127](content.md#s127)  | curated-video       | Research: publisher-video candidates and embed terms                        | complete       | S084             | src-candidates                |
 | [S128](content.md#s128)  | curated-video       | Rights gate: verified embed terms before listing                            | gated:rights   | S127             | src-candidates                |
 | [S129](content.md#s129)  | curated-video       | Source-video health check script                                            | complete       | S084, S126       | src-tools                     |
 | [S130](content.md#s130)  | curated-video       | Verify consent resets across source-video navigation                        | complete       | —                | video-journeys                |
-| [S131](content.md#s131)  | curated-video       | Failure journey for publisher embeds                                        | ready          | S130             | video-journeys                |
+| [S131](content.md#s131)  | curated-video       | Failure journey for publisher embeds                                        | complete       | S130             | video-journeys                |
 | [S132](content.md#s132)  | curated-video       | Original viewing guides for approved publisher videos                       | dependency     | S128             | src-entries                   |
 | [S133](content.md#s133)  | curated-video       | List approved publisher videos in the catalog                               | dependency     | S132, S129, S126 | src-entries                   |
 | [S134](content.md#s134)  | curated-video       | Device playback of listed publisher embeds                                  | gated:device   | S133, S151       | device-acceptance             |
@@ -150,7 +150,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S142](content.md#s142)  | labs                | Groundwater pumping-cone model                                              | gated:decision | S139, S135       | labs-groundwater              |
 | [S143](content.md#s143)  | labs                | Large-text option in the contrast lab                                       | complete       | —                | labs-contrast                 |
 | [S144](content.md#s144)  | comprehension       | Answer-leak audit rule for checks                                           | complete       | —                | comprehension-rules           |
-| [S145](content.md#s145)  | comprehension       | Report check cue distributions per deck                                     | ready          | S144             | comprehension-rules           |
+| [S145](content.md#s145)  | comprehension       | Report check cue distributions per deck                                     | complete       | S144             | comprehension-rules           |
 | [S146](content.md#s146)  | corrections         | Specify a bounded immutable revision archive                                | dependency     | S087             | revision-contract             |
 | [S147](content.md#s147)  | comprehension       | Distractor plausibility review by subject reviewers                         | gated:decision | S146, S086       | comprehension-review          |
 | [S148](content.md#s148)  | comprehension       | Voluntary reader comprehension protocol                                     | gated:decision | S147             | comprehension-review          |
@@ -180,10 +180,10 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S172](platform.md#s172) | listening           | Build text segmenter dividing card body into highlightable sentence chunks  | complete       | —                | platform-listening-follow     |
 | [S173](platform.md#s173) | listening           | Create FollowAlongText component with active word and sentence highlighting | complete       | S172, S165       | platform-listening-follow     |
 | [S174](platform.md#s174) | listening           | Add auto-scroll tracking for long card prose during narration               | ready          | S173             | platform-listening-follow     |
-| [S175](platform.md#s175) | listening           | Add toggle setting for follow-along reading highlight                       | ready          | S173             | platform-listening-follow     |
+| [S175](platform.md#s175) | listening           | Add toggle setting for follow-along reading highlight                       | complete       | S173             | platform-listening-follow     |
 | [S176](platform.md#s176) | listening           | Research iOS audio session category and hardware silent switch behavior     | complete       | —                | platform-listening-native     |
 | [S177](platform.md#s177) | listening           | Configure iOS background audio mode and audio session in app.json           | gated:decision | S176             | platform-listening-native     |
-| [S178](platform.md#s178) | listening           | Design lock-screen and Control Center media command integration             | ready          | S168, S176       | platform-listening-native     |
+| [S178](platform.md#s178) | listening           | Design lock-screen and Control Center media command integration             | complete       | S168, S176       | platform-listening-native     |
 | [S179](platform.md#s179) | listening           | Model foreground audio interruption transitions                             | ready          | S162             | platform-listening-native     |
 | [S180](platform.md#s180) | listening           | Physical iPhone test of audio playback under silent switch and lock screen  | gated:device   | S177, S179       | platform-listening-native     |
 | [S181](platform.md#s181) | offline-packs       | Define ContentPack schema and manifest validation rules                     | complete       | —                | platform-pack-manifest        |
@@ -207,7 +207,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S199](platform.md#s199) | offline-packs       | Implement pack licensing boundary and attribution display                   | dependency     | S181, S194       | platform-pack-catalog         |
 | [S200](platform.md#s200) | offline-packs       | Verify content pack distribution rights before publishing                   | gated:rights   | S184             | platform-pack-catalog         |
 | [S201](platform.md#s201) | native              | Audit the rendered accessible tree of feed and readers                      | complete       | —                | platform-native-accessibility |
-| [S202](platform.md#s202) | native              | Fill announcement gaps found in the accessible-tree audit                   | ready          | S201             | platform-native-accessibility |
+| [S202](platform.md#s202) | native              | Fill announcement gaps found in the accessible-tree audit                   | complete       | S201             | platform-native-accessibility |
 | [S203](platform.md#s203) | native              | Verify high contrast ratios across all theme color tokens                   | complete       | —                | platform-native-contrast      |
 | [S204](platform.md#s204) | native              | Close evidenced reduced-motion gaps in learning transitions                 | ready          | S201             | platform-native-accessibility |
 | [S205](platform.md#s205) | native              | Physical device VoiceOver and TalkBack walkthrough validation               | gated:device   | S202, S204       | platform-native-accessibility |
@@ -216,7 +216,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S208](platform.md#s208) | native              | Verify 320px viewport layout responsiveness                                 | dependency     | S206             | platform-native-display       |
 | [S209](platform.md#s209) | native              | Audit landscape orientation reading and video layout                        | gated:device   | S207             | platform-native-display       |
 | [S210](platform.md#s210) | native              | Verify native edge-back and feed gestures coexist                           | gated:device   | —                | platform-native-display       |
-| [S211](platform.md#s211) | native              | Build 100-card navigation benchmark harness                                 | ready          | —                | platform-native-perf          |
+| [S211](platform.md#s211) | native              | Build 100-card navigation benchmark harness                                 | claimed        | —                | platform-native-perf          |
 | [S212](platform.md#s212) | native              | Implement memory leak detection and windowed card cleanup                   | dependency     | S211             | platform-native-perf          |
 | [S213](platform.md#s213) | native              | Implement image and asset cache size bounding                               | dependency     | S212             | platform-native-perf          |
 | [S214](platform.md#s214) | native              | Measure warm and cold launch benchmarks against product targets             | gated:device   | S211             | platform-native-perf          |

@@ -131,7 +131,7 @@ Define src/domain/corrections.ts: a register entry holds ID, date, affected card
 - A wording-only correction changes text without invalidating any review.
 - An entry naming an unknown card ID is rejected with a named error.
 
-State: ready. Seam: rules. Effort: medium. Batch: corrections-rules.
+State: claimed. Seam: rules. Effort: medium. Batch: corrections-rules.
 
 Dependencies: [S081](content.md#s081).
 
@@ -928,7 +928,7 @@ Identify candidate publisher videos on subjects in the catalog. Record each publ
 - No video, thumbnail or transcript is downloaded.
 - Terms are cited by location and are not paraphrased as permission.
 
-State: ready. Seam: research. Effort: medium. Batch: src-candidates.
+State: complete. Seam: research. Effort: medium. Batch: src-candidates.
 
 Dependencies: [S084](content.md#s084).
 
@@ -1002,19 +1002,19 @@ Specification references: D5, X02.
 
 **Failure journey for publisher embeds**
 
-When a publisher embed is blocked, removed or offline, the Watch card keeps the source link, the viewing guide and a retry action, and the rest of the card stays usable. Retry makes one new embed request, not a duplicate.
+Detectable browser-offline or reported iframe errors preserve source and guide with explicit retry. Opaque online blocked or removed-video frames retain source, guide and manual retry without claiming automatic detection.
 
-- A blocked embed shows the failure state with the source link visible.
-- Retry issues one new embed request.
-- Offline mode shows the same link-and-guide fallback without an error page.
+- Browser-offline loading mounts no publisher frame and shows source, guide and retry.
+- One explicit retry creates one fresh frame; an opaque online failure keeps manual retry and source available.
+- Going offline during an embed ends the frame and preserves the rest of the card. Native external-link behavior remains separately scoped.
 
-State: ready. Seam: journey. Effort: small. Batch: video-journeys.
+State: complete. Seam: journey. Effort: small. Batch: video-journeys.
 
 Dependencies: [S130](content.md#s130).
 
 Gate: none recorded.
 
-Candidate ownership: `tests/video.spec.ts`, `src/ui/learning-video.web.tsx`, `src/ui/learning-video.tsx`.
+Candidate ownership: `src/ui/learning-video.web.tsx`, `tests/source-video-failure.spec.ts`.
 
 Specification references: D5, X02.
 
@@ -1287,13 +1287,13 @@ Editorial reviewers can inspect per-deck answer-position and option-length cues 
 - A reproducible report identifies each deck, correct-slot distribution and longest/shortest correct-choice frequency.
 - Flagged decks link to exact check IDs for human revision; the report never labels length balance as evidence of factual correctness.
 
-State: ready. Seam: rules. Effort: small. Batch: comprehension-rules.
+State: complete. Seam: rules. Effort: small. Batch: comprehension-rules.
 
 Dependencies: [S144](content.md#s144).
 
 Gate: none recorded.
 
-Candidate ownership: `scripts/report-check-cues.mjs`, `docs/check-content.md`.
+Candidate ownership: `scripts/report-check-cues.mjs`, `src/domain/check-cue-report.test.ts`, `docs/check-cue-distributions.md`.
 
 Specification references: L01, C02.
 

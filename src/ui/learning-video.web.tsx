@@ -54,7 +54,9 @@ function Player({
   const [playing, setPlaying] = useState(false);
   const [armed, setArmed] = useState(false);
   const [sourceLoaded, setSourceLoaded] = useState(false);
+  const [sourceAttempt, setSourceAttempt] = useState(0);
   const [error, setError] = useState<string | null>(null);
+  const [sourceFailed, setSourceFailed] = useState(false);
   const asset = lesson.asset ? videoAssets[lesson.asset] : undefined;
   const canUse = active && focused;
   const stopPlayback = useCallback(() => {
@@ -65,6 +67,17 @@ function Player({
     setArmed(false);
     setSourceLoaded(false);
   }, []);
+
+  // Detectable source failures (browser offline, or a reported iframe error) end the embed
+  // and leave the publisher link, guide and an explicit retry usable. A loaded iframe is not
+  // treated as proof of playback, so nothing here infers success from it.
+  const failSource = useCallback(() => {
+    stopPlayback();
+    setSourceFailed(true);
+    setError(
+      "The source player could not load. You can open the publisher’s page below.",
+    );
+  }, [stopPlayback]);
 
   useFocusEffect(useCallback(() => () => stopPlayback(), [stopPlayback]));
   useEffect(
@@ -81,6 +94,11 @@ function Player({
       stopPlayback();
     };
   }, [stopPlayback]);
+  useEffect(() => {
+    if (!sourceLoaded) return;
+    window.addEventListener("offline", failSource);
+    return () => window.removeEventListener("offline", failSource);
+  }, [sourceLoaded, failSource]);
 
   function begin() {
     stopPlayback();
@@ -123,6 +141,13 @@ function Player({
   function loadSource() {
     if (!canUse) return;
     begin();
+    setSourceFailed(false);
+    // Offline at the explicit tap: show the fallback without requesting the publisher.
+    if (navigator.onLine === false) {
+      failSource();
+      return;
+    }
+    setSourceAttempt((attempt) => attempt + 1);
     setSourceLoaded(true);
   }
   const youtubeId =
@@ -220,6 +245,7 @@ function Player({
           {sourceLoaded && canUse && youtubeId ? (
             <>
               <iframe
+                key={sourceAttempt}
                 data-testid="source-video"
                 title={lesson.title}
                 src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0&playsinline=1`}
@@ -233,18 +259,14 @@ function Player({
                   border: 0,
                   borderRadius: 16,
                 }}
-                onError={() => {
-                  stopPlayback();
-                  setError(
-                    "The source player could not load. You can open the publisher’s page below.",
-                  );
-                }}
+                onError={failSource}
               />
+              <Button label="Retry source video" onPress={loadSource} />
               <Button label="Unload source video" onPress={stopPlayback} />
             </>
           ) : youtubeId ? (
             <Button
-              label="Load source video"
+              label={sourceFailed ? "Retry source video" : "Load source video"}
               onPress={loadSource}
               disabled={!canUse}
             />

@@ -14,13 +14,16 @@ export function FollowAlongText({
   text,
   range,
   style,
+  enabled = true,
 }: {
   text: string;
   range: SpeechRange | null;
   style?: StyleProp<TextStyle>;
+  enabled?: boolean;
 }) {
   const normalize = useMemo(() => createSpeechBoundaryNormalizer(text), [text]);
-  const active = range ? normalize(range.start, range.end - range.start) : null;
+  const active =
+    enabled && range ? normalize(range.start, range.end - range.start) : null;
   return (
     <Text
       testID="follow-along-text"

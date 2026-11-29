@@ -292,13 +292,13 @@ Allow readers to enable or disable spoken text highlighting in Settings and read
 - When disabled, narration speaks normally without rendering visual highlight spans.
 - Toggling setting in Settings updates active reader immediately.
 
-State: ready. Seam: store. Effort: small. Batch: platform-listening-follow.
+State: complete. Seam: store. Effort: small. Batch: platform-listening-follow.
 
 Dependencies: [S173](platform.md#s173).
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/learning-history.ts`, `src/app/settings.tsx`, `src/ui/follow-along-text.tsx`.
+Candidate ownership: `src/domain/library.ts`, `src/domain/learning-history.ts`, `src/domain/backup.ts`, `src/domain/highlight-preference.test.ts`, `src/app/settings.tsx`, `src/app/story.tsx`, `src/ui/follow-along-text.tsx`, `tests/highlight-preference.spec.ts`.
 
 Specification references: A01.
 
@@ -348,11 +348,11 @@ Specification references: A02.
 
 Draft architecture for lock-screen metadata (Now Playing info) and remote transport controls (play, pause, next, prev).
 
-- Specify API for publishing NowPlayingInfo: title, artist ('Noodlepip'), duration, and playback position.
-- Map remote command handlers (togglePlayPause, nextTrack, previousTrack) to AudioQueueStore actions.
-- Identify required Expo or community native module dependencies without creating unlicensed code.
+- Specify ownership-scoped metadata and command lifecycle; unknown system-TTS duration and playback seconds are omitted rather than estimated.
+- Map supported transport handlers to the existing queue actions; inactive/background lifetime remains an explicit prerequisite.
+- Compare native integration candidates and documented SDK limitations without selecting a dependency or claiming device behavior.
 
-State: ready. Seam: research. Effort: small. Batch: platform-listening-native.
+State: complete. Seam: research. Effort: small. Batch: platform-listening-native.
 
 Dependencies: [S168](platform.md#s168), [S176](platform.md#s176).
 
@@ -832,13 +832,13 @@ Fix only evidenced missing card/save/learning announcements while preserving cur
 - Save confirmation uses the actual selected collection name or neutral wording, rather than assuming Pocket has not been renamed.
 - Announcing an action never publishes success before persistence; physical speech quality remains a device check.
 
-State: ready. Seam: journey. Effort: small. Batch: platform-native-accessibility.
+State: complete. Seam: journey. Effort: small. Batch: platform-native-accessibility.
 
 Dependencies: [S201](platform.md#s201).
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/swipe-feed.tsx`, `src/ui/card-interaction.tsx`.
+Candidate ownership: `src/ui/swipe-feed.tsx`, `src/ui/components.tsx`, `tests/announcements.spec.ts`.
 
 Specification references: X02, F05.
 
@@ -1012,7 +1012,7 @@ Create automated Playwright and native test script navigating through 100 consec
 - Report observed percentiles and long frames where measurement is supported; distinguish transition latency from frame duration.
 - Report baseline measurements before selecting pass/fail performance budgets; no universal 16.6ms transition target is assumed.
 
-State: ready. Seam: journey. Effort: small. Batch: platform-native-perf.
+State: claimed. Seam: journey. Effort: small. Batch: platform-native-perf.
 
 Dependencies: none.
 

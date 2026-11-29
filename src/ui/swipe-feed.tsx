@@ -109,6 +109,7 @@ export default function SwipeFeed({
   onRefresh: () => void;
 }) {
   const { library, phase, store } = useLibrary();
+  const focused = useIsFocused();
   const { width } = useWindowDimensions();
   const [height, setHeight] = useState(0);
   const [activeId, setActiveId] = useState<string | null>(
@@ -332,18 +333,33 @@ export default function SwipeFeed({
     saveOpeningPlace();
   }, []);
 
-  // VoiceOver has no live regions, so iOS is told which card arrived.
-  const announceCard = useEffectEvent(() => {
-    if (Platform.OS !== "ios") return;
-    AccessibilityInfo.announceForAccessibility(
-      active
-        ? `Card ${index + 1} of ${visible.length}: ${active.idea.title}`
-        : "Session recap",
-    );
-  });
+  const currentCardMessage = active
+    ? `Card ${index + 1} of ${visible.length}: ${active.idea.title}`
+    : "Session recap";
+  // One channel per platform: a persistent web status, or native screen-reader
+  // announcements. The visible counter is deliberately not another live region.
+  const lastCardAnnouncement = useRef<string | null>(null);
   useEffect(() => {
-    announceCard();
-  }, [activeId]);
+    if (
+      Platform.OS === "web" ||
+      !focused ||
+      lastCardAnnouncement.current === currentCardMessage
+    )
+      return;
+    lastCardAnnouncement.current = currentCardMessage;
+    AccessibilityInfo.announceForAccessibility(currentCardMessage);
+  }, [focused, currentCardMessage]);
+
+  // Android and web already use the visible polite feedback region and alert.
+  // iOS needs a direct announcement, after the same persisted state is published.
+  const feedbackMessage = failed?.problem ?? notice?.text ?? null;
+  const lastFeedbackAnnouncement = useRef<string | null>(null);
+  useEffect(() => {
+    if (Platform.OS !== "ios" || !focused) return;
+    if (feedbackMessage && lastFeedbackAnnouncement.current !== feedbackMessage)
+      AccessibilityInfo.announceForAccessibility(feedbackMessage);
+    lastFeedbackAnnouncement.current = feedbackMessage;
+  }, [focused, feedbackMessage]);
 
   // One card per swipe, however far a fling or trackpad carried the scroll.
   const pager = usePager(index, height, attempts, (page) => {
@@ -352,6 +368,19 @@ export default function SwipeFeed({
 
   return (
     <View style={styles.screen}>
+      {Platform.OS === "web" && (
+        <Text
+          role="status"
+          accessibilityLabel="Current card"
+          accessibilityLiveRegion="polite"
+          // RN Web 0.21.4's standard aria-atomic mapping reads the wrong value;
+          // its supported compatibility prop preserves the actual DOM flag.
+          {...{ accessibilityAtomic: true }}
+          style={styles.announcement}
+        >
+          {focused ? currentCardMessage : ""}
+        </Text>
+      )}
       <View style={styles.header}>
         <Text
           accessibilityRole="header"
@@ -455,11 +484,7 @@ export default function SwipeFeed({
             </Pressable>
           </View>
           {active && (
-            <Text
-              accessibilityLiveRegion="polite"
-              maxFontSizeMultiplier={chromeScale}
-              style={styles.counter}
-            >
+            <Text maxFontSizeMultiplier={chromeScale} style={styles.counter}>
               Card {index + 1} of {visible.length}
             </Text>
           )}
@@ -1367,6 +1392,12 @@ function DockButton({
 const column = { width: "100%", maxWidth: 720, alignSelf: "center" } as const;
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: feedColors.night },
+  announcement: {
+    position: "absolute",
+    width: 1,
+    height: 1,
+    overflow: "hidden",
+  },
   header: {
     ...column,
     flexDirection: "row",

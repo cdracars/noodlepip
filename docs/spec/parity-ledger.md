@@ -1,5 +1,7 @@
 # Product parity ledger
 
+Version 0.13 adds persisted single-card highlighting control, recall recaps based on successful saves, collection-aware save feedback and explicit publisher-video retry. Opaque cross-origin player errors retain source/guide/manual retry without an automatic detection claim. The reviewed lock-screen proposal and publisher candidate survey do not add background audio or clear new video rights. Library schema 6 adds one preference; catalog and media counts are unchanged.
+
 Version 0.12 adds original Snow and Webb diagrams on existing story cards, engine-driven highlighting for single-card Story speech, explicit stale-draft copying and stronger input boundaries. Continuous-story highlighting remains open. Public-card copying and source-player consent across navigation gained regression evidence; manual media-health, device-fixture and editorial-warning tools support delivery without establishing native or learning-quality acceptance. Catalog and media counts are unchanged. Coordinated results live in [validation](../validation.md).
 
 Version 0.11 adds original seasons video/lab, source-kind filtering, paged/grouped Unicode search, monthly history, collection creation from selections, scoped recall and exact-preview copying. Catalog quantity remains 116 cards, 22 stories and 80 checks. Four original clips and four labs are bundled; three publisher entries remain explicitly online. Typed pack/provenance/i18n foundations and design proposals do not imply installed packs, translations, sync or community delivery.

@@ -1,5 +1,13 @@
 # Try the learning preview
 
+## New in 0.13
+
+In Settings, switch **Spoken-word highlighting** on or off. The saved choice controls Story's single-card Listen text; speech continues without highlights when disabled. Older libraries migrate with highlighting enabled. Continuous story listening still has no highlighting.
+
+Recall now shows a session recap of saved Remembered and Keep practicing assessments, with skipped cards separately labelled as still due. A failed save stays on its card for retry. Collection-save feedback uses the actual destination name, including renamed collections. The feed's accessible card status includes the full title.
+
+Online source videos keep the publisher link and viewing guide when the browser goes offline. **Retry source video** explicitly creates one fresh player. A blocked or unavailable message inside a publisher frame cannot be detected reliably, so manual retry and the source link remain available there too. No extra publisher videos were activated from the candidate research.
+
 ## New in 0.12
 
 In the Snow story, open **Competing Thames water pipes created a natural experiment** to compare two water suppliers using an original chart of published deaths per 10,000 houses. The chart retains Snow's printed rates, names the first seven weeks of the 1854 epidemic, and explains the Lambeth arithmetic discrepancy. It is not a pump map or proof of causation. In the Webb story, open **Expanding space stretches ancient starlight into infrared** to compare visible light with Webb's approximate wavelength coverage. Its labels, numeric text and source notes remain readable when the drawing cannot fit. Both diagrams are original geometry with sourced facts, not imported book or NASA imagery.

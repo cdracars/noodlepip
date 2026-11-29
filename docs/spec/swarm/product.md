@@ -1455,13 +1455,13 @@ A completed recall session summarizes actual persisted outcomes.
 - Counts include only successful persisted grades, distinguishing remembered, again and skipped.
 - A failed last save remains in the active card and cannot appear as completed in the recap.
 
-State: ready. Seam: journey. Effort: medium. Batch: recall.
+State: complete. Seam: journey. Effort: medium. Batch: recall.
 
 Dependencies: [S075](product.md#s075).
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/review.tsx`, `src/domain/reviews.ts`, `tests/learning.spec.ts`.
+Candidate ownership: `src/app/(tabs)/review.tsx`, `tests/recall-recap.spec.ts`.
 
 Specification references: L03.
 

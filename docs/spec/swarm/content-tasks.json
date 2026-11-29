@@ -1049,19 +1049,18 @@
     "id": "S131",
     "area": "curated-video",
     "title": "Failure journey for publisher embeds",
-    "outcome": "When a publisher embed is blocked, removed or offline, the Watch card keeps the source link, the viewing guide and a retry action, and the rest of the card stays usable. Retry makes one new embed request, not a duplicate.",
+    "outcome": "Detectable browser-offline or reported iframe errors preserve source and guide with explicit retry. Opaque online blocked or removed-video frames retain source, guide and manual retry without claiming automatic detection.",
     "acceptance": [
-      "A blocked embed shows the failure state with the source link visible.",
-      "Retry issues one new embed request.",
-      "Offline mode shows the same link-and-guide fallback without an error page."
+      "Browser-offline loading mounts no publisher frame and shows source, guide and retry.",
+      "One explicit retry creates one fresh frame; an opaque online failure keeps manual retry and source available.",
+      "Going offline during an embed ends the frame and preserves the rest of the card. Native external-link behavior remains separately scoped."
     ],
     "dependsOn": ["S130"],
     "gate": null,
     "gateReason": "",
     "files": [
-      "tests/video.spec.ts",
       "src/ui/learning-video.web.tsx",
-      "src/ui/learning-video.tsx"
+      "tests/source-video-failure.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -1361,7 +1360,11 @@
     "dependsOn": ["S144"],
     "gate": null,
     "gateReason": "",
-    "files": ["scripts/report-check-cues.mjs", "docs/check-content.md"],
+    "files": [
+      "scripts/report-check-cues.mjs",
+      "src/domain/check-cue-report.test.ts",
+      "docs/check-cue-distributions.md"
+    ],
     "seam": "rules",
     "effort": "small",
     "batch": "comprehension-rules",

@@ -17,15 +17,15 @@ import {
   type PersonalIdea,
 } from "./personal-ideas.ts";
 
-// Headroom over v4's 524,288-character cap preserves near-limit in-memory migrations.
-export const maxLibraryCharacters = 540_672;
+// Preserve v5's 540,672-character boundary while adding room for the v6 boolean.
+export const maxLibraryCharacters = 540_736;
 export interface Collection {
   id: string;
   name: string;
   ideaIds: string[];
 }
 export interface Library {
-  version: 5;
+  version: 6;
   collections: Collection[];
   readIds: string[];
   reviews: Review[];
@@ -51,7 +51,7 @@ export const newReview = (ideaId: string): Review => ({
   reflection: "",
 });
 export const emptyLibrary = (): Library => ({
-  version: 5,
+  version: 6,
   collections: [{ id: "pocket", name: "My pocket", ideaIds: [] }],
   readIds: [],
   reviews: [],
@@ -89,13 +89,16 @@ export function parseLibrary(raw: string): Library {
     throw new Error("This legacy library is too large to open safely.");
   if (record(value) && value.version === 4 && raw.length > 524_288)
     throw new Error("This legacy library is too large to open safely.");
+  if (record(value) && value.version === 5 && raw.length > 540_672)
+    throw new Error("This legacy library is too large to open safely.");
   if (
     !record(value) ||
     (value.version !== 1 &&
       value.version !== 2 &&
       value.version !== 3 &&
       value.version !== 4 &&
-      value.version !== 5) ||
+      value.version !== 5 &&
+      value.version !== 6) ||
     !Array.isArray(value.collections) ||
     value.collections.length < 1 ||
     value.collections.length > 100
@@ -133,12 +136,12 @@ export function parseLibrary(raw: string): Library {
       "Dated learning and preferences require library version 5. Your data was kept.",
     );
   const learningEvents =
-    value.version === 5
+    value.version >= 5
       ? parseLearningEvents(value.learningEvents, value.readIds)
       : [];
   const preferences =
-    value.version === 5
-      ? parseLearningPreferences(value.preferences)
+    value.version >= 5
+      ? parseLearningPreferences(value.preferences, value.version === 5 ? 5 : 6)
       : defaultLearningPreferences();
   const collections: Collection[] = [];
   for (const item of value.collections) {
@@ -207,7 +210,7 @@ export function parseLibrary(raw: string): Library {
       throw new Error("This library has duplicate review entries.");
   }
   const library: Library = {
-    version: 5,
+    version: 6,
     collections,
     readIds: [...value.readIds],
     reviews,
@@ -218,7 +221,7 @@ export function parseLibrary(raw: string): Library {
   };
   if (JSON.stringify(library).length > maxLibraryCharacters)
     throw new Error(
-      "Your library exceeds the 540,672-character total limit. Shorten some text before saving or merging. Your data was kept.",
+      `Your library exceeds the ${maxLibraryCharacters.toLocaleString("en-US")}-character total limit. Shorten some text before saving or merging. Your data was kept.`,
     );
   return library;
 }

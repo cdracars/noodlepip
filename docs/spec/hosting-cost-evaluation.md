@@ -4,7 +4,7 @@ S240; baseline `ff33eff`; reviewed 2026-11-29. Hypothetical model only: no provi
 
 ## Explicit workload assumptions
 
-Use 1k/10k/100k monthly active users, with an **assumed** 40% daily activity (not a measured industry norm), two uploads and four conditional checks per daily user, thirty days/month. Assume 15% of checks download a changed 180,000-byte snapshot, and 600,000 stored bytes/user across three versions. These byte sizes need measurement: 540,672 UTF-16 library units are not 540KB, and encrypted data must not be assumed compressible. Compression would precede encryption; padding changes this model.
+Use 1k/10k/100k monthly active users, with an **assumed** 40% daily activity (not a measured industry norm), two uploads and four conditional checks per daily user, thirty days/month. Assume 15% of checks download a changed 180,000-byte snapshot, and 600,000 stored bytes/user across three versions. These byte sizes need measurement: 540,736 UTF-16 library units are not 540KB, and encrypted data must not be assumed compressible. Compression would precede encryption; padding changes this model.
 
 | Metric                                  | 1k MAU | 10k MAU |  100k MAU |
 | --------------------------------------- | -----: | ------: | --------: |

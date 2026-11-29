@@ -1681,11 +1681,7 @@
     "dependsOn": ["S075"],
     "gate": null,
     "gateReason": "",
-    "files": [
-      "src/app/(tabs)/review.tsx",
-      "src/domain/reviews.ts",
-      "tests/learning.spec.ts"
-    ],
+    "files": ["src/app/(tabs)/review.tsx", "tests/recall-recap.spec.ts"],
     "seam": "journey",
     "effort": "medium",
     "batch": "recall",

@@ -30,4 +30,4 @@ These approaches can be combined. The choice determines the honest recovery prom
 
 ## Decisions and validation before implementation
 
-Agree identity, recovery, metadata exposure, local-key policy, revocation/rollback and multi-device merge semantics. Choose maintained MIT-compatible dependencies after platform/API/license review, then obtain a focused protocol/security review and recovery-device tests. Benchmark actual UTF-8 payloads and KDFs; the portable library cap is 540,672 UTF-16 code units, not a fixed byte size. Hosted sync remains an optional future capability, with no absolute zero-knowledge or loss-proof claim.
+Agree identity, recovery, metadata exposure, local-key policy, revocation/rollback and multi-device merge semantics. Choose maintained MIT-compatible dependencies after platform/API/license review, then obtain a focused protocol/security review and recovery-device tests. Benchmark actual UTF-8 payloads and KDFs; the portable library cap is 540,736 UTF-16 code units, not a fixed byte size. Hosted sync remains an optional future capability, with no absolute zero-knowledge or loss-proof claim.

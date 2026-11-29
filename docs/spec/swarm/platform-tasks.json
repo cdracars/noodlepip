@@ -360,9 +360,14 @@
     "gate": null,
     "gateReason": "",
     "files": [
+      "src/domain/library.ts",
       "src/domain/learning-history.ts",
+      "src/domain/backup.ts",
+      "src/domain/highlight-preference.test.ts",
       "src/app/settings.tsx",
-      "src/ui/follow-along-text.tsx"
+      "src/app/story.tsx",
+      "src/ui/follow-along-text.tsx",
+      "tests/highlight-preference.spec.ts"
     ],
     "seam": "store",
     "effort": "small",
@@ -413,9 +418,9 @@
     "title": "Design lock-screen and Control Center media command integration",
     "outcome": "Draft architecture for lock-screen metadata (Now Playing info) and remote transport controls (play, pause, next, prev).",
     "acceptance": [
-      "Specify API for publishing NowPlayingInfo: title, artist ('Noodlepip'), duration, and playback position.",
-      "Map remote command handlers (togglePlayPause, nextTrack, previousTrack) to AudioQueueStore actions.",
-      "Identify required Expo or community native module dependencies without creating unlicensed code."
+      "Specify ownership-scoped metadata and command lifecycle; unknown system-TTS duration and playback seconds are omitted rather than estimated.",
+      "Map supported transport handlers to the existing queue actions; inactive/background lifetime remains an explicit prerequisite.",
+      "Compare native integration candidates and documented SDK limitations without selecting a dependency or claiming device behavior."
     ],
     "dependsOn": ["S168", "S176"],
     "gate": null,
@@ -929,7 +934,11 @@
     "dependsOn": ["S201"],
     "gate": null,
     "gateReason": "",
-    "files": ["src/ui/swipe-feed.tsx", "src/ui/card-interaction.tsx"],
+    "files": [
+      "src/ui/swipe-feed.tsx",
+      "src/ui/components.tsx",
+      "tests/announcements.spec.ts"
+    ],
     "seam": "journey",
     "effort": "small",
     "batch": "platform-native-accessibility",

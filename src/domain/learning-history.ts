@@ -9,18 +9,27 @@ export interface LearningPreferences {
   hiddenTopics: string[];
   dailyGoal: 3 | 5 | 10;
   readerSize: "standard" | "large" | "largest";
+  followAlongHighlight: boolean;
 }
 export const learningEventLimit = 1000;
 export const defaultLearningPreferences = (): LearningPreferences => ({
   hiddenTopics: [],
   dailyGoal: 5,
   readerSize: "standard",
+  followAlongHighlight: true,
 });
 
 function record(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-export function parseLearningPreferences(value: unknown): LearningPreferences {
+export function parseLearningPreferences(
+  value: unknown,
+  version: 5 | 6 = 6,
+): LearningPreferences {
+  if (version === 5 && record(value) && "followAlongHighlight" in value)
+    throw new Error(
+      "Follow-along highlighting requires library version 6. Your stored data was kept.",
+    );
   if (
     !record(value) ||
     !Array.isArray(value.hiddenTopics) ||
@@ -36,7 +45,8 @@ export function parseLearningPreferences(value: unknown): LearningPreferences {
       value.dailyGoal !== 10) ||
     (value.readerSize !== "standard" &&
       value.readerSize !== "large" &&
-      value.readerSize !== "largest")
+      value.readerSize !== "largest") ||
+    (version === 6 && typeof value.followAlongHighlight !== "boolean")
   )
     throw new Error(
       "This library has invalid learning preferences. Your stored data was kept.",
@@ -46,6 +56,7 @@ export function parseLearningPreferences(value: unknown): LearningPreferences {
     hiddenTopics: ideaTopics.filter((topic) => topics.includes(topic)),
     dailyGoal: value.dailyGoal,
     readerSize: value.readerSize,
+    followAlongHighlight: version === 5 || value.followAlongHighlight === true,
   };
 }
 export function parseLearningEvents(
@@ -165,4 +176,18 @@ export function setReaderSize(library: Library, size: string): Library {
   return library.preferences.readerSize === size
     ? library
     : { ...library, preferences: { ...library.preferences, readerSize: size } };
+}
+
+export function setFollowAlongHighlight(
+  library: Library,
+  enabled: boolean,
+): Library {
+  if (typeof enabled !== "boolean")
+    throw new Error("Choose whether spoken-word highlighting is on or off.");
+  return library.preferences.followAlongHighlight === enabled
+    ? library
+    : {
+        ...library,
+        preferences: { ...library.preferences, followAlongHighlight: enabled },
+      };
 }

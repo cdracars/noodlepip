@@ -28,7 +28,7 @@ function RecallCard({
   collectionId,
 }: {
   idea: Idea;
-  onSaved: () => void;
+  onSaved: (rating: Rating, expectedBaseline: number) => void;
   onBegin: (idea: Idea) => void;
   onDismiss: () => void;
   onSkip: () => void;
@@ -133,7 +133,7 @@ function RecallCard({
           openedReview,
         );
       });
-      onSaved();
+      onSaved(rating, expectedBaseline);
     } catch (problem) {
       setAssessmentAt(Date.now());
       setError(
@@ -280,7 +280,7 @@ function RecallCard({
       {!confirmSkip ? (
         <Button
           label="Skip for this session"
-          disabled={busy || locked}
+          disabled={busy || locked || !canGrade}
           onPress={() => {
             if (answer.length > 0 || revealed) setConfirmSkip(true);
             else onSkip();
@@ -294,7 +294,7 @@ function RecallCard({
           </Text>
           <Button
             label="Discard draft and skip"
-            disabled={locked || busy}
+            disabled={locked || busy || !canGrade}
             onPress={onSkip}
           />
           <Button
@@ -350,7 +350,8 @@ function RecallCard({
 export default function Review() {
   const { library, phase, store, baselineRevision } = useLibrary();
   const { now, refresh } = useClock();
-  const [completed, setCompleted] = useState(0);
+  const [grades, setGrades] = useState({ remembered: 0, again: 0 });
+  const completed = grades.remembered + grades.again;
   const [grading, setGrading] = useState(false);
   const [pinnedIdea, setPinnedIdea] = useState<Idea | null>(null);
   const [cardRevision, setCardRevision] = useState(0);
@@ -363,13 +364,17 @@ export default function Review() {
   if (sessionBaseline !== baselineRevision) {
     setSessionBaseline(baselineRevision);
     setSkippedIds([]);
-    setCompleted(0);
+    setGrades({ remembered: 0, again: 0 });
     setPendingCollection(null);
   }
   function changeCollection(id: string) {
     if (id === collectionId) return;
     if (pinnedIdea) setPendingCollection(id);
-    else setCollectionId(id);
+    else {
+      setCollectionId(id);
+      setGrades({ remembered: 0, again: 0 });
+      setSkippedIds([]);
+    }
   }
   const due = dueReviews(library, now, collectionId || undefined, skippedIds);
   const active =
@@ -450,6 +455,8 @@ export default function Review() {
                     setPendingCollection(null);
                     setPinnedIdea(null);
                     setCardRevision((revision) => revision + 1);
+                    setGrades({ remembered: 0, again: 0 });
+                    setSkippedIds([]);
                   }}
                 />
                 <Button
@@ -484,9 +491,14 @@ export default function Review() {
                   setPinnedIdea(null);
                   setCardRevision((revision) => revision + 1);
                 }}
-                onSaved={() => {
+                onSaved={(rating, expectedBaseline) => {
+                  if (store.getSnapshot().baselineRevision !== expectedBaseline)
+                    return;
                   setPinnedIdea(null);
-                  setCompleted((count) => count + 1);
+                  setGrades((counts) => ({
+                    ...counts,
+                    [rating]: counts[rating] + 1,
+                  }));
                   refresh();
                 }}
               />
@@ -508,12 +520,44 @@ export default function Review() {
                         ? "No due ideas in this collection. Choose All due ideas or save an idea to this collection."
                         : "Mark an idea as read to add it to your recall queue."}
                 </Text>
-                {skippedIds.length > 0 && (
+                {(completed > 0 || skippedIds.length > 0) && (
+                  <View testID="recall-session-recap" style={{ gap: 8 }}>
+                    <Text accessibilityRole="header" style={ui.heading}>
+                      Session recap
+                    </Text>
+                    <Text style={ui.muted}>
+                      Scope:{" "}
+                      {collectionId
+                        ? (library.collections.find(
+                            (item) => item.id === collectionId,
+                          )?.name ?? "Unavailable collection")
+                        : "All due ideas"}
+                    </Text>
+                    <Text style={ui.body}>
+                      Remembered: {grades.remembered} saved{" "}
+                      {grades.remembered === 1 ? "assessment" : "assessments"}
+                    </Text>
+                    <Text style={ui.body}>
+                      Keep practicing: {grades.again} saved{" "}
+                      {grades.again === 1 ? "assessment" : "assessments"}
+                    </Text>
+                    <Text style={ui.body}>
+                      Skipped: {skippedIds.length} · still due
+                    </Text>
+                    <Text style={ui.muted}>
+                      Assessment counts include successful saves only. Skipping
+                      does not change saved reviews. These session totals are
+                      local to this screen and reset when you start a new
+                      session, change collection, or load a different library.
+                    </Text>
+                  </View>
+                )}
+                {(completed > 0 || skippedIds.length > 0) && (
                   <Button
                     label="Start a new recall session"
                     onPress={() => {
                       setSkippedIds([]);
-                      setCompleted(0);
+                      setGrades({ remembered: 0, again: 0 });
                       refresh();
                     }}
                   />

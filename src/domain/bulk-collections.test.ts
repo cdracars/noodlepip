@@ -43,6 +43,7 @@ function libraryWithCollections(): Library {
       hiddenTopics: ["History"],
       dailyGoal: 5,
       readerSize: "large",
+      followAlongHighlight: false,
     },
   };
   return library;
@@ -290,9 +291,7 @@ test("duplicating a collection validates name and stable identity, copies full o
     suggestDuplicateName(withFirstCopy, "Weekend"),
     "Weekend copy 2",
   );
-  assert.ok(
-    suggestDuplicateName(before, "x".repeat(40)).length <= 40,
-  );
+  assert.ok(suggestDuplicateName(before, "x".repeat(40)).length <= 40);
 
   // Rejects blank, overly long, ambiguous duplicate names, invalid/duplicate IDs, missing source, and 100-collection cap
   for (const badName of ["   ", "x".repeat(41)]) {
@@ -401,11 +400,7 @@ test("bulk move persists atomically in one LibraryStore write, survives failed w
   );
 
   // External storage reload also advances baselineRevision when library changed
-  const externallyChanged = toggleSaved(
-    replacement,
-    ideas[6].id,
-    "pocket",
-  );
+  const externallyChanged = toggleSaved(replacement, ideas[6].id, "pocket");
   values.set(storageKey, JSON.stringify(externallyChanged));
   await store.reload();
   assert.equal(store.getSnapshot().baselineRevision, baselineBefore + 2);

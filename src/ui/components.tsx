@@ -1,6 +1,14 @@
 import { Link } from "expo-router";
-import { useState } from "react";
-import { Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { useRef, useState } from "react";
+import {
+  AccessibilityInfo,
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  View,
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Idea } from "../domain/catalog";
 import { toggleSaved } from "../domain/library";
@@ -62,17 +70,35 @@ export function SaveButton({ idea }: { idea: Idea }) {
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const changing = useRef(false);
+  const [feedback, setFeedback] = useState<{
+    ideaId: string;
+    text: string;
+  } | null>(null);
   const saved = library.collections.some((item) =>
     item.ideaIds.includes(idea.id),
   );
   async function toggle(id: string) {
+    if (changing.current) return;
+    changing.current = true;
     setBusy(true);
     setError(null);
+    setFeedback(null);
     try {
-      await store.update((state) => toggleSaved(state, idea.id, id));
+      let confirmation = "";
+      await store.update((state) => {
+        const collection = state.collections.find((item) => item.id === id);
+        if (!collection) throw new Error("Collection changed.");
+        confirmation = `${collection.ideaIds.includes(idea.id) ? "Removed from" : "Saved in"} ${collection.name}.`;
+        return toggleSaved(state, idea.id, id);
+      });
+      setFeedback({ ideaId: idea.id, text: confirmation });
+      if (Platform.OS === "ios")
+        AccessibilityInfo.announceForAccessibility(confirmation);
     } catch {
       setError("Could not save that change. Please try again.");
     } finally {
+      changing.current = false;
       setBusy(false);
     }
   }
@@ -81,7 +107,11 @@ export function SaveButton({ idea }: { idea: Idea }) {
       <Button
         label={saved ? "Saved · Edit collections" : "Save idea +"}
         disabled={phase !== "ready"}
-        onPress={() => setOpen(true)}
+        onPress={() => {
+          setFeedback(null);
+          setError(null);
+          setOpen(true);
+        }}
       />
       <Modal
         visible={open}
@@ -104,14 +134,26 @@ export function SaveButton({ idea }: { idea: Idea }) {
                 }}
               />
             ))}
+            <View
+              accessibilityLabel="Collection save status"
+              {...(Platform.OS === "web"
+                ? {
+                    role: "status" as const,
+                    "aria-live": "polite" as const,
+                    accessibilityAtomic: true,
+                  }
+                : { accessibilityLiveRegion: "polite" as const })}
+            >
+              <Text style={ui.muted}>
+                {feedback?.ideaId === idea.id ? feedback.text : ""}
+              </Text>
+            </View>
             {error && (
               <Text accessibilityRole="alert" style={{ color: colors.danger }}>
                 {error}
               </Text>
             )}
-            <Text style={ui.muted}>
-              Create more collections in your Pocket.
-            </Text>
+            <Text style={ui.muted}>Create more collections in Library.</Text>
             <Button
               label="Done"
               disabled={busy}

@@ -49,7 +49,7 @@ test("legacy migrations preserve old saved items, schedules and reflections", ()
     readIds: [id],
   };
   const v1 = parseLibrary(JSON.stringify({ version: 1, ...base }));
-  assert.equal(v1.version, 5);
+  assert.equal(v1.version, 6);
   assert.deepEqual(v1.personalIdeas, []);
   assert.deepEqual(v1.collections, base.collections);
   assert.deepEqual(v1.readIds, [id]);

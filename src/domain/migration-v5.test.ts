@@ -40,12 +40,13 @@ test("supported libraries migrate in memory without inventing learned dates or r
     await store.load();
     const current = store.getSnapshot().library;
     assert.equal(store.getSnapshot().phase, "ready");
-    assert.equal(current.version, 5);
+    assert.equal(current.version, 6);
     assert.deepEqual(current.learningEvents, []);
     assert.deepEqual(current.preferences, {
       hiddenTopics: [],
       dailyGoal: 5,
       readerSize: "standard",
+      followAlongHighlight: true,
     });
     assert.deepEqual(current.readIds, [ideas[0].id]);
     assert.equal(values.get(storageKey), raw);
@@ -82,13 +83,18 @@ test("a near-cap version4 library has migration headroom without losing reflecti
   assert.equal(raw.length, 524_280);
   const migrated = parseLibrary(raw);
   assert.deepEqual(migrated.reviews, legacy.reviews);
-  assert.equal(migrated.version, 5);
+  assert.equal(migrated.version, 6);
   assert.deepEqual(migrated.learningEvents, []);
   assert.ok(JSON.stringify(migrated).length > 524_288);
 });
 
 test("invalid schema5 fields and oversized libraries preserve original stored bytes", async () => {
-  const valid = emptyLibrary();
+  // Keep these legacy cases explicitly version 5; current v6 validation has its own suite.
+  const valid = {
+    ...emptyLibrary(),
+    version: 5,
+    preferences: { hiddenTopics: [], dailyGoal: 5, readerSize: "standard" },
+  };
   const invalid = [
     { ...valid, preferences: { ...valid.preferences, dailyGoal: 7 } },
     { ...valid, preferences: { ...valid.preferences, readerSize: "tiny" } },
@@ -128,5 +134,5 @@ test("invalid schema5 fields and oversized libraries preserve original stored by
     await assert.rejects(store.update((state) => state));
     assert.equal(writes, 0);
   }
-  assert.throws(() => parseLibrary(" ".repeat(540_673)), /large/);
+  assert.throws(() => parseLibrary(" ".repeat(540_737)), /large/);
 });
