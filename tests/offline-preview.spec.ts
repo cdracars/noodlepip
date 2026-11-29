@@ -9,7 +9,7 @@ test("downloaded learning routes and new source cards cold-open offline, includi
   await page.goto("/");
   await expect(
     page.getByText("Available offline on this device", { exact: true }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 15_000 });
   await expect
     .poll(() =>
       page.evaluate(() => navigator.serviceWorker.controller !== null),

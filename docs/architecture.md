@@ -1,16 +1,30 @@
 # Architecture
 
+## Learning history and reader preferences, schema 5 / version 0.8
+
+The current portable library is schema 5. Versions 1–4 migrate in memory without writing on load. `learningEvents` records at most 1,000 first explicit learning actions as `{ ideaId, learnedAt }`; prior read IDs do not acquire invented dates. Repeated learning does not append an event or change an existing review schedule. The history identifies an idea, not a frozen text revision: reopening a historical entry shows its current text. Deleting a personal idea through the domain operation removes its references and dated event.
+
+`learning-history.ts` groups timestamps using the device's current local timezone and constructs calendar dates across daylight-saving changes. Changing timezone can therefore move an event between displayed days. Calendar-day goals are separate from recall intervals, which remain elapsed 24-hour periods. `preferences` stores `dailyGoal` (3, 5 or 10), `readerSize` (standard, large or largest) and canonical `hiddenTopics`. Defaults are 5, standard and no hidden topics. Merge retains the earliest known date for each remapped identity, retains current goal/text size and unions hidden topics.
+
+The canonical schema-5 cap is 540,672 UTF-16 code units. Legacy raw limits remain version-specific, including 524,288 for v4; the added headroom supports migration, rather than accepting oversized old schemas. Event and total-size limits reject a write without silently dropping history. Recovery-journal row guards remain separate and unchanged.
+
+`catalog-search.ts` owns Unicode-normalized search, combined filters, match reasons and deterministic ordering. `feed.ts` excludes hidden topics; refreshing the frozen feed applies changed ranking preferences. `bulk-collections.ts` owns validated selection and immutable collection operations; a move is committed through one Store update. Bulk UI state is invalidated when `baselineRevision` changes.
+
+Reader controls persist through the Store and render the saved size only after success. Failed choices remain local for retry. Story contents uses the reader's existing save-before-move operation; current position and learned state remain separate. `library-health.ts` builds diagnostics from an explicit allowlist, excluding private text, IDs, collection names, dates and history. Its size report distinguishes character count from UTF-8 bytes and does not estimate free device quota.
+
+The health route has separate native and web cache adapters. Native reports bundled content without service-worker controls. Web inspection samples named routes and original-media files; it does not prove every JavaScript chunk exists or map multiple stored copies conclusively to the active worker. Removal and activation cleanup recognize only `noodlepip-static-` plus 20 hexadecimal characters. An empty-copy repair asks the owned worker to atomically cache its fixed bundled file list through a message port; it accepts no caller-supplied URLs and touches no library data. Offline-status feedback follows repair/removal outcomes. Hosting still requires a dedicated root origin; another app using the exact root `/sw.js` cannot be distinguished by this convention alone.
+
 ## Active learning, version 0.7
 
 `checks.ts` is original bundled editorial metadata, separate from library state. `evaluateCheck` returns feedback without writing learning. `CardInteraction` hides a card's reading face during a quick check; `IdeaCheck` owns choice/submission/retry state. `/practice?id=` uses the existing MIT-derived lesson queue to revisit misses and keeps an honest temporary recap. Only the explicit recap action calls `learnPracticedIdeas` through one Store update. It preserves existing schedules and gives new learning its established 24-hour delay.
 
-LibraryStore's runtime `baselineRevision` changes after a successful changed baseline read or committed restore/recovery. It is absent from the persisted library, export and recovery bytes. Home keys its frozen session to that revision and clears it when onboarding is reset; ordinary save/exposure updates do not rebuild it. This closes the stale mounted-tab queue without introducing schema version 5.
+LibraryStore's runtime `baselineRevision` changes after a successful changed baseline read or committed restore/recovery. It is absent from the persisted library, export and recovery bytes. Home keys its frozen session to that revision and clears it when onboarding is reset; ordinary save/exposure updates do not rebuild it. This runtime revision remains independent of the persisted schema number.
 
 ## Saved learning, version 0.6
 
 The main routes live in `src/app/(tabs)` under a persistent Expo Tabs layout, within the root Stack. Their URLs remain `/`, `/explore`, `/pocket` and `/review`. Readers, source overviews, editors and media routes remain Stack destinations. Keeping the four main screens mounted preserves temporary answers, searches and the frozen feed session; a process restart or full page reload does not preserve unsaved drafts.
 
-Collections remain ordered version-4 arrays. `collections.ts` performs immutable rename/delete/reorder operations; custom deletion unions its saves into the permanent Pocket without touching learning state. Pocket renders saved ideas in stored order. `source-progress.ts` counts explicit learning separately from exposure and saves decks idempotently through the same serialized LibraryStore.
+Collections remain ordered arrays in the current library. `collections.ts` performs immutable rename/delete/reorder operations; custom deletion unions its saves into the permanent Pocket without touching learning state. Pocket renders saved ideas in stored order. `source-progress.ts` counts explicit learning separately from exposure and saves decks idempotently through the same serialized LibraryStore.
 
 `idea-sharing.ts` builds an allowlisted text payload from a single idea and public source metadata. Unknown or altered catalog text is private for sharing purposes. A preview snapshots that text, requires per-open personal consent and invokes the platform adapter only on the final action. Native Share and Web Share have separate adapters and honest cancellation/availability messages. No service, schema change or automatic transmission is added.
 

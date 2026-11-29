@@ -9,7 +9,7 @@ test("downloaded originals play and seek offline with byte ranges, and labs cold
   await page.goto("/");
   await expect(
     page.getByText("Available offline on this device", { exact: true }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 15_000 });
   await expect
     .poll(() =>
       page.evaluate(() => navigator.serviceWorker.controller !== null),

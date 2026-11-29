@@ -23,6 +23,7 @@ import { storyForIdea } from "../domain/stories";
 import { Button, LibraryStatus } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
 import { selectionState } from "../ui/selection-state";
+import { TopicVisibility } from "../ui/topic-visibility";
 import { colors, ui } from "../ui/theme";
 
 const pageSize = 6;
@@ -43,7 +44,9 @@ interface Feedback {
 }
 
 export default function Settings() {
-  const { library, phase, store } = useLibrary();
+  const { library, phase, store, baselineRevision } = useLibrary();
+  const [preferencesOpened, setPreferencesOpened] = useState(false);
+  if (!preferencesOpened && phase === "ready") setPreferencesOpened(true);
   const writing = useRef(false);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<Feedback | null>(null);
@@ -160,6 +163,15 @@ export default function Settings() {
           </Text>
         </View>
         <LibraryStatus />
+        <View style={ui.row}>
+          <Link href="/today" style={[ui.chip, styles.navLink]}>
+            Today and learning history
+          </Link>
+          <Link href="/health" style={[ui.chip, styles.navLink]}>
+            Offline and library health
+          </Link>
+        </View>
+        {preferencesOpened && <TopicVisibility key={baselineRevision} />}
         {phase !== "ready" && feedback?.failed && (
           <Text accessibilityRole="alert" style={ui.body}>
             {feedback.text} Reload your library above before retrying.

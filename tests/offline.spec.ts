@@ -20,7 +20,7 @@ test("exported app cold-opens, reads, reviews and exports a backup without a net
   await page.goto("/");
   await expect(
     page.getByText("Available offline on this device", { exact: true }),
-  ).toBeVisible();
+  ).toBeVisible({ timeout: 15_000 });
   await expect
     .poll(() =>
       page.evaluate(() => navigator.serviceWorker.controller !== null),

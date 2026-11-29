@@ -6,7 +6,8 @@ import {
   checksForStory,
   evaluateCheck,
 } from "./checks.ts";
-import { discoveryIdeas, discoveryStories } from "./discovery-content.ts";
+import { ideas } from "./catalog.ts";
+import { stories } from "./stories.ts";
 
 test("a reader can find the authored check for a sourced idea", () => {
   const check = checkForIdea("discovery-darwin-domestic-pigeons");
@@ -29,12 +30,20 @@ test("story checks follow card order and unknown stories have no checks", () => 
 });
 
 test("every sourced card has one complete, uniquely answerable check with a citation", () => {
-  assert.equal(checks.length, 30);
-  assert.equal(new Set(checks.map((check) => check.id)).size, 30);
-  assert.equal(new Set(checks.map((check) => check.ideaId)).size, 30);
-  for (const story of discoveryStories)
-    assert.equal(checksForStory(story.id).length, 5);
-  for (const idea of discoveryIdeas) assert.ok(checkForIdea(idea.id));
+  const sourced = stories.filter((story) => story.kind !== "original");
+  const sourcedIds = sourced.flatMap((story) => story.ideaIds);
+  assert.equal(checks.length, sourcedIds.length);
+  assert.equal(
+    new Set(checks.map((check) => check.id)).size,
+    sourcedIds.length,
+  );
+  assert.equal(
+    new Set(checks.map((check) => check.ideaId)).size,
+    sourcedIds.length,
+  );
+  for (const story of sourced) assert.equal(checksForStory(story.id).length, 5);
+  for (const id of sourcedIds) assert.ok(checkForIdea(id));
+  assert.ok(sourcedIds.every((id) => ideas.some((idea) => idea.id === id)));
   for (const check of checks) {
     assert.ok(check.takeaway.trim().length > 20);
     assert.ok(check.prompt.trim().endsWith("?"));

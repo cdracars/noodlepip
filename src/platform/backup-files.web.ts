@@ -1,6 +1,7 @@
 export async function saveBackupFile(
   raw: string,
   name: string,
+  purpose: "backup" | "diagnostics" = "backup",
 ): Promise<string> {
   const url = URL.createObjectURL(
     new Blob([raw], { type: "application/json" }),
@@ -12,5 +13,5 @@ export async function saveBackupFile(
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 60_000);
-  return "Backup download requested. Keep the downloaded file somewhere safe.";
+  return `${purpose === "diagnostics" ? "Diagnostic report" : "Backup"} download requested. Keep the downloaded file somewhere safe.`;
 }

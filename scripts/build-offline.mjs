@@ -44,8 +44,21 @@ self.addEventListener('install', event => {
 });
 self.addEventListener('activate', event => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key.startsWith('noodlepip-static-') && key !== CACHE) await caches.delete(key);
+    for (const key of await caches.keys()) if (/^noodlepip-static-[0-9a-f]{20}$/.test(key) && key !== CACHE) await caches.delete(key);
     await self.clients.claim();
+  })());
+});
+self.addEventListener('message', event => {
+  if (event.data?.type !== 'NOODLEPIP_REPAIR_OFFLINE' || !event.ports[0]) return;
+  const reply = event.ports[0];
+  event.waitUntil((async () => {
+    try {
+      // Cache.addAll commits this fixed bundled batch only after every fetch succeeds.
+      await (await caches.open(CACHE)).addAll(FILES);
+      reply.postMessage({ repaired: true });
+    } catch {
+      reply.postMessage({ repaired: false });
+    } finally { reply.close(); }
   })());
 });
 async function videoRange(response, range) {

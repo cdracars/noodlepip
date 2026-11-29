@@ -6,11 +6,17 @@ import { learnIdea } from "../domain/discovery";
 import { Button, IdeaCard, LibraryStatus, SaveButton } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
 import { colors, ui } from "../ui/theme";
+import {
+  ReaderControls,
+  readerTextStyle,
+  useReaderSize,
+} from "../ui/reader-controls";
 import { ShareIdeaButton } from "../ui/share-idea-button";
 
 export default function Personal() {
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();
   const { library, phase, store } = useLibrary();
+  const reader = useReaderSize();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const selectedId = Array.isArray(id) ? id[0] : id;
@@ -32,7 +38,8 @@ export default function Personal() {
   return (
     <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
       <ScrollView contentContainerStyle={ui.content}>
-        {phase !== "ready" ? (
+        {/* An open idea stays on screen while the library reloads. */}
+        {phase !== "ready" && !idea ? (
           <LibraryStatus />
         ) : selectedId ? (
           idea ? (
@@ -41,12 +48,33 @@ export default function Personal() {
               <Text accessibilityRole="header" style={ui.title}>
                 {idea.title}
               </Text>
-              <Text style={[ui.body, { fontSize: 21, lineHeight: 35 }]}>
+              <LibraryStatus />
+              <ReaderControls reader={reader} />
+              <Text
+                selectable
+                style={[
+                  ui.body,
+                  readerTextStyle(reader.size, {
+                    fontSize: 21,
+                    lineHeight: 35,
+                  }),
+                ]}
+              >
                 {idea.body}
               </Text>
               <View style={[ui.card, { backgroundColor: colors.soft }]}>
                 <Text style={ui.eyebrow}>Let it sink in</Text>
-                <Text style={ui.heading}>{idea.prompt}</Text>
+                <Text
+                  style={[
+                    ui.heading,
+                    readerTextStyle(reader.size, {
+                      fontSize: 23,
+                      lineHeight: 29,
+                    }),
+                  ]}
+                >
+                  {idea.prompt}
+                </Text>
               </View>
               <SaveButton idea={idea} />
               <ShareIdeaButton key={idea.id} idea={idea} />
@@ -54,7 +82,9 @@ export default function Personal() {
                 label={
                   library.readIds.includes(idea.id) ? "Read ✓" : "Mark as read"
                 }
-                disabled={busy || library.readIds.includes(idea.id)}
+                disabled={
+                  busy || phase !== "ready" || library.readIds.includes(idea.id)
+                }
                 onPress={() => {
                   void finish();
                 }}

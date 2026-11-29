@@ -200,6 +200,39 @@ export function savePersonalIdea(
   };
 }
 
+/** Removes writing and its private learning references; saved copies in other collections are references, not duplicates. */
+export function removePersonalIdea(library: Library, id: string): Library {
+  if (!library.personalIdeas.some((idea) => idea.id === id))
+    throw new Error("That personal idea could not be found.");
+  return {
+    ...library,
+    personalIdeas: library.personalIdeas.filter((idea) => idea.id !== id),
+    collections: library.collections.map((collection) => ({
+      ...collection,
+      ideaIds: collection.ideaIds.filter((ideaId) => ideaId !== id),
+    })),
+    readIds: library.readIds.filter((ideaId) => ideaId !== id),
+    reviews: library.reviews.filter((review) => review.ideaId !== id),
+    learningEvents: library.learningEvents.filter(
+      (event) => event.ideaId !== id,
+    ),
+    discovery: {
+      ...library.discovery,
+      dismissedIds: library.discovery.dismissedIds.filter(
+        (ideaId) => ideaId !== id,
+      ),
+      seenIds: library.discovery.seenIds.filter((ideaId) => ideaId !== id),
+      resumeId:
+        library.discovery.resumeId === id ? null : library.discovery.resumeId,
+      storyPositions: Object.fromEntries(
+        Object.entries(library.discovery.storyPositions).filter(
+          ([, ideaId]) => ideaId !== id,
+        ),
+      ),
+    },
+  };
+}
+
 export function mergePersonalIdeas(
   current: readonly PersonalIdea[],
   incoming: readonly PersonalIdea[],

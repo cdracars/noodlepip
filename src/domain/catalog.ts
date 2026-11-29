@@ -1,4 +1,6 @@
 import { discoveryIdeas } from "./discovery-content.ts";
+import { releaseAIdeas } from "./release-a.ts";
+import { releaseBIdeas } from "./release-b.ts";
 
 export const ideaTopics = [
   "Science",
@@ -296,5 +298,10 @@ export const starterIdeas: readonly Idea[] = [
   },
 ];
 
-export const ideas: readonly Idea[] = [...starterIdeas, ...discoveryIdeas];
+export const ideas: readonly Idea[] = [
+  ...starterIdeas,
+  ...discoveryIdeas,
+  ...releaseAIdeas,
+  ...releaseBIdeas,
+];
 export const ideaIds = new Set(ideas.map((idea) => idea.id));

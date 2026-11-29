@@ -1,0 +1,168 @@
+import { ideaTopics } from "./catalog.ts";
+import type { Library } from "./library.ts";
+
+export interface LearningEvent {
+  ideaId: string;
+  learnedAt: number;
+}
+export interface LearningPreferences {
+  hiddenTopics: string[];
+  dailyGoal: 3 | 5 | 10;
+  readerSize: "standard" | "large" | "largest";
+}
+export const learningEventLimit = 1000;
+export const defaultLearningPreferences = (): LearningPreferences => ({
+  hiddenTopics: [],
+  dailyGoal: 5,
+  readerSize: "standard",
+});
+
+function record(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+export function parseLearningPreferences(value: unknown): LearningPreferences {
+  if (
+    !record(value) ||
+    !Array.isArray(value.hiddenTopics) ||
+    value.hiddenTopics.length > ideaTopics.length ||
+    value.hiddenTopics.some(
+      (topic: unknown) =>
+        typeof topic !== "string" ||
+        !ideaTopics.some((known) => known === topic),
+    ) ||
+    new Set(value.hiddenTopics).size !== value.hiddenTopics.length ||
+    (value.dailyGoal !== 3 &&
+      value.dailyGoal !== 5 &&
+      value.dailyGoal !== 10) ||
+    (value.readerSize !== "standard" &&
+      value.readerSize !== "large" &&
+      value.readerSize !== "largest")
+  )
+    throw new Error(
+      "This library has invalid learning preferences. Your stored data was kept.",
+    );
+  const topics = value.hiddenTopics;
+  return {
+    hiddenTopics: ideaTopics.filter((topic) => topics.includes(topic)),
+    dailyGoal: value.dailyGoal,
+    readerSize: value.readerSize,
+  };
+}
+export function parseLearningEvents(
+  value: unknown,
+  readIds: readonly string[],
+): LearningEvent[] {
+  if (
+    !Array.isArray(value) ||
+    value.length > Math.min(learningEventLimit, readIds.length)
+  )
+    throw new Error(
+      "This library has invalid dated learning history. Your stored data was kept.",
+    );
+  const seen = new Set<string>();
+  const result: LearningEvent[] = [];
+  for (const event of value) {
+    if (
+      !record(event) ||
+      typeof event.ideaId !== "string" ||
+      !readIds.includes(event.ideaId) ||
+      seen.has(event.ideaId) ||
+      typeof event.learnedAt !== "number" ||
+      !Number.isSafeInteger(event.learnedAt) ||
+      event.learnedAt < 0 ||
+      event.learnedAt > 8_640_000_000_000_000
+    )
+      throw new Error(
+        "This library has invalid dated learning history. Your stored data was kept.",
+      );
+    seen.add(event.ideaId);
+    result.push({ ideaId: event.ideaId, learnedAt: event.learnedAt });
+  }
+  return result.sort((a, b) =>
+    a.ideaId < b.ideaId ? -1 : a.ideaId > b.ideaId ? 1 : 0,
+  );
+}
+
+function deviceDate(now: number): Date {
+  if (!Number.isSafeInteger(now) || now < 0 || now > 8_640_000_000_000_000)
+    throw new Error(
+      "Your device clock could not be used for learning history.",
+    );
+  return new Date(now);
+}
+function dayKey(date: Date): string {
+  return `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+export function learningDays(library: Library, now: number, count = 7) {
+  const current = deviceDate(now);
+  if (!Number.isInteger(count) || count < 1 || count > 366)
+    throw new Error(
+      "Choose between 1 and 366 calendar days of learning history.",
+    );
+  const groups = new Map<string, LearningEvent[]>();
+  for (const event of library.learningEvents) {
+    const key = dayKey(new Date(event.learnedAt));
+    groups.set(key, [...(groups.get(key) ?? []), event]);
+  }
+  return Array.from({ length: count }, (_, index) => {
+    // Calendar construction, not subtracting 24h, keeps local dates correct across DST.
+    const date = new Date(
+      current.getFullYear(),
+      current.getMonth(),
+      current.getDate() - index,
+    );
+    const day = dayKey(date);
+    const events = [...(groups.get(day) ?? [])].sort(
+      (a, b) =>
+        a.learnedAt - b.learnedAt ||
+        (a.ideaId < b.ideaId ? -1 : a.ideaId > b.ideaId ? 1 : 0),
+    );
+    return {
+      day,
+      label: date.toLocaleDateString(undefined, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+      }),
+      count: events.length,
+      ideaIds: events.map((event) => event.ideaId),
+    };
+  });
+}
+export function learningSummary(library: Library, now: number) {
+  const todayCount = learningDays(library, now, 1)[0].count;
+  return {
+    todayCount,
+    goal: library.preferences.dailyGoal,
+    remaining: Math.max(0, library.preferences.dailyGoal - todayCount),
+    totalDated: library.learningEvents.length,
+    totalUndated: library.readIds.length - library.learningEvents.length,
+  };
+}
+
+export function setDailyGoal(library: Library, goal: number): Library {
+  if (goal !== 3 && goal !== 5 && goal !== 10)
+    throw new Error("Choose a daily goal of 3, 5 or 10 ideas.");
+  return library.preferences.dailyGoal === goal
+    ? library
+    : { ...library, preferences: { ...library.preferences, dailyGoal: goal } };
+}
+export function setHiddenTopics(
+  library: Library,
+  topics: readonly string[],
+): Library {
+  if (topics.some((topic) => !ideaTopics.some((known) => known === topic)))
+    throw new Error("Choose an available learning topic.");
+  const hiddenTopics = ideaTopics.filter((topic) => topics.includes(topic));
+  return JSON.stringify(hiddenTopics) ===
+    JSON.stringify(library.preferences.hiddenTopics)
+    ? library
+    : { ...library, preferences: { ...library.preferences, hiddenTopics } };
+}
+export function setReaderSize(library: Library, size: string): Library {
+  if (size !== "standard" && size !== "large" && size !== "largest")
+    throw new Error("Choose a standard, large or largest reader size.");
+  return library.preferences.readerSize === size
+    ? library
+    : { ...library, preferences: { ...library.preferences, readerSize: size } };
+}

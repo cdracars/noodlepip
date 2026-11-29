@@ -9,7 +9,31 @@ export default function OfflineStatus() {
   useEffect(() => {
     if (__DEV__) return;
     let active = true;
+    let managedStatus = false;
     const cleanups: (() => void)[] = [];
+    const healthChanged = (event: Event) => {
+      const outcome: unknown = (event as CustomEvent<unknown>).detail;
+      const messages: Record<string, string> = {
+        cleared:
+          "Offline copy removed. Open library health to reinstall while connected.",
+        active: "Available offline on this device",
+        current: "Available offline on this device",
+        waiting: "Update ready. Close all Noodlepip tabs and reopen to use it.",
+        incomplete:
+          "Offline copy is incomplete. Open library health while connected.",
+        pending:
+          "Offline setup has not finished. Check library health before going offline.",
+        failed: "Offline status needs attention. Open library health to retry.",
+      };
+      if (typeof outcome !== "string" || !Object.hasOwn(messages, outcome))
+        return;
+      managedStatus = true;
+      setStatus(messages[outcome]);
+    };
+    window.addEventListener("noodlepip:offline-result", healthChanged);
+    cleanups.push(() =>
+      window.removeEventListener("noodlepip:offline-result", healthChanged),
+    );
     async function connect() {
       if (!("serviceWorker" in navigator) || !window.isSecureContext)
         throw new Error(
@@ -19,7 +43,7 @@ export default function OfflineStatus() {
         updateViaCache: "none",
       });
       const update = () => {
-        if (!active) return;
+        if (!active || managedStatus) return;
         if (registration.waiting)
           setStatus(
             "Update ready. Close all Noodlepip tabs and reopen to use it.",
@@ -36,6 +60,7 @@ export default function OfflineStatus() {
         update();
         if (!worker) return;
         const changed = () => {
+          if (!active || managedStatus) return;
           if (worker.state === "redundant" && active)
             setStatus(
               "Offline update did not finish. Reopen while connected to retry.",
@@ -76,10 +101,10 @@ export default function OfflineStatus() {
     }
     void connect()
       .then((message) => {
-        if (active) setStatus(message);
+        if (active && !managedStatus) setStatus(message);
       })
       .catch((error: unknown) => {
-        if (!active) return;
+        if (!active || managedStatus) return;
         setStatus(
           error instanceof Error && error.message.startsWith("Open this app")
             ? error.message

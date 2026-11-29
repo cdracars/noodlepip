@@ -113,10 +113,14 @@ test("a semantic no-op import over v2 bytes preserves older recovery and does no
   const {
     personalIdeas: unused,
     discovery: omittedDiscovery,
+    learningEvents: omittedEvents,
+    preferences: omittedPreferences,
     ...legacy
   } = current;
   assert.deepEqual(unused, []);
   assert.equal(omittedDiscovery.onboardingDone, false);
+  assert.deepEqual(omittedEvents, []);
+  assert.equal(omittedPreferences.dailyGoal, 5);
   const raw = JSON.stringify({ ...legacy, version: 2 });
   const journal = JSON.stringify({
     version: 2,

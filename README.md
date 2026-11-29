@@ -2,7 +2,7 @@
 
 **Tiny ideas. Good for your noodle.**
 
-**Read. Watch. Try.** Version 0.7 adds thirty authored comprehension checks, interactive card backs, optional story practice and a more consistent learning loop to the mixed-media preview. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). This is a pilot toward the full product, not a claim of complete Deepstash parity.
+**Read. Watch. Try.** Version 0.8 adds Today and dated learning history, richer discovery filters, adjustable reader text and contents, bulk collection tools and a library-health page. Ten new sourced decks bring the pilot to **116 cards, 22 stories and 80 authored checks**. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). This is a pilot toward the full product, not a claim of complete Deepstash parity.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 
@@ -14,23 +14,27 @@ An open-source learning app for keeping a little of what you read. Built with Ex
 - Read, Watch and Try discovery modes, with video and interactive entries in mixed sessions.
 - Three original 20-second video explainers with captions/transcripts and three explicitly loaded publisher videos.
 - Three hands-on prediction-and-experiment lessons: natural selection, wavelength stretching and text contrast.
-- Thirty new cards in six book/article stories across five topics, plus the original 36 practical reads.
+- Eighty source-backed cards in sixteen book/article stories, plus 36 practical reads in six original series.
 - Ordered source stories with author links, exact-card links, saved reading position and optional self-assessed practice.
 - Foreground listening in the feed and story reader, with voice previews, 0.75×–1.5× speed choices and automatic stopping when you move to another card or screen.
 - Local discovery preferences, exposure history and reversible dismissals. Looking at a card does not mark it learned.
-- Search, topic filters, a full reader and a reflection prompt for every idea.
+- Search across card and source text, combinable topic/kind/saved/learned/media filters, deterministic sorting and an option to include hidden topics.
+- Today with a chosen daily goal of 3, 5 or 10 ideas, seven days of explicit learning history, next-due recall and story continuation. Earlier reads without a recorded date remain undated.
+- Saved Standard/Large/Largest reader text, selectable bodies and prompts, and story contents with distinct current-position and learned markers.
 - Write and edit your own ideas, then collect, search and practice recalling them.
 - Named collections, collection-scoped saved search, and a shelf for resuming stories you have opened.
 - Rename and reorder collections and saved ideas; confirmed deletion keeps every idea in Pocket.
+- Select filtered saves, add or atomically move them between collections, confirm removals and duplicate an ordered collection.
 - Source overviews with ordered contents, exact-card entry, explicit learned progress and related media.
 - Previewed sharing with source attribution, fresh consent for personal writing and no private reflections or history.
 - Persistent For you / Explore / Library / Review tabs that keep unfinished recall answers and searches while switching.
-- Quick-check card backs and thirty original explained questions across the six sourced stories, with optional retry practice and a separate explicit learning action.
+- Quick-check card backs and eighty original explained questions across sixteen sourced stories, with optional retry practice and a separate explicit learning action.
 - Interest-first opening sessions, reset/restore-aware discovery, exact-card readers and continuation shelves with explicit learned progress.
 - Recall practice with private reflections and due-based review intervals.
 - Portable JSON backups, merge/replace preview, and recovery of the previous library.
 - An installable web export that caches its reads and screens for offline use.
 - Local persistence with validated data, serialized writes and recovery-aware failures.
+- Library health with bundled-content counts, measured library size, offline-copy inspection and a previewable diagnostic report that excludes private writing, reflections and identifiers.
 - No account, backend, analytics or AI service required at runtime.
 
 Listening uses device/browser speech and may use its online voice service. New learning becomes due for recall after 24 hours; existing schedules keep their due dates. Audio background playback and the full launch catalog remain future work.
@@ -38,6 +42,8 @@ Listening uses device/browser speech and may use its online voice service. New l
 The original clips, artwork and editorial text are MIT licensed. Curated source videos stay on their publisher's platform, require an explicit online-load action and retain publisher terms. Watching or trying a lesson never marks it learned automatically. Media share one foreground playback owner; starting narration or video stops the previous medium. See [media provenance](docs/media-provenance.md) and [interactive sources](docs/interactive-content.md).
 
 This is an early product, not a published App Store app. Existing libraries migrate automatically. Native file sharing, installation and device behavior still need physical iPhone acceptance. Read the [product target](docs/product-target.md) for the longer-term ambition and current gaps.
+
+The [100-outcome milestone](docs/spec/hundred-item-push.md) tracks acceptance details for this release; it does not mean 100 independent features or full product parity. Validation evidence and its limits live in [validation](docs/validation.md).
 
 ## Run locally
 

@@ -1,0 +1,329 @@
+import { Link, type Href } from "expo-router";
+import { useRef, useState } from "react";
+import { ScrollView, StyleSheet, Text, View, Pressable } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  learningDays,
+  learningSummary,
+  setDailyGoal,
+} from "../domain/learning-history";
+import { findIdea, isPersonalIdea } from "../domain/personal-ideas";
+import type { Library } from "../domain/library";
+import { dueReviews } from "../domain/reviews";
+import { stories, storyForIdea } from "../domain/stories";
+import { Button, LibraryStatus } from "../ui/components";
+import { useLibrary } from "../ui/library-context";
+import { LearningTimeline } from "../ui/learning-timeline";
+import { selectionState } from "../ui/selection-state";
+import { colors, ui } from "../ui/theme";
+import { useClock } from "../ui/use-clock";
+
+const goals = [3, 5, 10] as const;
+
+function ideaHref(library: Library, id: string): Href {
+  const idea = findIdea(library, id);
+  if (idea && isPersonalIdea(idea))
+    return { pathname: "/personal", params: { id } };
+  const story = storyForIdea(id);
+  return story
+    ? { pathname: "/story", params: { id: story.id, idea: id } }
+    : { pathname: "/idea/[id]", params: { id } };
+}
+
+export default function Today() {
+  const { library, phase, store } = useLibrary();
+  const { now } = useClock();
+  const [draftGoal, setDraftGoal] = useState<(typeof goals)[number] | null>(
+    null,
+  );
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const saving = useRef(false);
+  const summary = learningSummary(library, now);
+  const days = learningDays(library, now, 7);
+  const day = days.find((item) => item.day === selectedDay) ?? days[0];
+  const chosenGoal = draftGoal ?? library.preferences.dailyGoal;
+  const seen = library.discovery.seenIds.length;
+  const saved = new Set(
+    library.collections.flatMap((collection) => collection.ideaIds),
+  ).size;
+  const due = dueReviews(library, now);
+  const next = library.reviews
+    .filter((review) => review.dueAt > now)
+    .sort((a, b) => a.dueAt - b.dueAt || a.ideaId.localeCompare(b.ideaId))[0];
+  const nextIdea = next ? findIdea(library, next.ideaId) : undefined;
+  const continuing = stories
+    .flatMap((story) => {
+      const id = library.discovery.storyPositions[story.id];
+      return story.ideaIds.includes(id) ? [{ story, id }] : [];
+    })
+    .slice(0, 3);
+
+  async function saveGoal() {
+    if (saving.current || phase !== "ready") return;
+    saving.current = true;
+    setBusy(true);
+    setError(null);
+    setNotice("");
+    try {
+      await store.update((state) => setDailyGoal(state, chosenGoal));
+      setDraftGoal(null);
+      setNotice(
+        "Your daily goal is saved. Choosing a pace does not mark ideas learned.",
+      );
+    } catch (problem) {
+      setError(
+        `${problem instanceof Error ? problem.message : "Could not save your goal."} Your choice is still here. Retry when your library is available.`,
+      );
+    } finally {
+      saving.current = false;
+      setBusy(false);
+    }
+  }
+
+  return (
+    <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[ui.content, styles.content]}
+      >
+        <Text style={ui.eyebrow}>Today / Your chosen pace</Text>
+        <Text accessibilityRole="header" style={ui.title}>
+          A little, every day.
+        </Text>
+        <Text style={ui.body}>
+          Keep a useful thought, then carry it into your day. This page counts
+          what you deliberately mark learned.
+        </Text>
+        <View style={ui.row}>
+          <Link href="/" style={[ui.body, styles.link]}>
+            For you →
+          </Link>
+          <Link href="/explore" style={[ui.body, styles.link]}>
+            Explore ideas →
+          </Link>
+          <Link href="/settings" style={[ui.body, styles.link]}>
+            Learning settings →
+          </Link>
+        </View>
+        <LibraryStatus />
+        {error && (
+          <View style={ui.error}>
+            <Text accessibilityRole="alert" style={styles.error}>
+              {error}
+            </Text>
+            {phase === "error" && (
+              <Button
+                label="Reload library for goal save"
+                onPress={() => void store.load()}
+              />
+            )}
+          </View>
+        )}
+        <Text accessibilityLiveRegion="polite" style={ui.muted}>
+          {notice}
+        </Text>
+        {phase === "ready" && (
+          <>
+            <View style={[ui.card, styles.goal]}>
+              <Text accessibilityRole="header" style={ui.heading}>
+                {summary.todayCount} learned today
+              </Text>
+              <Text style={ui.body}>Goal: {summary.goal} ideas</Text>
+              <Text style={ui.muted}>
+                {summary.remaining > 0
+                  ? `${summary.remaining} more to reach your chosen pace. You can stop whenever you like.`
+                  : "You've reached your chosen pace. Stop here or keep exploring; your learning stays yours."}
+              </Text>
+              <Text style={ui.eyebrow}>Choose a daily goal</Text>
+              <View style={ui.row}>
+                {goals.map((goal) => (
+                  <Pressable
+                    key={goal}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Daily goal: ${goal}`}
+                    {...selectionState(chosenGoal === goal, busy)}
+                    disabled={busy}
+                    onPress={() => {
+                      setDraftGoal(goal);
+                      setError(null);
+                      setNotice("");
+                    }}
+                    style={[ui.chip, chosenGoal === goal && ui.chipActive]}
+                  >
+                    <Text
+                      style={[
+                        ui.chipText,
+                        chosenGoal === goal && { color: colors.paper },
+                      ]}
+                    >
+                      {goal} ideas
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+              <Button
+                label={error ? "Retry goal save" : "Save daily goal"}
+                disabled={busy || chosenGoal === library.preferences.dailyGoal}
+                onPress={() => void saveGoal()}
+              />
+              <Text style={ui.muted}>
+                A goal is a preference, not a streak or a score. Reading, saving
+                and watching do not complete it automatically.
+              </Text>
+            </View>
+            <View style={ui.row}>
+              <Text style={styles.stat}>{seen} seen in discovery</Text>
+              <Text style={styles.stat}>
+                {saved} saved {saved === 1 ? "idea" : "ideas"}
+              </Text>
+              <Text style={styles.stat}>
+                {library.readIds.length} learned overall
+              </Text>
+            </View>
+            <View style={styles.section}>
+              <Text accessibilityRole="header" style={ui.heading}>
+                Your last seven days
+              </Text>
+              <Text style={ui.muted}>
+                Local calendar days, with the newest first. A quiet day does not
+                erase earlier learning.
+              </Text>
+              <LearningTimeline
+                days={days}
+                selectedDay={day?.day ?? null}
+                onSelect={setSelectedDay}
+              />
+              <View style={ui.card}>
+                <Text accessibilityRole="header" style={ui.heading}>
+                  {day?.label ?? "Your learning"}
+                </Text>
+                {day && day.ideaIds.length > 0 ? (
+                  day.ideaIds.map((id) => {
+                    const idea = findIdea(library, id);
+                    return idea ? (
+                      <Link
+                        key={id}
+                        href={ideaHref(library, id)}
+                        accessibilityLabel={`Read learned idea: ${idea.title}`}
+                        style={[ui.body, styles.link]}
+                      >
+                        {idea.title} →
+                      </Link>
+                    ) : null;
+                  })
+                ) : (
+                  <Text style={ui.body}>
+                    No dated learning on this day. Choose one useful idea when
+                    it suits you.
+                  </Text>
+                )}
+                {summary.totalUndated > 0 && (
+                  <Text style={ui.muted}>
+                    {summary.totalUndated} earlier learned{" "}
+                    {summary.totalUndated === 1 ? "idea has" : "ideas have"} no
+                    recorded date.{" "}
+                    {summary.totalUndated === 1 ? "It is" : "They are"} not
+                    counted as learning today.
+                  </Text>
+                )}
+                <Text style={ui.muted}>
+                  Dates record the first explicit learning action. History opens
+                  the current idea text, including any later edits to your
+                  writing.
+                </Text>
+                {library.readIds.length === 0 && (
+                  <Link href="/explore" style={[ui.body, styles.link]}>
+                    Find your first useful idea →
+                  </Link>
+                )}
+              </View>
+            </View>
+            <View style={ui.card}>
+              <Text accessibilityRole="header" style={ui.heading}>
+                Ready to remember?
+              </Text>
+              <Link
+                href="/review"
+                accessibilityLabel="Open due reviews"
+                style={[ui.body, styles.link]}
+              >
+                {due.length} {due.length === 1 ? "idea" : "ideas"} due now →
+              </Link>
+              {next && nextIdea ? (
+                <Text style={ui.muted}>
+                  Next due: {nextIdea.title} ·{" "}
+                  {new Date(next.dueAt).toLocaleString()}
+                </Text>
+              ) : (
+                <Text style={ui.muted}>
+                  {due.length
+                    ? "Your due ideas are ready whenever you are."
+                    : "Newly learned ideas return for recall after 24 hours. Earlier schedules keep their dates."}
+                </Text>
+              )}
+            </View>
+            {continuing.length > 0 && (
+              <View style={ui.card}>
+                <Text accessibilityRole="header" style={ui.heading}>
+                  Your saved places
+                </Text>
+                <Text style={ui.muted}>
+                  Reading positions, not completion scores.
+                </Text>
+                {continuing.map(({ story, id }) => (
+                  <Link
+                    key={story.id}
+                    href={{
+                      pathname: "/story",
+                      params: { id: story.id, idea: id },
+                    }}
+                    accessibilityLabel={`Resume ${story.title}`}
+                    style={[ui.body, styles.link]}
+                  >
+                    {story.title} · card {story.ideaIds.indexOf(id) + 1} →
+                  </Link>
+                ))}
+              </View>
+            )}
+            <View style={ui.card}>
+              <Text accessibilityRole="header" style={ui.heading}>
+                Keep it close
+              </Text>
+              <Link href="/pocket" style={[ui.body, styles.link]}>
+                Open saved learning →
+              </Link>
+              <Link href="/personal" style={[ui.body, styles.link]}>
+                Your private ideas →
+              </Link>
+              <Link href="/write" style={[ui.body, styles.link]}>
+                Write a thought →
+              </Link>
+              <Text style={ui.muted}>
+                Opening these links does not publish your writing. Your library
+                stays on this device unless you explicitly share or export it.
+              </Text>
+            </View>
+          </>
+        )}
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  content: { paddingHorizontal: 16 },
+  goal: { padding: 18, backgroundColor: colors.soft },
+  section: { gap: 14 },
+  link: { minHeight: 44, paddingVertical: 10, textDecorationLine: "underline" },
+  stat: {
+    ...StyleSheet.flatten(ui.muted),
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    backgroundColor: colors.soft,
+  },
+  error: { color: colors.danger, fontSize: 16, lineHeight: 24 },
+});

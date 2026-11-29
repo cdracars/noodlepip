@@ -12,9 +12,9 @@ Browse and search original ideas, read, save to named collections, mark read, an
 
 ## Learning discovery — implemented preview, device acceptance pending
 
-Version 0.7 adds the [active-learning milestone](spec/active-learning-contract.md): thirty authored checks with explanations, accessible card backs, optional retry practice and explicit recap learning. Interest ranking, mounted reset/restore, exact-card history, source/media continuity and honest progress were corrected from [Antigravity's review](spec/antigravity-v06-findings.md). The catalog remains a pilot; expanded editorial supply and physical-device acceptance are still required.
+Version 0.7 added the [active-learning milestone](spec/active-learning-contract.md): thirty authored checks with explanations, accessible card backs, optional retry practice and explicit recap learning. Interest ranking, mounted reset/restore, exact-card history, source/media continuity and honest progress were corrected from [Antigravity's review](spec/antigravity-v06-findings.md). Version 0.8 adds Today and dated history, goals, richer search, reader controls and contents, bulk library operations, offline health and ten more source-backed decks. The catalog remains a pilot; expanded editorial supply and physical-device acceptance are still required.
 
-For You offers interest-ranked Read/Watch/Try cards, deliberate learning, foreground media and short sessions. Three original captioned explainers, three curated publisher-video entries and three manipulable lessons extend the 66-card/12-story pilot. Explore opens source-backed stories at a matching card. Pocket searches saved collections and resumes stories. The approved launch catalog, selective packs, remaining audio controls and comparative learning outcomes remain future work.
+For You offers interest-ranked Read/Watch/Try cards, deliberate learning, foreground media and short sessions. Three original captioned explainers, three curated publisher-video entries and three manipulable lessons extend the 116-card/22-story pilot. Explore opens source-backed stories at a matching card. Pocket searches saved collections and resumes stories. The approved launch catalog, selective packs, remaining audio controls and comparative learning outcomes remain future work.
 
 ## Keep what you learn — implemented, native acceptance pending
 

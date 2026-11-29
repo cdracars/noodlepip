@@ -8,6 +8,11 @@ import { Button, LibraryStatus, SaveButton } from "../../ui/components";
 import { useLibrary } from "../../ui/library-context";
 import { colors, ui } from "../../ui/theme";
 import { storyForIdea } from "../../domain/stories";
+import {
+  ReaderControls,
+  readerTextStyle,
+  useReaderSize,
+} from "../../ui/reader-controls";
 import { ShareIdeaButton } from "../../ui/share-idea-button";
 
 export function generateStaticParams() {
@@ -18,6 +23,7 @@ export default function Reader() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const idea = ideas.find((item) => item.id === id);
   const { library, phase, store } = useLibrary();
+  const reader = useReaderSize();
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   if (!idea)
@@ -49,12 +55,26 @@ export default function Reader() {
         <Text accessibilityRole="header" style={ui.title}>
           {idea.title}
         </Text>
-        <Text style={[ui.body, { fontSize: 21, lineHeight: 35 }]}>
+        <ReaderControls reader={reader} />
+        <Text
+          selectable
+          style={[
+            ui.body,
+            readerTextStyle(reader.size, { fontSize: 21, lineHeight: 35 }),
+          ]}
+        >
           {idea.body}
         </Text>
         <View style={[ui.card, { backgroundColor: colors.soft }]}>
           <Text style={ui.eyebrow}>Let it sink in</Text>
-          <Text style={ui.heading}>{idea.prompt}</Text>
+          <Text
+            style={[
+              ui.heading,
+              readerTextStyle(reader.size, { fontSize: 23, lineHeight: 29 }),
+            ]}
+          >
+            {idea.prompt}
+          </Text>
           <Text style={ui.muted}>
             Take a moment to answer in your own words.
           </Text>

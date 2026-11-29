@@ -1,6 +1,22 @@
 # Try the learning preview
 
-This is the version 0.5 Read/Watch/Try preview. It is intended for testing the experience, not an App Store release or a claim of full Deepstash parity. The [parity ledger](spec/parity-ledger.md) records the wider product gaps.
+This is the version 0.8 Read/Watch/Try preview, with 116 cards, 22 stories and 80 authored checks. It is intended for testing the experience, not an App Store release or a claim of full Deepstash parity. The [parity ledger](spec/parity-ledger.md) records the wider product gaps, and [validation](validation.md) records checks actually run.
+
+## Today, discovery and reading in 0.8
+
+Open **Today** from the feed or **Today and learning history** in Your learning. Choose a daily goal of 3, 5 or 10, then **Save daily goal**. The count advances only when you deliberately learn a previously unlearned idea. Seen and saved totals stay separate. The page shows seven local calendar days, links to learned ideas, your next recall and story continuation. Earlier reads have no invented learning date. History opens current idea text, not an archived revision; changing timezone can change which day contains an event. A goal is a chosen pace, not a streak penalty.
+
+In Explore, combine the search with topic, source kind, saved, learned and Watch/Try filters. Search ignores case and accents, and results explain where a query matched. Sort by relevance, title or shortest read. **Clear filters** restores the broad view. Hidden topics stay out unless you choose to include them. From Your learning, choose topics to hide and **Save hidden topics**; refresh the feed to apply the new ranking. A failed preference save keeps your choice available for retry.
+
+The new source shelves cover seasons, tides, groundwater, plate tectonics, weather and climate, the Wright Flyer, Federalist No. 51, Dewey, Poe and web architecture. Each new deck has five cards and five explained checks. Reading or answering them does not automatically mark learning.
+
+In a story, original-idea or personal reader, choose **Standard**, **Large** or **Largest** text. The saved choice also applies to feed reading text and travels in backups. A failed save keeps the prior size applied and offers retry. Story **Contents** lists every card with separate current-position and learned markers. Choose an entry to jump there; if saving the place fails, the current card and sheet remain available for retry. Contents browsing alone does not count as learning.
+
+In Library, enter **Select ideas** mode. Select individual saves or **Select all shown** after filtering; changing a search keeps the selection and reports selected items outside the current search. Add the selection to another collection, move it in one save, or confirm removal from the current collection. **Clear selection** changes no saves. Duplicating a collection copies its order into an independent collection. Removal does not delete writing or learning history. Failed operations retain selection and drafts for retry; restoring or reloading a changed library clears stale selection.
+
+Open **Offline and library health** in Your learning. It reports bundled content, storage state, serialized character/byte counts and the sampled state of web offline files. **Preview diagnostic report** lets you inspect the complete text before **Export this report**; the report excludes private writing, reflections, collection names, identifiers and dated history. It is a diagnostic report, not a library backup.
+
+On a supported production web origin, **Retry offline setup** checks installation and **Remove offline copy** asks for confirmation. Removal keeps the library but stops offline availability until setup completes again while connected. The page reports incomplete or waiting copies rather than promising every file is ready; its checks sample routes and media, not every application chunk. Native health reports bundled content and has no service-worker removal controls. Actual iPhone behavior still needs physical-device acceptance.
 
 ## Read, Watch, Try
 
@@ -66,4 +82,4 @@ Report the card/story title, action, expected result and what happened. The main
 
 ## Preview limits
 
-The catalog contains 66 editorial ideas and 12 stories, with 30 book/article cards, plus three original clips, three curated source entries and three labs linked to existing ideas. It does not match Deepstash's catalog size or live publishing cadence. Full narration controls/downloads, hosted community, cross-device sync, selective content packs and signed native distribution remain outside this preview. Native exports check JavaScript; physical iPhone, VoiceOver and Safari installation still require device acceptance.
+The catalog contains 116 editorial ideas and 22 stories: 80 source-backed cards in sixteen book/article stories and 36 practical cards in six original series. It includes 80 authored checks, three original clips, three curated source entries and three labs linked to existing ideas. It does not match Deepstash's catalog size or live publishing cadence. Background audio and downloads, hosted community, cross-device sync, selective content packs and signed native distribution remain outside this preview. Native exports check JavaScript; physical iPhone, VoiceOver, Dynamic Type and Safari installation still require device acceptance. The new sourced material has AI-assisted authorship and documented editorial review; subject-expert and real-reader validation remain open.

@@ -2,6 +2,7 @@ import { ideaTopics, type Idea } from "./catalog.ts";
 import { markRead, type Library } from "./library.ts";
 import { libraryHasIdea } from "./personal-ideas.ts";
 import { findStory } from "./stories.ts";
+import { learningEventLimit } from "./learning-history.ts";
 
 export interface DiscoveryState {
   onboardingDone: boolean;
@@ -112,9 +113,17 @@ export function learnIdea(library: Library, id: string, now: number): Library {
       "Your device clock could not be used for this learning event.",
     );
   if (library.reviews.some((review) => review.ideaId === id)) return library;
+  const firstLearning = !library.readIds.includes(id);
+  if (firstLearning && library.learningEvents.length >= learningEventLimit)
+    throw new Error(
+      "Dated learning history has reached its limit. Export a backup before adding more learning.",
+    );
   const learned = markRead(library, id);
   return {
     ...learned,
+    learningEvents: firstLearning
+      ? [...learned.learningEvents, { ideaId: id, learnedAt: now }]
+      : learned.learningEvents,
     reviews: learned.reviews.map((review) =>
       review.ideaId === id ? { ...review, dueAt: now + 86_400_000 } : review,
     ),

@@ -45,6 +45,7 @@ import { useLibrary } from "./library-context";
 import { colors } from "./theme";
 import { ShareIdeaButton } from "./share-idea-button";
 import { CardInteraction } from "./card-interaction";
+import { readerTextStyle } from "./reader-controls";
 
 export const feedColors = {
   night: "#0E1613",
@@ -260,6 +261,9 @@ export default function SwipeFeed({
           For you
         </Text>
         <View style={styles.nav}>
+          <Link href="/today" style={styles.link}>
+            Today
+          </Link>
           <Link href="/settings" style={styles.link}>
             Settings
           </Link>
@@ -683,6 +687,11 @@ function Card({
   seen: boolean;
 }) {
   const { idea, source, accent } = entry;
+  const { library } = useLibrary();
+  const readingStyle = readerTextStyle(library.preferences.readerSize, {
+    fontSize: 17,
+    lineHeight: 26,
+  });
   const [checking, setChecking] = useState(false);
   if (!active && checking) setChecking(false);
   const clips = videosForIdea(idea.id);
@@ -784,12 +793,12 @@ function Card({
             dark
             onChange={setChecking}
           >
-            <Text selectable style={styles.body}>
+            <Text selectable style={[styles.body, readingStyle]}>
               {idea.body}
             </Text>
           </CardInteraction>
         ) : (
-          <Text style={styles.body}>{idea.body}</Text>
+          <Text style={[styles.body, readingStyle]}>{idea.body}</Text>
         )}
         {active && !checking && (
           <ListenButton

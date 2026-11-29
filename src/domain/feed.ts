@@ -59,6 +59,7 @@ export function buildFeed(
       (!options.topic ||
         options.topic === "All" ||
         idea.topic === options.topic) &&
+      !library.preferences.hiddenTopics.includes(idea.topic) &&
       !library.discovery.dismissedIds.includes(idea.id),
   );
   const supports = (idea: Idea, format: FeedFormat) =>

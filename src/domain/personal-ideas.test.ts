@@ -49,7 +49,7 @@ test("legacy migrations preserve old saved items, schedules and reflections", ()
     readIds: [id],
   };
   const v1 = parseLibrary(JSON.stringify({ version: 1, ...base }));
-  assert.equal(v1.version, 4);
+  assert.equal(v1.version, 5);
   assert.deepEqual(v1.personalIdeas, []);
   assert.deepEqual(v1.collections, base.collections);
   assert.deepEqual(v1.readIds, [id]);
@@ -64,10 +64,14 @@ test("legacy migrations preserve old saved items, schedules and reflections", ()
   const {
     personalIdeas: omitted,
     discovery: omittedDiscovery,
+    learningEvents: omittedEvents,
+    preferences: omittedPreferences,
     ...v2
   } = reviewed;
   assert.deepEqual(omitted, []);
   assert.equal(omittedDiscovery.onboardingDone, false);
+  assert.deepEqual(omittedEvents, []);
+  assert.equal(omittedPreferences.dailyGoal, 5);
   assert.deepEqual(
     parseLibrary(JSON.stringify({ ...v2, version: 2 })),
     reviewed,

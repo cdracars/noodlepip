@@ -1,5 +1,8 @@
 // Original Noodlepip checks. Editorial scope and sources: docs/check-content.md.
 import { discoveryStories } from "./discovery-content.ts";
+import { stories } from "./stories.ts";
+import { releaseAChecks } from "./release-a.ts";
+import { releaseBChecks } from "./release-b.ts";
 const sourceWorks: Record<string, string> = {
   "story-darwin-origin-of-species":
     "Charles Darwin, On the Origin of Species (1859 first edition)",
@@ -56,7 +59,7 @@ function authored(
   };
 }
 
-export const checks: readonly ComprehensionCheck[] = [
+const starterChecks: readonly ComprehensionCheck[] = [
   {
     id: "check-darwin-domestic-pigeons",
     ideaId: "discovery-darwin-domestic-pigeons",
@@ -478,12 +481,18 @@ export const checks: readonly ComprehensionCheck[] = [
   ),
 ];
 
+export const checks: readonly ComprehensionCheck[] = [
+  ...starterChecks,
+  ...releaseAChecks,
+  ...releaseBChecks,
+];
+
 export function checkForIdea(ideaId: string): ComprehensionCheck | undefined {
   return checks.find((check) => check.ideaId === ideaId);
 }
 
 export function checksForStory(storyId: string): readonly ComprehensionCheck[] {
-  const story = discoveryStories.find((item) => item.id === storyId);
+  const story = stories.find((item) => item.id === storyId);
   return story
     ? story.ideaIds.flatMap((ideaId) => {
         const check = checkForIdea(ideaId);

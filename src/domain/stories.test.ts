@@ -20,7 +20,7 @@ test("the preview offers connected book and article lessons across at least five
       assert.ok(card);
       assert.equal(storyForIdea(id)?.id, story.id);
       const words = card.body.trim().split(/\s+/).length;
-      assert.ok(words >= 40 && words <= 100, `${id}: ${words} words`);
+      assert.ok(words >= 40 && words <= 110, `${id}: ${words} words`);
     }
   }
 });

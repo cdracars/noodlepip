@@ -2,7 +2,19 @@
 
 Environment: Windows, Node 24.19.0, npm 12.2.2, Expo SDK 58.1.0.
 
-Version 0.7.0 advances active comprehension and learning continuity. Current local coverage is 115 domain tests and 82 browser journeys. The content pilot remains 66 editorial ideas in 12 stories, now with thirty authored checks, plus three original captioned clips, three curated source-video entries and three manipulable labs. Earlier milestone evidence is retained below.
+Version 0.8.0 integrates the [100-outcome push](spec/hundred-item-push.md): Today and first-learning history, configurable goals, richer search/topic visibility, reader size and contents, bulk saved-learning operations, offline/library health and ten source-backed decks. The pilot now contains 116 cards in 22 stories with 80 authored checks. Three original clips, three publisher-video entries and three labs remain unchanged.
+
+## Version 0.8 coordinated validation
+
+- `npm run check`: TypeScript, zero-warning ESLint, 154/154 domain tests and 100-ID backlog structure pass.
+- Fresh web export and full Chromium suite: 124/124 journeys pass. Coverage includes ten new source releases, Today, combined search, reader controls, bulk operations, offline diagnostics, cache removal/repair and baseline regression journeys.
+- The initial full run passed 122/124; two offline setup checks exceeded five seconds under parallel load while preparing the larger bundle. Both passed in isolation (10/10 related journeys). A separate bounded 15-second offline setup expectation then passed all 124 together. Ready-worker, offline navigation and payload assertions remain required.
+- Independent data review found no blocking loss/migration defect, including a canonical no-op merge with zero writes and unchanged recovery bytes. The schema preserves undated legacy learning and existing schedules.
+- Independent editorial reviews corrected Wright distance conversions, historical seismograph purpose, Federalist attribution and unsupported Poe interpretation. Card/check structure and evaluation tests do not prove subject expertise or durable learning.
+- Empty-cache retry was fixed after a real browser failure: an owned worker repairs its fixed bundled file list atomically; success requires a verified copy. Health actions now update the global offline banner. Foreign lookalike caches survive activation and removal.
+- Detailed per-range evidence and TDD limits: [verification ledger](spec/hundred-item-push.md#verification-ledger).
+
+`npm run export:ios` and `npm run export:android` both pass, producing Hermes bundles for the current source. Physical iPhone, native quota, VoiceOver, Dynamic Type, share sheets, interruptions, signed builds and real-reader outcomes remain unverified for this milestone. No new dependency, account or hosted backend was added. Earlier milestone evidence follows.
 
 ## Active comprehension and continuity — 2026-11-29
 

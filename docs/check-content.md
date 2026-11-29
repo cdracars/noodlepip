@@ -1,6 +1,8 @@
 # Authored comprehension checks
 
-Created 2026-11-29 for the active-learning preview. `src/domain/checks.ts` contains **30 original, AI-assisted checks**, one for each card in the six sourced stories in `discovery-content.ts`. Each has a concise takeaway, three answer choices, a designated answer, an explanation and a source citation. The 36 practical original-series cards retain their reflection prompts; they are not silently described as having authored multiple-choice checks.
+Created 2026-11-29 for the active-learning preview. Version 0.8 exposes **80 original, AI-assisted checks** through `src/domain/checks.ts`: the original thirty in `discovery-content.ts`'s six sourced stories, plus twenty-five each in `release-a.ts` and `release-b.ts`. Each sourced card has a concise takeaway, three answer choices, a designated answer, an explanation and a source citation. The 36 practical original-series cards retain their reflection prompts; they are not silently described as having authored multiple-choice checks.
+
+The original thirty-item review record follows below. For the fifty new checks, see [Release A provenance](release-a-provenance.md) and [Release B provenance](release-b-provenance.md), including their primary-source support, selective independent review and corrections. Release A covers seasons, tides, groundwater, plate tectonics and weather/climate. Release B covers the Wright Flyer, Federalist No. 51, Dewey, Poe and web architecture. Their automated tests check reference coverage, keyed evaluation, stable choices and answer-length balance; none establishes instructional effectiveness. Subject-expert and real-reader validation remain open.
 
 ## Authorship and license
 
@@ -8,7 +10,7 @@ Noodlepip newly authored all prompts, choices, takeaways and explanations in Eng
 
 The checks assess understanding of the existing Noodlepip cards. They do not claim to measure durable mastery, diagnose a reader's ability or establish the truth of philosophical prescriptions. The ancient argument, historical testimony and our editorial applications remain distinct. A correct answer reflects the stated lesson, rather than a universal rule about conduct or creativity.
 
-## Support and editorial review
+## Original thirty: support and editorial review
 
 This pass compared each check, every answer choice and its explanation against the current card and the correction notes in [discovery-content.md](discovery-content.md). Those records contain the prior primary-source review and its limitations. **This pass did not independently reread every external primary source or repeat its live URL checks.** Source citations identify the supporting work or relevant official page, not a claim of fresh verification. The new checks still need independent editorial and real-reader review.
 

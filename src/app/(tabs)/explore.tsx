@@ -10,12 +10,18 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ideas, ideaTopics } from "../../domain/catalog";
-import { allIdeas } from "../../domain/personal-ideas";
+import { ideaTopics } from "../../domain/catalog";
+import {
+  normalizeSearch,
+  searchCatalog,
+  type CatalogSearchOptions,
+  type SearchKind,
+  type SearchMatch,
+} from "../../domain/catalog-search";
 import { stories, type Story } from "../../domain/stories";
 import { videos } from "../../domain/videos";
 import { activities } from "../../domain/activities";
-import { IdeaCard, LibraryStatus } from "../../ui/components";
+import { Button, IdeaCard, LibraryStatus } from "../../ui/components";
 import LearningStatus from "../../ui/learning-status";
 import { useLibrary } from "../../ui/library-context";
 import { selectionState } from "../../ui/selection-state";
@@ -33,48 +39,58 @@ const readingFace = Platform.select({
   default: "Georgia, serif",
 });
 
-/** Finds a story by its own details or by the text of any of its cards. */
-function matchStory(story: Story, query: string) {
-  const cards = story.ideaIds.flatMap((id) => {
-    const idea = ideas.find((item) => item.id === id);
-    return idea ? [idea] : [];
-  });
-  const matches = (text: string) => text.toLowerCase().includes(query);
-  const own = matches(
-    [
-      story.title,
-      story.subtitle,
-      story.author,
-      story.topic,
-      story.summary,
-    ].join("\n"),
-  );
-  const card = cards.find((item) =>
-    matches([item.title, item.topic, item.body].join("\n")),
-  );
-  if (query && !own && !card) return null;
-  return { story, cards, matchedCard: query && !own ? card : undefined };
-}
-
 export default function Explore() {
   const { library, phase } = useLibrary();
   const [topic, setTopic] = useState<(typeof topics)[number]>("All ideas");
   const [query, setQuery] = useState("");
-  const needle = query.trim().toLowerCase();
-  const inTopic = (value: string) => topic === "All ideas" || value === topic;
-  const filtered = allIdeas(library).filter(
-    (idea) =>
-      inTopic(idea.topic) &&
-      `${idea.title} ${idea.body}`.toLowerCase().includes(needle),
-  );
-  const found = stories.flatMap((story) => {
-    if (!inTopic(story.topic)) return [];
-    const match = matchStory(story, needle);
-    return match ? [match] : [];
+  const [controlsOpen, setControlsOpen] = useState(false);
+  const [kind, setKind] = useState<SearchKind>("all");
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [learning, setLearning] =
+    useState<NonNullable<CatalogSearchOptions["learning"]>>("all");
+  const [availability, setAvailability] =
+    useState<NonNullable<CatalogSearchOptions["availability"]>>("all");
+  const [sort, setSort] =
+    useState<NonNullable<CatalogSearchOptions["sort"]>>("relevance");
+  const [includeHidden, setIncludeHidden] = useState(false);
+  const needle = normalizeSearch(query);
+  const results = searchCatalog(library, {
+    query,
+    topic,
+    kind,
+    savedOnly,
+    learning,
+    availability,
+    sort,
+    includeHidden,
   });
+  const filtered = results.ideas;
+  const found = results.stories;
+  const hasFilters =
+    query.length > 0 ||
+    topic !== "All ideas" ||
+    kind !== "all" ||
+    savedOnly ||
+    learning !== "all" ||
+    availability !== "all" ||
+    sort !== "relevance" ||
+    includeHidden;
+  function clearFilters() {
+    setQuery("");
+    setTopic("All ideas");
+    setKind("all");
+    setSavedOnly(false);
+    setLearning("all");
+    setAvailability("all");
+    setSort("relevance");
+    setIncludeHidden(false);
+  }
   const continuing = stories
-    .filter((story) =>
-      story.ideaIds.includes(library.discovery.storyPositions[story.id]),
+    .filter(
+      (story) =>
+        story.ideaIds.includes(library.discovery.storyPositions[story.id]) &&
+        (includeHidden ||
+          !library.preferences.hiddenTopics.includes(story.topic)),
     )
     .slice(0, 3);
   return (
@@ -99,7 +115,7 @@ export default function Explore() {
           </Text>
         </View>
         <LibraryStatus />
-        {phase === "ready" && continuing.length > 0 && !needle && (
+        {phase === "ready" && continuing.length > 0 && !hasFilters && (
           <View style={ui.card}>
             <Text accessibilityRole="header" style={ui.heading}>
               Continue reading
@@ -150,6 +166,77 @@ export default function Explore() {
           style={ui.input}
           autoCorrect={false}
         />
+        <View style={ui.row}>
+          <Button
+            label={
+              controlsOpen ? "Hide filter and sort controls" : "Filter and sort"
+            }
+            onPress={() => setControlsOpen(!controlsOpen)}
+          />
+          {hasFilters && (
+            <Button label="Clear filters" onPress={clearFilters} />
+          )}
+        </View>
+        {controlsOpen && (
+          <View style={ui.card}>
+            <ChoiceGroup
+              label="Source kind"
+              value={kind}
+              onChoose={setKind}
+              choices={[
+                ["all", "All sources"],
+                ["book", "Books"],
+                ["article", "Articles"],
+                ["original", "Original series"],
+                ["personal", "Personal writing"],
+              ]}
+            />
+            <Toggle
+              label="Saved ideas only"
+              selected={savedOnly}
+              onPress={() => setSavedOnly(!savedOnly)}
+            />
+            <ChoiceGroup
+              label="Learning state"
+              value={learning}
+              onChoose={setLearning}
+              choices={[
+                ["all", "Any learning state"],
+                ["learned", "Learned only"],
+                ["unlearned", "Unlearned only"],
+              ]}
+            />
+            <ChoiceGroup
+              label="Companion format"
+              value={availability}
+              onChoose={setAvailability}
+              choices={[
+                ["all", "Any format"],
+                ["watch", "With video"],
+                ["try", "With interactive"],
+              ]}
+            />
+            <ChoiceGroup
+              label="Sort results"
+              value={sort}
+              onChoose={setSort}
+              choices={[
+                ["relevance", "Relevance"],
+                ["title", "Title A to Z"],
+                ["shortest", "Shortest first"],
+              ]}
+            />
+            <Toggle
+              label="Include hidden topics"
+              selected={includeHidden}
+              onPress={() => setIncludeHidden(!includeHidden)}
+            />
+            <Text style={ui.muted}>
+              Hidden topics stay out of discovery unless you include them here.
+              Search filters never change your learning or saved ideas.
+            </Text>
+          </View>
+        )}
         <View style={ui.row}>
           {topics.map((item) => (
             <Pressable
@@ -285,12 +372,20 @@ export default function Explore() {
           {filtered.length} little {filtered.length === 1 ? "idea" : "ideas"} ·
           No rush
         </Text>
-        {filtered.map((idea, index) => (
-          <IdeaCard key={idea.id} idea={idea} index={index} />
+        {filtered.map((match, index) => (
+          <View key={match.idea.id} style={styles.result}>
+            {needle && <Text style={ui.muted}>{matchDescription(match)}</Text>}
+            <Text style={ui.muted}>
+              {match.words} words{match.hasWatch ? " · Watch" : ""}
+              {match.hasTry ? " · Try" : ""}
+            </Text>
+            <IdeaCard idea={match.idea} index={index} />
+          </View>
         ))}
         {filtered.length === 0 && (
           <Text style={ui.body}>
-            No ideas here yet. Try a different word or topic.
+            No ideas match these filters. Try a different word or topic, or
+            clear filters to start again.
           </Text>
         )}
         <LearningStatus />
@@ -313,7 +408,74 @@ export default function Explore() {
   );
 }
 
+function matchDescription(match: SearchMatch): string {
+  const labels = match.matchedIn.map((field) =>
+    field === "author"
+      ? `author: ${match.story?.author ?? ""}`
+      : field === "source"
+        ? `source: ${match.story?.title ?? ""}`
+        : field === "body"
+          ? "card text"
+          : field,
+  );
+  return `Matched ${labels.join(" · ")}`;
+}
+
+function Toggle({
+  label,
+  selected,
+  onPress,
+}: {
+  label: string;
+  selected: boolean;
+  onPress: () => void;
+}) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      {...selectionState(selected)}
+      onPress={onPress}
+      style={[ui.chip, selected && ui.chipActive]}
+    >
+      <Text style={[ui.chipText, selected && { color: colors.paper }]}>
+        {selected ? "✓ " : ""}
+        {label}
+      </Text>
+    </Pressable>
+  );
+}
+
+function ChoiceGroup<T extends string>({
+  label,
+  choices,
+  value,
+  onChoose,
+}: {
+  label: string;
+  choices: readonly (readonly [T, string])[];
+  value: T;
+  onChoose: (value: T) => void;
+}) {
+  return (
+    <View style={styles.result}>
+      <Text style={ui.eyebrow}>{label}</Text>
+      <View style={ui.row}>
+        {choices.map(([id, title]) => (
+          <Toggle
+            key={id}
+            label={title}
+            selected={value === id}
+            onPress={() => onChoose(id)}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  result: { gap: 8 },
   navLink: { ...StyleSheet.flatten(ui.chipText), alignSelf: "flex-start" },
   hero: {
     gap: 14,

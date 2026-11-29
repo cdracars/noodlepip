@@ -1,0 +1,72 @@
+# Release A content provenance and factual review
+
+Records authorship, sources, terms and review limits for `src/domain/release-a.ts` (P043–P052): five article decks, 25 cards and 25 comprehension checks on Earth-science topics.
+
+## Authorship and license boundary
+
+- All card text, prompts, subtitles, summaries, takeaways, questions, choices and explanations were newly written in English **with AI assistance** for Noodlepip on **2026-11-29**. The repository's MIT grant covers that new expression only.
+- No source passage, figure, image, quiz, logo or agency mark is bundled. No Deepstash, Stash, Sparks or clone content was requested or used.
+- Story titles name the linked work; subtitles and card titles are ours. Noodlepip is not affiliated with or endorsed by NASA, NOAA or USGS. Agency authorship credits the linked source, not our cards.
+- Teaching comparisons that originate with a source are attributed on the card: the flashlight test (NWS), the sponge (USGS), the tape recording (USGS), the closet and ruler (NCEI/NOAA) and the seafloor conveyor belt (Hess, as described by USGS).
+
+## Sources and terms
+
+Every page below was retrieved on **2026-11-29** with HTTP 200 and its text read during authoring.
+
+| Deck | Story ID                          | Primary work and author                                                                                                                                                                      | Companion pages cited by checks                                                                                                                                                                           |
+| ---- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A1   | `story-release-a-seasons`         | [What Causes the Seasons?](https://spaceplace.nasa.gov/seasons/en/), NASA Space Place (JPL team; article last updated July 29, 2025)                                                         | [Why Do We Have Seasons?](https://www.weather.gov/lmk/seasons) (NWS); [Meteorological Versus Astronomical Seasons](https://www.ncei.noaa.gov/news/meteorological-versus-astronomical-seasons) (NCEI)      |
+| A2   | `story-release-a-tides`           | [Tides and Water Levels](https://oceanservice.noaa.gov/education/tutorial_tides/tides01_intro.html), NOAA National Ocean Service; the tutorial itself cites Sumich, Thurman and Ross         | Tutorial sections `tides02_cause`, `tides05_lunarday`, `tides06_variations`, `tides07_cycles`, `tides08_othereffects`                                                                                     |
+| A3   | `story-release-a-groundwater`     | [Groundwater Flow and the Water Cycle](https://www.usgs.gov/water-science-school/science/groundwater-flow-and-water-cycle), USGS Water Science School                                        | [Aquifers and Groundwater](https://www.usgs.gov/water-science-school/science/aquifers-and-groundwater), which credits Environment Canada for its speed comparison                                         |
+| A4   | `story-release-a-plate-tectonics` | [Developing the theory](https://pubs.usgs.gov/gip/dynamic/developing.html), chapter of _This Dynamic Earth_, W. Jacquelyne Kious and Robert I. Tilling, USGS, February 1996 (online edition) | [USGS WWSSN users guide, Peterson and Hutt (2014)](https://pubs.usgs.gov/of/2014/1218/pdf/ofr2014-1218.pdf), Background, corrects the earlier chapter's simplified network-purpose account                |
+| A5   | `story-release-a-weather-climate` | [What's the Difference Between Weather and Climate?](https://www.ncei.noaa.gov/news/weather-vs-climate), NOAA NCEI (page metadata: published 2018-03-09)                                     | [U.S. Climate Normals](https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals) (NCEI); [weather and climate ocean fact](https://oceanservice.noaa.gov/facts/weather_climate.html) (NOS) |
+
+Terms pages read on the same date:
+
+- [USGS copyrights and credits](https://www.usgs.gov/information-policies-and-instructions/copyrights-and-credits): USGS-authored information is in the U.S. public domain; some third-party media is not; credit is requested.
+- [NOS disclaimer](https://oceanservice.noaa.gov/disclaimer.html): information may be distributed or copied unless noted; agency seals and initials need permission.
+- [NWS disclaimer](https://www.weather.gov/disclaimer): public domain unless noted; do not claim NWS information, imply endorsement or present modified content as official.
+- [NASA media guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/): content generally is not subject to U.S. copyright; insignia and identifiers are restricted. Space Place is produced at JPL, so we rely on independent paraphrase rather than a reuse grant.
+- **Gap:** no separate NCEI copyright page was located (`/copyright` returned 404). We paraphrase facts and bundle no NCEI text or data.
+
+U.S. government status describes U.S. copyright and may differ elsewhere. Linked pages keep their own terms.
+
+## Claim support
+
+Slugs are shared by `discovery-a-<slug>` and `check-a-<slug>`. "Editorial" marks our examples, analogies, inferences or cautions rather than source facts.
+
+| Slug                    | Source support                                                                                                               | Editorial material and limits                                                                                                      |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `seasons-distance`      | Space Place: January perihelion 91.4 and July aphelion 94.5 million miles; distance is not the cause                         | Prediction test and Chile/Canada example                                                                                           |
+| `seasons-steady-axis`   | Space Place: axis keeps its direction; June and December leans                                                               | Pencil and lamp model; long-span caveat. The Theia impact account is omitted                                                       |
+| `seasons-flashlight`    | NWS: flashlight test, same light over more area                                                                              | Jam comparison and list of other influences                                                                                        |
+| `seasons-equinox`       | NWS: solar disk edges, refraction, latitude-dependent equal date                                                             | Local-table example. The page's earlier twelve-hour rounding is not repeated                                                       |
+| `seasons-two-calendars` | NCEI: definitions, 89–93 days, comparability, hemispheres                                                                    | December 10 snowfall                                                                                                               |
+| `tides-distance`        | NOS `tides02`: 27 million, 390, inverse cube, about half, Sun's gravity above 177 times                                      | Habit of asking how an influence fades. We say mass where the page also says "larger"                                              |
+| `tides-lunar-day`       | NOS `tides05`: 24 h 50 min, 12 h 25 min, same direction                                                                      | Noon example and safety limit                                                                                                      |
+| `tides-spring-neap`     | NOS `tides06`: alignment, right angles, two sets a lunar month, changing distance                                            | Swing comparison and November example                                                                                              |
+| `tides-coast-shape`     | NOS `tides07`, `tides08`: continents, Gulf and West Coast patterns, Fundy over 15 m, non-tidal bays                          | Preference for local measurements                                                                                                  |
+| `tides-weather`         | NOS `tides08`: wind and pressure effects                                                                                     | Family example and safety caution                                                                                                  |
+| `water-sponge`          | USGS groundwater flow: river myth and exceptions; USGS aquifers: beach hole                                                  | Limit of the sponge image                                                                                                          |
+| `water-pores`           | USGS groundwater flow: definitions; USGS aquifers: connected, numerous, large spaces                                         | Jars and marbles                                                                                                                   |
+| `water-clock`           | USGS groundwater flow: days to thousands of years; USGS aquifers: meters a day to centimeters a century                      | Which-layer question                                                                                                               |
+| `water-artesian`        | USGS groundwater flow: confinement, pressure, pump, not really different, not all flow                                       | "Not purity" is our inference; no health claim is made                                                                             |
+| `water-pumping`         | USGS aquifers: cone of depression, neighbor's well, duration varies                                                          | Milkshake comparison                                                                                                               |
+| `plates-echo`           | USGS chapter: Maury 1855, echo sounding, ruggedness and continuity                                                           | Streetlight comparison; mapping did not explain formation                                                                          |
+| `plates-thin-sediment`  | USGS chapter: 1947 _Atlantis_, four-billion-year expectation                                                                 | Attic comparison with explicit hindsight                                                                                           |
+| `plates-stripes`        | USGS chapter: magnetite, polarity, magnetometers, symmetry, tape recording                                                   | Dating caution                                                                                                                     |
+| `plates-recycling`      | USGS chapter: expanding Earth lacked a mechanism; Hess, ridges and trenches                                                  | Entrance/exit heuristic                                                                                                            |
+| `plates-earthquakes`    | USGS1996 on earthquake zones; USGS2014 Background on research prompted by test-ban discussions and calibrated global records | Independent review corrected the test-surveillance claim; measurement/hypothesis lesson and no-date-prediction limit are editorial |
+| `climate-closet`        | NCEI: clothing comparison and definitions                                                                                    | Traveler example; typical is not certain                                                                                           |
+| `climate-normals`       | NCEI normals: thirty-year statistics, 1991–2020, decadal update, ruler                                                       | Reading advice; needs review when a new edition replaces 1991–2020                                                                 |
+| `climate-records`       | NOS fact: climate record includes extremes                                                                                   | Two invented towns; a record is not a ceiling                                                                                      |
+| `climate-stations`      | NCEI normals: station moves, instrument changes, homogenization, unreliable direct comparison of published normals           | Paved lot and shaded field                                                                                                         |
+| `climate-scales`        | NCEI: regional differences averaged into global climate                                                                      | Class average and cold week. The 2018 remark about attributing single days is omitted because it may age                           |
+
+NOS's simplified inertia explanation of the far-side bulge is deliberately not taught. The decks give no medical, navigation or emergency guidance; tide cards send readers to official local predictions and warnings.
+
+## Check review and open limits
+
+Each check has three choices, one intended answer and a cited page. Correct positions are 9 `a`, 8 `b` and 8 `c`. The first draft made the correct choice longest (ties included) in 5 of 25 and **shortest in 17 of 25**; revision brought both to 9 of 25. The maintained test caps each diagnostic at 10 so a later edit cannot restore either shortcut unnoticed. This is not psychometric validation.
+
+Authoring and source comparison were done by the same AI-assisted author. Automated tests check references, coverage and evaluation, not factual truth. Independent human editorial review, subject-expert review and real-reader ambiguity testing remain open. Catalog integration, rendering, accessibility and export are separate acceptance steps. Reading a card or answering a check awards no learning credit by itself.

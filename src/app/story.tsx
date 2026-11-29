@@ -14,6 +14,7 @@ import {
   AccessibilityInfo,
   Modal,
   Platform,
+  Pressable,
   ScrollView,
   type ScrollViewInstance,
   StyleSheet,
@@ -30,6 +31,12 @@ import { useLibrary } from "../ui/library-context";
 import { colors, ui } from "../ui/theme";
 import { StoryCheck } from "../ui/story-check";
 import { ListenButton } from "../ui/listen-button";
+import {
+  ReaderControls,
+  readerTextStyle,
+  useReaderSize,
+} from "../ui/reader-controls";
+import { StoryContents } from "../ui/story-contents";
 import { StoryArt } from "../ui/story-art";
 import { ShareIdeaButton } from "../ui/share-idea-button";
 import { CardInteraction } from "../ui/card-interaction";
@@ -135,6 +142,12 @@ function Reader({
   const [checkingId, setCheckingId] = useState<string | null>(null);
   const handledEntry = useRef<string | undefined>(undefined);
   const heading = useRef<ComponentRef<typeof Text>>(null);
+  const reader = useReaderSize();
+  const [contents, setContents] = useState(false);
+  const contentsOpener = useRef<ComponentRef<typeof Pressable>>(null);
+  const contentsShown = useRef(false);
+  // What a contents jump reached, or null when the sheet was just closed.
+  const arrival = useRef<string | null>(null);
 
   const savedId = library.discovery.storyPositions[story.id];
   const resumeId = cards.some((card) => card.id === savedId)
@@ -177,14 +190,46 @@ function Reader({
       setBlockedId(null);
       scroll.current?.scrollTo({ y: cardTop.current, animated: false });
       const position = cards.findIndex((item) => item.id === targetId);
+      const announcement =
+        position >= 0
+          ? `Card ${position + 1} of ${cards.length}: ${cards[position].title}`
+          : "";
+      if (contentsShown.current) {
+        // Focus and announcements wait until the sheet has gone.
+        contentsShown.current = false;
+        arrival.current = announcement;
+        setContents(false);
+        return;
+      }
       if (Platform.OS === "web") setTimeout(() => heading.current?.focus(), 0);
-      if (Platform.OS === "ios" && position >= 0)
-        AccessibilityInfo.announceForAccessibility(
-          `Card ${position + 1} of ${cards.length}: ${cards[position].title}`,
-        );
+      if (Platform.OS === "ios" && announcement)
+        AccessibilityInfo.announceForAccessibility(announcement);
     },
     [cards],
   );
+  function openContents() {
+    contentsShown.current = true;
+    arrival.current = null;
+    setContents(true);
+  }
+  function closeContents() {
+    contentsShown.current = false;
+    setContents(false);
+  }
+  const contentsClosed = useCallback(() => {
+    const target =
+      arrival.current === null ? contentsOpener.current : heading.current;
+    if (!target) return;
+    if (Platform.OS === "web") {
+      target.focus();
+      return;
+    }
+    AccessibilityInfo.sendAccessibilityEvent(target, "focus");
+    if (arrival.current)
+      AccessibilityInfo.announceForAccessibilityWithOptions(arrival.current, {
+        queue: true,
+      });
+  }, []);
   // Buttons stay enabled while saving so keyboard focus is not dropped.
   const exclusively = useCallback(async (action: () => Promise<void>) => {
     if (moving.current) return;
@@ -344,6 +389,16 @@ function Reader({
             {card.topic}
             {learned ? " · Learned" : ""}
           </Text>
+          <Pressable
+            ref={contentsOpener}
+            accessibilityRole="button"
+            accessibilityState={{ expanded: contents }}
+            onPress={openContents}
+            style={[ui.chip, styles.contents]}
+          >
+            <Text style={ui.chipText}>Story contents</Text>
+          </Pressable>
+          <ReaderControls reader={reader} />
           <Text
             ref={heading}
             {...(Platform.OS === "web" ? { tabIndex: -1 } : {})}
@@ -357,7 +412,10 @@ function Reader({
             idea={card}
             onChange={(value) => setCheckingId(value ? card.id : null)}
           >
-            <Text selectable style={styles.reading}>
+            <Text
+              selectable
+              style={[styles.reading, readerTextStyle(reader.size)]}
+            >
               {card.body}
             </Text>
           </CardInteraction>
@@ -395,7 +453,14 @@ function Reader({
           </View>
           <View style={styles.question}>
             <Text style={ui.eyebrow}>Optional question</Text>
-            <Text style={ui.body}>{card.prompt}</Text>
+            <Text
+              style={[
+                ui.body,
+                readerTextStyle(reader.size, { fontSize: 17, lineHeight: 27 }),
+              ]}
+            >
+              {card.prompt}
+            </Text>
             <Text style={ui.muted}>
               Answer in your own head if you like. Nothing is graded or saved.
             </Text>
@@ -438,7 +503,7 @@ function Reader({
             />
           </View>
         )}
-        {blockedId !== null && (
+        {blockedId !== null && !contents && (
           <View style={ui.error}>
             <Text accessibilityRole="alert" style={ui.body}>
               Could not save your place. You are still on card {index + 1}.
@@ -532,6 +597,21 @@ function Reader({
             </Link>
           </View>
         )}
+        <StoryContents
+          open={contents}
+          storyTitle={story.title}
+          cards={cards}
+          currentIndex={index}
+          learnedIds={library.readIds}
+          busy={busy}
+          blocked={blockedId !== null}
+          onJump={moveTo}
+          onRetry={() => {
+            if (blockedId !== null) moveTo(blockedId);
+          }}
+          onClose={closeContents}
+          onClosed={contentsClosed}
+        />
         <Modal
           visible={practice}
           animationType="slide"
@@ -581,12 +661,12 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: colors.line,
   },
-  reading: {
-    fontFamily: readingFace,
-    fontSize: 20,
-    lineHeight: 32,
-    color: colors.ink,
+  contents: {
+    alignSelf: "flex-start",
+    borderWidth: 1,
+    borderColor: colors.line,
   },
+  reading: { fontFamily: readingFace, color: colors.ink },
   question: {
     gap: 8,
     paddingTop: 16,

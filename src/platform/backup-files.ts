@@ -4,6 +4,7 @@ import * as Sharing from "expo-sharing";
 export async function saveBackupFile(
   raw: string,
   name: string,
+  purpose: "backup" | "diagnostics" = "backup",
 ): Promise<string> {
   if (!(await Sharing.isAvailableAsync()))
     throw new Error("File sharing is not available on this device.");
@@ -12,7 +13,10 @@ export async function saveBackupFile(
   await Sharing.shareAsync(file.uri, {
     mimeType: "application/json",
     UTI: "public.json",
-    dialogTitle: "Keep your Noodlepip backup",
+    dialogTitle:
+      purpose === "diagnostics"
+        ? "Keep your Noodlepip diagnostic report"
+        : "Keep your Noodlepip backup",
   });
   return "Share sheet closed. If you saved the file to Files or another app, your backup is ready there.";
 }

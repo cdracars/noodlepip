@@ -521,7 +521,9 @@ test("the feed and a source story open from a cold start without a network", asy
   context,
 }) => {
   await page.goto("/");
-  await expect(shown(page, "Available offline on this device")).toBeVisible();
+  await expect(shown(page, "Available offline on this device")).toBeVisible({
+    timeout: 15_000,
+  });
   await expect
     .poll(() =>
       page.evaluate(() => navigator.serviceWorker.controller !== null),

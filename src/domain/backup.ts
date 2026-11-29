@@ -134,13 +134,32 @@ export function mergeLibraries(current: Library, incoming: Library): Library {
       };
     }
   }
+  const learningEvents = new Map(
+    current.learningEvents.map((event) => [event.ideaId, { ...event }]),
+  );
+  for (const event of incoming.learningEvents) {
+    const ideaId = mapId(event.ideaId);
+    const previous = learningEvents.get(ideaId);
+    if (!previous || event.learnedAt < previous.learnedAt)
+      learningEvents.set(ideaId, { ideaId, learnedAt: event.learnedAt });
+  }
   return parseLibrary(
     JSON.stringify({
-      version: 4,
+      version: 5,
       collections,
       readIds: [...new Set([...current.readIds, ...remappedIncoming.readIds])],
       reviews,
       personalIdeas: personal.personalIdeas,
+      learningEvents: [...learningEvents.values()],
+      preferences: {
+        ...current.preferences,
+        hiddenTopics: [
+          ...new Set([
+            ...current.preferences.hiddenTopics,
+            ...incoming.preferences.hiddenTopics,
+          ]),
+        ],
+      },
       discovery: mergeDiscovery(
         current.discovery,
         incoming.discovery,

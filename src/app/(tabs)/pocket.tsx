@@ -17,6 +17,17 @@ import {
   moveSavedIdea,
   renameCollection,
 } from "../../domain/collections";
+import {
+  addIdeasToCollection,
+  duplicateCollection,
+  makeCollectionId,
+  moveIdeasBetweenCollections,
+  removeIdeasFromCollection,
+  selectFilteredIdeas,
+  selectionSummary,
+  suggestDuplicateName,
+  toggleIdeaSelection,
+} from "../../domain/bulk-collections";
 import { Button, IdeaCard, LibraryStatus } from "../../ui/components";
 import { useLibrary } from "../../ui/library-context";
 import { colors, ui } from "../../ui/theme";
@@ -26,7 +37,7 @@ import { selectionState } from "../../ui/selection-state";
 import { stories, storyForIdea } from "../../domain/stories";
 
 export default function Pocket() {
-  const { library, phase, store } = useLibrary();
+  const { library, phase, store, baselineRevision } = useLibrary();
   const [selected, setSelected] = useState("pocket");
   const [name, setName] = useState("");
   const [query, setQuery] = useState("");
@@ -35,9 +46,37 @@ export default function Pocket() {
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(
     null,
   );
+  const [duplicating, setDuplicating] = useState<{
+    id: string;
+    name: string;
+    newId: string;
+  } | null>(null);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [manageError, setManageError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [bulkMode, setBulkMode] = useState(false);
+  const [bulkSelectedIds, setBulkSelectedIds] = useState<string[]>([]);
+  const [bulkTargetId, setBulkTargetId] = useState<string | null>(null);
+  const [confirmBulkRemove, setConfirmBulkRemove] = useState(false);
+  const [bulkError, setBulkError] = useState<string | null>(null);
+  const [bulkNotice, setBulkNotice] = useState("");
+  const [seenBaseline, setSeenBaseline] = useState(baselineRevision);
+
+  if (seenBaseline !== baselineRevision) {
+    setSeenBaseline(baselineRevision);
+    setBulkMode(false);
+    setBulkSelectedIds([]);
+    setBulkTargetId(null);
+    setConfirmBulkRemove(false);
+    setBulkError(null);
+    setBulkNotice("");
+    setEditing(null);
+    setDuplicating(null);
+    setDeleting(null);
+    setManageError(null);
+    setNotice("");
+  }
+
   const collection =
     library.collections.find((item) => item.id === selected) ??
     library.collections[0];
@@ -65,14 +104,44 @@ export default function Pocket() {
       .toLocaleLowerCase()
       .includes(needle);
   });
+  const savedIdeaIds = savedIdeas.map((idea) => idea.id);
+  const matchingIdeaIds = matchingIdeas.map((idea) => idea.id);
+  const selection = selectionSummary(
+    bulkSelectedIds,
+    matchingIdeaIds,
+    savedIdeaIds,
+  );
+  const selectedSet = new Set(selection.selectedIds);
+  const otherCollections = library.collections.filter(
+    (item) => item.id !== collection.id,
+  );
+  const effectiveTarget =
+    otherCollections.find((item) => item.id === bulkTargetId) ?? null;
+
+  function resetBulkState() {
+    setBulkMode(false);
+    setBulkSelectedIds([]);
+    setBulkTargetId(null);
+    setConfirmBulkRemove(false);
+    setBulkError(null);
+    setBulkNotice("");
+  }
+
   async function create() {
     setBusy(true);
     setError(null);
-    const id = `collection-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    setManageError(null);
+    setBulkError(null);
+    const id = makeCollectionId(library.collections.map((item) => item.id));
     try {
       await store.update((state) => addCollection(state, name, id));
       setName("");
       setSelected(id);
+      setEditing(null);
+      setDuplicating(null);
+      setDeleting(null);
+      setNotice("");
+      resetBulkState();
     } catch (problem) {
       setError(
         problem instanceof Error
@@ -89,7 +158,9 @@ export default function Pocket() {
     message: string,
   ) {
     setBusy(true);
+    setError(null);
     setManageError(null);
+    setBulkError(null);
     setNotice("");
     try {
       await store.update(change);
@@ -105,13 +176,40 @@ export default function Pocket() {
       setBusy(false);
     }
   }
+  async function runBulk(
+    change: (state: Library) => Library,
+    success: () => void,
+    message: string,
+  ) {
+    setBusy(true);
+    setError(null);
+    setManageError(null);
+    setBulkError(null);
+    setBulkNotice("");
+    try {
+      await store.update(change);
+      success();
+      setBulkNotice(message);
+    } catch (problem) {
+      setBulkError(
+        problem instanceof Error
+          ? problem.message
+          : "Could not save that change. Please try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
   function select(id: string) {
+    if (id !== selected) resetBulkState();
     setSelected(id);
     setEditing(null);
+    setDuplicating(null);
     setDeleting(null);
     setManageError(null);
     setNotice("");
   }
+  const unavailableError = manageError ?? bulkError;
   return (
     <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
       <ScrollView
@@ -126,9 +224,9 @@ export default function Pocket() {
           A home for the ideas you want to come back to.
         </Text>
         <LibraryStatus />
-        {manageError && phase !== "ready" && (
+        {unavailableError && phase !== "ready" && (
           <Text accessibilityRole="alert" style={{ color: colors.danger }}>
-            {manageError}
+            {unavailableError}
           </Text>
         )}
         <View style={ui.row}>
@@ -280,6 +378,77 @@ export default function Pocket() {
                   disabled={busy}
                   onPress={() => {
                     setEditing({ id: collection.id, name: collection.name });
+                    setDuplicating(null);
+                    setDeleting(null);
+                    setManageError(null);
+                  }}
+                />
+              )}
+              {duplicating?.id === collection.id ? (
+                <>
+                  <TextInput
+                    accessibilityLabel="Duplicate collection name"
+                    value={duplicating.name}
+                    onChangeText={(value) =>
+                      setDuplicating({
+                        id: collection.id,
+                        name: value,
+                        newId: duplicating.newId,
+                      })
+                    }
+                    editable={!busy}
+                    style={ui.input}
+                  />
+                  <Text style={ui.muted}>
+                    Copies all {collection.ideaIds.length} saved{" "}
+                    {collection.ideaIds.length === 1 ? "idea" : "ideas"} in
+                    order into a new collection. Use 1 to 40 characters.
+                  </Text>
+                  <Button
+                    label="Save duplicate collection"
+                    disabled={busy}
+                    onPress={() => {
+                      const nextId = duplicating.newId;
+                      const nextName = duplicating.name;
+                      void manage(
+                        (state) =>
+                          duplicateCollection(
+                            state,
+                            collection.id,
+                            nextName,
+                            nextId,
+                          ),
+                        () => {
+                          setDuplicating(null);
+                          setSelected(nextId);
+                          resetBulkState();
+                        },
+                        "Collection duplicated.",
+                      );
+                    }}
+                  />
+                  <Button
+                    label="Cancel duplicate"
+                    disabled={busy}
+                    onPress={() => {
+                      setDuplicating(null);
+                      setManageError(null);
+                    }}
+                  />
+                </>
+              ) : (
+                <Button
+                  label="Duplicate collection"
+                  disabled={busy}
+                  onPress={() => {
+                    setDuplicating({
+                      id: collection.id,
+                      name: suggestDuplicateName(library, collection.name),
+                      newId: makeCollectionId(
+                        library.collections.map((item) => item.id),
+                      ),
+                    });
+                    setEditing(null);
                     setDeleting(null);
                     setManageError(null);
                   }}
@@ -335,6 +504,8 @@ export default function Pocket() {
                           setSelected("pocket");
                           setDeleting(null);
                           setEditing(null);
+                          setDuplicating(null);
+                          resetBulkState();
                         },
                         `Collection deleted. Its saved ideas are in ${pocketName}.`,
                       );
@@ -356,6 +527,7 @@ export default function Pocket() {
                   onPress={() => {
                     setDeleting(collection.id);
                     setEditing(null);
+                    setDuplicating(null);
                     setManageError(null);
                   }}
                 />
@@ -376,11 +548,282 @@ export default function Pocket() {
             <Text accessibilityLiveRegion="polite" style={ui.muted}>
               {matchingIdeas.length} of {savedIdeas.length} saved ideas
             </Text>
+            {!bulkMode ? (
+              <View style={ui.row}>
+                <Button
+                  label="Select ideas"
+                  disabled={busy || savedIdeas.length === 0}
+                  onPress={() => {
+                    setBulkMode(true);
+                    setBulkSelectedIds([]);
+                    setBulkTargetId(null);
+                    setConfirmBulkRemove(false);
+                    setBulkError(null);
+                    setBulkNotice("");
+                  }}
+                />
+              </View>
+            ) : (
+              <View
+                testID="bulk-actions"
+                style={[ui.card, styles.management]}
+              >
+                <Text accessibilityRole="header" style={ui.heading}>
+                  Select saved ideas
+                </Text>
+                <Text accessibilityLiveRegion="polite" style={ui.body}>
+                  {selection.totalSelected} selected
+                  {selection.outsideFilterCount > 0
+                    ? ` (${selection.outsideFilterCount} outside current search)`
+                    : ""}
+                </Text>
+                {bulkError && (
+                  <Text
+                    accessibilityRole="alert"
+                    style={{ color: colors.danger }}
+                  >
+                    {bulkError}
+                  </Text>
+                )}
+                <Text accessibilityLiveRegion="polite" style={ui.muted}>
+                  {bulkNotice}
+                </Text>
+                <View style={ui.row}>
+                  <Button
+                    label="Select all shown"
+                    disabled={
+                      busy ||
+                      matchingIdeas.length === 0 ||
+                      selection.allVisibleSelected
+                    }
+                    onPress={() => {
+                      setBulkSelectedIds((prev) =>
+                        selectFilteredIdeas(
+                          prev,
+                          matchingIdeaIds,
+                          savedIdeaIds,
+                        ),
+                      );
+                      setConfirmBulkRemove(false);
+                      setBulkError(null);
+                      setBulkNotice("");
+                    }}
+                  />
+                  <Button
+                    label="Clear selection"
+                    disabled={busy || selection.totalSelected === 0}
+                    onPress={() => {
+                      setBulkSelectedIds([]);
+                      setConfirmBulkRemove(false);
+                      setBulkError(null);
+                      setBulkNotice("");
+                    }}
+                  />
+                  <Button
+                    label="Done selecting"
+                    disabled={busy}
+                    onPress={resetBulkState}
+                  />
+                </View>
+                {otherCollections.length === 0 ? (
+                  <Text style={ui.muted}>
+                    Create another collection to add or move selected ideas.
+                  </Text>
+                ) : (
+                  <View style={styles.management}>
+                    <Text style={ui.eyebrow}>Target collection</Text>
+                    <View testID="bulk-target-list" style={ui.row}>
+                      {otherCollections.map((item) => (
+                        <Pressable
+                          key={item.id}
+                          accessibilityRole="button"
+                          accessibilityLabel={`Target collection: ${item.name}`}
+                          {...selectionState(
+                            effectiveTarget?.id === item.id,
+                            busy,
+                          )}
+                          disabled={busy}
+                          onPress={() => {
+                            setBulkTargetId(item.id);
+                            setConfirmBulkRemove(false);
+                            setBulkError(null);
+                          }}
+                          style={[
+                            ui.chip,
+                            effectiveTarget?.id === item.id && ui.chipActive,
+                          ]}
+                        >
+                          <Text
+                            style={[
+                              ui.chipText,
+                              effectiveTarget?.id === item.id && {
+                                color: colors.paper,
+                              },
+                            ]}
+                          >
+                            {item.name}
+                          </Text>
+                        </Pressable>
+                      ))}
+                    </View>
+                  </View>
+                )}
+                <View style={ui.row}>
+                  <Button
+                    label={
+                      effectiveTarget
+                        ? `Add to ${effectiveTarget.name}`
+                        : "Add to collection"
+                    }
+                    disabled={
+                      busy || selection.totalSelected === 0 || !effectiveTarget
+                    }
+                    onPress={() => {
+                      if (!effectiveTarget || selection.totalSelected === 0)
+                        return;
+                      const target = effectiveTarget;
+                      const chosen = selection.selectedIds;
+                      const alreadyPresent = chosen.every((id) =>
+                        target.ideaIds.includes(id),
+                      );
+                      void runBulk(
+                        (state) =>
+                          addIdeasToCollection(
+                            state,
+                            collection.id,
+                            target.id,
+                            chosen,
+                          ),
+                        () => {
+                          setBulkSelectedIds([]);
+                          setConfirmBulkRemove(false);
+                        },
+                        alreadyPresent
+                          ? `Selected ideas are already in ${target.name}.`
+                          : `Added ${chosen.length} selected ${chosen.length === 1 ? "idea" : "ideas"} to ${target.name}.`,
+                      );
+                    }}
+                  />
+                  <Button
+                    label={
+                      effectiveTarget
+                        ? `Move to ${effectiveTarget.name}`
+                        : "Move to collection"
+                    }
+                    disabled={
+                      busy || selection.totalSelected === 0 || !effectiveTarget
+                    }
+                    onPress={() => {
+                      if (!effectiveTarget || selection.totalSelected === 0)
+                        return;
+                      const target = effectiveTarget;
+                      const chosen = selection.selectedIds;
+                      void runBulk(
+                        (state) =>
+                          moveIdeasBetweenCollections(
+                            state,
+                            collection.id,
+                            target.id,
+                            chosen,
+                          ),
+                        () => {
+                          setBulkSelectedIds([]);
+                          setConfirmBulkRemove(false);
+                        },
+                        `Moved ${chosen.length} selected ${chosen.length === 1 ? "idea" : "ideas"} to ${target.name}.`,
+                      );
+                    }}
+                  />
+                </View>
+                {confirmBulkRemove && selection.totalSelected > 0 ? (
+                  <View style={styles.management}>
+                    <Text style={ui.body}>
+                      Remove {selection.totalSelected} selected{" "}
+                      {selection.totalSelected === 1 ? "idea" : "ideas"} from{" "}
+                      {collection.name}?
+                      {selection.outsideFilterCount > 0
+                        ? ` Includes ${selection.outsideFilterCount} outside your current search.`
+                        : ""}{" "}
+                      Your private writing, learned ideas, review dates and
+                      other collections stay as they are.
+                    </Text>
+                    <Button
+                      label="Confirm remove selected"
+                      disabled={busy || selection.totalSelected === 0}
+                      onPress={() => {
+                        const chosen = selection.selectedIds;
+                        if (chosen.length === 0) return;
+                        void runBulk(
+                          (state) =>
+                            removeIdeasFromCollection(
+                              state,
+                              collection.id,
+                              chosen,
+                            ),
+                          () => {
+                            setBulkSelectedIds([]);
+                            setConfirmBulkRemove(false);
+                          },
+                          `Removed ${chosen.length} selected ${chosen.length === 1 ? "idea" : "ideas"} from ${collection.name}.`,
+                        );
+                      }}
+                    />
+                    <Button
+                      label="Cancel remove"
+                      disabled={busy}
+                      onPress={() => {
+                        setConfirmBulkRemove(false);
+                        setBulkError(null);
+                      }}
+                    />
+                  </View>
+                ) : (
+                  <Button
+                    label="Remove from collection"
+                    disabled={busy || selection.totalSelected === 0}
+                    onPress={() => {
+                      setConfirmBulkRemove(true);
+                      setBulkError(null);
+                      setBulkNotice("");
+                    }}
+                  />
+                )}
+              </View>
+            )}
             <View testID="saved-ideas" style={styles.management}>
               {matchingIdeas.map((idea) => {
                 const position = collection.ideaIds.indexOf(idea.id);
+                const isSelected = selectedSet.has(idea.id);
                 return (
                   <View key={idea.id} style={styles.management}>
+                    {bulkMode && (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityLabel={`Select ${idea.title}`}
+                        {...selectionState(isSelected, busy)}
+                        disabled={busy}
+                        onPress={() => {
+                          setBulkSelectedIds((prev) =>
+                            toggleIdeaSelection(prev, idea.id, savedIdeaIds),
+                          );
+                          setConfirmBulkRemove(false);
+                          setBulkError(null);
+                          setBulkNotice("");
+                        }}
+                        style={[ui.chip, isSelected && ui.chipActive]}
+                      >
+                        <Text
+                          style={[
+                            ui.chipText,
+                            isSelected && { color: colors.paper },
+                          ]}
+                        >
+                          {isSelected
+                            ? `✓ Selected · ${idea.title}`
+                            : `Select · ${idea.title}`}
+                        </Text>
+                      </Pressable>
+                    )}
                     <IdeaCard idea={idea} />
                     <View style={ui.row}>
                       <OrderAction
