@@ -330,7 +330,7 @@ Add UIBackgroundModes audio declaration and configure audio session category for
 
 - app.json ios.infoPlist includes UIBackgroundModes with 'audio'.
 - Audio session is initialized with AVAudioSessionCategoryPlayback so narration sounds with Silent switch on.
-- Exported iOS project contains background audio entitlement in Info.plist.
+- Exported iOS Info.plist declares the audio background mode; this is not an entitlement or proof of native playback.
 
 State: gated:decision. Seam: device. Effort: small. Batch: platform-listening-native.
 
@@ -426,19 +426,19 @@ Specification references: O01, D02.
 
 **Implement checksum and payload integrity verification for content packs**
 
-Create cryptographic hash verification verifying downloaded pack archive bytes match manifest SHA-256.
+Verify exact staged payload size and SHA-256 against its manifest using installed native file hashing and a bounded Web Crypto buffer path. This establishes observed-byte integrity, not publisher authenticity or installed-pack activation.
 
-- Computes SHA-256 digest of binary payload and compares with manifest hash.
-- Mismatched hash returns distinct validation error and prevents pack registration.
-- Verification function accepts streaming or chunked input without exceeding memory budget.
+- Public known vectors, binary payloads and corruption distinguish size mismatch, digest mismatch and unavailable hashing.
+- Native hashing uses the installed SDK file digest; web hashing has a documented 8 MiB input-buffer limit, not a quota or total-RAM guarantee. Unsupported cases never return verified.
+- The verifier changes no library or registry state. Future staging/registration integration must consume a successful result while preserving the verified bytes.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-pack-manifest.
+State: complete. Seam: rules. Effort: small. Batch: platform-pack-manifest.
 
-Dependencies: [S181](platform.md#s181).
+Dependencies: [S181](platform.md#s181), [S186](platform.md#s186).
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/pack-integrity.ts`, `src/domain/pack-integrity.test.ts`.
+Candidate ownership: `src/domain/pack-integrity.ts`, `src/domain/pack-integrity.test.ts`, `src/platform/pack-integrity.ts`, `src/platform/pack-integrity.web.ts`.
 
 Specification references: O02, D03.
 
@@ -472,7 +472,7 @@ Create build script generating standard manifest and package for the bundled sta
 - Generates valid manifest with computed byte size and SHA-256 digest.
 - Validates that bundled starter pack passes pack integrity and schema tests.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-pack-manifest.
+State: claimed. Seam: rules. Effort: small. Batch: platform-pack-manifest.
 
 Dependencies: [S181](platform.md#s181), [S182](platform.md#s182).
 
@@ -486,7 +486,7 @@ Specification references: O01, R01.
 
 **Create ContentPackRegistry tracking installed pack manifests**
 
-Implement storage-backed registry recording installed pack IDs, installed versions, file paths, and install dates.
+Track verified staged pack metadata using the S186 pointer-backed commit protocol; do not create a detached storage-key registry or imply DynamicCatalog activation.
 
 - Registry persists installed pack metadata in dedicated storage key separate from personal learning library.
 - Provides listPacks, getPack, registerPack, and unregisterPack operations.
@@ -494,7 +494,7 @@ Implement storage-backed registry recording installed pack IDs, installed versio
 
 State: ready. Seam: store. Effort: small. Batch: platform-pack-manifest.
 
-Dependencies: [S181](platform.md#s181).
+Dependencies: [S181](platform.md#s181), [S186](platform.md#s186), [S182](platform.md#s182).
 
 Gate: none recorded.
 
@@ -532,7 +532,7 @@ Build download manager that stages downloads in temporary files and emits progre
 - Writes to temporary staging path and does not touch active pack storage during download.
 - Rejects and cleans up staging file if connection terminates early or byte count mismatches.
 
-State: dependency. Seam: rules. Effort: medium. Batch: platform-pack-storage.
+State: ready. Seam: rules. Effort: medium. Batch: platform-pack-storage.
 
 Dependencies: [S186](platform.md#s186), [S182](platform.md#s182).
 
@@ -572,9 +572,9 @@ Preflight available storage when the platform supplies an estimate, while preser
 - Unknown or stale quota is reported as unknown, rather than free space or a guarantee of successful installation.
 - An out-of-space write retains the previously valid pack and produces a recoverable error.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-pack-storage.
+State: dependency. Seam: rules. Effort: small. Batch: platform-pack-storage.
 
-Dependencies: [S186](platform.md#s186).
+Dependencies: [S186](platform.md#s186), [S187](platform.md#s187), [S185](platform.md#s185).
 
 Gate: none recorded.
 
@@ -872,7 +872,7 @@ Audit actual animated reader/media/feed paths and implement missing reduced-moti
 - Any changed path preserves focus, current-card identity and accessible controls.
 - Already-static artwork or instant card changes remain static and are recorded as existing behavior.
 
-State: ready. Seam: journey. Effort: small. Batch: platform-native-accessibility.
+State: claimed. Seam: journey. Effort: small. Batch: platform-native-accessibility.
 
 Dependencies: [S201](platform.md#s201).
 
@@ -1024,21 +1024,21 @@ Specification references: P02.
 
 ## S212
 
-**Implement memory leak detection and windowed card cleanup**
+**Verify the bounded feed window and retired media cleanup**
 
-Unmount offscreen card views and release image/video memory caches during extended feed browsing sessions.
+Verify the existing active-plus-neighbours content window through extended real browsing and media retirement; record browser heap observations without inferring native or cache release.
 
 - Mounted card count is bounded by a documented window policy justified by S211 measurements.
 - Repeated paging preserves the correct card, failed-save retry and media cleanup behavior.
 - Report measured memory limits honestly; native process growth is verified by S215 rather than inferred from a rules test or an assumed 50MB budget.
 
-State: claimed. Seam: journey. Effort: medium. Batch: platform-native-perf.
+State: complete. Seam: journey. Effort: medium. Batch: platform-native-perf.
 
 Dependencies: [S211](platform.md#s211).
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/swipe-feed.tsx`, `src/ui/swipe-feed.test.tsx`.
+Candidate ownership: `tests/windowed-feed.spec.ts`, `docs/feed-windowing.md`.
 
 Specification references: P02, D04.
 
@@ -1052,7 +1052,7 @@ Configure expo-image memory and disk cache limits to avoid unbounded image accum
 - Older topic art and story illustrations are evicted when cache bounds are reached.
 - Bundled SVG icons and local assets bypass cache eviction.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-native-perf.
+State: claimed. Seam: rules. Effort: small. Batch: platform-native-perf.
 
 Dependencies: [S212](platform.md#s212).
 
@@ -1432,7 +1432,7 @@ Compare account-free pairing, optional accounts, revocation and lost-device reco
 - Distinguish protocol design from proven cryptographic security; prefer reviewed primitives and implementations.
 - Produce a proposal only, with no keys, accounts or remote state created.
 
-State: ready. Seam: research. Effort: small. Batch: platform-sync-crypto.
+State: complete. Seam: research. Effort: small. Batch: platform-sync-crypto.
 
 Dependencies: [S231](platform.md#s231).
 
@@ -1452,7 +1452,7 @@ Specify proposed remote export/deletion semantics with explicit limits for backu
 - Retained backups, untrusted copies and offline devices are explicit limitations; no universal verifiable-erasure promise is made.
 - No remote deletion or account creation occurs while preparing the proposal.
 
-State: dependency. Seam: research. Effort: small. Batch: platform-sync-crypto.
+State: ready. Seam: research. Effort: small. Batch: platform-sync-crypto.
 
 Dependencies: [S232](platform.md#s232).
 
@@ -1488,11 +1488,11 @@ Specification references: S01.
 
 Define deterministic merge specification (CRDT or vector clocks) for reconciling edits across offline devices.
 
-- Defines Last-Write-Wins and set-union rules for collection memberships and dated learning events.
-- Conflicting personal idea edits fork into distinct drafts rather than silently overwriting text.
-- Spaced review schedule conflict resolution retains earliest scheduled due date.
+- Defines causal ordering, deterministic tie breaks and explicit set/removal semantics rather than labelling the current backup merge a CRDT.
+- Concurrent personal text/reflection edits retain distinct evidence rather than silently overwrite or concatenate incompatible revisions.
+- Derives valid review schedules from causally ordered assessment receipts; explains why blindly taking the earliest dueAt across incompatible rows can undo progress or violate lastReviewedAt.
 
-State: ready. Seam: research. Effort: medium. Batch: platform-sync-protocol.
+State: complete. Seam: research. Effort: medium. Batch: platform-sync-protocol.
 
 Dependencies: [S231](platform.md#s231).
 
@@ -1512,7 +1512,7 @@ Draft complete OpenAPI 3.1 specification for minimal, open-source self-hostable 
 - Specifies payload bounds, rate limiting headers, and ETag-based optimistic concurrency.
 - Ensures server can be implemented in a single lightweight Go, Node, or Rust service with SQLite.
 
-State: dependency. Seam: research. Effort: medium. Batch: platform-sync-protocol.
+State: ready. Seam: research. Effort: medium. Batch: platform-sync-protocol.
 
 Dependencies: [S235](platform.md#s235).
 
@@ -1532,7 +1532,7 @@ Specify an offline mutation/retry protocol for the future approved sync model, u
 - Describe proposed persistence and connectivity adapters with their trade-offs; no library/API is assumed available.
 - Deploy nothing and change no local user library while producing the proposal.
 
-State: dependency. Seam: research. Effort: small. Batch: platform-sync-protocol.
+State: ready. Seam: research. Effort: small. Batch: platform-sync-protocol.
 
 Dependencies: [S235](platform.md#s235).
 

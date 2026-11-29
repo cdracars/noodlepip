@@ -184,7 +184,7 @@
     "id": "S089",
     "area": "corrections",
     "title": "Revision IDs for bundled cards",
-    "outcome": "Give each bundled card, check and story a revision identifier that a correction increments. Personal reflections and recall reviews record the revision they were written against. Existing libraries migrate to revision 1 without changing any date, reflection or schedule.",
+    "outcome": "Give each bundled card, check and story a revision identifier that a correction increments. Personal reflections and recall reviews record the revision they were written against. Existing libraries retain an unknown revision until verified without changing any date, reflection or schedule.",
     "acceptance": [
       "Cards have stable revision identities, and reflections retain the identity and original text snapshot required by the accepted bounded archive contract.",
       "Migration, backup/merge, missing-revision and size/failure paths preserve existing bytes and never silently reassign a reflection to updated text."

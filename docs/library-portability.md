@@ -39,3 +39,11 @@ If the previous bytes were corrupt, they remain available as a raw recovery down
 The recovery slot is not a substitute for an external backup: uninstall and browser data removal can delete both slots. This is a local, single-writer library, not a collaborative sync system. If another window changes the library, reload before saving or previewing a restore again. Copy any unsaved text before a manual reload.
 
 If the recovery history itself is unreadable or from a newer format, the app offers a raw export and an explicit history reset. Reset first preserves those bytes in a separate local slot, then clears only recovery history; the active library is unchanged. Underlying read failures still block reset. You can export the preserved bytes after reopening; another confirmed reset replaces that one preservation slot. After a committed restore, a best-effort journal promotion keeps the latest recovery independent of later active-key damage; if promotion fails, the pending journal still resolves against intact active bytes.
+
+## Proposed revision preservation
+
+[Revision archive proposal](spec/revision-archive.md) describes a possible future
+association between reflections and the exact catalog text displayed when edited.
+It is a design proposal: current backups remain schema 6, use the current limits,
+and do not pin historical catalog revisions. Its schema, retention and conflict
+choices have not been implemented or approved by this document.

@@ -165,7 +165,7 @@ Specification references: C06, D02, D03.
 
 **Revision IDs for bundled cards**
 
-Give each bundled card, check and story a revision identifier that a correction increments. Personal reflections and recall reviews record the revision they were written against. Existing libraries migrate to revision 1 without changing any date, reflection or schedule.
+Give each bundled card, check and story a revision identifier that a correction increments. Personal reflections and recall reviews record the revision they were written against. Existing libraries retain an unknown revision until verified without changing any date, reflection or schedule.
 
 - Cards have stable revision identities, and reflections retain the identity and original text snapshot required by the accepted bounded archive contract.
 - Migration, backup/merge, missing-revision and size/failure paths preserve existing bytes and never silently reassign a reflection to updated text.
@@ -1306,7 +1306,7 @@ A concrete revision archive contract defines which original text remains availab
 - The proposal defines stable revision identity, bounded old-text retention, portable backup/migration behavior and what happens at the storage cap.
 - The proposal distinguishes a verified snapshot from a missing historical revision and preserves saved references without inventing old text.
 
-State: claimed. Seam: research. Effort: medium. Batch: revision-contract.
+State: complete. Seam: research. Effort: medium. Batch: revision-contract.
 
 Dependencies: [S087](content.md#s087).
 

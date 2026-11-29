@@ -9,9 +9,7 @@
         "tests/reader-controls.spec.ts: 11 regression journeys pass including failed jump/retry and keyboard focus",
         "Whole Chromium suite: 128/128 pass"
       ],
-      "limits": [
-        "Native touch, VoiceOver and Dynamic Type remain untested."
-      ]
+      "limits": ["Native touch, VoiceOver and Dynamic Type remain untested."]
     },
     "S052": {
       "summary": "Private-writing list searches normalized title/body/topic locally, with result count, clear and no-results recovery.",
@@ -20,9 +18,7 @@
         "Journey checks exact private route, order and unchanged storage bytes",
         "Whole Chromium suite: 128/128 pass"
       ],
-      "limits": [
-        "Browser evidence; no physical device run."
-      ]
+      "limits": ["Browser evidence; no physical device run."]
     },
     "S071": {
       "summary": "Recall keeps an entire over-limit paste, shows validation and disables reveal/grade until shortened; valid 4000-unit answer saves exactly once.",
@@ -53,9 +49,7 @@
         "Collection/bulk regression batch 8/8 passed",
         "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
       ],
-      "limits": [
-        "Browser evidence only."
-      ]
+      "limits": ["Browser evidence only."]
     },
     "S045": {
       "summary": "Collection progress counts explicitly learned saved IDs, including empty-state zero.",
@@ -1161,9 +1155,7 @@
         "Pinned RN-web atomic-property defect reproduced and worked around using supported compatibility prop.",
         "Coordinated v0.13: 310 Node tests, 290 Playwright cases (280 browser journeys plus 10 pure Webb checks), TypeScript, lint, content/backlog checks and web/iOS/Android JS exports pass; see docs/validation.md."
       ],
-      "limits": [
-        "Physical native spoken announcements remain untested."
-      ]
+      "limits": ["Physical native spoken announcements remain untested."]
     },
     "S131": {
       "summary": "Web source-video offline/reported-error fallback and explicit retry preserve source/guide; opaque online failures retain manual retry without fabricated detection.",
@@ -1252,45 +1244,98 @@
       "limits": [
         "Named desktop Chromium baseline, not native/GPU timing or a responsiveness budget; observer entries are delivery-window observations."
       ]
+    },
+    "S146": {
+      "summary": "Reviewed bounded revision-archive proposal with measured migration headroom, unknown legacy provenance and explicit conflict/retention choices; portability links it as a proposal only.",
+      "checks": [
+        "Root traced Store commit, no-op and recovery behavior and corrected initial overclaims.",
+        "Measured 26 UTF-16 units per review; proposed cap 546352 for the current maximum 216 reviews.",
+        "Coordinated check: 350 Node tests; 301 Playwright cases (291 browser journeys and ten pure Webb checks); web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "No schema 7, archived text, tombstones or revision-pinned reflection is implemented. S088/S089 remain gated."
+      ]
+    },
+    "S182": {
+      "summary": "Pure payload preflight and platform SHA-256 adapters check declared size and hash without library/registry writes; validated manifest and declared web size are pinned before async work.",
+      "checks": [
+        "17 public tests pass using real Node WebCrypto vectors and bounded external I/O fault cases.",
+        "Root observed manifest-mutation false success RED, then GREEN after retaining the parsed manifest in both adapters.",
+        "Root observed changing declared-size bypass RED, then GREEN after capturing size before the read.",
+        "Installed SDK native SHA-256 implementation inspected; strict project typecheck and zero-warning lint pass.",
+        "Coordinated check: 350 Node tests; 301 Playwright cases (291 browser journeys and ten pure Webb checks); web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Native adapter not executed on a simulator/device. No installer, registry activation or authenticity claim. Web input cap 8 MiB is not a RAM/quota guarantee. Caller owns immutable payload lifetime."
+      ]
+    },
+    "S212": {
+      "summary": "Verified existing three-content feed window over 100 ordinary advances, with actual media start and detached/paused retirement; no duplicate windowing implementation.",
+      "checks": [
+        "Browser characterization passes: 101 distinct titles, 20 recaps, max three mounted card contents and one video.",
+        "Evidence file is written and attached by the journey; forced-GC Chromium heap observations are recorded without a budget assertion.",
+        "Coordinated check: 350 Node tests; 301 Playwright cases (291 browser journeys and ten pure Webb checks); web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Existing behavior passed; no feature TDD claim. Browser heap is not leak freedom, native memory, GPU or image-cache evidence."
+      ]
+    },
+    "S232": {
+      "summary": "Reviewed comparison of account-free and account/passkey pairing, verified device enrollment, revocation, recovery and metadata exposure.",
+      "checks": [
+        "Root review corrected offline-guessing inference, device identity/passkey confusion and optional membership-authentication wording.",
+        "Primary RFC9382, RFC9420 and WebAuthn references checked; unsupported Apple/section claims removed.",
+        "Coordinated check: 350 Node tests; 301 Playwright cases (291 browser journeys and ten pure Webb checks); web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Design only: no protocol selected, keys generated, service created or cryptographic security proven."
+      ]
+    },
+    "S235": {
+      "summary": "Reviewed causal conflict proposal preserves concurrent text and grade evidence, separates schedule projection, and defines receipt, tombstone and stale-peer boundaries.",
+      "checks": [
+        "Root traced actual parser/grade rules and corrected interval-ladder and wall-clock-winner assumptions.",
+        "Current backup merge remains explicitly non-CRDT; primary-author logical-clock/CRDT literature is background rather than an app convergence proof.",
+        "Coordinated check: 350 Node tests; 301 Playwright cases (291 browser journeys and ten pure Webb checks); web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Design only; conflict, budget, membership and recovery policies remain open. No sync runtime or schema change."
+      ]
     }
   },
   "claimed": {
-    "S146": {
-      "owner": "Claude immutable revision archive proposal",
-      "baseline": "055c92fc7036972b6038d336eae075c99f3397a3",
-      "scope": "Nextwave design only: docs/spec/revision-archive.md. Root owns portability integration; no schema/state/runtime changes."
+    "S184": {
+      "owner": "Claude deterministic starter pack",
+      "baseline": "fbd187144fec2dde30efbebc44e089d72f2d39c7",
+      "scope": "Exclusive scripts/build-starter-pack.mjs and src/domain/starter-pack.test.ts; return missing payload prerequisites rather than invent installed-pack schema."
     },
-    "S212": {
-      "owner": "Claude bounded feed window verification",
-      "baseline": "989bfe7fbc406c31b4ae945bc7df1f3dff17a92d",
-      "scope": "Nextwave only new tests/windowed-feed.spec.ts and docs/feed-windowing.md; verify existing3-card window, no duplicate UI, root handles any runtime defect. Antigravity task48909f5e failed on individual quota (reported reset2h6m49s); reassigned after terminal failure, no files produced."
+    "S204": {
+      "owner": "Claude reduced motion tracer",
+      "baseline": "fbd187144fec2dde30efbebc44e089d72f2d39c7",
+      "scope": "Exclusive src/ui/card-interaction.tsx, src/ui/swipe-feed.tsx, tests/reduced-motion.spec.ts; test and diagnosis first, root runs RED before runtime fix."
+    },
+    "S213": {
+      "owner": "Claude asset cache prerequisite audit",
+      "baseline": "fbd187144fec2dde30efbebc44e089d72f2d39c7",
+      "scope": "Audit only docs/image-cache-audit.md; no runtime implementation or completion credit. Verify actual installed APIs and consumers before correcting brief."
     }
   },
   "latestMilestone": {
     "version": "0.14.0",
     "baseline": "055c92fc7036972b6038d336eae075c99f3397a3",
-    "tasks": [
-      "S087",
-      "S174",
-      "S226",
-      "S211"
-    ],
+    "tasks": ["S087", "S174", "S226", "S211"],
     "evidence": "docs/validation.md",
     "limits": "No schema/dependency/catalog/media expansion. Native/signing/rights/hosting gates remain."
   },
   "partial": {
     "S091": {
       "summary": "Candidate survey and reported passage checks exist; root removed unsupported universal copyright and CERN-document clearance claims.",
-      "files": [
-        "docs/release-c-sources.md"
-      ],
+      "files": ["docs/release-c-sources.md"],
       "remaining": "Exact-edition/contributor/territorial rights bases need further verification; source mix and representative samples remain unapproved."
     },
     "S100": {
       "summary": "Candidate survey and reported passage checks exist; root removed unsupported universal copyright and CERN-document clearance claims.",
-      "files": [
-        "docs/release-d-sources.md"
-      ],
+      "files": ["docs/release-d-sources.md"],
       "remaining": "Exact-edition/contributor/territorial rights bases need further verification; source mix and representative samples remain unapproved."
     }
   },
@@ -1383,15 +1428,7 @@
     {
       "version": "0.13.0",
       "baseline": "0846add6dcff59fd8019f85b031c75452f6ca189",
-      "tasks": [
-        "S077",
-        "S175",
-        "S202",
-        "S131",
-        "S145",
-        "S127",
-        "S178"
-      ],
+      "tasks": ["S077", "S175", "S202", "S131", "S145", "S127", "S178"],
       "evidence": "docs/validation.md",
       "limits": "Schema6 adds one boolean; no runtime dependency or catalog expansion. Physical/signing/hosting/video-rights gates remain."
     }

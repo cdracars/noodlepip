@@ -1,5 +1,25 @@
 # Validation — 2026-11-29
 
+## Post-0.14 integrity and verification checkpoint
+
+Baseline `fbd1871` has successful [clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46319438423). Five more outcomes bring the recorded total to **123 of 240**: S146, S182, S212, S232 and S235. These include three design proposals and existing-behavior verification, not five new user-facing features. Package version remains 0.14.0; app entry points, schema and dependencies are unchanged.
+
+Root verification: **350 Node tests**, strict typecheck, zero-warning lint, provenance/backlog checks, **301 Playwright cases** (291 browser journeys and ten pure Webb checks), and web/iOS/Android JavaScript exports pass. Local receipts: `.expo/swarm8-final-check.log`, `.expo/swarm8-final-web.log`, `.expo/swarm8-final-playwright.log`, `.expo/swarm8-final-ios.log`, `.expo/swarm8-final-android.log`.
+
+### Pack integrity foundation
+
+The pure preflight and web/native digest adapters reject wrong sizes before reading or hashing. WebCrypto reproduces standard empty/abc and independently cross-checked binary vectors. The web path caps inputs at 8 MiB; this is neither a quota nor a total-RAM guarantee. The native adapter uses installed expo-file-system SHA-256, whose iOS/Android chunked source was inspected. It has no device/simulator execution. The app does not yet call these helpers; an entry-point JavaScript export is not execution of an unreferenced adapter. No installer, registry activation, authenticity or immutable-file guarantee is claimed.
+
+There are 17 public tests. Root found and observed a manifest-mutation RED: changing the manifest during an asynchronous read returned false success. Both adapters now finish against their parsed manifest snapshot. A second observed RED showed that changing declared size during a read reached hashing instead of refusing the bytes. The web adapter now captures declared size before the read. Both regressions pass. Earlier owner tests include characterization/mutation checks rather than individual RED claims.
+
+### Feed window and proposals
+
+The [window journey](feed-windowing.md) characterizes the existing active-plus-neighbours policy: 100 ordinary advances, 101 distinct titles, 20 recaps, at most three card contents and one video. It also starts a real original clip, then verifies detached/paused retirement. Forced-GC Chromium heap observations establish no native/cache budget or leak freedom. Evidence is written and attached as `windowed-feed.json`.
+
+The [revision archive](spec/revision-archive.md), [device pairing](spec/sync-device-pairing.md) and [conflict proposal](spec/sync-conflict-resolution.md) are reviewed designs only. Root corrected migration/storage claims, passkey/device identity confusion, an unsupported PAKE inference, interval-ladder assumptions and a wall-clock winner that could hide concurrent grades. No schema 7, retained catalog revisions, accounts, keys or sync runtime is implemented or approved by these documents. Existing open choices remain explicit.
+
+The verified phone preview stays frozen at v0.14 `fbd1871`; no preview restart is needed for unreferenced helpers and documents. Native device, signing, rights and hosting acceptance remain separate.
+
 ## Version 0.14 swarm checkpoint
 
 Baseline `055c92f` (v0.13) has [successful clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46316165001). Four further outcomes bring the recorded total to **118 of 240**. Coordinated verification passes: **333 Node tests**, typecheck, zero-warning lint, content/backlog checks, **300 Playwright cases** (290 browser journeys and ten pure Webb checks), plus web/iOS/Android JavaScript exports. Evidence: `.expo/swarm7-final-check.log`, `.expo/swarm7-final-web.log`, `.expo/swarm7-final-playwright.log`, `.expo/swarm7-final-ios.log` and `.expo/swarm7-final-android.log`.

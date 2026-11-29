@@ -405,7 +405,7 @@
     "acceptance": [
       "app.json ios.infoPlist includes UIBackgroundModes with 'audio'.",
       "Audio session is initialized with AVAudioSessionCategoryPlayback so narration sounds with Silent switch on.",
-      "Exported iOS project contains background audio entitlement in Info.plist."
+      "Exported iOS Info.plist declares the audio background mode; this is not an entitlement or proof of native playback."
     ],
     "dependsOn": ["S176"],
     "gate": "decision",
@@ -503,18 +503,20 @@
     "id": "S182",
     "area": "offline-packs",
     "title": "Implement checksum and payload integrity verification for content packs",
-    "outcome": "Create cryptographic hash verification verifying downloaded pack archive bytes match manifest SHA-256.",
+    "outcome": "Verify exact staged payload size and SHA-256 against its manifest using installed native file hashing and a bounded Web Crypto buffer path. This establishes observed-byte integrity, not publisher authenticity or installed-pack activation.",
     "acceptance": [
-      "Computes SHA-256 digest of binary payload and compares with manifest hash.",
-      "Mismatched hash returns distinct validation error and prevents pack registration.",
-      "Verification function accepts streaming or chunked input without exceeding memory budget."
+      "Public known vectors, binary payloads and corruption distinguish size mismatch, digest mismatch and unavailable hashing.",
+      "Native hashing uses the installed SDK file digest; web hashing has a documented 8 MiB input-buffer limit, not a quota or total-RAM guarantee. Unsupported cases never return verified.",
+      "The verifier changes no library or registry state. Future staging/registration integration must consume a successful result while preserving the verified bytes."
     ],
-    "dependsOn": ["S181"],
+    "dependsOn": ["S181", "S186"],
     "gate": null,
     "gateReason": "",
     "files": [
       "src/domain/pack-integrity.ts",
-      "src/domain/pack-integrity.test.ts"
+      "src/domain/pack-integrity.test.ts",
+      "src/platform/pack-integrity.ts",
+      "src/platform/pack-integrity.web.ts"
     ],
     "seam": "rules",
     "effort": "small",
@@ -569,13 +571,13 @@
     "id": "S185",
     "area": "offline-packs",
     "title": "Create ContentPackRegistry tracking installed pack manifests",
-    "outcome": "Implement storage-backed registry recording installed pack IDs, installed versions, file paths, and install dates.",
+    "outcome": "Track verified staged pack metadata using the S186 pointer-backed commit protocol; do not create a detached storage-key registry or imply DynamicCatalog activation.",
     "acceptance": [
       "Registry persists installed pack metadata in dedicated storage key separate from personal learning library.",
       "Provides listPacks, getPack, registerPack, and unregisterPack operations.",
       "Handles corrupted registry data by falling back to bundled starter pack without losing personal library."
     ],
-    "dependsOn": ["S181"],
+    "dependsOn": ["S181", "S186", "S182"],
     "gate": null,
     "gateReason": "",
     "files": [
@@ -660,7 +662,7 @@
       "Unknown or stale quota is reported as unknown, rather than free space or a guarantee of successful installation.",
       "An out-of-space write retains the previously valid pack and produces a recoverable error."
     ],
-    "dependsOn": ["S186"],
+    "dependsOn": ["S186", "S187", "S185"],
     "gate": null,
     "gateReason": "",
     "files": [
@@ -1146,8 +1148,8 @@
   {
     "id": "S212",
     "area": "native",
-    "title": "Implement memory leak detection and windowed card cleanup",
-    "outcome": "Unmount offscreen card views and release image/video memory caches during extended feed browsing sessions.",
+    "title": "Verify the bounded feed window and retired media cleanup",
+    "outcome": "Verify the existing active-plus-neighbours content window through extended real browsing and media retirement; record browser heap observations without inferring native or cache release.",
     "acceptance": [
       "Mounted card count is bounded by a documented window policy justified by S211 measurements.",
       "Repeated paging preserves the correct card, failed-save retry and media cleanup behavior.",
@@ -1156,7 +1158,7 @@
     "dependsOn": ["S211"],
     "gate": null,
     "gateReason": "",
-    "files": ["src/ui/swipe-feed.tsx", "src/ui/swipe-feed.test.tsx"],
+    "files": ["tests/windowed-feed.spec.ts", "docs/feed-windowing.md"],
     "seam": "journey",
     "effort": "medium",
     "batch": "platform-native-perf",
@@ -1621,9 +1623,9 @@
     "title": "Specify multi-device conflict resolution model for collections and history",
     "outcome": "Define deterministic merge specification (CRDT or vector clocks) for reconciling edits across offline devices.",
     "acceptance": [
-      "Defines Last-Write-Wins and set-union rules for collection memberships and dated learning events.",
-      "Conflicting personal idea edits fork into distinct drafts rather than silently overwriting text.",
-      "Spaced review schedule conflict resolution retains earliest scheduled due date."
+      "Defines causal ordering, deterministic tie breaks and explicit set/removal semantics rather than labelling the current backup merge a CRDT.",
+      "Concurrent personal text/reflection edits retain distinct evidence rather than silently overwrite or concatenate incompatible revisions.",
+      "Derives valid review schedules from causally ordered assessment receipts; explains why blindly taking the earliest dueAt across incompatible rows can undo progress or violate lastReviewedAt."
     ],
     "dependsOn": ["S231"],
     "gate": null,
