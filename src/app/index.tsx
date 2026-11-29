@@ -1,4 +1,4 @@
-import { useIsFocused } from "expo-router";
+import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useRef, useState } from "react";
 import {
@@ -12,7 +12,13 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { brand } from "../brand";
 import { setInterests } from "../domain/discovery";
-import { buildFeed, feedTopics, type FeedEntry } from "../domain/feed";
+import {
+  buildFeed,
+  feedTopics,
+  feedFormats,
+  type FeedEntry,
+  type FeedFormat,
+} from "../domain/feed";
 import type { Library } from "../domain/library";
 import { LibraryStatus } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
@@ -24,15 +30,17 @@ import { colors } from "../ui/theme";
 interface Session {
   number: number;
   queue: readonly FeedEntry[];
+  format: FeedFormat;
 }
 /** The first session after opening continues from the card last on show. */
-function openingSession(library: Library): Session {
-  const ranked = buildFeed(library);
+function openingSession(library: Library, format: FeedFormat): Session {
+  const ranked = buildFeed(library, { format });
   const resume = ranked.find(
     (entry) => entry.idea.id === library.discovery.resumeId,
   );
   return {
     number: 0,
+    format,
     queue: resume
       ? [resume, ...ranked.filter((entry) => entry !== resume)]
       : ranked,
@@ -40,6 +48,12 @@ function openingSession(library: Library): Session {
 }
 
 export default function Home() {
+  const params = useLocalSearchParams<{ format?: string | string[] }>();
+  const router = useRouter();
+  const requested = Array.isArray(params.format)
+    ? params.format[0]
+    : params.format;
+  const format = feedFormats.find((value) => value === requested) ?? "all";
   const { library, phase, store } = useLibrary();
   const focused = useIsFocused();
   const [opened, setOpened] = useState(false);
@@ -47,15 +61,19 @@ export default function Home() {
   const [choosing, setChoosing] = useState(false);
   const onboarded = library.discovery.onboardingDone;
   if (!opened && phase === "ready") setOpened(true);
-  if (!session && phase === "ready" && onboarded)
-    setSession(openingSession(library));
+  if (phase === "ready" && onboarded && (!session || session.format !== format))
+    setSession({
+      ...openingSession(library, format),
+      number: (session?.number ?? -1) + 1,
+    });
 
   function startOver() {
     setSession((previous) => {
       const number = (previous?.number ?? 0) + 1;
       return {
         number,
-        queue: buildFeed(store.getSnapshot().library, { seed: number }),
+        format,
+        queue: buildFeed(store.getSnapshot().library, { seed: number, format }),
       };
     });
   }
@@ -67,6 +85,8 @@ export default function Home() {
         <SwipeFeed
           key={session.number}
           queue={session.queue}
+          format={session.format}
+          onChooseFormat={(value) => router.setParams({ format: value })}
           onChooseInterests={() => setChoosing(true)}
           onRefresh={startOver}
         />

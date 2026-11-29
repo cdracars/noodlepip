@@ -1,5 +1,7 @@
 # Noodlepip Experience Proposal: MIT Microlearning Alternative
 
+Evidence update, 2026-11-29: the [new first-party review](deepstash-parity-evidence-2026-11-29.md) establishes publisher claims for optional quizzes and card flipping; older uncertainty below is historical. Cody also selected both original explainers and source videos. The [multimedia contract](multimedia-preview-contract.md) and [parity ledger](parity-ledger.md) record current scope and gaps.
+
 **Status:** Draft specification for parent integration and user review  
 **Scope:** Product experience, mobile IA, interactions, content bar, and trade-offs. Authorizes no code, catalog, or asset changes.
 
@@ -38,21 +40,23 @@ The proposed core experience centers on eight pillars:
 
 ## 3. Reference Parity vs. Proposed Improvements
 
-| Area | Deepstash Reference Parity | Noodlepip Proposal (Parity vs. Improvement) |
-| --- | --- | --- |
-| **Feed** | Personalized idea recommendations | **Parity:** On-device vertical cards + decks. **Improvement:** "Why this card" cue, editable topic weights, "Less like this." |
-| **Cards** | Visual multi-paragraph cards with art | **Parity:** 40 to 100 word visual cards. **Improvement:** Offline vector/typographic motifs with WCAG AA contrast. |
-| **Collections** | Named stashes + user ideas | **Parity:** Multi-collection saves + personal ideas. **Improvement:** Portable JSON backup with Merge/Replace preview and recovery journal. |
-| **Offline & Access** | Ad-free and offline behind Pro paywall | **Improvement:** Zero ads, zero tracking, zero account, full offline native/PWA included. |
-| **Recall & Habit** | Quiz and spaced-review behavior not established by the checked listings | **Proposed improvement:** Calm pace and private own-words recall. No competitor parity claim. |
-| **Supply & Audio** | Live editorial/UGC/AI catalog + Pro audio | **Honest Gap:** Bounded MIT/public-domain catalog first; audio and importable packs follow post-MVP. |
+| Area                 | Deepstash Reference Parity                                              | Noodlepip Proposal (Parity vs. Improvement)                                                                                                 |
+| -------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Feed**             | Personalized idea recommendations                                       | **Parity:** On-device vertical cards + decks. **Improvement:** "Why this card" cue, editable topic weights, "Less like this."               |
+| **Cards**            | Visual multi-paragraph cards with art                                   | **Parity:** 40 to 100 word visual cards. **Improvement:** Offline vector/typographic motifs with WCAG AA contrast.                          |
+| **Collections**      | Named stashes + user ideas                                              | **Parity:** Multi-collection saves + personal ideas. **Improvement:** Portable JSON backup with Merge/Replace preview and recovery journal. |
+| **Offline & Access** | Ad-free and offline behind Pro paywall                                  | **Improvement:** Zero ads, zero tracking, zero account, full offline native/PWA included.                                                   |
+| **Recall & Habit**   | Quiz and spaced-review behavior not established by the checked listings | **Proposed improvement:** Calm pace and private own-words recall. No competitor parity claim.                                               |
+| **Supply & Audio**   | Live editorial/UGC/AI catalog + Pro audio                               | **Honest Gap:** Bounded MIT/public-domain catalog first; audio and importable packs follow post-MVP.                                        |
 
 ---
 
 ## 4. Mobile IA, Card Anatomy & Interaction Model
 
 ### 4.1 Navigation (4-Tab Mobile IA)
+
 Move from one stack to an Expo Router `(tabs)` bar:
+
 - **For You:** Vertical card feed, compact pace chip (`2/5 today`), and topic-tuning trigger.
 - **Explore:** Offline search, topic grid, curated decks, and "Continue deck" shelf.
 - **Library:** Pocket, named collections, **Your Ideas**, and header access to **Settings & Backups**.
@@ -61,7 +65,9 @@ Move from one stack to an Expo Router `(tabs)` bar:
 **Deck Reader**, **Deeper Context**, **Collection Picker**, **Idea Composer**, and **Backups** open as sheets/stack routes while preserving tab state.
 
 ### 4.2 Card Anatomy
+
 Fits a 390×844 viewport cleanly (scrolling internally only at large Dynamic Type):
+
 1. **Meta Row:** Topic pill, deck position (`Card 2 of 5`), provenance badge.
 2. **Visual Header:** Max ~24% height; offline SVG/geometric motif collapsing cleanly at large text sizes.
 3. **Headline:** 1–2 plain lines stating the takeaway.
@@ -70,13 +76,15 @@ Fits a 390×844 viewport cleanly (scrolling internally only at large Dynamic Typ
 6. **Thumb Action Bar:** `Save` (collection sheet on repeat tap/long-press), `Deck`, `Not interested` (down-ranks + advances with Undo), `Share` (text + attribution), and hidden future `Listen` slot.
 
 ### 4.3 Hand Gestures & Accessible Alternatives
+
 - **Gestures:** Vertical snap swipe advances/rewinds feed; horizontal swipe steps inside a Deck modal; upward drag or tap on Context opens Deeper Read.
 - **Accessible Parity:** Every gesture has an explicit ≥44×44 pt control—`Previous`/`Next` steppers (always visible under VoiceOver/TalkBack, Switch Control, keyboard focus, or Reduce Motion, and subtly reachable otherwise). Reduce Motion replaces snap-paging with fade/scroll transitions. Web/iPad support `ArrowUp`/`ArrowDown`, `ArrowLeft`/`ArrowRight`, `S` (save), and `Enter` (context).
 
 ### 4.4 Session Behavior, Honest End States & Non-Punitive Progress
-- **Daily Pace Complete:** Reaching the daily goal inserts a dismissible **Session Complete** card with four exits: *Review due cards*, *Read 5 more*, *Explore a deck*, or *Done for now*.
-- **Honest Catalog End State:** Never silently recycle cards to mimic infinite scroll. When unseen cards in selected topics end, show **End of current topics** (*Add topics*, *Review saved ideas*, *Browse other shelves*, or *Write an idea*).
-- **Non-Punitive Progress:** Show *days active this week*, *ideas read*, *ideas recalled*, and *decks finished*—never punitive streak resets, countdowns, or guilt nudges.
+
+- **Daily Pace Complete:** Reaching the daily goal inserts a dismissible **Session Complete** card with four exits: _Review due cards_, _Read 5 more_, _Explore a deck_, or _Done for now_.
+- **Honest Catalog End State:** Never silently recycle cards to mimic infinite scroll. When unseen cards in selected topics end, show **End of current topics** (_Add topics_, _Review saved ideas_, _Browse other shelves_, or _Write an idea_).
+- **Non-Punitive Progress:** Show _days active this week_, _ideas read_, _ideas recalled_, and _decks finished_—never punitive streak resets, countdowns, or guilt nudges.
 
 ---
 
@@ -88,6 +96,7 @@ Thirty-six cards across 3 topics exhaust in 7 days (72 cards last ~2 weeks).
 - **S2 learning preview:** At least 30 reviewed cards across five topics, with the complete discovery, story, save, search, resume and review journey. This validates the experience before large-scale content production.
 - **S3 public alternative:** Proposed minimum 300 reviewed cards, 50 stories and eight topics, plus listening, history, sharing, pack releases and device acceptance. The content target requires user review and an editorial capacity plan.
 - **S4 and S5 expansion:** Optional self-hostable sync/community and measured improvement follow their own approved privacy, cost and acceptance designs.
+
 ---
 
 ## 6. Measurable Acceptance Journeys

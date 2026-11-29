@@ -26,6 +26,8 @@ export default function RootLayout() {
           />
           <Stack.Screen name="explore" options={{ title: "Explore" }} />
           <Stack.Screen name="story" options={{ title: "Read a story" }} />
+          <Stack.Screen name="watch" options={{ title: "Watch and learn" }} />
+          <Stack.Screen name="activity" options={{ title: "Try an idea" }} />
           <Stack.Screen name="settings" options={{ title: "Your learning" }} />
           <Stack.Screen name="pocket" options={{ title: "Your pocket" }} />
           <Stack.Screen

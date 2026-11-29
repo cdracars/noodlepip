@@ -2,7 +2,7 @@
 
 **Tiny ideas. Good for your noodle.**
 
-**Microlearning preview.** Open For You to browse short source-backed ideas, then explore a complete book or article story. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [acceptance checklist](docs/spec/acceptance.md). This preview is a step toward the full product, not a claim of Deepstash parity.
+**Read. Watch. Try.** Version 0.5 is a mixed-media learning preview: source-backed cards, original short explainers, curated video sources and hands-on mini labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). This is a pilot toward the full product, not a claim of complete Deepstash parity.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 
@@ -11,6 +11,9 @@ An open-source learning app for keeping a little of what you read. Built with Ex
 ## Learning preview
 
 - A swipeable For You feed, skippable interests, explicit learning actions and five-card sessions.
+- Read, Watch and Try discovery modes, with video and interactive entries in mixed sessions.
+- Three original 20-second video explainers with captions/transcripts and three explicitly loaded publisher videos.
+- Three hands-on prediction-and-experiment lessons: natural selection, wavelength stretching and text contrast.
 - Thirty new cards in six book/article stories across five topics, plus the original 36 practical reads.
 - Ordered source stories with author links, exact-card links, saved reading position and optional self-assessed practice.
 - Foreground listening in the feed and story reader, with voice previews, 0.75×–1.5× speed choices and automatic stopping when you move to another card or screen.
@@ -25,6 +28,8 @@ An open-source learning app for keeping a little of what you read. Built with Ex
 - No account, backend, analytics or AI service required at runtime.
 
 Listening uses device/browser speech and may use its online voice service. New learning becomes due for recall after 24 hours; existing schedules keep their due dates. Audio background playback and the full launch catalog remain future work.
+
+The original clips, artwork and editorial text are MIT licensed. Curated source videos stay on their publisher's platform, require an explicit online-load action and retain publisher terms. Watching or trying a lesson never marks it learned automatically. Media share one foreground playback owner; starting narration or video stops the previous medium. See [media provenance](docs/media-provenance.md) and [interactive sources](docs/interactive-content.md).
 
 This is an early product, not a published App Store app. Existing libraries migrate automatically. Native file sharing, installation and device behavior still need physical iPhone acceptance. Read the [product target](docs/product-target.md) for the longer-term ambition and current gaps.
 

@@ -1,0 +1,17 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:05.000
+Begin with an example emitted wavelength of 0.5 micrometers, in visible light.
+
+2
+00:00:05.000 --> 00:00:10.000
+Cosmological redshift stretches wavelengths: observed equals emitted times one plus z.
+
+3
+00:00:10.000 --> 00:00:15.000
+At redshift z = 3, 0.5 micrometers becomes 2 micrometers, in the infrared.
+
+4
+00:00:15.000 --> 00:00:20.000
+This illustrates wavelength stretching. It does not calculate distance, age or brightness.

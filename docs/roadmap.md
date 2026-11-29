@@ -2,13 +2,15 @@
 
 The [product specification](product-spec.md#12-delivery-sequence-and-review-gates) defines stages and review gates. Cody authorized a testable S1/S2 preview on 2026-11-28. This page records delivered foundation work; current preview scope is in the [preview contract](spec/preview-contract.md).
 
+On 2026-11-29 Cody explicitly selected both original explainers and source videos, alongside interactive learning. Version 0.5 implements the first [Read/Watch/Try milestone](spec/multimedia-preview-contract.md). The [parity ledger](spec/parity-ledger.md) is the current work map for broader discovery, source depth, content supply, collections, sharing, native polish and later hosted capabilities. Audio refinements alone do not close those gaps.
+
 ## Foundation — implemented, device acceptance pending
 
 Browse and search original ideas, read, save to named collections, mark read, and reopen the library. Verify on iPhone before describing native behavior as accepted.
 
 ## Learning discovery — implemented preview, device acceptance pending
 
-For You offers interest-ranked cards, deliberate learning, foreground listening and short sessions. Explore opens source-backed book/article stories at a matching card. Pocket searches saved collections and resumes stories at their stored place. The preview contains 66 cards and 12 stories; the approved launch catalog, downloadable packs, full audio controls and comparative learning outcomes remain future work.
+For You offers interest-ranked Read/Watch/Try cards, deliberate learning, foreground media and short sessions. Three original captioned explainers, three curated publisher-video entries and three manipulable lessons extend the 66-card/12-story pilot. Explore opens source-backed stories at a matching card. Pocket searches saved collections and resumes stories. The approved launch catalog, selective packs, remaining audio controls and comparative learning outcomes remain future work.
 
 ## Keep what you learn — implemented, native acceptance pending
 

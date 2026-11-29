@@ -13,6 +13,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ideas, ideaTopics } from "../domain/catalog";
 import { allIdeas } from "../domain/personal-ideas";
 import { stories, type Story } from "../domain/stories";
+import { videos } from "../domain/videos";
+import { activities } from "../domain/activities";
 import { IdeaCard, LibraryStatus } from "../ui/components";
 import LearningStatus from "../ui/learning-status";
 import { useLibrary } from "../ui/library-context";
@@ -95,6 +97,22 @@ export default function Explore() {
           </Text>
         </View>
         <LibraryStatus />
+        <View style={ui.row}>
+          <Link
+            href="/watch"
+            accessibilityLabel="Watch video lessons"
+            style={[ui.chip, { minHeight: 48, color: colors.ink }]}
+          >
+            Watch · {videos.length} videos →
+          </Link>
+          <Link
+            href="/activity"
+            accessibilityLabel="Try interactive lessons"
+            style={[ui.chip, { minHeight: 48, color: colors.ink }]}
+          >
+            Try · {activities.length} mini labs →
+          </Link>
+        </View>
         <TextInput
           accessibilityLabel="Search ideas"
           placeholder="Title, author, topic or phrase"

@@ -2,12 +2,14 @@
 // Nothing here touches window until called, so static rendering can import it.
 // The browser chooses the voice, and some browser voices use a network service.
 import type { NarrationRate, NarrationVoice } from "./narration-voices";
+import { claimPlayback } from "./playback-owner";
 
 type Narration = {
   // Holding the utterance also keeps its event handlers from being collected.
   utterance: SpeechSynthesisUtterance;
   onDone: () => void;
   startTimer?: ReturnType<typeof setTimeout>;
+  lease?: ReturnType<typeof claimPlayback>;
 };
 
 // Some browsers without a usable voice accept speech and then report nothing.
@@ -42,6 +44,7 @@ function release(narration: Narration): boolean {
   if (current !== narration) return false;
   clearTimeout(narration.startTimer);
   current = null;
+  narration.lease?.release();
   return true;
 }
 
@@ -107,6 +110,7 @@ export function speak(
     const next: Narration = { utterance, onDone };
     narration = next;
     current = next;
+    next.lease = claimPlayback(() => stop());
     utterance.onstart = () => clearTimeout(next.startTimer);
     utterance.onend = () => {
       if (release(next)) onDone();

@@ -38,4 +38,14 @@ The voice picker enumerates runtime voice identifiers through the same adapter. 
 
 The same session store holds a constrained 0.75/1/1.25/1.5 narration rate, with a fixed normal-rate server snapshot. Voice auditions speak only a fixed public phrase and never select a voice implicitly. The picker owns each sample through an identity guard, stopping only its own speech on replacement, close, search, refresh, rate change, blur, unmount or inactive/background app state. The main card narrator is stopped before the picker opens. Preview speech and card speech use the same adapters and rate semantics; pause/resume and background playback are not claimed.
 
+## Read/Watch/Try preview, version 0.5
+
+Presentation metadata is outside the personal library. `videos.ts` and `activities.ts` link to existing stable idea IDs; no schema or backup migration is needed. Explicit format filters and a mixed schedule preserve unseen/interest/diversity rules. Mixed cards have a stable editorial presentation across exposure and reranking, so reopening the saved idea does not turn its video or lab into a reading-only card. The selected format is carried in the route query.
+
+Original clips are reproducibly rendered from project-owned drawings and captions. Source videos are publisher embeds with separate rights and untimed original viewing guides. `expo-video` handles native originals, a small HTML video adapter handles web captions, and native WebView/web iframes handle explicit source loading. Native embeds identify the configured application through the required Referer header; web embeds use an explicit origin referrer policy and minimum player size. Those settings do not prove publisher playback on every device.
+
+Video, narration and voice auditions share `playback-owner.ts` leases. Claiming one stops the previous owner; async completion checks its lease. Players stop on blur, inactivity/background and unmount, with no automatic foreground resumption. An older web Play completion cannot pause a newer valid Play on the same element.
+
+The web cache includes original media and handles single MP4/WebM byte ranges with 206/416 responses for offline playback and seeking. Curated players remain online and are not downloaded. Labs use deterministic, validated models and local temporary state; their prediction/check controls do not write learning progress. Explicit Save/Mark learned actions use the existing serialized store.
+
 iOS JavaScript export runs on Windows. Signing, native compatibility and physical airplane-mode acceptance require a development build and an iPhone. Source checks and Metro bundles do not establish native device acceptance.

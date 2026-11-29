@@ -32,10 +32,15 @@ import {
   recordExposure,
   undoDismissIdea,
 } from "../domain/discovery";
-import type { FeedEntry } from "../domain/feed";
+import { feedFormats, type FeedEntry, type FeedFormat } from "../domain/feed";
+import { activityForIdea } from "../domain/activities";
+import { videosForIdea } from "../domain/videos";
 import type { Library } from "../domain/library";
 import { LibraryStatus, SaveButton } from "./components";
 import { ListenButton } from "./listen-button";
+import { LearningVideo } from "./learning-video";
+import { LearningActivity } from "./learning-activity";
+import { selectionState } from "./selection-state";
 import { useLibrary } from "./library-context";
 import { colors } from "./theme";
 
@@ -71,10 +76,14 @@ interface Notice {
 
 export default function SwipeFeed({
   queue,
+  format,
+  onChooseFormat,
   onChooseInterests,
   onRefresh,
 }: {
   queue: readonly FeedEntry[];
+  format: FeedFormat;
+  onChooseFormat: (format: FeedFormat) => void;
   onChooseInterests: () => void;
   onRefresh: () => void;
 }) {
@@ -261,6 +270,36 @@ export default function SwipeFeed({
           <Link href="/settings" style={styles.link}>
             Settings
           </Link>
+        </View>
+        <View style={[styles.row, { width: "100%" }]}>
+          {feedFormats.map((value) => (
+            <Pressable
+              key={value}
+              accessibilityRole="button"
+              accessibilityLabel={
+                value === "all"
+                  ? "For You"
+                  : value[0].toUpperCase() + value.slice(1)
+              }
+              {...selectionState(format === value)}
+              onPress={() => onChooseFormat(value)}
+              style={[
+                styles.chip,
+                format === value && { backgroundColor: feedColors.text },
+              ]}
+            >
+              <Text
+                style={[
+                  styles.chipText,
+                  format === value && { color: feedColors.night },
+                ]}
+              >
+                {value === "all"
+                  ? "For You"
+                  : value[0].toUpperCase() + value.slice(1)}
+              </Text>
+            </Pressable>
+          ))}
         </View>
         <View style={[styles.row, styles.tools]}>
           <View style={styles.row}>
@@ -651,6 +690,9 @@ function Card({
   seen: boolean;
 }) {
   const { idea, source, accent } = entry;
+  const clips = videosForIdea(idea.id);
+  const clip = clips.find((item) => item.kind === "original") ?? clips[0];
+  const activity = activityForIdea(idea.id);
   // A takeaway quoted straight from the body would only repeat it.
   const takeaway = idea.body.includes(entry.takeaway) ? null : entry.takeaway;
   return (
@@ -660,7 +702,9 @@ function Card({
       alwaysBounceVertical={false}
       style={styles.card}
     >
-      <Motif topic={idea.topic} accent={accent} compact={compact} />
+      {entry.presentation === "read" && (
+        <Motif topic={idea.topic} accent={accent} compact={compact} />
+      )}
       <View style={styles.cardText}>
         <Text style={[styles.eyebrow, { color: accent }]}>
           {idea.topic}
@@ -674,6 +718,67 @@ function Card({
         <Text accessibilityRole="header" style={styles.title}>
           {idea.title}
         </Text>
+        {active && entry.presentation === "watch" && clip && (
+          <View
+            style={{
+              backgroundColor: colors.paper,
+              borderRadius: 20,
+              padding: 12,
+              gap: 10,
+            }}
+          >
+            <LearningVideo
+              key={clip.id}
+              lesson={clip}
+              active={active}
+              compact
+            />
+            <Link
+              href={{ pathname: "/watch", params: { id: clip.id } }}
+              style={{ color: colors.ink, minHeight: 44, paddingVertical: 10 }}
+            >
+              Open full video and transcript →
+            </Link>
+            {clips
+              .filter((item) => item.kind === "source")
+              .map((item) => (
+                <Link
+                  key={item.id}
+                  href={{ pathname: "/watch", params: { id: item.id } }}
+                  style={{
+                    color: colors.ink,
+                    minHeight: 44,
+                    paddingVertical: 10,
+                  }}
+                >
+                  Watch source video: {item.title} →
+                </Link>
+              ))}
+          </View>
+        )}
+        {active && entry.presentation === "try" && activity && (
+          <View
+            style={{
+              backgroundColor: colors.paper,
+              borderRadius: 20,
+              padding: 12,
+              gap: 10,
+            }}
+          >
+            <LearningActivity
+              key={activity.id}
+              activityId={activity.id}
+              compact
+            />
+            <Link
+              accessibilityLabel={`Open interactive: ${activity.title}`}
+              href={{ pathname: "/activity", params: { id: activity.id } }}
+              style={{ color: colors.ink, minHeight: 44, paddingVertical: 10 }}
+            >
+              Open the full interactive →
+            </Link>
+          </View>
+        )}
         {entry.hook !== idea.title && (
           <Text style={[styles.hook, { color: accent }]}>{entry.hook}</Text>
         )}
@@ -695,6 +800,23 @@ function Card({
         )}
         <Text style={styles.meta}>{entry.reason}</Text>
         <View style={styles.attribution}>
+          {activity && entry.presentation !== "try" && (
+            <Link
+              accessibilityLabel={`Open interactive: ${activity.title}`}
+              href={{ pathname: "/activity", params: { id: activity.id } }}
+              style={styles.source}
+            >
+              Try this idea →
+            </Link>
+          )}
+          {clip && entry.presentation !== "watch" && (
+            <Link
+              href={{ pathname: "/watch", params: { id: clip.id } }}
+              style={styles.source}
+            >
+              Watch this idea →
+            </Link>
+          )}
           {source && isWebAddress(source.url) ? (
             <Link
               href={source.url}

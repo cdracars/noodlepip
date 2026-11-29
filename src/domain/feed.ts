@@ -1,8 +1,14 @@
 import { ideas, ideaTopics, type Idea } from "./catalog.ts";
 import type { Library } from "./library.ts";
 import { storyForIdea } from "./stories.ts";
+import { activityForIdea } from "./activities.ts";
+import { videosForIdea } from "./videos.ts";
+
+export const feedFormats = ["all", "read", "watch", "try"] as const;
+export type FeedFormat = (typeof feedFormats)[number];
 
 export interface FeedEntry {
+  presentation: Exclude<FeedFormat, "all">;
   idea: Idea;
   hook: string;
   takeaway: string;
@@ -27,7 +33,7 @@ const feedAccents: Record<Idea["topic"], string> = {
 };
 export function buildFeed(
   library: Library,
-  options: { topic?: string; seed?: number } = {},
+  options: { topic?: string; seed?: number; format?: FeedFormat } = {},
 ): readonly FeedEntry[] {
   const saved = new Set(
     library.collections.flatMap((collection) => collection.ideaIds),
@@ -55,12 +61,44 @@ export function buildFeed(
         idea.topic === options.topic) &&
       !library.discovery.dismissedIds.includes(idea.id),
   );
+  const supports = (idea: Idea, format: FeedFormat) =>
+    format === "watch"
+      ? videosForIdea(idea.id).length > 0
+      : format === "try"
+        ? Boolean(activityForIdea(idea.id))
+        : true;
+  // A card's editorial presentation is stable when history reranks its position.
+  const primaryPresentation = (idea: Idea): Exclude<FeedFormat, "all"> => {
+    const activity = activityForIdea(idea.id);
+    const hasVideo = videosForIdea(idea.id).length > 0;
+    return activity && (!hasVideo || activity.preferredInFeed)
+      ? "try"
+      : hasVideo
+        ? "watch"
+        : "read";
+  };
+  const mixed = !options.format || options.format === "all";
+  const eligible = pending.filter((idea) =>
+    supports(idea, options.format ?? "all"),
+  );
+  pending.splice(0, pending.length, ...eligible);
   const ordered: Idea[] = [];
+  const presentations: Exclude<FeedFormat, "all">[] = [];
   while (pending.length) {
     const unseen = pending.filter(
       (idea) => !library.discovery.seenIds.includes(idea.id),
     );
-    const candidates = unseen.length ? unseen : pending;
+    const base = unseen.length ? unseen : pending;
+    const wanted =
+      options.format && options.format !== "all"
+        ? options.format
+        : (["read", "watch", "try", "read", "read"] as const)[
+            ordered.length % 5
+          ];
+    const matching = base.filter((idea) =>
+      mixed ? primaryPresentation(idea) === wanted : supports(idea, wanted),
+    );
+    const candidates = matching.length ? matching : base;
     const recent = ordered.slice(-2);
     const diversityScore = (idea: Idea) =>
       score(idea) -
@@ -73,11 +111,13 @@ export function buildFeed(
       (a, b) => diversityScore(b) - diversityScore(a),
     )[0];
     ordered.push(picked);
+    presentations.push(mixed ? primaryPresentation(picked) : wanted);
     pending.splice(pending.indexOf(picked), 1);
   }
-  return ordered.map((idea) => {
+  return ordered.map((idea, index) => {
     const story = storyForIdea(idea.id);
     return {
+      presentation: presentations[index],
       idea,
       hook: idea.title,
       takeaway: idea.body.split(/(?<=[.!?])\s+/)[0],

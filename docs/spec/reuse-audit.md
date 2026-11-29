@@ -13,13 +13,13 @@ Specification input, 2026-11-28. Nothing was built or run. Not legal advice.
 
 ## Pins and license scope
 
-| Source | Pin [V] | Scope |
-|---|---|---|
-| [Stash][stash] | `1787c668674620725e70e3251a63e0992f0aa1b5` | [MIT][mit], © 2026 safwanpp. Earlier release tags lack LICENSE [A] |
-| [Sparks][sparks] | `b545b52182d68567b09aae94e94353bab48829db` | No license file; GitHub reports none |
-| [Expo clone][clone], `books-library` | `d7f5cfa82a55fe695937d8bdb7c14224e5ad3f62` | No license file; GitHub reports none |
-| Expo clone, `main` | `626e8557308822c6a05f9bce0a5e9ef43646cc44` | No license file |
-| Noodlepip | `63c8429` | [MIT](../../LICENSE), with Expo notice |
+| Source                               | Pin [V]                                    | Scope                                                              |
+| ------------------------------------ | ------------------------------------------ | ------------------------------------------------------------------ |
+| [Stash][stash]                       | `1787c668674620725e70e3251a63e0992f0aa1b5` | [MIT][mit], © 2026 safwanpp. Earlier release tags lack LICENSE [A] |
+| [Sparks][sparks]                     | `b545b52182d68567b09aae94e94353bab48829db` | No license file; GitHub reports none                               |
+| [Expo clone][clone], `books-library` | `d7f5cfa82a55fe695937d8bdb7c14224e5ad3f62` | No license file; GitHub reports none                               |
+| Expo clone, `main`                   | `626e8557308822c6a05f9bce0a5e9ef43646cc44` | No license file                                                    |
+| Noodlepip                            | `63c8429`                                  | [MIT](../../LICENSE), with Expo notice                             |
 
 Reuse classes:
 
@@ -29,7 +29,7 @@ Reuse classes:
 
 Content is separate. **Block Stash's TSVs:** 1,200 ideas came through a converter from an absent `deepstash-content.pdf`; the other 1,100 have uncertain authorship [A]. MIT on the repository does not establish those rights. Also withhold its icons (unverified), name and store text. Block Sparks' 72 ideas and the clone's summaries, audio, courses and bundled books through those repositories. Its [credits][credits] name third-party material under CC BY-SA, Arphic and MIT terms [V]; obtain anything needed upstream and audit it there.
 
-**Deepstash** is a behaviour target only. Its [App Store listing][appstore] (34.1.0) advertises illustrated cards, personalised feeds, stashes with search, sharing and user ideas; Pro adds ad removal, audio, offline access and daily history [V]. It mentions no quizzes or spaced review. Treat those as Noodlepip goals unless permitted observation shows otherwise. Do not script access to Deepstash; prior audit found its terms prohibit it [A].
+**Deepstash** is a behaviour target only. Its [App Store listing][appstore] (34.1.0) advertises illustrated cards, personalised feeds, stashes with search, sharing and user ideas; Pro adds ad removal, audio, offline access and daily history [V]. **Update 2026-11-29:** a [version-history review](deepstash-parity-evidence-2026-11-29.md) found publisher evidence for optional quizzes and card flipping. Spaced-review scheduling and exact quiz mechanics remain unknown. Do not script access to Deepstash; prior audit found its terms prohibit it [A].
 
 ## Current baseline
 
@@ -39,22 +39,22 @@ Content is separate. **Block Stash's TSVs:** 1,200 ideas came through a converte
 
 Effort is rough focused engineering days **[I]**: S ≤1, M 2–4, L 5–10, XL >10. It excludes content production, licensing and device acceptance.
 
-| Module / gap | Useful mechanism | Class and plan | Known problems to avoid | Effort; limits |
-|---|---|---|---|---|
-| Catalog | Stash book → ten ideas | Own schema with stable IDs and per-item provenance | Positional IDs remap progress; thin cards [A] | M, plus ongoing editorial work |
-| Paged feed | Stash [`Feed`][feed]: snap, 1.2 s dwell, batches, end state | **Adapt** rules; rewrite UI | Timer cancels only on drag, page change or detach. Hidden tabs, overlays or background can still count reads [V][I] | M; `FlatList` viewability needs web/iOS proof; long text must scroll |
-| Ranking, onboarding (missing) | Sparks affinity, novelty, [diversity][engine]; clone [reasons, “not interested”][cfeed] | **Behaviour**; independent deterministic ranker | Sparks `skip` unwired; clone accepts a random source, so require stable ordering | M–L; small catalog cannot validate relevance |
-| Explore, reader | Stash book progress and pages | Extend existing screens; Stash rules may be adapted | Book model does not fit standalone essays | M |
-| Collections, history, share | Stash saved/history; Sparks named stashes | Extend ours. Add rename, delete, collection search, share and dated history | No collection rename/delete function found; read state has no dates [V] | M; history requires migration; never invent dates |
-| Lessons (missing) | Stash [`SessionScreen`][session]: five cards, checks, wrong-answer requeue, first-attempt grading | **Adapt** queue; author lesson grouping | Repeated lesson bonus; early review promotion; “locked” nodes open [A] | M |
-| Quizzes (missing) | Stash [`Quiz`][quiz]: headline, true/false, blank, source | **Adapt** selectively; prefer authored questions | Blank answers can leak in body; book quizzes include unread cards [A]. Title-recall questions poorly test understanding [I] | M code; authored questions extra |
-| Recall | Existing due gate; clone [SM-2-style][review]; optional [ts-fsrs][fsrs] | Keep ours until a measured need. Clone is behaviour only | Stash promotes undue items [V]; clone language lessons do too [A]; clone lowers ease on “again” [V] | S for policy; M for FSRS migration |
-| Goals, XP, achievements | Stash formulas | **Adapt** only if wanted | Replay farming; Sparks streak ignores goal [V]; avoid punitive streaks | M |
-| Audio (missing) | Clone card audio/system speech; Stash only has effects [A] | **Behaviour**; use [`expo-speech`][speech] first | Clone MP3s are web-only; narration can fail on iPhone [A]; asset rights unclear | M foreground speech; L–XL recorded/background audio, downloads |
-| Offline | Native bundle; existing precache; clone [service worker][sw] | Keep ours; add verified content packs later | Clone caches opaque remote responses [V]; avoid CDN-dependent core reading | S verify; L packs, integrity, quota, updates |
-| Backup | Stash single JSON; clone includes books | Keep ours; behaviour only for attachments | Stash clears state before field parsing [V]. Clone shallow validation [V], non-atomic restore [A] | S per small schema addition; legacy import deferred |
-| EPUB/PDF, highlights | Clone local library | **Behaviour**; independently select audited parsers | Old PDF renderer, saved absolute paths, unawaited copies, EPUB font rejection [A] | XL; separate security design |
-| Accounts, sync, social | Clone Supabase accounts/family | Defer; **behaviour** only | Failed reads can overwrite cloud data; silent upload and device conflicts [A] | XL; privacy, moderation, revisions, deletion |
+| Module / gap                  | Useful mechanism                                                                                  | Class and plan                                                              | Known problems to avoid                                                                                                     | Effort; limits                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| Catalog                       | Stash book → ten ideas                                                                            | Own schema with stable IDs and per-item provenance                          | Positional IDs remap progress; thin cards [A]                                                                               | M, plus ongoing editorial work                                       |
+| Paged feed                    | Stash [`Feed`][feed]: snap, 1.2 s dwell, batches, end state                                       | **Adapt** rules; rewrite UI                                                 | Timer cancels only on drag, page change or detach. Hidden tabs, overlays or background can still count reads [V][I]         | M; `FlatList` viewability needs web/iOS proof; long text must scroll |
+| Ranking, onboarding (missing) | Sparks affinity, novelty, [diversity][engine]; clone [reasons, “not interested”][cfeed]           | **Behaviour**; independent deterministic ranker                             | Sparks `skip` unwired; clone accepts a random source, so require stable ordering                                            | M–L; small catalog cannot validate relevance                         |
+| Explore, reader               | Stash book progress and pages                                                                     | Extend existing screens; Stash rules may be adapted                         | Book model does not fit standalone essays                                                                                   | M                                                                    |
+| Collections, history, share   | Stash saved/history; Sparks named stashes                                                         | Extend ours. Add rename, delete, collection search, share and dated history | No collection rename/delete function found; read state has no dates [V]                                                     | M; history requires migration; never invent dates                    |
+| Lessons (missing)             | Stash [`SessionScreen`][session]: five cards, checks, wrong-answer requeue, first-attempt grading | **Adapt** queue; author lesson grouping                                     | Repeated lesson bonus; early review promotion; “locked” nodes open [A]                                                      | M                                                                    |
+| Quizzes (missing)             | Stash [`Quiz`][quiz]: headline, true/false, blank, source                                         | **Adapt** selectively; prefer authored questions                            | Blank answers can leak in body; book quizzes include unread cards [A]. Title-recall questions poorly test understanding [I] | M code; authored questions extra                                     |
+| Recall                        | Existing due gate; clone [SM-2-style][review]; optional [ts-fsrs][fsrs]                           | Keep ours until a measured need. Clone is behaviour only                    | Stash promotes undue items [V]; clone language lessons do too [A]; clone lowers ease on “again” [V]                         | S for policy; M for FSRS migration                                   |
+| Goals, XP, achievements       | Stash formulas                                                                                    | **Adapt** only if wanted                                                    | Replay farming; Sparks streak ignores goal [V]; avoid punitive streaks                                                      | M                                                                    |
+| Audio (missing)               | Clone card audio/system speech; Stash only has effects [A]                                        | **Behaviour**; use [`expo-speech`][speech] first                            | Clone MP3s are web-only; narration can fail on iPhone [A]; asset rights unclear                                             | M foreground speech; L–XL recorded/background audio, downloads       |
+| Offline                       | Native bundle; existing precache; clone [service worker][sw]                                      | Keep ours; add verified content packs later                                 | Clone caches opaque remote responses [V]; avoid CDN-dependent core reading                                                  | S verify; L packs, integrity, quota, updates                         |
+| Backup                        | Stash single JSON; clone includes books                                                           | Keep ours; behaviour only for attachments                                   | Stash clears state before field parsing [V]. Clone shallow validation [V], non-atomic restore [A]                           | S per small schema addition; legacy import deferred                  |
+| EPUB/PDF, highlights          | Clone local library                                                                               | **Behaviour**; independently select audited parsers                         | Old PDF renderer, saved absolute paths, unawaited copies, EPUB font rejection [A]                                           | XL; separate security design                                         |
+| Accounts, sync, social        | Clone Supabase accounts/family                                                                    | Defer; **behaviour** only                                                   | Failed reads can overwrite cloud data; silent upload and device conflicts [A]                                               | XL; privacy, moderation, revisions, deletion                         |
 
 ## Port constraints
 

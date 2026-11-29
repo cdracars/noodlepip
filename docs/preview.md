@@ -1,6 +1,19 @@
 # Try the learning preview
 
-This is the S1/S2 microlearning preview. It is intended for testing the experience, not an App Store release or a claim of full Deepstash parity.
+This is the version 0.5 Read/Watch/Try preview. It is intended for testing the experience, not an App Store release or a claim of full Deepstash parity. The [parity ledger](spec/parity-ledger.md) records the wider product gaps.
+
+## Read, Watch, Try
+
+The home format buttons let you choose reading, video or a mini lab. For You mixes the formats while keeping your first card relevant to selected interests. Explore also links to all six videos and three labs.
+
+1. Choose **Watch** and tap **Play video**. The original explainers are silent, with captions in the picture, a WebVTT track on web and a full readable transcript. Use fullscreen for a larger picture. Nothing autoplays or loops.
+2. Open **Watch source video** for the paired publisher. Its player stays unloaded until **Load source video**. It needs internet and can be blocked by the publisher, region or network; the source link and viewing guide remain available. A viewing guide is not a full transcript. **Unload source video** removes the embed.
+3. Choose **Try**. Predict or skip, change a variable and inspect the result. Each lab has an explanation, explicit model limits, a source and an optional authored check. Reset restores the starting experiment; lab state is temporary.
+4. Play a video, then start Listen. Narration should replace video, and video should replace narration. Navigation and backgrounding stop playback; returning does not auto-resume it. Video and speech controls are foreground-only.
+5. Save or deliberately mark the linked idea learned. Watching, experiment controls and quiz answers do not schedule recall by themselves.
+6. For production offline testing, finish installation of the web cache, then cold-open an original clip in airplane mode, play and seek, and open a lab. External source players still need internet. Native device acceptance is separate.
+
+The original clips and their posters/captions total about 0.56 MB. They are included in the starter web cache, not selective downloads. The app has new Expo Video/WebView native dependencies: Expo Go must match SDK 58, and an older custom native development build needs rebuilding. This does not affect the web preview inside T3.
 
 ## Start
 
@@ -35,4 +48,4 @@ Report the card/story title, action, expected result and what happened. The main
 
 ## Preview limits
 
-The catalog contains 66 editorial ideas and 12 stories, with 30 new book/article cards. It does not match Deepstash's catalog size or live publishing cadence. Full narration controls/downloads, hosted community, cross-device sync, large downloadable packs and signed native distribution remain outside this preview. Native exports check JavaScript; physical iPhone, VoiceOver and Safari installation still require device acceptance.
+The catalog contains 66 editorial ideas and 12 stories, with 30 book/article cards, plus three original clips, three curated source entries and three labs linked to existing ideas. It does not match Deepstash's catalog size or live publishing cadence. Full narration controls/downloads, hosted community, cross-device sync, selective content packs and signed native distribution remain outside this preview. Native exports check JavaScript; physical iPhone, VoiceOver and Safari installation still require device acceptance.

@@ -1,4 +1,5 @@
 import * as Speech from "expo-speech";
+import { claimPlayback } from "./playback-owner";
 import type { NarrationRate, NarrationVoice } from "./narration-voices";
 
 // Foreground system narration for iOS and Android. narration.web.ts follows the
@@ -12,6 +13,7 @@ import type { NarrationRate, NarrationVoice } from "./narration-voices";
 type Narration = {
   onDone: () => void;
   onError: (message: string) => void;
+  lease?: ReturnType<typeof claimPlayback>;
 };
 
 const failed =
@@ -22,6 +24,7 @@ let current: Narration | null = null;
 function release(narration: Narration): boolean {
   if (current !== narration) return false;
   current = null;
+  narration.lease?.release();
   return true;
 }
 
@@ -51,7 +54,7 @@ async function start(
     // On Android this also waits for the engine to initialize. Speaking earlier
     // would queue text that stop() cannot remove.
     const voices = await Speech.getAvailableVoicesAsync();
-    if (current !== narration) return;
+    if (current !== narration || !narration.lease?.isCurrent()) return;
     if (voices.length === 0) {
       fail(
         narration,
@@ -90,8 +93,9 @@ export function speak(
   rate: NarrationRate = 1,
 ): void {
   stop();
-  const narration = { onDone, onError };
+  const narration: Narration = { onDone, onError };
   current = narration;
+  narration.lease = claimPlayback(() => stop());
   // Android rejects long input without calling onError, so check it here.
   if (text.length > Speech.maxSpeechInputLength) {
     fail(narration, "This text is too long for your device voice.");
@@ -104,6 +108,7 @@ export function stop(): void {
   const narration = current;
   if (!narration) return;
   current = null;
+  narration.lease?.release();
   // The narration has already ended for callers, even if the engine rejects.
   Speech.stop().catch(() => {});
   narration.onDone();

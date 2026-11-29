@@ -2,7 +2,22 @@
 
 Environment: Windows, Node 24.19.0, npm 12.2.2, Expo SDK 58.1.0.
 
-Version 0.4.0 is the microlearning preview. Current local coverage, including reading continuation and audio controls, is 79 domain tests and 48 browser journeys. It includes 66 editorial ideas in 12 stories, with 30 new source-backed cards. Earlier milestone evidence is retained below.
+Version 0.5.0 is the Read/Watch/Try preview. Current local coverage is 90 domain tests and 59 browser journeys. It includes 66 editorial ideas in 12 stories, three original captioned clips, three curated source-video entries and three manipulable labs. Earlier milestone evidence is retained below.
+
+## Read/Watch/Try — 2026-11-29
+
+Baseline `9ed1776` was a text-first preview with narration refinements. Cody explicitly requested videos and interactives and chose both original explainers and source videos. This milestone implements the [multimedia contract](spec/multimedia-preview-contract.md); the [parity ledger](spec/parity-ledger.md) records the wider product work still missing.
+
+- Strict TypeScript, ESLint and **90 domain tests** pass. New coverage includes deterministic selection/redshift/contrast models, input limits, source/video references, format filtering, mixed variety without replacing interests, exhaustion and stable presentation after exposure/reranking.
+- A fresh production web export passes **all 59 Chromium journeys**. New journeys prove direct Watch/Try access, an initially reachable Play button, real bundled MP4 decoding/time advance, video↔speech exclusion, background cancellation without auto-resume, online-source opt-in/unload, all three labs, keyboard prediction focus and offline cold launch/play/seek/lab use.
+- Source-player requests use a controlled publisher-frame fixture in browser tests. This proves application privacy/loading behavior, not real YouTube playback or regional/account availability. Live oEmbed and first-party source checks are recorded in [media provenance](media-provenance.md). No third-party video, thumbnail or transcript was copied into the repository.
+- The generated originals were fully decoded: H.264/yuv420p, 540×960, 20 seconds, 240 frames and no audio, with faststart. Posters and late frames were inspected; originals include burned captions, VTT and transcripts. The nine shipped media files total **558,386 bytes**. The [generator](../scripts/generate-lesson-videos.mjs) and its source/rights records are maintained with the assets.
+- Expo's dependency-version check and **20/20 Doctor checks** pass. `expo-video`, `expo-asset` and `react-native-webview` use SDK58-resolved versions. The SDK installer hit the already-known Windows nested-npm launcher issue; the outer `npm install` completed the resolved manifest and reported zero vulnerabilities. No global npm/tool repair was made.
+- Fresh web, iOS and Android JavaScript exports pass, including all nine original media assets. These are not signed builds or physical-device evidence.
+
+Parent-observed red/green cycles covered the ignored Watch filter, missing Watch control, first-card interest regression, stale Play completion, sub-200px source frame, mixed-card format loss after reranking, keyboard focus loss and offline Range returning200 instead of206. The service worker now serves single video ranges and rejects unsatisfiable ranges with416; the offline journey plays and seeks an actual cached original. A phone-viewport assertion caught Play below the fold; compact player context and leading controls fixed it. The first full suite then caught the Transcript heading displacing the idea heading in mixed cards; the main idea remains the first heading, preserving existing save/listen/error journeys.
+
+A read-only integration review found the native source WebView needed Google's application-identity Referer header; it now uses the configured bundle/package identity. That fix is source/type/export-checked, not device-proven. Native sound, source playback, fullscreen, interruptions, VoiceOver, Dynamic Type and real iPhone airplane-mode acceptance remain pending. An old custom development binary needs rebuilding for the newly added native modules; the web preview does not. This milestone is not full Deepstash parity, public-launch catalog readiness or a signed App Store release.
 
 ## Audio controls follow-up — 2026-11-29
 

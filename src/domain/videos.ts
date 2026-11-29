@@ -1,0 +1,193 @@
+import type { VideoLesson } from "./media-types.ts";
+
+/** Original lessons are MIT; linked source videos retain their publisher's terms. */
+export const videos: readonly VideoLesson[] = [
+  {
+    id: "video-selection",
+    ideaId: "discovery-darwin-natural-selection",
+    title: "Watch a population's proportions change",
+    kind: "original",
+    summary:
+      "A twenty-second visual model of how unequal survival can change a population's composition.",
+    attribution:
+      "Original Noodlepip animation and editorial captions; AI-assisted, MIT licensed.",
+    sourceUrl:
+      "https://darwin-online.org.uk/content/frameset?itemID=F373&viewtype=text&pageseq=1",
+    license: "MIT — original Noodlepip drawings, animation and text",
+    durationSeconds: 20,
+    asset: "selection",
+    transcriptKind: "transcript",
+    transcript: [
+      {
+        start: 0,
+        end: 5,
+        text: "Two variants begin equally common: 50 dark and 50 light individuals.",
+      },
+      {
+        start: 5,
+        end: 10,
+        text: "In this illustration, 40 dark and 10 light individuals survive.",
+      },
+      {
+        start: 10,
+        end: 15,
+        text: "Dark individuals are now 40 out of 50 survivors: 80%, up from 50%.",
+      },
+      {
+        start: 15,
+        end: 20,
+        text: "Unequal survival can change frequencies. Real evolution also involves inheritance, reproduction and other processes.",
+      },
+    ],
+  },
+  {
+    id: "video-infrared",
+    ideaId: "discovery-nasa-webb-redshift",
+    title: "Follow visible light into the infrared",
+    kind: "original",
+    summary:
+      "Stretch a drawn wave and follow the arithmetic of cosmological redshift, without treating it as a distance calculator.",
+    attribution:
+      "Original Noodlepip animation and editorial captions; AI-assisted, MIT licensed.",
+    sourceUrl:
+      "https://www.jpl.nasa.gov/edu/resources/lesson-plan/math-of-the-expanding-universe/",
+    license: "MIT — original Noodlepip drawings, animation and text",
+    durationSeconds: 20,
+    asset: "infrared",
+    transcriptKind: "transcript",
+    transcript: [
+      {
+        start: 0,
+        end: 5,
+        text: "Begin with an example emitted wavelength of 0.5 micrometers, in visible light.",
+      },
+      {
+        start: 5,
+        end: 10,
+        text: "Cosmological redshift stretches wavelengths: observed equals emitted times one plus z.",
+      },
+      {
+        start: 10,
+        end: 15,
+        text: "At redshift z = 3, 0.5 micrometers becomes 2 micrometers, in the infrared.",
+      },
+      {
+        start: 15,
+        end: 20,
+        text: "This illustrates wavelength stretching. It does not calculate distance, age or brightness.",
+      },
+    ],
+  },
+  {
+    id: "video-contrast",
+    ideaId: "discovery-w3c-perceivable",
+    title: "See why contrast changes readability",
+    kind: "original",
+    summary:
+      "Compare the same label against two backgrounds and connect the visual change to WCAG's contrast calculation.",
+    attribution:
+      "Original Noodlepip animation and editorial captions; AI-assisted, MIT licensed.",
+    sourceUrl:
+      "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html",
+    license: "MIT — original Noodlepip drawings, animation and text",
+    durationSeconds: 20,
+    asset: "contrast",
+    transcriptKind: "transcript",
+    transcript: [
+      {
+        start: 0,
+        end: 5,
+        text: "The same white label can be hard to read on a light gray background.",
+      },
+      {
+        start: 5,
+        end: 10,
+        text: "WCAG compares relative luminance. White on gray #BBBBBB has about 1.92 to 1 contrast.",
+      },
+      {
+        start: 10,
+        end: 15,
+        text: "White on #173F35 has much stronger contrast. Normal text generally needs at least 4.5 to 1 for WCAG AA.",
+      },
+      {
+        start: 15,
+        end: 20,
+        text: "Contrast is one accessibility check. Passing it does not prove that a page works for everyone.",
+      },
+    ],
+  },
+  {
+    id: "source-natural-selection",
+    ideaId: "discovery-darwin-natural-selection",
+    title: "Natural Selection and the Rock Pocket Mouse",
+    kind: "source",
+    summary:
+      "Go deeper with HHMI BioInteractive's source video about coat color, habitat and selection.",
+    attribution:
+      "HHMI BioInteractive (biointeractive). External publisher video; not produced by Noodlepip.",
+    sourceUrl: "https://www.youtube.com/watch?v=sjeSEngKGrg",
+    license:
+      "Publisher/YouTube terms — linked embed only; not redistributed or relicensed MIT",
+    youtubeId: "sjeSEngKGrg",
+    transcriptKind: "viewing-guide",
+    transcript: [
+      {
+        start: 0,
+        end: 0,
+        text: "Viewing guide: look for the relationship between coat color and environment. Compare the real case study with our deliberately simplified survival model. Use the publisher player's captions where available; this guide is not a transcript.",
+      },
+    ],
+  },
+  {
+    id: "source-webb-infrared",
+    ideaId: "discovery-nasa-webb-redshift",
+    title: "Webb's infrared universe",
+    kind: "source",
+    summary:
+      "ESA explains why infrared observations help Webb investigate the distant Universe and dusty regions.",
+    attribution:
+      "European Space Agency, ESA / ATG medialab. External publisher video; not produced by Noodlepip.",
+    sourceUrl: "https://www.youtube.com/watch?v=s-RfPJjPM5Y",
+    license:
+      "ESA Standard Licence and YouTube player terms — linked embed only; not redistributed or relicensed MIT",
+    youtubeId: "s-RfPJjPM5Y",
+    transcriptKind: "viewing-guide",
+    transcript: [
+      {
+        start: 0,
+        end: 0,
+        text: "Viewing guide: distinguish two reasons to observe infrared light: stretched light from distant sources and light passing through dusty regions. Our wavelength animation isolates only the first idea. This original guide is not a transcript of ESA's video.",
+      },
+    ],
+  },
+  {
+    id: "source-accessible-contrast",
+    ideaId: "discovery-w3c-perceivable",
+    title: "Web Accessibility Perspectives: Colors with Good Contrast",
+    kind: "source",
+    summary:
+      "W3C WAI's short source video shows why contrast matters for people and everyday viewing conditions.",
+    attribution:
+      "W3C Web Accessibility Initiative (WAI). External publisher video; not produced by Noodlepip.",
+    sourceUrl: "https://www.youtube.com/watch?v=Hui87z2Vx8o",
+    license:
+      "W3C/publisher terms and YouTube player terms — linked embed only; not redistributed or relicensed MIT",
+    youtubeId: "Hui87z2Vx8o",
+    transcriptKind: "viewing-guide",
+    transcript: [
+      {
+        start: 0,
+        end: 0,
+        text: "Viewing guide: notice the examples of reading and using controls with poor contrast. Our contrast lab examines one numeric criterion; the publisher's examples connect it to people's needs. Use the original W3C page for its transcript and audio-described version.",
+      },
+    ],
+  },
+];
+
+export function videosForIdea(id: string): readonly VideoLesson[] {
+  return videos.filter((video) => video.ideaId === id);
+}
+
+export function findVideo(id: string): VideoLesson | undefined {
+  return videos.find((video) => video.id === id);
+}

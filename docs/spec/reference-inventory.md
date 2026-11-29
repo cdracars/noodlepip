@@ -2,6 +2,8 @@
 
 Status: draft for approval before interface implementation. Evidence date: 2026-11-28.
 
+Update, 2026-11-29: the [new first-party evidence review](deepstash-parity-evidence-2026-11-29.md) supersedes earlier uncertainty about optional quizzes and card flipping. Apple release notes describe both, plus scanning and reading progress. Video-derived source ideas are established; built-in video playback and variable-driven simulations remain unverified. Cody explicitly selected original explainers plus curated source-video playback for Noodlepip, independently of that remaining reference uncertainty.
+
 This records what we know, what we inferred and what we are proposing. It is not a completed reverse-engineering walkthrough. Existing audits and publisher descriptions cannot establish every signed-in interaction. The [product specification](../product-spec.md) requires Cody to accept remaining unknowns or authorize additional observation before implementation.
 
 ## Evidence levels
@@ -13,21 +15,21 @@ This records what we know, what we inferred and what we are proposing. It is not
 
 ## Experience inventory
 
-| Area | Established evidence | Missing observation | Proposed Noodlepip decision |
-| --- | --- | --- | --- |
-| First launch | Publisher describes topic personalization | Actual screen order, skips, account/paywall prompts and permission timing | Skippable interests, immediate sample, no mandatory account |
-| Home/feed | Publisher describes short visual recommendations | Exact scrolling/paging, card density, actions, session refresh and scroll restoration | One-card vertical discovery with explicit Next/Previous |
-| Card anatomy | Earlier public sample audit found multi-paragraph book insights | Current installed typography, artwork ratio, flipping, truncation and expansion | Useful short explanation plus source, optional art and expanded context |
-| Books and stories | Earlier source audit identified book pages and collections | Current order, related suggestions, resume, book-wide save and completion semantics | Explicit ordered stories and source pages |
-| Save/collections | Publisher describes saving and organizing | One-tap default, picker, rename/delete, search, undo and duplicate behavior | One-tap save plus editable multi-collection membership |
-| Personalization | Publisher describes topics and reading/saving signals | Weighting, feedback controls, exploration and cold-start details | Independent explainable local ranking and stable session queue |
-| Search | Publisher describes retrieval of saved ideas | Global search, ranking, filters, result navigation and offline behavior | Catalog and personal search with source/topic filters |
-| Listening | Publisher describes paid audio | Voice quality, speeds, background/lock-screen behavior, downloads and interruptions | Choose narration mode and verify native policy separately |
-| Offline | Publisher describes downloads | Included data, expiry, pack sizes, partial downloads and eviction behavior | Versioned text packs, explicit offline status and safe interruption handling |
-| History/progress | Publisher describes reading history | Whether exposure, completion, timestamps and goals are distinct | Explicit event meanings, resume and optional session target |
-| Creation/sharing | Publisher describes creating and sharing ideas | Exact composer, public/private defaults, share export and attribution | Private-first creation; previewed outbound sharing; hosted publication later |
-| Recall/quizzes | Not established by the checked listing | Presence and behavior in current app | Noodlepip improvement, not a parity claim |
-| Accounts/community | Prior audit described community and contributor concepts | Current profiles, follows, moderation, sync and deletion flows | Later separately approved hosted layer |
+| Area               | Established evidence                                            | Missing observation                                                                   | Proposed Noodlepip decision                                                                                      |
+| ------------------ | --------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| First launch       | Publisher describes topic personalization                       | Actual screen order, skips, account/paywall prompts and permission timing             | Skippable interests, immediate sample, no mandatory account                                                      |
+| Home/feed          | Publisher describes short visual recommendations                | Exact scrolling/paging, card density, actions, session refresh and scroll restoration | One-card vertical discovery with explicit Next/Previous                                                          |
+| Card anatomy       | Earlier public sample audit found multi-paragraph book insights | Current installed typography, artwork ratio, flipping, truncation and expansion       | Useful short explanation plus source, optional art and expanded context                                          |
+| Books and stories  | Earlier source audit identified book pages and collections      | Current order, related suggestions, resume, book-wide save and completion semantics   | Explicit ordered stories and source pages                                                                        |
+| Save/collections   | Publisher describes saving and organizing                       | One-tap default, picker, rename/delete, search, undo and duplicate behavior           | One-tap save plus editable multi-collection membership                                                           |
+| Personalization    | Publisher describes topics and reading/saving signals           | Weighting, feedback controls, exploration and cold-start details                      | Independent explainable local ranking and stable session queue                                                   |
+| Search             | Publisher describes retrieval of saved ideas                    | Global search, ranking, filters, result navigation and offline behavior               | Catalog and personal search with source/topic filters                                                            |
+| Listening          | Publisher describes paid audio                                  | Voice quality, speeds, background/lock-screen behavior, downloads and interruptions   | Choose narration mode and verify native policy separately                                                        |
+| Offline            | Publisher describes downloads                                   | Included data, expiry, pack sizes, partial downloads and eviction behavior            | Versioned text packs, explicit offline status and safe interruption handling                                     |
+| History/progress   | Publisher describes reading history                             | Whether exposure, completion, timestamps and goals are distinct                       | Explicit event meanings, resume and optional session target                                                      |
+| Creation/sharing   | Publisher describes creating and sharing ideas                  | Exact composer, public/private defaults, share export and attribution                 | Private-first creation; previewed outbound sharing; hosted publication later                                     |
+| Recall/quizzes     | Apple version 32.8.0 describes optional quizzes                 | Exact question formats, grading, retry and any spaced-review behavior                 | Authored checks support reference capability; our due-based recall and simulations have independent requirements |
+| Accounts/community | Prior audit described community and contributor concepts        | Current profiles, follows, moderation, sync and deletion flows                        | Later separately approved hosted layer                                                                           |
 
 ## Required reference deliverable before interface implementation
 

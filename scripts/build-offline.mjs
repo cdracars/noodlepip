@@ -48,6 +48,23 @@ self.addEventListener('activate', event => {
     await self.clients.claim();
   })());
 });
+async function videoRange(response, range) {
+  const match = /^bytes=([0-9]*)-([0-9]*)$/.exec(range);
+  if (!match || (!match[1] && !match[2])) return response;
+  const bytes = await response.arrayBuffer();
+  const size = bytes.byteLength;
+  const start = match[1] ? Number(match[1]) : Math.max(0, size - Number(match[2]));
+  const end = match[1] && match[2] ? Math.min(Number(match[2]), size - 1) : size - 1;
+  if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end) || start < 0 || start >= size || end < start) {
+    return new Response(null, { status: 416, headers: { 'Content-Range': 'bytes */' + size } });
+  }
+  const headers = new Headers(response.headers);
+  headers.delete('Content-Encoding');
+  headers.set('Accept-Ranges', 'bytes');
+  headers.set('Content-Range', 'bytes ' + start + '-' + end + '/' + size);
+  headers.set('Content-Length', String(end - start + 1));
+  return new Response(bytes.slice(start, end + 1), { status: 206, headers });
+}
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
@@ -56,7 +73,11 @@ self.addEventListener('fetch', event => {
     let cachePath = url.pathname;
     try { cachePath = url.pathname.split('/').map(part => encodeURIComponent(decodeURIComponent(part))).join('/'); } catch {}
     const direct = await cache.match(cachePath, { ignoreSearch: true });
-    if (direct) return direct;
+    if (direct) {
+      const range = event.request.headers.get('Range');
+      if (range && (cachePath.endsWith('.mp4') || cachePath.endsWith('.webm'))) return videoRange(direct, range);
+      return direct;
+    }
     if (event.request.mode === 'navigate') {
       const cleanPath = cachePath.endsWith('/') ? cachePath.slice(0, -1) : cachePath;
       const pathname = cleanPath === '' ? '/index.html' : cleanPath + '.html';

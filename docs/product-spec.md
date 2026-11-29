@@ -2,6 +2,8 @@
 
 Status: recommended defaults authorized for a testable S1/S2 preview by Cody's 2026-11-28 instruction, "Swarm till testable." Public-launch and hosted-service decisions remain proposals. Unverified reference behavior remains unverified.
 
+Amendment, 2026-11-29: Cody explicitly requested videos and interactives, then selected both original explainers and source videos. The text-first D1 default is superseded by the [Read/Watch/Try milestone](spec/multimedia-preview-contract.md). Track actual delivery and remaining work in the [parity ledger](spec/parity-ledger.md); small narration improvements do not stand in for this product scope.
+
 Date: 2026-11-28. Existing application baseline: [`63c8429`](https://github.com/cdracars/noodlepip/tree/63c8429b018b18d09c4ad2c4aee8167a15991b48), version 0.3.0.
 
 This document defines the intended product. It does not describe capabilities already delivered. Requirements marked proposed become implementation commitments only after review. The [acceptance checklist](spec/acceptance.md) defines how delivery will be judged. Council appendices provide a [reuse audit](spec/reuse-audit.md) and an [experience proposal](spec/experience-proposal.md); this specification takes precedence where proposals differ.
@@ -16,15 +18,15 @@ The ambition is the best MIT Deepstash alternative. We will judge progress again
 
 ### Proposed defaults requiring review
 
-| Decision | Recommended default | Reason and consequence |
-| --- | --- | --- |
-| Core medium | Text and original or suitably licensed visual cards; optional narration | Closest to the reference product. A native video-production and hosting system is a separate scope decision. |
-| Primary target | iPhone first, shared Android and web clients | Continues the existing Expo investment. Native acceptance still requires an actual iPhone. |
-| Learning material | Book and article insights plus broad factual mini-series | Keeps the Deepstash reference while avoiding a feed made entirely of productivity advice. |
-| Access | Full local learning loop without an account, ads or mandatory paid service | Keeps the open-source version independently usable and forkable. |
-| Personalization | Explicit interests and explainable local signals | Does not depend on a proprietary recommendation server. |
-| Social features | Local creation and outbound sharing first; hosted community later | A publishing network needs accounts, moderation, abuse handling and operating costs. |
-| License | MIT for our code and original editorial contributions; separately identified third-party terms | An MIT repository cannot erase the licenses of its dependencies or source material. |
+| Decision          | Recommended default                                                                                          | Reason and consequence                                                                                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Core medium       | Reading, original short explainers, curated source-video players and manipulable lessons; optional narration | Multimedia was explicitly selected on 2026-11-29. Original assets are bundled; third-party source players are clearly online and retain publisher terms. No hosted video service is implied. |
+| Primary target    | iPhone first, shared Android and web clients                                                                 | Continues the existing Expo investment. Native acceptance still requires an actual iPhone.                                                                                                   |
+| Learning material | Book and article insights plus broad factual mini-series                                                     | Keeps the Deepstash reference while avoiding a feed made entirely of productivity advice.                                                                                                    |
+| Access            | Full local learning loop without an account, ads or mandatory paid service                                   | Keeps the open-source version independently usable and forkable.                                                                                                                             |
+| Personalization   | Explicit interests and explainable local signals                                                             | Does not depend on a proprietary recommendation server.                                                                                                                                      |
+| Social features   | Local creation and outbound sharing first; hosted community later                                            | A publishing network needs accounts, moderation, abuse handling and operating costs.                                                                                                         |
+| License           | MIT for our code and original editorial contributions; separately identified third-party terms               | An MIT repository cannot erase the licenses of its dependencies or source material.                                                                                                          |
 
 These are proposals, not assumptions silently approved by this document. The open decisions in section 14 must be resolved before the corresponding work starts.
 
@@ -34,18 +36,18 @@ The [official Deepstash App Store description](https://apps.apple.com/us/app/dee
 
 The earlier audits found conflicting scale claims, so catalog size and pricing are not acceptance targets. We have not recorded a complete current onboarding, paid-state or signed-in walkthrough. The [reference inventory](spec/reference-inventory.md) separates publisher descriptions, prior source observations and unverified interactions. Before interface implementation, Cody must accept that inventory and the remaining unknowns, or authorize the additional walkthrough needed to resolve them. Vertical paging is a proposed Noodlepip interaction, not an assertion that we verified Deepstash uses the identical gesture.
 
-| Reference capability | Noodlepip requirement | Existing v0.3 baseline |
-| --- | --- | --- |
-| Visual idea discovery | Card-first For You feed with immediate useful content | Missing; home is a list of essays |
-| Connected source insights | Source pages and ordered multi-card stories | Missing; ideas are standalone |
-| Relevant recommendations | Selectable interests, feedback, diversity and explanations | Missing; topic filter only |
-| Save and organize | One-tap save, named collections, search and private notes | Collections and search exist |
-| Continue learning | Reading history, resume point, optional daily target | Read flags exist; session/history model missing |
-| Learn by listening | Clear narration controls and downloads where supported | Missing |
-| Create and share | Private personal ideas, explicit outbound share | Personal editor exists; public sharing missing |
-| Offline access | Bundled starter pack and deliberate pack downloads | Basic web cache exists; native acceptance pending |
-| Return and remember | Useful recall and knowledge checks | Due-based written recall exists |
-| Fresh material | Reviewed, versioned content releases | 36 original practical essays only |
+| Reference capability      | Noodlepip requirement                                      | Existing v0.3 baseline                            |
+| ------------------------- | ---------------------------------------------------------- | ------------------------------------------------- |
+| Visual idea discovery     | Card-first For You feed with immediate useful content      | Missing; home is a list of essays                 |
+| Connected source insights | Source pages and ordered multi-card stories                | Missing; ideas are standalone                     |
+| Relevant recommendations  | Selectable interests, feedback, diversity and explanations | Missing; topic filter only                        |
+| Save and organize         | One-tap save, named collections, search and private notes  | Collections and search exist                      |
+| Continue learning         | Reading history, resume point, optional daily target       | Read flags exist; session/history model missing   |
+| Learn by listening        | Clear narration controls and downloads where supported     | Missing                                           |
+| Create and share          | Private personal ideas, explicit outbound share            | Personal editor exists; public sharing missing    |
+| Offline access            | Bundled starter pack and deliberate pack downloads         | Basic web cache exists; native acceptance pending |
+| Return and remember       | Useful recall and knowledge checks                         | Due-based written recall exists                   |
+| Fresh material            | Reviewed, versioned content releases                       | 36 original practical essays only                 |
 
 Recall and local-first operation are proposed improvements, not claims about missing features in every version of Deepstash. Community publishing and sync belong to full-product planning even though they are later delivery stages.
 
@@ -53,12 +55,12 @@ Recall and local-first operation are proposed improvements, not claims about mis
 
 The three audited repositories are starting references with different reuse permissions. Only one had a verified MIT license at its audited revision.
 
-| Project and audited revision | What we use as a starting point | Direct reuse decision |
-| --- | --- | --- |
-| [`safwanpp/stash`, `1787c668`](https://github.com/safwanpp/stash/tree/1787c668674620725e70e3251a63e0992f0aa1b5) | Offline learning loop, lesson progression, quiz types and compact distribution | MIT code is a candidate for adaptation with its notice. Its Android Java UI cannot be dropped into Expo. Exclude early review promotion, passive read timers and farmable lesson bonuses. Its review ladder does not replace our due gate. |
-| [`tauheednabil-TAN/sparks-`, `b545b521`](https://github.com/tauheednabil-TAN/sparks-/tree/b545b52182d68567b09aae94e94353bab48829db) | Onboarding, short decks, mobile navigation, topic affinity, novelty and diversity | No license at the audited revision. Describe functional behavior and implement independently unless a suitable grant is obtained. |
-| [`MehdiBerrekkal/deepstash-clone`, `books-library` at `d7f5cfa8`](https://github.com/MehdiBerrekkal/deepstash-clone/tree/d7f5cfa82a55fe695937d8bdb7c14224e5ad3f62) | Cross-platform source/story organization, explainable feed, offline packs, listening and resume flows | No license at the audited revision. Behavioral reference only unless the owner grants suitable terms. Assets and content need their own verification. |
-| Noodlepip v0.3.0 | Persistence, migration, backups, collections, private drafts, recall and offline web infrastructure | Keep the tested foundation. Rework presentation and expand the domain without discarding user data. |
+| Project and audited revision                                                                                                                                       | What we use as a starting point                                                                       | Direct reuse decision                                                                                                                                                                                                                      |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| [`safwanpp/stash`, `1787c668`](https://github.com/safwanpp/stash/tree/1787c668674620725e70e3251a63e0992f0aa1b5)                                                    | Offline learning loop, lesson progression, quiz types and compact distribution                        | MIT code is a candidate for adaptation with its notice. Its Android Java UI cannot be dropped into Expo. Exclude early review promotion, passive read timers and farmable lesson bonuses. Its review ladder does not replace our due gate. |
+| [`tauheednabil-TAN/sparks-`, `b545b521`](https://github.com/tauheednabil-TAN/sparks-/tree/b545b52182d68567b09aae94e94353bab48829db)                                | Onboarding, short decks, mobile navigation, topic affinity, novelty and diversity                     | No license at the audited revision. Describe functional behavior and implement independently unless a suitable grant is obtained.                                                                                                          |
+| [`MehdiBerrekkal/deepstash-clone`, `books-library` at `d7f5cfa8`](https://github.com/MehdiBerrekkal/deepstash-clone/tree/d7f5cfa82a55fe695937d8bdb7c14224e5ad3f62) | Cross-platform source/story organization, explainable feed, offline packs, listening and resume flows | No license at the audited revision. Behavioral reference only unless the owner grants suitable terms. Assets and content need their own verification.                                                                                      |
+| Noodlepip v0.3.0                                                                                                                                                   | Persistence, migration, backups, collections, private drafts, recall and offline web infrastructure   | Keep the tested foundation. Rework presentation and expand the domain without discarding user data.                                                                                                                                        |
 
 For each subsystem, implementation starts with a short reuse record: upstream revision and file, observed behavior, license, defects, selected adaptation or independent implementation, and its acceptance test. New implementation is justified where native architecture, correctness or permissions require it. We will not describe a similar-looking screen as copied MIT code when no code was reused.
 
@@ -68,13 +70,13 @@ No-license repositories remain useful references. We can open licensing issues a
 
 The following labels describe the proposed information architecture. Visual design may refine names without changing the jobs.
 
-| Destination | Primary job | Secondary actions |
-| --- | --- | --- |
-| For You | Discover and consume short idea cards | Interests, feedback, save, source, share, listening |
-| Explore | Find topics, books, articles and mini-series | Search, previews, related sources, offline packs |
-| My Stashes | Retrieve and organize saved ideas | Collections, private writing, export |
-| Review | Recall learned or deliberately queued ideas | Knowledge checks, reflections, schedule |
-| Profile and settings | Control interests, appearance and data | History, downloads, accessibility, backups, optional account |
+| Destination          | Primary job                                  | Secondary actions                                            |
+| -------------------- | -------------------------------------------- | ------------------------------------------------------------ |
+| For You              | Discover and consume short idea cards        | Interests, feedback, save, source, share, listening          |
+| Explore              | Find topics, books, articles and mini-series | Search, previews, related sources, offline packs             |
+| My Stashes           | Retrieve and organize saved ideas            | Collections, private writing, export                         |
+| Review               | Recall learned or deliberately queued ideas  | Knowledge checks, reflections, schedule                      |
+| Profile and settings | Control interests, appearance and data       | History, downloads, accessibility, backups, optional account |
 
 For You is the default. Review remains a destination rather than interrupting every discovery card. Writing and backup controls must be reachable without dominating discovery. A compact four-tab layout may place settings behind the profile button. The visual review must settle this before coding navigation.
 
@@ -133,7 +135,7 @@ Viewing, saving, reading, completing a story and recalling are different events.
 
 Proposed first-review policy: newly learned ideas enter scheduled recall after 24 elapsed hours. An optional immediate knowledge check is practice and does not promote the spaced-review schedule. Existing schedules keep their stored due dates; migration does not invent first-read times. This differs from v0.3, which makes a newly read idea immediately due, and requires approval under D9 before implementation.
 
-Existing reflections remain private and attached to the right content version. An editorial correction must not silently attach an old answer to a changed claim. Editing a personal idea retains its draft protections. Progress displays counts and dates with clear meanings; optional XP cannot be farmed by repeated completion of the same event. Recall and quizzes are proposed Noodlepip capabilities, not verified Deepstash parity.
+Existing reflections remain private and attached to the right content version. An editorial correction must not silently attach an old answer to a changed claim. Editing a personal idea retains its draft protections. Progress displays counts and dates with clear meanings; optional XP cannot be farmed by repeated completion of the same event. Deepstash optional quizzes now have publisher evidence in the [updated inventory](spec/deepstash-parity-evidence-2026-11-29.md); their exact formats and grading remain unknown. Noodlepip's due-based recall and variable-driven labs remain independently specified capabilities.
 
 ## 8. Content supply and licensing
 
@@ -181,14 +183,14 @@ No account or network call blocks bundled discovery. Failed writes retain the cu
 
 ## 12. Delivery sequence and review gates
 
-| Stage | Deliverable | Gate before proceeding |
-| --- | --- | --- |
-| S0: spec and reference | Approve this spec, reuse matrix, reference inventory and explicitly accepted unknowns | Cody reviews the concrete document and representative source mix. No further app feature work before approval. |
-| S1: reuse and visual proof | Pinned module inventory; source/story/card model; representative feed and story designs; short reuse spikes where needed | Review phone-sized designs and the 30-second journey before building the full interface. Record what was actually reused. |
-| S2: complete learning slice | Interest selection, stable swipe feed, source story, save, search, resume and review with at least 30 reviewed cards/five topics | Pass the core journeys and offline/error cases; test on iPhone before claiming native readiness. |
-| S3: credible public alternative | Launch content bar, pack pipeline, listening, history, sharing, accessibility and full backup migration | Publish verified capability comparison; release only after native acceptance and rights checks. |
-| S4: expand parity | Optional sync, self-hostable community, moderation and contributions | Separate operating-cost/privacy design and approval; keep local core usable independently. |
-| S5: demonstrate improvement | Better discovery, learning usefulness, content breadth and portability | Evidence from comparative tasks and voluntary user testing, not marketing claims based on implementation alone. |
+| Stage                           | Deliverable                                                                                                                      | Gate before proceeding                                                                                                    |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| S0: spec and reference          | Approve this spec, reuse matrix, reference inventory and explicitly accepted unknowns                                            | Cody reviews the concrete document and representative source mix. No further app feature work before approval.            |
+| S1: reuse and visual proof      | Pinned module inventory; source/story/card model; representative feed and story designs; short reuse spikes where needed         | Review phone-sized designs and the 30-second journey before building the full interface. Record what was actually reused. |
+| S2: complete learning slice     | Interest selection, stable swipe feed, source story, save, search, resume and review with at least 30 reviewed cards/five topics | Pass the core journeys and offline/error cases; test on iPhone before claiming native readiness.                          |
+| S3: credible public alternative | Launch content bar, pack pipeline, listening, history, sharing, accessibility and full backup migration                          | Publish verified capability comparison; release only after native acceptance and rights checks.                           |
+| S4: expand parity               | Optional sync, self-hostable community, moderation and contributions                                                             | Separate operating-cost/privacy design and approval; keep local core usable independently.                                |
+| S5: demonstrate improvement     | Better discovery, learning usefulness, content breadth and portability                                                           | Evidence from comparative tasks and voluntary user testing, not marketing claims based on implementation alone.           |
 
 Scope can be changed, but only by updating this document and the acceptance checklist first. A smaller milestone is allowed; quietly substituting a notes app for the intended product is not.
 
@@ -202,17 +204,17 @@ Use voluntary task tests to ask whether people find a worthwhile next idea and c
 
 ## 14. Decisions for review
 
-| ID | Decision | Recommendation | When it blocks work |
-| --- | --- | --- | --- |
-| D1 | Text/visual first or original video feed? | Text/visual first, narration in parity stage; video is a separate option | Before S1 visual design |
-| D2 | How closely reproduce reference navigation? | Match learning jobs and polish; keep Noodlepip branding and an accessible swipe-feed home | Before S1 design approval |
-| D3 | Initial topic and source mix | Broad learning, including books/articles and factual stories; approve representative samples | Before content production beyond the preview |
-| D4 | Content licensing policy | Permissive starter pack; separately approved optional packs retain exact licenses | Before importing any outside material |
-| D5 | Audio delivery | Evaluate device speech first, then recorded or downloadable voices with verified terms | Before selecting audio dependencies or buying services |
-| D6 | Accounts and community priority | Local-first public alternative before hosted social features | Before backend or recurring-cost commitments |
-| D7 | Launch quantity and editorial capacity | Proposed 300 cards/50 stories/eight topics; publish a realistic release cadence after a pilot | Before claiming launch readiness |
-| D8 | Native acceptance device and distribution | Agree an available iPhone; local development until enrollment/signing is authorized | Before calling native experience accepted |
-| D9 | First spaced-review delay | 24 elapsed hours for future learning events; immediate checks do not grade the schedule; preserve existing due dates | Before new lesson or recall timing implementation |
+| ID  | Decision                                    | Recommendation                                                                                                       | When it blocks work                                    |
+| --- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| D1  | Text/visual first or original video feed?   | Resolved 2026-11-29: Read/Watch/Try with both original explainers and curated source videos                          | Selected by Cody; pilot contract defines delivery      |
+| D2  | How closely reproduce reference navigation? | Match learning jobs and polish; keep Noodlepip branding and an accessible swipe-feed home                            | Before S1 design approval                              |
+| D3  | Initial topic and source mix                | Broad learning, including books/articles and factual stories; approve representative samples                         | Before content production beyond the preview           |
+| D4  | Content licensing policy                    | Permissive starter pack; separately approved optional packs retain exact licenses                                    | Before importing any outside material                  |
+| D5  | Audio delivery                              | Evaluate device speech first, then recorded or downloadable voices with verified terms                               | Before selecting audio dependencies or buying services |
+| D6  | Accounts and community priority             | Local-first public alternative before hosted social features                                                         | Before backend or recurring-cost commitments           |
+| D7  | Launch quantity and editorial capacity      | Proposed 300 cards/50 stories/eight topics; publish a realistic release cadence after a pilot                        | Before claiming launch readiness                       |
+| D8  | Native acceptance device and distribution   | Agree an available iPhone; local development until enrollment/signing is authorized                                  | Before calling native experience accepted              |
+| D9  | First spaced-review delay                   | 24 elapsed hours for future learning events; immediate checks do not grade the schedule; preserve existing due dates | Before new lesson or recall timing implementation      |
 
 The current authorization covers a testable S1/S2 preview using the recommended defaults and confirmed public test interfaces. See the [preview contract](spec/preview-contract.md). It does not establish public-launch readiness, authorize paid services or turn unverified reference details into observed parity. Later scope changes must be recorded explicitly.
 
