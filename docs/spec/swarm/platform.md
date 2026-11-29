@@ -1032,7 +1032,7 @@ Unmount offscreen card views and release image/video memory caches during extend
 - Repeated paging preserves the correct card, failed-save retry and media cleanup behavior.
 - Report measured memory limits honestly; native process growth is verified by S215 rather than inferred from a rules test or an assumed 50MB budget.
 
-State: ready. Seam: journey. Effort: medium. Batch: platform-native-perf.
+State: claimed. Seam: journey. Effort: medium. Batch: platform-native-perf.
 
 Dependencies: [S211](platform.md#s211).
 

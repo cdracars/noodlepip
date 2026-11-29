@@ -5,7 +5,10 @@ import { storageKey } from "../src/domain/storage";
 // S174 tracer: one journey through the public speech boundary seam.
 // Expected RED on v0.13: the highlight is emitted below the reader viewport
 // and nothing scrolls it into view.
-test.use({ viewport: { width: 320, height: 568 } });
+test.use({
+  viewport: { width: 320, height: 568 },
+  launchOptions: { ignoreDefaultArgs: ["--hide-scrollbars"] },
+});
 
 const storyUrl = "/story?id=story-darwin-origin-of-species";
 const card = ideas.find(
@@ -313,3 +316,165 @@ for (const motion of ["no-preference", "reduce"] as const) {
     await expect.poll(() => activeSpanInViewport(page)).toBe(true);
   });
 }
+
+test("keyboard PageUp keeps the reader's manual position when the next word arrives", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(storyUrl);
+  await page
+    .getByRole("button", { name: "Largest text size", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Listen", exact: true }).click();
+  await alignProseTopToViewport(page);
+  const viewport = page.getByTestId("story-reader-scroll");
+  const before = await viewport.evaluate((element) => element.scrollTop);
+  await page.keyboard.press("PageUp");
+  await expect
+    .poll(() => viewport.evaluate((element) => element.scrollTop))
+    .toBeLessThan(before);
+  // Wait for the key's native scrolling to settle before receiving the word.
+  await page.waitForTimeout(300);
+  const manualPosition = await viewport.evaluate(
+    (element) => element.scrollTop,
+  );
+  await boundary(page, trailingWord);
+  await expect(page.getByTestId("follow-along-active")).toHaveText(
+    trailingWord,
+  );
+  await page.waitForTimeout(350);
+  expect(await viewport.evaluate((element) => element.scrollTop)).toBe(
+    manualPosition,
+  );
+});
+
+test("Space activates Listen without being mistaken for manual scrolling", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(storyUrl);
+  await page
+    .getByRole("button", { name: "Largest text size", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Listen", exact: true }).focus();
+  await page.keyboard.press("Space");
+  await expect(
+    page.getByRole("button", { name: "Stop listening", exact: true }),
+  ).toBeVisible();
+  await alignProseTopToViewport(page);
+  await boundary(page, trailingWord);
+  await expect
+    .poll(() => activeSpanInViewport(page), { timeout: 3000 })
+    .toBe(true);
+});
+
+test("dragging a visible browser scrollbar preserves the reader's manual position", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(storyUrl);
+  // Exercise a real scrollbar even on hosts configured for overlay scrollbars.
+  await page.addStyleTag({
+    content:
+      '[data-testid="story-reader-scroll"] { scrollbar-width: auto !important; } [data-testid="story-reader-scroll"]::-webkit-scrollbar { width: 16px; } [data-testid="story-reader-scroll"]::-webkit-scrollbar-thumb { background: #777; min-height: 24px; }',
+  });
+  await page
+    .getByRole("button", { name: "Largest text size", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Listen", exact: true }).click();
+  await alignProseTopToViewport(page);
+  const viewport = page.getByTestId("story-reader-scroll");
+  const geometry = await viewport.evaluate((element) => {
+    if (!(element instanceof HTMLElement))
+      throw new Error("Reader must be an HTML scroll container");
+    const rect = element.getBoundingClientRect();
+    return {
+      right: rect.right,
+      top: rect.top,
+      height: element.clientHeight,
+      scrollHeight: element.scrollHeight,
+      offset: element.scrollTop,
+      gutter: element.offsetWidth - element.clientWidth,
+    };
+  });
+  expect(geometry.gutter).toBeGreaterThan(0);
+  const thumbHeight = Math.max(
+    24,
+    geometry.height ** 2 / geometry.scrollHeight,
+  );
+  const thumbTop =
+    (geometry.offset / (geometry.scrollHeight - geometry.height)) *
+    (geometry.height - thumbHeight);
+  const x = geometry.right - geometry.gutter / 2;
+  const y = geometry.top + thumbTop + thumbHeight / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x, y - 40, { steps: 6 });
+  await page.mouse.up();
+  await expect
+    .poll(() => viewport.evaluate((element) => element.scrollTop))
+    .toBeLessThan(geometry.offset);
+  await page.waitForTimeout(200);
+  const manualPosition = await viewport.evaluate(
+    (element) => element.scrollTop,
+  );
+  await boundary(page, trailingWord);
+  await expect(page.getByTestId("follow-along-active")).toHaveText(
+    trailingWord,
+  );
+  await page.waitForTimeout(350);
+  expect(await viewport.evaluate((element) => element.scrollTop)).toBe(
+    manualPosition,
+  );
+});
+
+test("rapid consecutive boundaries settle on the latest word and completion rejects late progress", async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto(storyUrl);
+  await page
+    .getByRole("button", { name: "Largest text size", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Listen", exact: true }).click();
+  await alignProseTopToViewport(page);
+  const utterance = `${card.title}. ${body}`;
+  const uniqueWords = [...body.matchAll(/\b[A-Za-z]{5,}\b/g)]
+    .map((match) => match[0])
+    .filter((word) => utterance.split(word).length === 2);
+  for (const word of [
+    uniqueWords[Math.floor(uniqueWords.length / 3)],
+    uniqueWords[Math.floor((uniqueWords.length * 2) / 3)],
+    trailingWord,
+  ]) {
+    await boundary(page, word);
+    await page.waitForTimeout(100);
+  }
+  await expect(page.getByTestId("follow-along-active")).toHaveText(
+    trailingWord,
+  );
+  await expect.poll(() => activeSpanInViewport(page)).toBe(true);
+  await page.waitForTimeout(700);
+  const viewport = page.getByTestId("story-reader-scroll");
+  const settled = await viewport.evaluate((element) => element.scrollTop);
+  await page.waitForTimeout(250);
+  expect(
+    Math.abs(
+      (await viewport.evaluate((element) => element.scrollTop)) - settled,
+    ),
+  ).toBeLessThanOrEqual(1);
+  await page.evaluate(() => document.dispatchEvent(new Event("follow:finish")));
+  await expect(page.getByTestId("follow-along-active")).toHaveCount(0);
+  await page.evaluate(
+    (word) =>
+      document.dispatchEvent(
+        new CustomEvent("follow:boundary", { detail: { word, old: true } }),
+      ),
+    trailingWord,
+  );
+  await page.waitForTimeout(100);
+  expect(await viewport.evaluate((element) => element.scrollTop)).toBe(settled);
+  expect(errors).toEqual([]);
+});

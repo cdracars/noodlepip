@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":118,"gated:decision":47,"dependency":39,"ready":13,"gated:device":15,"gated:rights":3,"claimed":1,"gated:hosting":1,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":118,"gated:decision":47,"dependency":39,"ready":12,"gated:device":15,"gated:rights":3,"claimed":2,"gated:hosting":1,"gated:signing":3}.
 
 | ID                       | Area                | Outcome                                                                     | State          | Depends on       | Batch                         |
 | ------------------------ | ------------------- | --------------------------------------------------------------------------- | -------------- | ---------------- | ----------------------------- |
@@ -217,7 +217,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S209](platform.md#s209) | native              | Audit landscape orientation reading and video layout                        | gated:device   | S207             | platform-native-display       |
 | [S210](platform.md#s210) | native              | Verify native edge-back and feed gestures coexist                           | gated:device   | —                | platform-native-display       |
 | [S211](platform.md#s211) | native              | Build 100-card navigation benchmark harness                                 | complete       | —                | platform-native-perf          |
-| [S212](platform.md#s212) | native              | Implement memory leak detection and windowed card cleanup                   | ready          | S211             | platform-native-perf          |
+| [S212](platform.md#s212) | native              | Implement memory leak detection and windowed card cleanup                   | claimed        | S211             | platform-native-perf          |
 | [S213](platform.md#s213) | native              | Implement image and asset cache size bounding                               | dependency     | S212             | platform-native-perf          |
 | [S214](platform.md#s214) | native              | Measure warm and cold launch benchmarks against product targets             | gated:device   | S211             | platform-native-perf          |
 | [S215](platform.md#s215) | native              | Profile memory and backgrounding recovery on physical iPhone                | gated:device   | S212, S214       | platform-native-perf          |

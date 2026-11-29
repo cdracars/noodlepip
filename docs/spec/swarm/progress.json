@@ -9,7 +9,9 @@
         "tests/reader-controls.spec.ts: 11 regression journeys pass including failed jump/retry and keyboard focus",
         "Whole Chromium suite: 128/128 pass"
       ],
-      "limits": ["Native touch, VoiceOver and Dynamic Type remain untested."]
+      "limits": [
+        "Native touch, VoiceOver and Dynamic Type remain untested."
+      ]
     },
     "S052": {
       "summary": "Private-writing list searches normalized title/body/topic locally, with result count, clear and no-results recovery.",
@@ -18,7 +20,9 @@
         "Journey checks exact private route, order and unchanged storage bytes",
         "Whole Chromium suite: 128/128 pass"
       ],
-      "limits": ["Browser evidence; no physical device run."]
+      "limits": [
+        "Browser evidence; no physical device run."
+      ]
     },
     "S071": {
       "summary": "Recall keeps an entire over-limit paste, shows validation and disables reveal/grade until shortened; valid 4000-unit answer saves exactly once.",
@@ -49,7 +53,9 @@
         "Collection/bulk regression batch 8/8 passed",
         "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
       ],
-      "limits": ["Browser evidence only."]
+      "limits": [
+        "Browser evidence only."
+      ]
     },
     "S045": {
       "summary": "Collection progress counts explicitly learned saved IDs, including empty-state zero.",
@@ -1155,7 +1161,9 @@
         "Pinned RN-web atomic-property defect reproduced and worked around using supported compatibility prop.",
         "Coordinated v0.13: 310 Node tests, 290 Playwright cases (280 browser journeys plus 10 pure Webb checks), TypeScript, lint, content/backlog checks and web/iOS/Android JS exports pass; see docs/validation.md."
       ],
-      "limits": ["Physical native spoken announcements remain untested."]
+      "limits": [
+        "Physical native spoken announcements remain untested."
+      ]
     },
     "S131": {
       "summary": "Web source-video offline/reported-error fallback and explicit retry preserve source/guide; opaque online failures retain manual retry without fabricated detection.",
@@ -1204,7 +1212,7 @@
       "checks": [
         "17 public-rule tests pass; root inspected references, invalidation and non-mutation paths.",
         "Independent Claude review found documentation overclaims about permanent ID non-reuse; corrected to scope uniqueness to the supplied register.",
-        "Coordinated v0.14: 333 Node tests, 296 Playwright cases (286 browser journeys plus 10 pure Webb checks), typecheck/lint/content/backlog validation and web/iOS/Android JS exports pass; docs/validation.md."
+        "Coordinated v0.14: 333 Node tests, 300 Playwright cases (290 browser journeys plus 10 pure Webb checks), typecheck/lint/content/backlog validation and web/iOS/Android JS exports pass; docs/validation.md."
       ],
       "limits": [
         "No live correction history or retired-card support. Three audited candidate notes did not establish exact IDs/change dates/reviewer roles.",
@@ -1215,8 +1223,8 @@
       "summary": "Measured single-card Story speech following respects five-second manual-scroll suppression, valid boundary lifecycle and reactive motion preferences.",
       "checks": [
         "Root tracer RED before implementation; stale-offset overshoot reproduced (3163 vs1474), fixed using measured content origin.",
-        "Manual-scroll RED and no-preference smooth-intent RED observed before respective fixes; four new journeys and seven prior follow/preference regressions pass.",
-        "Coordinated v0.14: 333 Node tests, 296 Playwright cases (286 browser journeys plus 10 pure Webb checks), typecheck/lint/content/backlog validation and web/iOS/Android JS exports pass; docs/validation.md."
+        "Manual-scroll RED and no-preference smooth-intent RED observed before respective fixes; eight new journeys and seven prior follow/preference regressions pass. Keyboard/visible-scrollbar failures were reproduced and fixed after independent review.",
+        "Coordinated v0.14: 333 Node tests, 300 Playwright cases (290 browser journeys plus 10 pure Webb checks), typecheck/lint/content/backlog validation and web/iOS/Android JS exports pass; docs/validation.md."
       ],
       "limits": [
         "Native inline-Text geometry, touch gestures and actual voice output unverified. Continuous story queue following remains separate."
@@ -1227,7 +1235,7 @@
       "checks": [
         "Six public-rule tests and one real app journey pass; owner recorded sequential English/Polish/fallback/invalid-count RED/GREEN.",
         "Independent review verified current English integration; inaccurate non-English fallback claims corrected.",
-        "Coordinated v0.14: 333 Node tests, 296 Playwright cases (286 browser journeys plus 10 pure Webb checks), typecheck/lint/content/backlog validation and web/iOS/Android JS exports pass; docs/validation.md."
+        "Coordinated v0.14: 333 Node tests, 300 Playwright cases (290 browser journeys plus 10 pure Webb checks), typecheck/lint/content/backlog validation and web/iOS/Android JS exports pass; docs/validation.md."
       ],
       "limits": [
         "No locale picker or translated UI; missing Intl uses English fallback for every requested locale and cannot guarantee non-English grammar."
@@ -1239,7 +1247,7 @@
         "Root rejected first module-loading error and false-positive repeated-refresh sample; scoped active recap controls and added zero-refresh/distinct-title guards.",
         "Standalone v0.14 run: 100 advances,101 distinct titles,20 recaps,0refreshes/0failures; median64.94ms,p95123.49ms wall time.",
         "Public report CLI verified against literal four-sample percentiles and malformed-row rejection.",
-        "Coordinated v0.14: 333 Node tests, 296 Playwright cases (286 browser journeys plus 10 pure Webb checks), typecheck/lint/content/backlog validation and web/iOS/Android JS exports pass; docs/validation.md."
+        "Coordinated v0.14: 333 Node tests, 300 Playwright cases (290 browser journeys plus 10 pure Webb checks), typecheck/lint/content/backlog validation and web/iOS/Android JS exports pass; docs/validation.md."
       ],
       "limits": [
         "Named desktop Chromium baseline, not native/GPU timing or a responsiveness budget; observer entries are delivery-window observations."
@@ -1251,24 +1259,38 @@
       "owner": "Claude immutable revision archive proposal",
       "baseline": "055c92fc7036972b6038d336eae075c99f3397a3",
       "scope": "Nextwave design only: docs/spec/revision-archive.md. Root owns portability integration; no schema/state/runtime changes."
+    },
+    "S212": {
+      "owner": "Claude bounded feed window verification",
+      "baseline": "989bfe7fbc406c31b4ae945bc7df1f3dff17a92d",
+      "scope": "Nextwave only new tests/windowed-feed.spec.ts and docs/feed-windowing.md; verify existing3-card window, no duplicate UI, root handles any runtime defect. Antigravity task48909f5e failed on individual quota (reported reset2h6m49s); reassigned after terminal failure, no files produced."
     }
   },
   "latestMilestone": {
     "version": "0.14.0",
     "baseline": "055c92fc7036972b6038d336eae075c99f3397a3",
-    "tasks": ["S087", "S174", "S226", "S211"],
+    "tasks": [
+      "S087",
+      "S174",
+      "S226",
+      "S211"
+    ],
     "evidence": "docs/validation.md",
     "limits": "No schema/dependency/catalog/media expansion. Native/signing/rights/hosting gates remain."
   },
   "partial": {
     "S091": {
       "summary": "Candidate survey and reported passage checks exist; root removed unsupported universal copyright and CERN-document clearance claims.",
-      "files": ["docs/release-c-sources.md"],
+      "files": [
+        "docs/release-c-sources.md"
+      ],
       "remaining": "Exact-edition/contributor/territorial rights bases need further verification; source mix and representative samples remain unapproved."
     },
     "S100": {
       "summary": "Candidate survey and reported passage checks exist; root removed unsupported universal copyright and CERN-document clearance claims.",
-      "files": ["docs/release-d-sources.md"],
+      "files": [
+        "docs/release-d-sources.md"
+      ],
       "remaining": "Exact-edition/contributor/territorial rights bases need further verification; source mix and representative samples remain unapproved."
     }
   },
@@ -1361,7 +1383,15 @@
     {
       "version": "0.13.0",
       "baseline": "0846add6dcff59fd8019f85b031c75452f6ca189",
-      "tasks": ["S077", "S175", "S202", "S131", "S145", "S127", "S178"],
+      "tasks": [
+        "S077",
+        "S175",
+        "S202",
+        "S131",
+        "S145",
+        "S127",
+        "S178"
+      ],
       "evidence": "docs/validation.md",
       "limits": "Schema6 adds one boolean; no runtime dependency or catalog expansion. Physical/signing/hosting/video-rights gates remain."
     }

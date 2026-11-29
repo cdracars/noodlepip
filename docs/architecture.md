@@ -2,7 +2,7 @@
 
 ## Version 0.14 boundaries
 
-Story follows single-card speech using the validated highlighted span and the actual viewport/content rectangles. Targets use the measured content origin, not a throttled scroll-event offset. Cancelled effects and a manual-interaction epoch invalidate pending measurements; wheel, touch movement and native drag suppress following for five seconds. Motion preference is reactive, defaults to instant movement and cannot be overwritten by an older initial preference read. No valid span or usable geometry means no following. This does not bridge continuous-story boundaries or establish native inline-Text measurement behavior.
+Story follows single-card speech using the validated highlighted span and the actual viewport/content rectangles. Targets use the measured content origin, not a throttled scroll-event offset. Cancelled effects and a manual-interaction epoch invalidate pending measurements; wheel, touch movement, native drag and supported web keyboard/scrollbar intent suppress following for five seconds. Motion preference is reactive, defaults to instant movement and cannot be overwritten by an older initial preference read. No valid span or usable geometry means no following. This does not bridge continuous-story boundaries or establish native inline-Text measurement behavior.
 
 `corrections.ts` is a pure, unpopulated correction-register contract. Factual/source changes derive flags for affected checks and existing nonblank reflections without changing user state. It does not retire catalog IDs, reconnect reviews or supply a history interface. The count formatter uses supplied forms with Intl.PluralRules and an explicit English fallback; current screens remain English. Neither feature changes schema 6.
 

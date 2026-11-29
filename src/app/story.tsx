@@ -542,7 +542,51 @@ function Reader({
         onScroll={measureTextPosition}
         onScrollBeginDrag={suspendTextFollowing}
         onTouchMove={suspendTextFollowing}
-        {...(Platform.OS === "web" ? { onWheel: suspendTextFollowing } : {})}
+        {...(Platform.OS === "web"
+          ? {
+              onWheel: suspendTextFollowing,
+              onPointerDown: (event: unknown) => {
+                if (!event || typeof event !== "object") return;
+                const target: unknown = Reflect.get(event, "target");
+                const currentTarget: unknown = Reflect.get(
+                  event,
+                  "currentTarget",
+                );
+                // Scrollbar tracks/thumbs target the scroller itself;
+                // nested controls retain their activation behavior.
+                if (target === currentTarget) suspendTextFollowing();
+              },
+              onKeyDownCapture: (event: unknown) => {
+                if (!event || typeof event !== "object") return;
+                const key: unknown = Reflect.get(event, "key");
+                const target: unknown = Reflect.get(event, "target");
+                if (typeof key !== "string") return;
+                if (
+                  ![
+                    "PageUp",
+                    "PageDown",
+                    "Home",
+                    "End",
+                    "ArrowUp",
+                    "ArrowDown",
+                    " ",
+                  ].includes(key)
+                )
+                  return;
+                // Space activates focused controls; it is scrolling intent only
+                // when the focused target is not an interactive control.
+                if (
+                  key === " " &&
+                  target instanceof Element &&
+                  target.closest(
+                    "button,a,input,textarea,select,[contenteditable=true]",
+                  )
+                )
+                  return;
+                suspendTextFollowing();
+              },
+            }
+          : {})}
         onLayout={measureTextPosition}
         onContentSizeChange={measureTextPosition}
         keyboardShouldPersistTaps="handled"
