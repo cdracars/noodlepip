@@ -1,6 +1,8 @@
 import * as Speech from "expo-speech";
+import { Platform } from "react-native";
 import { claimPlayback } from "./playback-owner";
 import type { NarrationRate, NarrationVoice } from "./narration-voices";
+import { getNarrationState, setNarrationState } from "../ui/narration-state";
 
 // Foreground system narration for iOS and Android. narration.web.ts follows the
 // same contract. Playback calls are synchronous; listVoices() is asynchronous.
@@ -14,6 +16,7 @@ type Narration = {
   onDone: () => void;
   onError: (message: string) => void;
   lease?: ReturnType<typeof claimPlayback>;
+  changing?: boolean;
 };
 
 const failed =
@@ -25,6 +28,7 @@ function release(narration: Narration): boolean {
   if (current !== narration) return false;
   current = null;
   narration.lease?.release();
+  setNarrationState("idle");
   return true;
 }
 
@@ -33,7 +37,10 @@ function finish(narration: Narration) {
 }
 
 function fail(narration: Narration, message: string) {
-  if (release(narration)) narration.onError(message);
+  if (!release(narration)) return;
+  Speech.stop().catch(() => {});
+  setNarrationState("error");
+  narration.onError(message);
 }
 
 export async function listVoices(): Promise<readonly NarrationVoice[]> {
@@ -72,6 +79,10 @@ async function start(
     Speech.speak(text, {
       rate,
       ...(voiceId ? { voice: voiceId } : {}),
+      onStart: () => {
+        if (current === narration && getNarrationState() === "starting")
+          setNarrationState("playing");
+      },
       onDone: () => finish(narration),
       onStopped: () => finish(narration),
       onError: () => fail(narration, failed),
@@ -85,6 +96,46 @@ export function supported(): boolean {
   return true;
 }
 
+/** Expo SDK 58 explicitly excludes Android pause/resume. */
+export function pauseSupported(): boolean {
+  return Platform.OS === "ios";
+}
+
+async function changePause(pausing: boolean): Promise<boolean> {
+  const narration = current;
+  if (
+    !pauseSupported() ||
+    !narration?.lease?.isCurrent() ||
+    narration.changing ||
+    getNarrationState() !== (pausing ? "playing" : "paused")
+  )
+    return false;
+  narration.changing = true;
+  try {
+    if (pausing) await Speech.pause();
+    else await Speech.resume();
+    if (current !== narration || !narration.lease.isCurrent()) return false;
+    setNarrationState(pausing ? "paused" : "playing");
+    return true;
+  } catch {
+    fail(
+      narration,
+      "Narration could not pause or resume. Tap Listen to restart.",
+    );
+    return false;
+  } finally {
+    narration.changing = false;
+  }
+}
+
+export function pause(): Promise<boolean> {
+  return changePause(true);
+}
+
+export function resume(): Promise<boolean> {
+  return changePause(false);
+}
+
 export function speak(
   text: string,
   onDone: () => void,
@@ -96,6 +147,7 @@ export function speak(
   const narration: Narration = { onDone, onError };
   current = narration;
   narration.lease = claimPlayback(() => stop());
+  setNarrationState("starting");
   // Android rejects long input without calling onError, so check it here.
   if (text.length > Speech.maxSpeechInputLength) {
     fail(narration, "This text is too long for your device voice.");
@@ -109,6 +161,7 @@ export function stop(): void {
   if (!narration) return;
   current = null;
   narration.lease?.release();
+  setNarrationState("idle");
   // The narration has already ended for callers, even if the engine rejects.
   Speech.stop().catch(() => {});
   narration.onDone();

@@ -2,9 +2,24 @@
 
 Environment: Windows, Node 24.19.0, npm 12.2.2, Expo SDK 58.1.0.
 
+Version 0.9.0 advances foreground listening, search, Today/history and collection study views. The catalog is unchanged: 116 cards, 22 stories, 80 checks, three original clips, three source-video entries and three labs.
+
+## Version 0.9 swarm wave
+
+Baseline `6aff5d8`. Sixteen more outcomes are complete: S011/S015/S017/S018 (Today), S031/S032/S033/S037 (search), S043/S045/S046/S047 (collections), and S161/S162/S163/S164 (audio). The maintained backlog now records 19 complete, 63 ready, 90 dependency-blocked and 68 gated work items. These are work items, not independent feature counts or full parity.
+
+- `npm run check`: TypeScript, zero-warning ESLint, 166/166 domain tests and both backlog validators pass.
+- Fresh web export and full Chromium suite: 148/148 journeys pass. iOS and Android JavaScript exports pass; neither is a signed build or physical-device test.
+- Collection view tests were observed RED before each new behavior, then GREEN. Pure search-rule owners recorded vertical red/green cycles. The first audio UI journey was observed RED then GREEN; four robustness journeys followed. Today owners authored tests before UI but ran no browser; root's intermediate export showed two failures and three already passing, so a full implementation-preceding browser RED is not claimed for that batch.
+- Root added public search regressions after a failing two-word/900-word private-card fixture exposed missing outer length coverage. Open outer bands now include both. Independent search review found that length/exclusion-constrained story shelves could enter a nonmatching card; a second failing public regression drove exact matching-card entry. Combined search rules pass 18/18.
+- Today calendar coverage fixes America/New_York at daylight-saving fallback and includes a valid event 168.5 elapsed hours old in the seven-calendar-day window. This verifies calendar grouping rather than merely a nearby date total.
+- Independent read-only audio/collection review found no confirmed defect. Additional narration journeys cover paused video replacement, card changes and late callbacks, unavailable pause support, failed commands and explicit restart. A browser synthesis fixture verifies commands/ownership, not audible output or exact native position.
+
+No library schema, dependency, account, permission, background mode or hosted-service change. SDK58 pause/resume support is iOS and web; Android retains honest Stop/Listen. Physical audio, silent mode, real interruptions, VoiceOver/TalkBack, Dynamic Type and signed distribution remain separate gates. Earlier milestone evidence follows.
+
 Version 0.8.0 integrates the [100-outcome push](spec/hundred-item-push.md): Today and first-learning history, configurable goals, richer search/topic visibility, reader size and contents, bulk saved-learning operations, offline/library health and ten source-backed decks. The pilot now contains 116 cards in 22 stories with 80 authored checks. Three original clips, three publisher-video entries and three labs remain unchanged.
 
-## Swarm backlog and first wave ? 2026-11-29
+## Swarm backlog and first wave - 2026-11-29
 
 Baseline `74d965e`. Claude Haiku, Gemini Flash via Antigravity and native ChatGPT decomposed remaining work into 240 tasks, with root integration and independent product/content plan review. The [task index](spec/swarm/tasks.md), linked criteria and progress record distinguish planned work from implementation evidence. Structural checks validate ID coverage, uniqueness, dependencies/cycles, gate shape, claims and recorded completion; they do not establish factual or product correctness.
 

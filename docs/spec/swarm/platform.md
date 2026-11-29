@@ -12,7 +12,7 @@ Document native iOS/Android expo-speech and browser SpeechSynthesis pause/resume
 - Identify platform-specific failure modes such as Chrome 15-second pause timeout and Android Speech engine limitations.
 - Propose unified pause/resume contract signatures for src/platform/narration.ts and narration.web.ts.
 
-State: ready. Seam: research. Effort: small. Batch: platform-listening-core.
+State: complete. Seam: research. Effort: small. Batch: platform-listening-core.
 
 Dependencies: none.
 
@@ -32,13 +32,13 @@ Extend narration platform adapters with pause() and resume() operations while pr
 - Ensure calling pause() transitions narration state to paused without releasing playback lease to competing media.
 - Ensure resume() restarts speech at current position where supported or cleanly handles unsupported engine fallback.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-listening-core.
+State: complete. Seam: journey. Effort: small. Batch: platform-listening-core.
 
 Dependencies: [S161](platform.md#s161).
 
 Gate: none recorded.
 
-Candidate ownership: `src/platform/narration.ts`, `src/platform/narration.web.ts`.
+Candidate ownership: `src/platform/narration.ts`, `src/platform/narration.web.ts`, `tests/listen-controls.spec.ts`.
 
 Specification references: A01.
 
@@ -52,13 +52,13 @@ Provide a reactive playback state hook or store exposing idle, playing, paused, 
 - Stopping or releasing playback transitions state to idle and notifies listeners synchronously.
 - Server snapshot returns idle for static web rendering.
 
-State: dependency. Seam: store. Effort: small. Batch: platform-listening-core.
+State: complete. Seam: journey. Effort: small. Batch: platform-listening-core.
 
 Dependencies: [S162](platform.md#s162).
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/narration-state.ts`, `src/ui/narration-state.test.ts`.
+Candidate ownership: `src/ui/narration-state.ts`, `tests/listen-controls.spec.ts`.
 
 Specification references: A01.
 
@@ -72,7 +72,7 @@ Upgrade ListenButton UI to render pause and resume toggles with accessible label
 - Screen reader accessibilityLabel accurately reflects current toggle action: Listen, Pause, or Resume.
 - Switching cards stops previous speech and resets the button state to initial Listen.
 
-State: dependency. Seam: journey. Effort: small. Batch: platform-listening-core.
+State: complete. Seam: journey. Effort: small. Batch: platform-listening-core.
 
 Dependencies: [S163](platform.md#s163).
 
@@ -92,7 +92,7 @@ Capture boundary events (word/sentence character indices) from speech engines an
 - Emit normalized character range { start, end } to progress callback on spoken word transitions.
 - Safely ignore or approximate boundary events when the host engine does not fire them.
 
-State: dependency. Seam: rules. Effort: medium. Batch: platform-listening-core.
+State: ready. Seam: rules. Effort: medium. Batch: platform-listening-core.
 
 Dependencies: [S162](platform.md#s162).
 
@@ -112,7 +112,7 @@ Modify narration voice resolution to fall back gracefully to system default inst
 - Only fail if zero voices exist on the device or synthesis engine is disabled.
 - Update voice-choice session store if a previously selected voice is no longer present.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-listening-core.
+State: ready. Seam: rules. Effort: small. Batch: platform-listening-core.
 
 Dependencies: [S162](platform.md#s162).
 
@@ -372,7 +372,7 @@ Define and exercise adapter interruption events without claiming a model test re
 - Interruption completion never autoplays without the explicitly selected resume policy.
 - Platform event availability and Android fallback are documented from S161; real device delivery remains S180.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-listening-native.
+State: ready. Seam: rules. Effort: small. Batch: platform-listening-native.
 
 Dependencies: [S162](platform.md#s162).
 

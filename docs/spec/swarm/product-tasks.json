@@ -234,7 +234,7 @@
     "files": [
       "src/app/today.tsx",
       "src/ui/learning-timeline.tsx",
-      "tests/today.spec.ts"
+      "tests/today-more.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -322,7 +322,7 @@
     "files": [
       "src/app/today.tsx",
       "src/ui/learning-timeline.tsx",
-      "tests/today.spec.ts"
+      "tests/today-more.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -366,9 +366,9 @@
     "files": [
       "src/app/today.tsx",
       "src/ui/learning-timeline.tsx",
-      "tests/today.spec.ts"
+      "tests/today-more.spec.ts"
     ],
-    "seam": "rules",
+    "seam": "journey",
     "effort": "small",
     "batch": "today",
     "specRefs": ["L02"]
@@ -388,7 +388,7 @@
     "files": [
       "src/app/today.tsx",
       "src/ui/learning-timeline.tsx",
-      "tests/today.spec.ts"
+      "tests/today-more.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",
@@ -674,8 +674,9 @@
     "gateReason": "",
     "files": [
       "src/domain/catalog-search.ts",
+      "src/domain/catalog-search.test.ts",
       "src/app/(tabs)/explore.tsx",
-      "tests/explore-search.spec.ts"
+      "tests/search-syntax.spec.ts"
     ],
     "seam": "rules",
     "effort": "small",
@@ -696,8 +697,9 @@
     "gateReason": "",
     "files": [
       "src/domain/catalog-search.ts",
+      "src/domain/catalog-search.test.ts",
       "src/app/(tabs)/explore.tsx",
-      "tests/explore-search.spec.ts"
+      "tests/search-syntax.spec.ts"
     ],
     "seam": "rules",
     "effort": "small",
@@ -718,8 +720,9 @@
     "gateReason": "",
     "files": [
       "src/domain/catalog-search.ts",
+      "src/domain/catalog-search.test.ts",
       "src/app/(tabs)/explore.tsx",
-      "tests/explore-search.spec.ts"
+      "tests/search-syntax.spec.ts"
     ],
     "seam": "rules",
     "effort": "small",
@@ -806,8 +809,10 @@
     "gateReason": "",
     "files": [
       "src/domain/catalog-search.ts",
+      "src/domain/catalog-search.test.ts",
       "src/app/(tabs)/explore.tsx",
-      "tests/explore-search.spec.ts"
+      "tests/search-syntax.spec.ts",
+      "src/domain/search-length-edge.test.ts"
     ],
     "seam": "rules",
     "effort": "small",
@@ -936,11 +941,7 @@
     "dependsOn": [],
     "gate": null,
     "gateReason": "",
-    "files": [
-      "src/app/(tabs)/pocket.tsx",
-      "src/domain/collections.ts",
-      "tests/collections.spec.ts"
-    ],
+    "files": ["src/app/(tabs)/pocket.tsx", "tests/collection-views.spec.ts"],
     "seam": "journey",
     "effort": "small",
     "batch": "collections",
@@ -980,12 +981,8 @@
     "dependsOn": [],
     "gate": null,
     "gateReason": "",
-    "files": [
-      "src/app/(tabs)/pocket.tsx",
-      "src/domain/collections.ts",
-      "tests/collections.spec.ts"
-    ],
-    "seam": "rules",
+    "files": ["src/app/(tabs)/pocket.tsx", "tests/collection-views.spec.ts"],
+    "seam": "journey",
     "effort": "small",
     "batch": "collections",
     "specRefs": ["F05"]
@@ -1002,11 +999,7 @@
     "dependsOn": ["S045"],
     "gate": null,
     "gateReason": "",
-    "files": [
-      "src/app/(tabs)/pocket.tsx",
-      "src/domain/collections.ts",
-      "tests/collections.spec.ts"
-    ],
+    "files": ["src/app/(tabs)/pocket.tsx", "tests/collection-views.spec.ts"],
     "seam": "journey",
     "effort": "small",
     "batch": "collections",
@@ -1024,11 +1017,7 @@
     "dependsOn": ["S045"],
     "gate": null,
     "gateReason": "",
-    "files": [
-      "src/app/(tabs)/pocket.tsx",
-      "src/domain/collections.ts",
-      "tests/collections.spec.ts"
-    ],
+    "files": ["src/app/(tabs)/pocket.tsx", "tests/collection-views.spec.ts"],
     "seam": "journey",
     "effort": "small",
     "batch": "collections",

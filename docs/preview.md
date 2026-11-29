@@ -1,6 +1,6 @@
 # Try the learning preview
 
-This is the version 0.8 Read/Watch/Try preview, with 116 cards, 22 stories and 80 authored checks. It is intended for testing the experience, not an App Store release or a claim of full Deepstash parity. The [parity ledger](spec/parity-ledger.md) records the wider product gaps, and [validation](validation.md) records checks actually run.
+This is the version 0.9 Read/Watch/Try preview, with 116 cards, 22 stories and 80 authored checks. It is intended for testing the experience, not an App Store release or a claim of full Deepstash parity. The [parity ledger](spec/parity-ledger.md) records the wider product gaps, and [validation](validation.md) records checks actually run.
 
 ## Today, discovery and reading in 0.8
 
@@ -83,3 +83,13 @@ Report the card/story title, action, expected result and what happened. The main
 ## Preview limits
 
 The catalog contains 116 editorial ideas and 22 stories: 80 source-backed cards in sixteen book/article stories and 36 practical cards in six original series. It includes 80 authored checks, three original clips, three curated source entries and three labs linked to existing ideas. It does not match Deepstash's catalog size or live publishing cadence. Background audio and downloads, hosted community, cross-device sync, selective content packs and signed native distribution remain outside this preview. Native exports check JavaScript; physical iPhone, VoiceOver, Dynamic Type and Safari installation still require device acceptance. The new sourced material has AI-assisted authorship and documented editorial review; subject-expert and real-reader validation remain open.
+
+## Version 0.9 additions
+
+Explore accepts exact phrases (`"natural selection"`), exclusions (`-author:darwin`) and named `author:`, `title:` or `source:` clauses. Unknown prefixes remain literal. Add a closing double quote to recover an unfinished phrase; the typed query stays in place. Short/medium/long filters show measured word-count boundaries. Their outer ranges also include private writing shorter or longer than the bundled cards. Clear filters resets these choices without changing your library.
+
+Library offers temporary title sorting and All/Learned/Not learned views. These do not rewrite your manual saved order. Bulk selection reports selected cards outside the active filters, and manual reorder controls stay disabled until the complete manual view is restored. Collection progress counts explicit learning. The next-unlearned link uses the full collection's manual order and opens the exact public or private card; completed collections offer an honest revisit link.
+
+Listen retains Stop and adds Pause/Resume where the system supports them: iOS and compatible browsers. Android's installed speech module supplies no pause/resume API, so it keeps Stop/Listen and explains that restarting begins again. Paused narration retains foreground ownership and stops on card/screen changes, backgrounding or replacement by other media. Browser fixtures verify command behavior; physical audio, paused position and VoiceOver still need a real device.
+
+Today can show all saved story positions, identify its local timezone, and list fully learned sources separately. Its total covers seven local calendar days, including daylight-saving boundaries; it is not an elapsed 168-hour score.

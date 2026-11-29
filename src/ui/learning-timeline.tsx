@@ -2,11 +2,17 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { selectionState } from "./selection-state";
 import { colors, ui } from "./theme";
 
-interface LearningDay {
+export interface LearningDay {
   day: string;
   label: string;
   count: number;
   ideaIds: readonly string[];
+}
+
+export function sevenCalendarDayTotal(
+  days: readonly { count: number }[],
+): number {
+  return days.reduce((sum, day) => sum + day.count, 0);
 }
 
 /** Dated explicit learning only; zero days are information, never a penalty. */

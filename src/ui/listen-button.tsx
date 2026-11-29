@@ -1,10 +1,35 @@
 import { useFocusEffect } from "expo-router";
-import { useCallback, useRef, useState, useSyncExternalStore } from "react";
-import { AppState, Platform, Pressable, Text, View } from "react-native";
-import { speak, stop, supported } from "../platform/narration";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  AccessibilityInfo,
+  AppState,
+  Platform,
+  Pressable,
+  Text,
+  View,
+} from "react-native";
+import {
+  pause,
+  pauseSupported,
+  resume,
+  speak,
+  stop,
+  supported,
+} from "../platform/narration";
 import { colors, ui } from "./theme";
 import { VoicePicker } from "./voice-picker";
 import { getNarrationRate, getVoiceChoice } from "./voice-choice";
+import {
+  getNarrationState,
+  serverNarrationState,
+  subscribeNarrationState,
+} from "./narration-state";
 
 // Support does not change while the app runs, so there is nothing to watch.
 const subscribe = () => () => {};
@@ -30,13 +55,38 @@ function Narrator({ text, dark }: { text: string; dark: boolean }) {
   );
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [changing, setChanging] = useState(false);
+  const state = useSyncExternalStore(
+    subscribeNarrationState,
+    getNarrationState,
+    serverNarrationState,
+  );
+  const canPause = useSyncExternalStore<boolean | null>(
+    subscribe,
+    pauseSupported,
+    unknownSupport,
+  );
   // Set only while this control owns the narration, so it never stops another.
   const session = useRef<object | null>(null);
+  const previousState = useRef(state);
+
+  useEffect(() => {
+    const previous = previousState.current;
+    previousState.current = state;
+    if (Platform.OS !== "ios" || !playing || !session.current) return;
+    if (state === "paused")
+      AccessibilityInfo.announceForAccessibility(
+        "Narration paused. Resume when you are ready.",
+      );
+    else if (state === "playing" && previous === "paused")
+      AccessibilityInfo.announceForAccessibility("Narration resumed.");
+  }, [state, playing]);
 
   const halt = useCallback(() => {
     if (!session.current) return;
     session.current = null;
     setPlaying(false);
+    setChanging(false);
     stop();
   }, []);
 
@@ -59,12 +109,25 @@ function Narrator({ text, dark }: { text: string; dark: boolean }) {
       if (session.current !== own) return;
       session.current = null;
       setPlaying(false);
+      setChanging(false);
       setError(message);
     };
     session.current = own;
     setError(null);
     setPlaying(true);
     speak(text, () => end(null), end, getVoiceChoice()?.id, getNarrationRate());
+  }
+
+  async function changePause() {
+    if (!session.current || changing) return;
+    const own = session.current;
+    setChanging(true);
+    try {
+      if (state === "paused") await resume();
+      else await pause();
+    } finally {
+      if (session.current === own) setChanging(false);
+    }
   }
 
   const muted = [ui.muted, dark && { color: "#B4C7BC" }];
@@ -86,6 +149,41 @@ function Narrator({ text, dark }: { text: string; dark: boolean }) {
           {playing ? "Stop listening" : "Listen"}
         </Text>
       </Pressable>
+      {playing && canPause === true && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={
+            state === "paused" ? "Resume narration" : "Pause narration"
+          }
+          accessibilityState={{ disabled: changing || state === "starting" }}
+          disabled={changing || state === "starting"}
+          onPress={() => {
+            void changePause();
+          }}
+          style={[
+            ui.button,
+            dark && { backgroundColor: colors.soft },
+            { opacity: changing || state === "starting" ? 0.45 : 1 },
+          ]}
+        >
+          <Text style={[ui.buttonText, dark && { color: colors.ink }]}>
+            {state === "paused" ? "Resume narration" : "Pause narration"}
+          </Text>
+        </Pressable>
+      )}
+      <Text accessibilityLiveRegion="polite" style={muted}>
+        {playing && state === "paused"
+          ? "Narration paused. Resume when you are ready."
+          : playing && state === "starting"
+            ? "Preparing the device voice…"
+            : ""}
+      </Text>
+      {playing && canPause === false && (
+        <Text style={muted}>
+          Pause is not available for this device voice. Stop listening, then tap
+          Listen to restart from the beginning.
+        </Text>
+      )}
       <VoicePicker dark={dark} onOpen={halt} />
       <Text style={muted}>
         Uses your device voice; some voices require a download. Your browser or

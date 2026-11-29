@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"ready":69,"gated:decision":46,"dependency":100,"complete":3,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"ready":63,"gated:decision":46,"dependency":90,"complete":19,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
 
 | ID                       | Area                | Outcome                                                                     | State          | Depends on       | Batch                         |
 | ------------------------ | ------------------- | --------------------------------------------------------------------------- | -------------- | ---------------- | ----------------------------- |
@@ -16,14 +16,14 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"ready"
 | [S008](product.md#s008)  | feed                | Bound adjacent cards from one source                                        | gated:decision | —                | discovery                     |
 | [S009](product.md#s009)  | feed                | Preview the next session mix                                                | ready          | —                | discovery                     |
 | [S010](product.md#s010)  | feed                | Continue source from discovery at first unlearned card                      | ready          | —                | discovery                     |
-| [S011](product.md#s011)  | home                | Show every in-progress story                                                | ready          | —                | today                         |
+| [S011](product.md#s011)  | home                | Show every in-progress story                                                | complete       | —                | today                         |
 | [S012](product.md#s012)  | home                | Order continuation by real reading recency                                  | gated:decision | —                | today                         |
 | [S013](product.md#s013)  | home                | Browse dated learning by month                                              | ready          | —                | today                         |
 | [S014](product.md#s014)  | home                | Search ideas inside a history day                                           | ready          | —                | today                         |
-| [S015](product.md#s015)  | home                | Explain timezone regrouping beside history                                  | ready          | —                | today                         |
+| [S015](product.md#s015)  | home                | Explain timezone regrouping beside history                                  | complete       | —                | today                         |
 | [S016](product.md#s016)  | home                | Export a selected learning-history date range                               | gated:decision | —                | today                         |
-| [S017](product.md#s017)  | home                | Show a calm seven-day total                                                 | ready          | —                | today                         |
-| [S018](product.md#s018)  | home                | Browse completed sources                                                    | ready          | —                | today                         |
+| [S017](product.md#s017)  | home                | Show a calm seven-day total                                                 | complete       | —                | today                         |
+| [S018](product.md#s018)  | home                | Browse completed sources                                                    | complete       | —                | today                         |
 | [S019](product.md#s019)  | home                | Recover a continuation whose source has changed                             | ready          | —                | today                         |
 | [S020](product.md#s020)  | home                | Choose a reading-time budget instead of an idea count                       | gated:decision | —                | today                         |
 | [S021](product.md#s021)  | reader              | Choose a reader-only surface theme                                          | gated:decision | —                | reader                        |
@@ -36,23 +36,23 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"ready"
 | [S028](product.md#s028)  | reader              | Copy a selected public card locally                                         | dependency     | S066             | reader                        |
 | [S029](product.md#s029)  | reader              | Show scroll position within a long card                                     | ready          | —                | reader                        |
 | [S030](product.md#s030)  | reader              | Return to the originating context                                           | ready          | —                | reader                        |
-| [S031](product.md#s031)  | search              | Support an exact quoted phrase query                                        | ready          | —                | search                        |
-| [S032](product.md#s032)  | search              | Exclude a term from results                                                 | dependency     | S031             | search                        |
-| [S033](product.md#s033)  | search              | Search a named field                                                        | dependency     | S031             | search                        |
+| [S031](product.md#s031)  | search              | Support an exact quoted phrase query                                        | complete       | —                | search                        |
+| [S032](product.md#s032)  | search              | Exclude a term from results                                                 | complete       | S031             | search                        |
+| [S033](product.md#s033)  | search              | Search a named field                                                        | complete       | S031             | search                        |
 | [S034](product.md#s034)  | search              | Highlight the matching passage accessibly                                   | ready          | —                | search                        |
 | [S035](product.md#s035)  | search              | Group idea results by source                                                | ready          | —                | search                        |
 | [S036](product.md#s036)  | search              | Sort sources by verified publication year                                   | gated:decision | —                | search                        |
-| [S037](product.md#s037)  | search              | Filter by measured card length                                              | ready          | —                | search                        |
+| [S037](product.md#s037)  | search              | Filter by measured card length                                              | complete       | —                | search                        |
 | [S038](product.md#s038)  | search              | Save a local search preset                                                  | gated:decision | —                | search                        |
 | [S039](product.md#s039)  | search              | Page large idea-result lists                                                | ready          | —                | search                        |
 | [S040](product.md#s040)  | search              | Suggest a nearby catalog spelling for no results                            | ready          | —                | search                        |
 | [S041](product.md#s041)  | collections         | Add a private collection description                                        | gated:decision | —                | collections                   |
 | [S042](product.md#s042)  | collections         | Pin preferred collections                                                   | gated:decision | —                | collections                   |
-| [S043](product.md#s043)  | collections         | Temporarily sort a collection by title                                      | ready          | —                | collections                   |
+| [S043](product.md#s043)  | collections         | Temporarily sort a collection by title                                      | complete       | —                | collections                   |
 | [S044](product.md#s044)  | collections         | Filter a collection by source                                               | ready          | —                | collections                   |
-| [S045](product.md#s045)  | collections         | Show explicit learning progress per collection                              | ready          | —                | collections                   |
-| [S046](product.md#s046)  | collections         | Read the next unlearned saved idea                                          | dependency     | S045             | collections                   |
-| [S047](product.md#s047)  | collections         | Filter saved cards by learned state                                         | dependency     | S045             | collections                   |
+| [S045](product.md#s045)  | collections         | Show explicit learning progress per collection                              | complete       | —                | collections                   |
+| [S046](product.md#s046)  | collections         | Read the next unlearned saved idea                                          | complete       | S045             | collections                   |
+| [S047](product.md#s047)  | collections         | Filter saved cards by learned state                                         | complete       | S045             | collections                   |
 | [S048](product.md#s048)  | collections         | Undo the last successful saved-card removal                                 | gated:decision | —                | collections                   |
 | [S049](product.md#s049)  | collections         | Inspect other collection memberships                                        | ready          | —                | collections                   |
 | [S050](product.md#s050)  | collections         | Create a collection from the current selection                              | ready          | —                | collections                   |
@@ -166,12 +166,12 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"ready"
 | [S158](content.md#s158)  | rights-assets       | Rights gate for any third-party image or font                               | gated:rights   | S156             | rights-assets                 |
 | [S159](content.md#s159)  | rights-assets       | Generator tool licenses for reproducibility                                 | ready          | —                | rights-assets                 |
 | [S160](content.md#s160)  | rights-assets       | Decision: hosting for downloadable content packs                            | gated:hosting  | S085             | hosting-decision              |
-| [S161](platform.md#s161) | listening           | Research Expo Speech and Web Speech pause and resume capabilities           | ready          | —                | platform-listening-core       |
-| [S162](platform.md#s162) | listening           | Define pause and resume interfaces in platform narration adapters           | dependency     | S161             | platform-listening-core       |
-| [S163](platform.md#s163) | listening           | Implement narration state machine with paused and playing statuses          | dependency     | S162             | platform-listening-core       |
-| [S164](platform.md#s164) | listening           | Update ListenButton with explicit Play, Pause, and Resume controls          | dependency     | S163             | platform-listening-core       |
-| [S165](platform.md#s165) | listening           | Implement speech boundary tracking for word and sentence offsets            | dependency     | S162             | platform-listening-core       |
-| [S166](platform.md#s166) | listening           | Implement missing voice auto-fallback to device default                     | dependency     | S162             | platform-listening-core       |
+| [S161](platform.md#s161) | listening           | Research Expo Speech and Web Speech pause and resume capabilities           | complete       | —                | platform-listening-core       |
+| [S162](platform.md#s162) | listening           | Define pause and resume interfaces in platform narration adapters           | complete       | S161             | platform-listening-core       |
+| [S163](platform.md#s163) | listening           | Implement narration state machine with paused and playing statuses          | complete       | S162             | platform-listening-core       |
+| [S164](platform.md#s164) | listening           | Update ListenButton with explicit Play, Pause, and Resume controls          | complete       | S163             | platform-listening-core       |
+| [S165](platform.md#s165) | listening           | Implement speech boundary tracking for word and sentence offsets            | ready          | S162             | platform-listening-core       |
+| [S166](platform.md#s166) | listening           | Implement missing voice auto-fallback to device default                     | ready          | S162             | platform-listening-core       |
 | [S167](platform.md#s167) | listening           | Design audio queue domain model for multi-card continuous narration         | ready          | —                | platform-listening-queue      |
 | [S168](platform.md#s168) | listening           | Implement AudioQueueStore managing continuous playback across cards         | dependency     | S167, S163       | platform-listening-queue      |
 | [S169](platform.md#s169) | listening           | Build persistent MiniPlayer component for continuous listening              | dependency     | S168             | platform-listening-queue      |
@@ -184,7 +184,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"ready"
 | [S176](platform.md#s176) | listening           | Research iOS audio session category and hardware silent switch behavior     | ready          | —                | platform-listening-native     |
 | [S177](platform.md#s177) | listening           | Configure iOS background audio mode and audio session in app.json           | gated:decision | S176             | platform-listening-native     |
 | [S178](platform.md#s178) | listening           | Design lock-screen and Control Center media command integration             | dependency     | S168, S176       | platform-listening-native     |
-| [S179](platform.md#s179) | listening           | Model foreground audio interruption transitions                             | dependency     | S162             | platform-listening-native     |
+| [S179](platform.md#s179) | listening           | Model foreground audio interruption transitions                             | ready          | S162             | platform-listening-native     |
 | [S180](platform.md#s180) | listening           | Physical iPhone test of audio playback under silent switch and lock screen  | gated:device   | S177, S179       | platform-listening-native     |
 | [S181](platform.md#s181) | offline-packs       | Define ContentPack schema and manifest validation rules                     | ready          | —                | platform-pack-manifest        |
 | [S182](platform.md#s182) | offline-packs       | Implement checksum and payload integrity verification for content packs     | dependency     | S181             | platform-pack-manifest        |

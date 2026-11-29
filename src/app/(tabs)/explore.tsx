@@ -12,6 +12,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ideaTopics } from "../../domain/catalog";
 import {
+  cardLengthBands,
   normalizeSearch,
   searchCatalog,
   type CatalogSearchOptions,
@@ -50,6 +51,8 @@ export default function Explore() {
     useState<NonNullable<CatalogSearchOptions["learning"]>>("all");
   const [availability, setAvailability] =
     useState<NonNullable<CatalogSearchOptions["availability"]>>("all");
+  const [length, setLength] =
+    useState<NonNullable<CatalogSearchOptions["length"]>>("all");
   const [sort, setSort] =
     useState<NonNullable<CatalogSearchOptions["sort"]>>("relevance");
   const [includeHidden, setIncludeHidden] = useState(false);
@@ -61,6 +64,7 @@ export default function Explore() {
     savedOnly,
     learning,
     availability,
+    length,
     sort,
     includeHidden,
   });
@@ -73,6 +77,7 @@ export default function Explore() {
     savedOnly ||
     learning !== "all" ||
     availability !== "all" ||
+    length !== "all" ||
     sort !== "relevance" ||
     includeHidden;
   function clearFilters() {
@@ -82,6 +87,7 @@ export default function Explore() {
     setSavedOnly(false);
     setLearning("all");
     setAvailability("all");
+    setLength("all");
     setSort("relevance");
     setIncludeHidden(false);
   }
@@ -166,6 +172,19 @@ export default function Explore() {
           style={ui.input}
           autoCorrect={false}
         />
+        <Text style={ui.muted}>
+          Search tips: “exact phrase”, -word leaves a word out, and author:,
+          title: or source: before a word limits the search to that field.
+        </Text>
+        {results.syntaxError && (
+          <Text
+            accessibilityRole="alert"
+            accessibilityLiveRegion="polite"
+            style={ui.body}
+          >
+            {results.syntaxError.message}
+          </Text>
+        )}
         <View style={ui.row}>
           <Button
             label={
@@ -214,6 +233,17 @@ export default function Explore() {
                 ["all", "Any format"],
                 ["watch", "With video"],
                 ["try", "With interactive"],
+              ]}
+            />
+            <ChoiceGroup
+              label="Card length"
+              value={length}
+              onChoose={setLength}
+              choices={[
+                ["all", "Any length"],
+                ...cardLengthBands.map(
+                  (range) => [range.band, range.label] as const,
+                ),
               ]}
             />
             <ChoiceGroup
@@ -360,7 +390,7 @@ export default function Explore() {
             </View>
           );
         })}
-        {found.length === 0 && (
+        {found.length === 0 && !results.syntaxError && (
           <Text style={ui.body}>
             No stories match. Try a different word or topic.
           </Text>
@@ -372,9 +402,14 @@ export default function Explore() {
           {filtered.length} little {filtered.length === 1 ? "idea" : "ideas"} ·
           No rush
         </Text>
+        {results.description && (
+          <Text style={ui.muted}>{results.description}</Text>
+        )}
         {filtered.map((match, index) => (
           <View key={match.idea.id} style={styles.result}>
-            {needle && <Text style={ui.muted}>{matchDescription(match)}</Text>}
+            {needle && match.matchedIn.length > 0 && (
+              <Text style={ui.muted}>{matchDescription(match)}</Text>
+            )}
             <Text style={ui.muted}>
               {match.words} words{match.hasWatch ? " · Watch" : ""}
               {match.hasTry ? " · Try" : ""}
@@ -382,7 +417,7 @@ export default function Explore() {
             <IdeaCard idea={match.idea} index={index} />
           </View>
         ))}
-        {filtered.length === 0 && (
+        {filtered.length === 0 && !results.syntaxError && (
           <Text style={ui.body}>
             No ideas match these filters. Try a different word or topic, or
             clear filters to start again.

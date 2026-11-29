@@ -31,8 +31,12 @@
     "dependsOn": ["S161"],
     "gate": null,
     "gateReason": "",
-    "files": ["src/platform/narration.ts", "src/platform/narration.web.ts"],
-    "seam": "rules",
+    "files": [
+      "src/platform/narration.ts",
+      "src/platform/narration.web.ts",
+      "tests/listen-controls.spec.ts"
+    ],
+    "seam": "journey",
     "effort": "small",
     "batch": "platform-listening-core",
     "specRefs": ["A01"]
@@ -50,8 +54,8 @@
     "dependsOn": ["S162"],
     "gate": null,
     "gateReason": "",
-    "files": ["src/ui/narration-state.ts", "src/ui/narration-state.test.ts"],
-    "seam": "store",
+    "files": ["src/ui/narration-state.ts", "tests/listen-controls.spec.ts"],
+    "seam": "journey",
     "effort": "small",
     "batch": "platform-listening-core",
     "specRefs": ["A01"]

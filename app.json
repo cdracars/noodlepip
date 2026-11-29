@@ -3,7 +3,7 @@
     "name": "Noodlepip",
     "icon": "./assets/icon.png",
     "slug": "noodlepip",
-    "version": "0.8.0",
+    "version": "0.9.0",
     "orientation": "default",
     "scheme": "noodlepip",
     "userInterfaceStyle": "light",

@@ -2,7 +2,7 @@
 
 **Tiny ideas. Good for your noodle.**
 
-**Read. Watch. Try.** Version 0.8 adds Today and dated learning history, richer discovery filters, adjustable reader text and contents, bulk collection tools and a library-health page. Ten new sourced decks bring the pilot to **116 cards, 22 stories and 80 authored checks**. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). This is a pilot toward the full product, not a claim of complete Deepstash parity.
+**Read. Watch. Try.** Version 0.9 adds supported foreground narration pause/resume, phrases/exclusions/field search, word-count filters, richer Today shelves and collection study views. The pilot has **116 cards, 22 stories and 80 authored checks**, with adjustable readers, bulk library tools and offline health/recovery. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). This is a pilot toward the full product, not a claim of complete Deepstash parity.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 

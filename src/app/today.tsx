@@ -13,7 +13,10 @@ import { dueReviews } from "../domain/reviews";
 import { stories, storyForIdea } from "../domain/stories";
 import { Button, LibraryStatus } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
-import { LearningTimeline } from "../ui/learning-timeline";
+import {
+  LearningTimeline,
+  sevenCalendarDayTotal,
+} from "../ui/learning-timeline";
 import { selectionState } from "../ui/selection-state";
 import { colors, ui } from "../ui/theme";
 import { useClock } from "../ui/use-clock";
@@ -30,19 +33,31 @@ function ideaHref(library: Library, id: string): Href {
     : { pathname: "/idea/[id]", params: { id } };
 }
 
+function deviceTimeZone(): string | null {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return typeof tz === "string" && tz.trim().length > 0 ? tz.trim() : null;
+  } catch {
+    return null;
+  }
+}
+
 export default function Today() {
   const { library, phase, store } = useLibrary();
   const { now } = useClock();
+  const timeZone = deviceTimeZone();
   const [draftGoal, setDraftGoal] = useState<(typeof goals)[number] | null>(
     null,
   );
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [expandContinuing, setExpandContinuing] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const saving = useRef(false);
   const summary = learningSummary(library, now);
   const days = learningDays(library, now, 7);
+  const sevenDayTotal = sevenCalendarDayTotal(days);
   const day = days.find((item) => item.day === selectedDay) ?? days[0];
   const chosenGoal = draftGoal ?? library.preferences.dailyGoal;
   const seen = library.discovery.seenIds.length;
@@ -54,12 +69,28 @@ export default function Today() {
     .filter((review) => review.dueAt > now)
     .sort((a, b) => a.dueAt - b.dueAt || a.ideaId.localeCompare(b.ideaId))[0];
   const nextIdea = next ? findIdea(library, next.ideaId) : undefined;
-  const continuing = stories
+  const allContinuing = stories
     .flatMap((story) => {
       const id = library.discovery.storyPositions[story.id];
       return story.ideaIds.includes(id) ? [{ story, id }] : [];
     })
-    .slice(0, 3);
+    .filter(
+      (entry, index, self) =>
+        self.findIndex((item) => item.story.id === entry.story.id) === index,
+    );
+  const continuing = expandContinuing
+    ? allContinuing
+    : allContinuing.slice(0, 3);
+  const completedSources = stories
+    .filter(
+      (story) =>
+        story.ideaIds.length > 0 &&
+        story.ideaIds.every((id) => library.readIds.includes(id)),
+    )
+    .filter(
+      (story, index, self) =>
+        self.findIndex((item) => item.id === story.id) === index,
+    );
 
   async function saveGoal() {
     if (saving.current || phase !== "ready") return;
@@ -187,9 +218,14 @@ export default function Today() {
               <Text accessibilityRole="header" style={ui.heading}>
                 Your last seven days
               </Text>
+              <Text style={ui.body}>
+                Seven-calendar-day total: {sevenDayTotal}{" "}
+                {sevenDayTotal === 1 ? "idea" : "ideas"} learned
+              </Text>
               <Text style={ui.muted}>
-                Local calendar days, with the newest first. A quiet day does not
-                erase earlier learning.
+                A seven-calendar-day count, not a streak or mastery score. Local
+                calendar days, with the newest first. A quiet day does not erase
+                earlier learning.
               </Text>
               <LearningTimeline
                 days={days}
@@ -234,6 +270,15 @@ export default function Today() {
                   the current idea text, including any later edits to your
                   writing.
                 </Text>
+                <Text style={ui.muted}>
+                  {timeZone
+                    ? `Local timezone: ${timeZone}`
+                    : "Local timezone unavailable"}
+                </Text>
+                <Text style={ui.muted}>
+                  Timezone changes can regroup timestamps without changing
+                  stored first-learning events.
+                </Text>
                 {library.readIds.length === 0 && (
                   <Link href="/explore" style={[ui.body, styles.link]}>
                     Find your first useful idea →
@@ -265,7 +310,7 @@ export default function Today() {
                 </Text>
               )}
             </View>
-            {continuing.length > 0 && (
+            {allContinuing.length > 0 && (
               <View style={ui.card}>
                 <Text accessibilityRole="header" style={ui.heading}>
                   Your saved places
@@ -284,6 +329,39 @@ export default function Today() {
                     style={[ui.body, styles.link]}
                   >
                     {story.title} · card {story.ideaIds.indexOf(id) + 1} →
+                  </Link>
+                ))}
+                {allContinuing.length > 3 && (
+                  <Button
+                    label={
+                      expandContinuing
+                        ? "Show fewer saved places"
+                        : `Show all ${allContinuing.length} saved places`
+                    }
+                    onPress={() => setExpandContinuing((prev) => !prev)}
+                  />
+                )}
+              </View>
+            )}
+            {completedSources.length > 0 && (
+              <View style={ui.card}>
+                <Text accessibilityRole="header" style={ui.heading}>
+                  Completed sources
+                </Text>
+                <Text style={ui.muted}>
+                  Every card in these sources has been deliberately learned.
+                </Text>
+                {completedSources.map((story) => (
+                  <Link
+                    key={story.id}
+                    href={{
+                      pathname: "/source",
+                      params: { id: story.id },
+                    }}
+                    accessibilityLabel={`Completed source: ${story.title}`}
+                    style={[ui.body, styles.link]}
+                  >
+                    {story.title} · {story.author} →
                   </Link>
                 ))}
               </View>

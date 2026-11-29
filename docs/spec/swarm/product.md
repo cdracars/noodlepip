@@ -201,13 +201,13 @@ Today can expand beyond its existing first three continuation items.
 - A library with five valid saved story positions can reveal all five without duplicate entries.
 - Each continuation opens its exact stored card; expanding the list creates no learning.
 
-State: ready. Seam: journey. Effort: small. Batch: today.
+State: complete. Seam: journey. Effort: small. Batch: today.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/today.tsx`, `src/ui/learning-timeline.tsx`, `tests/today.spec.ts`.
+Candidate ownership: `src/app/today.tsx`, `src/ui/learning-timeline.tsx`, `tests/today-more.spec.ts`.
 
 Specification references: L02.
 
@@ -277,13 +277,13 @@ A reader can inspect which timezone currently groups historical dates.
 - The history details show the current local timezone or an honest unavailable fallback.
 - Copy explains that timezone changes can regroup timestamps without changing stored first-learning events.
 
-State: ready. Seam: journey. Effort: small. Batch: today.
+State: complete. Seam: journey. Effort: small. Batch: today.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/today.tsx`, `src/ui/learning-timeline.tsx`, `tests/today.spec.ts`.
+Candidate ownership: `src/app/today.tsx`, `src/ui/learning-timeline.tsx`, `tests/today-more.spec.ts`.
 
 Specification references: L02.
 
@@ -315,13 +315,13 @@ Today shows the sum of dated learning in its visible seven-day window.
 - Known fixture dates yield the correct total across local midnight and daylight-saving boundaries.
 - Label describes a seven-calendar-day count, not a streak or mastery score.
 
-State: ready. Seam: rules. Effort: small. Batch: today.
+State: complete. Seam: journey. Effort: small. Batch: today.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/today.tsx`, `src/ui/learning-timeline.tsx`, `tests/today.spec.ts`.
+Candidate ownership: `src/app/today.tsx`, `src/ui/learning-timeline.tsx`, `tests/today-more.spec.ts`.
 
 Specification references: L02.
 
@@ -334,13 +334,13 @@ Today provides a shelf of sources whose cards are all explicitly learned.
 - A source appears only when every current card is in readIds; mere exposure and quiz completion do not qualify.
 - Opening a completed source preserves every existing review schedule.
 
-State: ready. Seam: journey. Effort: small. Batch: today.
+State: complete. Seam: journey. Effort: small. Batch: today.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/today.tsx`, `src/ui/learning-timeline.tsx`, `tests/today.spec.ts`.
+Candidate ownership: `src/app/today.tsx`, `src/ui/learning-timeline.tsx`, `tests/today-more.spec.ts`.
 
 Specification references: L02.
 
@@ -581,13 +581,13 @@ A reader can require a contiguous phrase instead of matching scattered terms.
 - A quoted two-word phrase does not match the same words separated in one body.
 - Unclosed quotes produce a readable recovery message without throwing or erasing the query.
 
-State: ready. Seam: rules. Effort: small. Batch: search.
+State: complete. Seam: rules. Effort: small. Batch: search.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/catalog-search.ts`, `src/app/(tabs)/explore.tsx`, `tests/explore-search.spec.ts`.
+Candidate ownership: `src/domain/catalog-search.ts`, `src/domain/catalog-search.test.ts`, `src/app/(tabs)/explore.tsx`, `tests/search-syntax.spec.ts`.
 
 Specification references: C03.
 
@@ -600,13 +600,13 @@ A reader can remove an unwanted term from a multiword catalog query.
 - A leading minus excludes matches for that normalized token while ordinary positive terms remain required.
 - A query containing only exclusions remains bounded and has an explicit result description.
 
-State: dependency. Seam: rules. Effort: small. Batch: search.
+State: complete. Seam: rules. Effort: small. Batch: search.
 
 Dependencies: [S031](product.md#s031).
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/catalog-search.ts`, `src/app/(tabs)/explore.tsx`, `tests/explore-search.spec.ts`.
+Candidate ownership: `src/domain/catalog-search.ts`, `src/domain/catalog-search.test.ts`, `src/app/(tabs)/explore.tsx`, `tests/search-syntax.spec.ts`.
 
 Specification references: C03.
 
@@ -619,13 +619,13 @@ A reader can explicitly constrain a query to author, title or source.
 - An author-prefixed token cannot match only body text.
 - Unknown prefixes stay literal or show documented syntax help; no silent interpretation changes.
 
-State: dependency. Seam: rules. Effort: small. Batch: search.
+State: complete. Seam: rules. Effort: small. Batch: search.
 
 Dependencies: [S031](product.md#s031).
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/catalog-search.ts`, `src/app/(tabs)/explore.tsx`, `tests/explore-search.spec.ts`.
+Candidate ownership: `src/domain/catalog-search.ts`, `src/domain/catalog-search.test.ts`, `src/app/(tabs)/explore.tsx`, `tests/search-syntax.spec.ts`.
 
 Specification references: C03.
 
@@ -695,13 +695,13 @@ A reader can select short, medium or long card bodies using visible word-count r
 - Ranges are nonoverlapping and computed from actual bodies using the established search word counter.
 - Length combines with kind/topic/saved filters; a clear action restores the full eligible result set.
 
-State: ready. Seam: rules. Effort: small. Batch: search.
+State: complete. Seam: rules. Effort: small. Batch: search.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/catalog-search.ts`, `src/app/(tabs)/explore.tsx`, `tests/explore-search.spec.ts`.
+Candidate ownership: `src/domain/catalog-search.ts`, `src/domain/catalog-search.test.ts`, `src/app/(tabs)/explore.tsx`, `tests/search-syntax.spec.ts`, `src/domain/search-length-edge.test.ts`.
 
 Specification references: C03.
 
@@ -809,13 +809,13 @@ A reader can view saved cards alphabetically without rewriting their hand-arrang
 - A title-sort control yields deterministic order while saved manual order stays byte-for-byte unchanged.
 - Returning to Manual restores the original order and clear selection rules are displayed.
 
-State: ready. Seam: journey. Effort: small. Batch: collections.
+State: complete. Seam: journey. Effort: small. Batch: collections.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/pocket.tsx`, `src/domain/collections.ts`, `tests/collections.spec.ts`.
+Candidate ownership: `src/app/(tabs)/pocket.tsx`, `tests/collection-views.spec.ts`.
 
 Specification references: F05.
 
@@ -847,13 +847,13 @@ A collection shows how many saved ideas are explicitly learned.
 - Count uses the intersection with readIds, deduplicated by identity, and does not count exposure or practice answers.
 - An empty collection shows zero without a misleading completion percentage.
 
-State: ready. Seam: rules. Effort: small. Batch: collections.
+State: complete. Seam: journey. Effort: small. Batch: collections.
 
 Dependencies: none.
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/pocket.tsx`, `src/domain/collections.ts`, `tests/collections.spec.ts`.
+Candidate ownership: `src/app/(tabs)/pocket.tsx`, `tests/collection-views.spec.ts`.
 
 Specification references: F05.
 
@@ -866,13 +866,13 @@ A reader can jump to the first unlearned saved idea in manual collection order.
 - The action opens the exact public or private card and respects existing reader save failures.
 - A fully learned collection offers a labelled revisit choice instead of inventing an unlearned item.
 
-State: dependency. Seam: journey. Effort: small. Batch: collections.
+State: complete. Seam: journey. Effort: small. Batch: collections.
 
 Dependencies: [S045](product.md#s045).
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/pocket.tsx`, `src/domain/collections.ts`, `tests/collections.spec.ts`.
+Candidate ownership: `src/app/(tabs)/pocket.tsx`, `tests/collection-views.spec.ts`.
 
 Specification references: F05.
 
@@ -885,13 +885,13 @@ A reader can switch one collection among All, Learned and Not learned.
 - Membership and manual order remain unchanged when the view filter changes.
 - Bulk selection accurately reports selected items outside the learned-state filter.
 
-State: dependency. Seam: journey. Effort: small. Batch: collections.
+State: complete. Seam: journey. Effort: small. Batch: collections.
 
 Dependencies: [S045](product.md#s045).
 
 Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/pocket.tsx`, `src/domain/collections.ts`, `tests/collections.spec.ts`.
+Candidate ownership: `src/app/(tabs)/pocket.tsx`, `tests/collection-views.spec.ts`.
 
 Specification references: F05.
 

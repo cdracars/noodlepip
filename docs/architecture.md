@@ -1,5 +1,11 @@
 # Architecture
 
+## Foreground listening and local study views, version 0.9
+
+The narration adapters expose supported pause/resume while retaining the shared foreground playback lease. A reactive UI state module reports starting, playing, paused, idle and error, with an idle server snapshot. The owning utterance guards every callback; stop/replacement ends it exactly once. Web cancellation does not clear the global paused flag, so owned stop/restart clears that flag before new speech. Android keeps Stop/Listen because SDK 58 provides no native pause/resume API. This adds no background mode or audio-session override. [Capability evidence](spec/audio-capabilities.md) separates API support from physical audio acceptance.
+
+Explore parses phrases, exclusions and author/title/source clauses locally. Invalid syntax preserves the input and returns a visible error. Measured word-count cutoffs have open outer ranges for private writing. Story shelves constrained by length or exclusions carry an exact matching entry card. Collection sorting, learned filters and study links derive from existing state without rewriting manual order. Today reuses calendar-day history for its seven-day total and separates completed sources from saved reading places. These changes add no portable fields; library schema 5 and all restore protections remain unchanged.
+
 ## Learning history and reader preferences, schema 5 / version 0.8
 
 The current portable library is schema 5. Versions 1–4 migrate in memory without writing on load. `learningEvents` records at most 1,000 first explicit learning actions as `{ ideaId, learnedAt }`; prior read IDs do not acquire invented dates. Repeated learning does not append an event or change an existing review schedule. The history identifies an idea, not a frozen text revision: reopening a historical entry shows its current text. Deleting a personal idea through the domain operation removes its references and dated event.

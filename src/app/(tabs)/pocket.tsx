@@ -8,7 +8,7 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { allIdeas } from "../../domain/personal-ideas";
+import { allIdeas, isPersonalIdea } from "../../domain/personal-ideas";
 import { addCollection } from "../../domain/library";
 import type { Library } from "../../domain/library";
 import {
@@ -34,6 +34,7 @@ import { colors, ui } from "../../ui/theme";
 import LearningStatus from "../../ui/learning-status";
 import { Link } from "expo-router";
 import { selectionState } from "../../ui/selection-state";
+import { normalizeSearch } from "../../domain/catalog-search";
 import { stories, storyForIdea } from "../../domain/stories";
 
 export default function Pocket() {
@@ -41,6 +42,10 @@ export default function Pocket() {
   const [selected, setSelected] = useState("pocket");
   const [name, setName] = useState("");
   const [query, setQuery] = useState("");
+  const [viewOrder, setViewOrder] = useState<"manual" | "title">("manual");
+  const [learningView, setLearningView] = useState<
+    "all" | "learned" | "unlearned"
+  >("all");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(
@@ -98,12 +103,34 @@ export default function Pocket() {
     return idea ? [idea] : [];
   });
   const needle = query.trim().toLocaleLowerCase();
+  const learnedIds = new Set(library.readIds);
+  const learnedSavedCount = new Set(
+    savedIdeas.filter((idea) => learnedIds.has(idea.id)).map((idea) => idea.id),
+  ).size;
+  const nextUnlearnedSaved = savedIdeas.find(
+    (idea) => !learnedIds.has(idea.id),
+  );
+  const nextSaved = nextUnlearnedSaved ?? savedIdeas[0];
+  const nextSavedStory =
+    nextSaved && !isPersonalIdea(nextSaved)
+      ? storyForIdea(nextSaved.id)
+      : undefined;
   const matchingIdeas = savedIdeas.filter((idea) => {
+    if (learningView === "learned" && !learnedIds.has(idea.id)) return false;
+    if (learningView === "unlearned" && learnedIds.has(idea.id)) return false;
     const story = storyForIdea(idea.id);
     return `${idea.title} ${idea.body} ${idea.topic} ${story?.title ?? ""} ${story?.author ?? ""}`
       .toLocaleLowerCase()
       .includes(needle);
   });
+  if (viewOrder === "title")
+    matchingIdeas.sort(
+      (a, b) =>
+        normalizeSearch(a.title).localeCompare(
+          normalizeSearch(b.title),
+          "en",
+        ) || a.id.localeCompare(b.id, "en"),
+    );
   const savedIdeaIds = savedIdeas.map((idea) => idea.id);
   const matchingIdeaIds = matchingIdeas.map((idea) => idea.id);
   const selection = selectionSummary(
@@ -112,6 +139,7 @@ export default function Pocket() {
     savedIdeaIds,
   );
   const selectedSet = new Set(selection.selectedIds);
+  const outsideViewLabel = learningView === "all" ? "search" : "filters";
   const otherCollections = library.collections.filter(
     (item) => item.id !== collection.id,
   );
@@ -542,9 +570,96 @@ export default function Pocket() {
               onChangeText={setQuery}
               autoCorrect={false}
             />
+            <Text style={ui.muted}>
+              {learnedSavedCount} of {savedIdeas.length} saved ideas learned
+            </Text>
+            {nextSaved && (
+              <View>
+                <Link
+                  href={
+                    nextSavedStory
+                      ? {
+                          pathname: "/story",
+                          params: { id: nextSavedStory.id, idea: nextSaved.id },
+                        }
+                      : {
+                          pathname: isPersonalIdea(nextSaved)
+                            ? "/personal"
+                            : "/idea/[id]",
+                          params: { id: nextSaved.id },
+                        }
+                  }
+                  accessibilityLabel={`${nextUnlearnedSaved ? "Read next unlearned saved idea" : "Revisit first saved idea"}: ${nextSaved.title}`}
+                  style={[ui.body, styles.link]}
+                >
+                  {nextUnlearnedSaved
+                    ? "Read next unlearned saved idea"
+                    : "All saved ideas learned · Revisit first saved idea"}
+                  : {nextSaved.title}
+                </Link>
+                <Text style={ui.muted}>
+                  Uses the full collection in manual order, regardless of view
+                  filters.
+                </Text>
+              </View>
+            )}
+            <View style={ui.row}>
+              {(
+                [
+                  ["all", "All saved ideas"],
+                  ["learned", "Learned saved ideas"],
+                  ["unlearned", "Not learned saved ideas"],
+                ] as const
+              ).map(([value, label]) => (
+                <Pressable
+                  key={value}
+                  accessibilityRole="button"
+                  accessibilityLabel={label}
+                  {...selectionState(learningView === value)}
+                  onPress={() => setLearningView(value)}
+                  style={[ui.chip, learningView === value && ui.chipActive]}
+                >
+                  <Text
+                    style={[
+                      ui.chipText,
+                      learningView === value && { color: colors.paper },
+                    ]}
+                  >
+                    {label}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
             {query.length > 0 && (
               <Button label="Clear saved search" onPress={() => setQuery("")} />
             )}
+            <Text style={ui.muted}>
+              View order only. Your manual order and bulk selection are kept.
+              Reordering is available in Manual order with all ideas shown.
+            </Text>
+            <View style={ui.row}>
+              {(["manual", "title"] as const).map((order) => (
+                <Pressable
+                  key={order}
+                  accessibilityRole="button"
+                  accessibilityLabel={
+                    order === "manual" ? "Manual order" : "Sort by title"
+                  }
+                  {...selectionState(viewOrder === order)}
+                  onPress={() => setViewOrder(order)}
+                  style={[ui.chip, viewOrder === order && ui.chipActive]}
+                >
+                  <Text
+                    style={[
+                      ui.chipText,
+                      viewOrder === order && { color: colors.paper },
+                    ]}
+                  >
+                    {order === "manual" ? "Manual order" : "Sort by title"}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
             <Text accessibilityLiveRegion="polite" style={ui.muted}>
               {matchingIdeas.length} of {savedIdeas.length} saved ideas
             </Text>
@@ -564,17 +679,14 @@ export default function Pocket() {
                 />
               </View>
             ) : (
-              <View
-                testID="bulk-actions"
-                style={[ui.card, styles.management]}
-              >
+              <View testID="bulk-actions" style={[ui.card, styles.management]}>
                 <Text accessibilityRole="header" style={ui.heading}>
                   Select saved ideas
                 </Text>
                 <Text accessibilityLiveRegion="polite" style={ui.body}>
                   {selection.totalSelected} selected
                   {selection.outsideFilterCount > 0
-                    ? ` (${selection.outsideFilterCount} outside current search)`
+                    ? ` (${selection.outsideFilterCount} outside current ${outsideViewLabel})`
                     : ""}
                 </Text>
                 {bulkError && (
@@ -742,7 +854,7 @@ export default function Pocket() {
                       {selection.totalSelected === 1 ? "idea" : "ideas"} from{" "}
                       {collection.name}?
                       {selection.outsideFilterCount > 0
-                        ? ` Includes ${selection.outsideFilterCount} outside your current search.`
+                        ? ` Includes ${selection.outsideFilterCount} outside your current ${outsideViewLabel}.`
                         : ""}{" "}
                       Your private writing, learned ideas, review dates and
                       other collections stay as they are.
@@ -829,7 +941,13 @@ export default function Pocket() {
                       <OrderAction
                         label={`Move earlier: ${idea.title}`}
                         text="↑ Earlier"
-                        disabled={busy || !!needle || position === 0}
+                        disabled={
+                          busy ||
+                          !!needle ||
+                          viewOrder !== "manual" ||
+                          learningView !== "all" ||
+                          position === 0
+                        }
                         onPress={() => {
                           void manage(
                             (state) =>
@@ -850,6 +968,8 @@ export default function Pocket() {
                         disabled={
                           busy ||
                           !!needle ||
+                          viewOrder !== "manual" ||
+                          learningView !== "all" ||
                           position === collection.ideaIds.length - 1
                         }
                         onPress={() => {

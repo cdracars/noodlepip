@@ -30,7 +30,220 @@
       "limits": [
         "Limit measures UTF-16 code units, matching portable storage validation."
       ]
+    },
+    "S161": {
+      "summary": "SDK58 installed source and primary Expo/WebSpeech references establish real pause/resume support and unsupported Android behavior.",
+      "checks": [
+        "Read docs/spec/audio-capabilities.md with official source links and native source paths",
+        "No universal browser15-second failure assumed; unsupported behavior remains explicit",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Source verification is not physical sound or position acceptance."
+      ]
+    },
+    "S043": {
+      "summary": "Temporary deterministic title order preserves manual saved order and keeps bulk selection; reordering disabled while sorted.",
+      "checks": [
+        "tests/collection-views.spec.ts: missing Sort by title RED then fresh-export GREEN",
+        "Collection/bulk regression batch 8/8 passed",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": ["Browser evidence only."]
+    },
+    "S045": {
+      "summary": "Collection progress counts explicitly learned saved IDs, including empty-state zero.",
+      "checks": [
+        "tests/collection-views.spec.ts: behavior missing on old export before UI, then fresh-export GREEN",
+        "All five collection-view journeys pass; existing collection/bulk regression batch passed before next-link integration",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser coverage; native device layout/gestures remain unverified."
+      ]
+    },
+    "S047": {
+      "summary": "Learned-state filters preserve membership/manual order and truthfully track bulk selection outside the current filters.",
+      "checks": [
+        "tests/collection-views.spec.ts: behavior missing on old export before UI, then fresh-export GREEN",
+        "All five collection-view journeys pass; existing collection/bulk regression batch passed before next-link integration",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser coverage; native device layout/gestures remain unverified."
+      ]
+    },
+    "S046": {
+      "summary": "Next unlearned saved item follows manual collection order; fully learned collections offer an honest exact-card revisit.",
+      "checks": [
+        "tests/collection-views.spec.ts: behavior missing on old export before UI, then fresh-export GREEN",
+        "All five collection-view journeys pass; existing collection/bulk regression batch passed before next-link integration",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser coverage; native device layout/gestures remain unverified."
+      ]
+    },
+    "S162": {
+      "summary": "Supported iOS/web pause/resume operations retain the playback lease; Android reports unsupported without fake position resume.",
+      "checks": [
+        "tests/listen-controls.spec.ts: initial public journey RED before implementation then GREEN",
+        "All 5 narration-control journeys plus existing voice/video regression journeys: 15/15 passed",
+        "Independent read-only audio/collection review found no confirmed defect",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser synthesis fixture, source inspection and typechecking do not establish actual native sound, pause position or physical accessibility."
+      ]
+    },
+    "S163": {
+      "summary": "Reactive foreground narration state exposes starting/playing/paused/idle/error with an idle server snapshot.",
+      "checks": [
+        "tests/listen-controls.spec.ts: initial public journey RED before implementation then GREEN",
+        "All 5 narration-control journeys plus existing voice/video regression journeys: 15/15 passed",
+        "Independent read-only audio/collection review found no confirmed defect",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser synthesis fixture, source inspection and typechecking do not establish actual native sound, pause position or physical accessibility."
+      ]
+    },
+    "S164": {
+      "summary": "Listen keeps Stop and adds supported Pause/Resume, guarded across errors, replacement, route changes and stale callbacks.",
+      "checks": [
+        "tests/listen-controls.spec.ts: initial public journey RED before implementation then GREEN",
+        "All 5 narration-control journeys plus existing voice/video regression journeys: 15/15 passed",
+        "Independent read-only audio/collection review found no confirmed defect",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser synthesis fixture, source inspection and typechecking do not establish actual native sound, pause position or physical accessibility."
+      ]
+    },
+    "S031": {
+      "summary": "Quoted phrases require contiguous text and unclosed quotes produce recoverable visible syntax errors without discarding input.",
+      "checks": [
+        "catalog-search.test.ts: owner recorded domain RED/GREEN cycles; original 6tests preserved",
+        "Root public-rule edge regression RED then GREEN for 2word and900word personal cards; combined 17/17 tests pass",
+        "tests/search-syntax.spec.ts: all 5 browser journeys pass; no implementation-preceding browser RED claimed",
+        "Independent search review caught filtered-story entry bug; public regressions now pass (18/18 combined search rules).",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Word counts use whitespace-separated words; physical accessibility and device behavior remain unverified."
+      ]
+    },
+    "S032": {
+      "summary": "Leading-minus exclusions combine with positive terms; exclusion-only searches describe the bounded eligible result set.",
+      "checks": [
+        "catalog-search.test.ts: owner recorded domain RED/GREEN cycles; original 6tests preserved",
+        "Root public-rule edge regression RED then GREEN for 2word and900word personal cards; combined 17/17 tests pass",
+        "tests/search-syntax.spec.ts: all 5 browser journeys pass; no implementation-preceding browser RED claimed",
+        "Independent search review caught filtered-story entry bug; public regressions now pass (18/18 combined search rules).",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Word counts use whitespace-separated words; physical accessibility and device behavior remain unverified."
+      ]
+    },
+    "S033": {
+      "summary": "Author/title/source prefixes match only their named field and preserve truthful match reasons; unknown prefixes remain literal.",
+      "checks": [
+        "catalog-search.test.ts: owner recorded domain RED/GREEN cycles; original 6tests preserved",
+        "Root public-rule edge regression RED then GREEN for 2word and900word personal cards; combined 17/17 tests pass",
+        "tests/search-syntax.spec.ts: all 5 browser journeys pass; no implementation-preceding browser RED claimed",
+        "Independent search review caught filtered-story entry bug; public regressions now pass (18/18 combined search rules).",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Word counts use whitespace-separated words; physical accessibility and device behavior remain unverified."
+      ]
+    },
+    "S037": {
+      "summary": "Visible nonoverlapping word-count bands combine with other filters and include private cards outside bundled lengths.",
+      "checks": [
+        "catalog-search.test.ts: owner recorded domain RED/GREEN cycles; original 6tests preserved",
+        "Root public-rule edge regression RED then GREEN for 2word and900word personal cards; combined 17/17 tests pass",
+        "tests/search-syntax.spec.ts: all 5 browser journeys pass; no implementation-preceding browser RED claimed",
+        "Independent search review caught filtered-story entry bug; public regressions now pass (18/18 combined search rules).",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Word counts use whitespace-separated words; physical accessibility and device behavior remain unverified."
+      ]
+    },
+    "S011": {
+      "summary": "Today can expand all valid saved source positions beyond the first three and preserves exact-card continuation.",
+      "checks": [
+        "tests/today-more.spec.ts: all five browser journeys pass after fresh export",
+        "Seven-day fixture fixes America/New_York and includes a 168.5-hour-old event across DST fallback",
+        "Old intermediate export: total/completed-source tests RED; three other journeys already passed, so no full browser TDD claim",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Actual device timezone-setting changes and native accessibility remain unverified."
+      ]
+    },
+    "S015": {
+      "summary": "History identifies the currently resolved local timezone, with honest unavailable fallback and regrouping explanation.",
+      "checks": [
+        "tests/today-more.spec.ts: all five browser journeys pass after fresh export",
+        "Seven-day fixture fixes America/New_York and includes a 168.5-hour-old event across DST fallback",
+        "Old intermediate export: total/completed-source tests RED; three other journeys already passed, so no full browser TDD claim",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Actual device timezone-setting changes and native accessibility remain unverified."
+      ]
+    },
+    "S017": {
+      "summary": "The visible seven-calendar-day total sums explicit dated learning across local midnight and daylight-saving changes.",
+      "checks": [
+        "tests/today-more.spec.ts: all five browser journeys pass after fresh export",
+        "Seven-day fixture fixes America/New_York and includes a 168.5-hour-old event across DST fallback",
+        "Old intermediate export: total/completed-source tests RED; three other journeys already passed, so no full browser TDD claim",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Actual device timezone-setting changes and native accessibility remain unverified."
+      ]
+    },
+    "S018": {
+      "summary": "Today lists sources only when all current cards are explicitly learned, with review-preserving source navigation.",
+      "checks": [
+        "tests/today-more.spec.ts: all five browser journeys pass after fresh export",
+        "Seven-day fixture fixes America/New_York and includes a 168.5-hour-old event across DST fallback",
+        "Old intermediate export: total/completed-source tests RED; three other journeys already passed, so no full browser TDD claim",
+        "Coordinated v0.9: npm run check (166 domain tests), fresh web export/148 browser journeys and iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Actual device timezone-setting changes and native accessibility remain unverified."
+      ]
     }
   },
-  "claimed": {}
+  "claimed": {},
+  "latestMilestone": {
+    "version": "0.9.0",
+    "baseline": "6aff5d8c162cae09aa4ad90bed86bac737159b27",
+    "tasks": [
+      "S011",
+      "S015",
+      "S017",
+      "S018",
+      "S031",
+      "S032",
+      "S033",
+      "S037",
+      "S043",
+      "S045",
+      "S046",
+      "S047",
+      "S161",
+      "S162",
+      "S163",
+      "S164"
+    ],
+    "evidence": "docs/validation.md",
+    "limits": "No physical-device execution, signed build, background audio, audio queue, new dependency, schema or backend."
+  }
 }
