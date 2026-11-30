@@ -128,6 +128,7 @@ test("personal ideas require permission for each preview and never share reflect
     lastReviewedAt: 1000,
     step: 0,
     attempts: 1,
+    suspended: false,
     reflection: "A secret reflection",
   });
   await page.addInitScript(

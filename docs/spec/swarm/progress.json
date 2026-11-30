@@ -1555,9 +1555,33 @@
         "Native free-space and ENOSPC tests use SDK stand-ins, not physical device measurements. Browser estimates are origin budgets, not device free space. Failed cleanup/crash orphan handling remain separate.",
         "TDD accounting deviation: after two complete rule cycles, subsequent cases were added while an earlier raw-byte regression remained red. Final complete rule suite is green; intervening changes are not claimed as independent RED/GREEN cycles."
       ]
+    },
+    "S092": {
+      "summary": "Cody approved the five-work Release C source mix and drafting one five-card James sample; the named editions, topics and verification plan are recorded.",
+      "checks": [
+        "Explicit owner answer on 2026-11-30 selecting Bacon, James, Poincare, Wallas and Emerson, starting with James.",
+        "docs/release-c-sources.md names the five candidates, topic mix, exact candidate editions, primary verification plan and corrected James 1922 impression."
+      ],
+      "limits": [
+        "Approval is initial source scope and sample drafting only. No finished-sample quality acceptance, bulk authoring, reuse clearance or publication is inferred.",
+        "S094 and the per-source/edition/publication gates remain. No runtime catalog changes."
+      ]
     }
   },
-  "claimed": {},
+  "claimed": {
+    "S041": {
+      "owner": "collection controls UI tracer then implementation",
+      "note": "Joint S041/S042 UI ownership in Pocket; root exclusively owns Library v7 migration, collections rules, backup and shared contracts."
+    },
+    "S079": {
+      "owner": "recall controls UI tracer then implementation",
+      "note": "Review screen and new browser spec only; root exclusively owns Review rules, Library migration and backup."
+    },
+    "S093": {
+      "owner": "James sample author/source verification",
+      "note": "Non-runtime five-card sample and claim map only; no catalog/checks assembly or other Release C story drafting."
+    }
+  },
   "latestMilestone": {
     "version": "0.18.0",
     "baseline": "ec81cb92b5455a81fd916b7b2b15d94e0ae15a0a",

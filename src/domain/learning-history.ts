@@ -10,6 +10,7 @@ export interface LearningPreferences {
   dailyGoal: 3 | 5 | 10;
   readerSize: "standard" | "large" | "largest";
   followAlongHighlight: boolean;
+  pinnedCollectionIds: string[];
 }
 export const learningEventLimit = 1000;
 export const defaultLearningPreferences = (): LearningPreferences => ({
@@ -17,6 +18,7 @@ export const defaultLearningPreferences = (): LearningPreferences => ({
   dailyGoal: 5,
   readerSize: "standard",
   followAlongHighlight: true,
+  pinnedCollectionIds: [],
 });
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -24,8 +26,12 @@ function record(value: unknown): value is Record<string, unknown> {
 }
 export function parseLearningPreferences(
   value: unknown,
-  version: 5 | 6 = 6,
+  version: 5 | 6 | 7 = 7,
 ): LearningPreferences {
+  if (version < 7 && record(value) && "pinnedCollectionIds" in value)
+    throw new Error(
+      "Pinned collections require library version 7. Your stored data was kept.",
+    );
   if (version === 5 && record(value) && "followAlongHighlight" in value)
     throw new Error(
       "Follow-along highlighting requires library version 6. Your stored data was kept.",
@@ -46,7 +52,15 @@ export function parseLearningPreferences(
     (value.readerSize !== "standard" &&
       value.readerSize !== "large" &&
       value.readerSize !== "largest") ||
-    (version === 6 && typeof value.followAlongHighlight !== "boolean")
+    (version >= 6 && typeof value.followAlongHighlight !== "boolean") ||
+    (version >= 7 &&
+      (!Array.isArray(value.pinnedCollectionIds) ||
+        value.pinnedCollectionIds.length > 3 ||
+        value.pinnedCollectionIds.some(
+          (id: unknown) => typeof id !== "string",
+        ) ||
+        new Set(value.pinnedCollectionIds).size !==
+          value.pinnedCollectionIds.length))
   )
     throw new Error(
       "This library has invalid learning preferences. Your stored data was kept.",
@@ -57,6 +71,10 @@ export function parseLearningPreferences(
     dailyGoal: value.dailyGoal,
     readerSize: value.readerSize,
     followAlongHighlight: version === 5 || value.followAlongHighlight === true,
+    pinnedCollectionIds:
+      version >= 7 && Array.isArray(value.pinnedCollectionIds)
+        ? [...value.pinnedCollectionIds]
+        : [],
   };
 }
 export function parseLearningEvents(

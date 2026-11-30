@@ -36,6 +36,7 @@ function libraryWith(...personalIdeas: PersonalIdea[]): Library {
       {
         id: "pocket",
         name: "My pocket",
+        description: "",
         ideaIds: personalIdeas.map((item) => item.id),
       },
     ],
@@ -49,9 +50,15 @@ test("legacy migrations preserve old saved items, schedules and reflections", ()
     readIds: [id],
   };
   const v1 = parseLibrary(JSON.stringify({ version: 1, ...base }));
-  assert.equal(v1.version, 6);
+  assert.equal(v1.version, 7);
   assert.deepEqual(v1.personalIdeas, []);
-  assert.deepEqual(v1.collections, base.collections);
+  assert.deepEqual(
+    v1.collections,
+    base.collections.map((collection) => ({
+      ...collection,
+      description: "",
+    })),
+  );
   assert.deepEqual(v1.readIds, [id]);
   assert.equal(v1.reviews[0].ideaId, id);
   const reviewed = gradeReview(
@@ -73,7 +80,27 @@ test("legacy migrations preserve old saved items, schedules and reflections", ()
   assert.deepEqual(omittedEvents, []);
   assert.equal(omittedPreferences.dailyGoal, 5);
   assert.deepEqual(
-    parseLibrary(JSON.stringify({ ...v2, version: 2 })),
+    parseLibrary(
+      JSON.stringify({
+        ...v2,
+        version: 2,
+        collections: v2.collections.map(({ id, name, ideaIds }) => ({
+          id,
+          name,
+          ideaIds,
+        })),
+        reviews: v2.reviews.map(
+          ({ ideaId, dueAt, lastReviewedAt, step, attempts, reflection }) => ({
+            ideaId,
+            dueAt,
+            lastReviewedAt,
+            step,
+            attempts,
+            reflection,
+          }),
+        ),
+      }),
+    ),
     reviewed,
   );
 });
@@ -144,6 +171,7 @@ test("identical edits keep identity and schedule; changed edits reset recall and
     step: 0,
     attempts: 0,
     reflection: "Use this tomorrow.",
+    suspended: false,
   });
   assert.deepEqual(parseLibrary(JSON.stringify(edited)), edited);
 });

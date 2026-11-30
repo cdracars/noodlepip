@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  Alert,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -18,6 +20,11 @@ import {
   moveCollection,
   moveSavedIdea,
   renameCollection,
+  collectionDescriptionLimit,
+  collectionPinLimit,
+  orderedCollections,
+  setCollectionDescription,
+  toggleCollectionPin,
 } from "../../domain/collections";
 import {
   addIdeasToCollection,
@@ -34,7 +41,7 @@ import { Button, IdeaCard, LibraryStatus } from "../../ui/components";
 import { useLibrary } from "../../ui/library-context";
 import { colors, ui } from "../../ui/theme";
 import LearningStatus from "../../ui/learning-status";
-import { Link } from "expo-router";
+import { Link, usePreventRemove } from "expo-router";
 import { selectionState } from "../../ui/selection-state";
 import { normalizeSearch } from "../../domain/catalog-search";
 import {
@@ -74,6 +81,53 @@ export default function Pocket() {
   >("all");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [descriptionDraft, setDescriptionDraft] = useState<{
+    id: string;
+    name: string;
+    baselineRevision: number;
+    original: string;
+    text: string;
+  } | null>(null);
+  const [leavingDescription, setLeavingDescription] = useState(false);
+  const descriptionDirty =
+    descriptionDraft !== null &&
+    descriptionDraft.text !== descriptionDraft.original;
+  function confirmDescriptionDiscard(proceed: () => void) {
+    if (!descriptionDirty) {
+      proceed();
+    } else if (Platform.OS === "web") {
+      if (window.confirm("Discard your unsaved collection description?"))
+        proceed();
+    } else {
+      Alert.alert(
+        "Discard unsaved description?",
+        "Your saved collection description will stay as it was.",
+        [
+          { text: "Keep writing", style: "cancel" },
+          { text: "Discard", style: "destructive", onPress: proceed },
+        ],
+      );
+    }
+  }
+  usePreventRemove(
+    (descriptionDirty || (!!descriptionDraft && busy)) && !leavingDescription,
+    ({ repeat }) => {
+      if (busy) return;
+      confirmDescriptionDiscard(() => {
+        setLeavingDescription(true);
+        repeat();
+      });
+    },
+  );
+  useEffect(() => {
+    if (!descriptionDirty || Platform.OS !== "web") return;
+    const guard = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [descriptionDirty]);
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(
     null,
   );
@@ -333,6 +387,16 @@ export default function Pocket() {
     }
   }
   function select(id: string) {
+    if (descriptionDirty && id !== selected) {
+      confirmDescriptionDiscard(() => {
+        setDescriptionDraft(null);
+        selectCollection(id);
+      });
+      return;
+    }
+    selectCollection(id);
+  }
+  function selectCollection(id: string) {
     if (id !== selected) {
       resetBulkState();
       setSourceFilter("all");
@@ -374,6 +438,86 @@ export default function Pocket() {
           </Link>
         </View>
         <LearningStatus />
+        {descriptionDraft && (
+          <View style={[ui.card, styles.management]}>
+            <Text accessibilityRole="header" style={ui.heading}>
+              Description draft for {descriptionDraft.name}
+            </Text>
+            {descriptionDraft.baselineRevision !== baselineRevision && (
+              <Text style={ui.muted}>
+                Your library was replaced or reloaded. Copy your draft before
+                canceling editing and opening the current collection.
+              </Text>
+            )}
+            <TextInput
+              accessibilityLabel="Collection description"
+              multiline
+              value={descriptionDraft.text}
+              editable={!busy}
+              onChangeText={(text) =>
+                setDescriptionDraft({ ...descriptionDraft, text })
+              }
+              style={ui.input}
+            />
+            <Text accessibilityLiveRegion="polite" style={ui.muted}>
+              {descriptionDraft.text.length} / {collectionDescriptionLimit}{" "}
+              characters. Kept in your local library and backups; excluded from
+              public card and source sharing.
+            </Text>
+            {descriptionDraft.text.length > collectionDescriptionLimit && (
+              <Text accessibilityRole="alert" style={{ color: colors.danger }}>
+                Shorten the description to {collectionDescriptionLimit}{" "}
+                characters before saving. Your draft is kept in full.
+              </Text>
+            )}
+            <Button
+              label="Save collection description"
+              disabled={
+                busy ||
+                phase !== "ready" ||
+                descriptionDraft.text.length > collectionDescriptionLimit
+              }
+              onPress={() => {
+                const draft = descriptionDraft;
+                void manage(
+                  (state) => {
+                    if (
+                      store.getSnapshot().baselineRevision !==
+                      draft.baselineRevision
+                    )
+                      throw new Error(
+                        "Your library changed since you opened this description. Your draft is kept; copy it before canceling editing and opening the current collection.",
+                      );
+                    if (
+                      state.collections.find((item) => item.id === draft.id)
+                        ?.description !== draft.original
+                    )
+                      throw new Error(
+                        "This collection description changed. Your draft is kept; cancel editing to load the saved description.",
+                      );
+                    return setCollectionDescription(
+                      state,
+                      draft.id,
+                      draft.text,
+                    );
+                  },
+                  () => setDescriptionDraft(null),
+                  "Collection description saved.",
+                );
+              }}
+            />
+            <Button
+              label="Cancel collection description"
+              disabled={busy}
+              onPress={() =>
+                confirmDescriptionDiscard(() => {
+                  setDescriptionDraft(null);
+                  setManageError(null);
+                })
+              }
+            />
+          </View>
+        )}
         {phase === "ready" && (
           <>
             {readingStories.length > 0 && (
@@ -416,7 +560,7 @@ export default function Pocket() {
               />
               <Button
                 label="Create collection +"
-                disabled={busy || !name.trim()}
+                disabled={busy || descriptionDirty || !name.trim()}
                 onPress={() => {
                   void create();
                 }}
@@ -431,7 +575,7 @@ export default function Pocket() {
               )}
             </View>
             <View testID="collection-list" style={ui.row}>
-              {library.collections.map((item) => (
+              {orderedCollections(library).map((item) => (
                 <Pressable
                   key={item.id}
                   accessibilityRole="button"
@@ -458,6 +602,9 @@ export default function Pocket() {
             <Text accessibilityRole="header" style={ui.heading}>
               {collection.name}
             </Text>
+            {!!collection.description && (
+              <Text style={ui.body}>{collection.description}</Text>
+            )}
             <View style={[ui.card, styles.management]}>
               <Text accessibilityRole="header" style={ui.heading}>
                 Arrange this collection
@@ -473,6 +620,54 @@ export default function Pocket() {
               <Text accessibilityLiveRegion="polite" style={ui.muted}>
                 {notice}
               </Text>
+              {collection.id !== "pocket" && (
+                <>
+                  <Text style={ui.muted}>
+                    {library.preferences.pinnedCollectionIds.length} /{" "}
+                    {collectionPinLimit} collections pinned. Pinned collections
+                    appear after Pocket in your custom order.
+                  </Text>
+                  <Button
+                    label={
+                      library.preferences.pinnedCollectionIds.includes(
+                        collection.id,
+                      )
+                        ? "Unpin collection"
+                        : "Pin collection"
+                    }
+                    disabled={busy}
+                    onPress={() => {
+                      const pinned =
+                        library.preferences.pinnedCollectionIds.includes(
+                          collection.id,
+                        );
+                      void manage(
+                        (state) => toggleCollectionPin(state, collection.id),
+                        () => {},
+                        pinned ? "Collection unpinned." : "Collection pinned.",
+                      );
+                    }}
+                  />
+                </>
+              )}
+              {!descriptionDraft && (
+                <Button
+                  label="Edit collection description"
+                  disabled={busy}
+                  onPress={() => {
+                    setDescriptionDraft({
+                      id: collection.id,
+                      name: collection.name,
+                      baselineRevision: store.getSnapshot().baselineRevision,
+                      original: collection.description,
+                      text: collection.description,
+                    });
+                    setLeavingDescription(false);
+                    setManageError(null);
+                    setNotice("");
+                  }}
+                />
+              )}
               {editing?.id === collection.id ? (
                 <>
                   <TextInput
@@ -542,7 +737,7 @@ export default function Pocket() {
                   </Text>
                   <Button
                     label="Save duplicate collection"
-                    disabled={busy}
+                    disabled={busy || descriptionDirty}
                     onPress={() => {
                       const nextId = duplicating.newId;
                       const nextName = duplicating.name;
@@ -575,7 +770,7 @@ export default function Pocket() {
               ) : (
                 <Button
                   label="Duplicate collection"
-                  disabled={busy}
+                  disabled={busy || descriptionDirty}
                   onPress={() => {
                     setDuplicating({
                       id: collection.id,
@@ -632,7 +827,7 @@ export default function Pocket() {
                   </Text>
                   <Button
                     label="Confirm delete collection"
-                    disabled={busy}
+                    disabled={busy || descriptionDirty}
                     onPress={() => {
                       void manage(
                         (state) => deleteCollection(state, collection.id),
@@ -659,7 +854,7 @@ export default function Pocket() {
               ) : (
                 <Button
                   label="Delete collection"
-                  disabled={busy}
+                  disabled={busy || descriptionDirty}
                   onPress={() => {
                     setDeleting(collection.id);
                     setEditing(null);
@@ -932,6 +1127,7 @@ export default function Pocket() {
                       label="Save selected collection"
                       disabled={
                         busy ||
+                        descriptionDirty ||
                         selection.totalSelected === 0 ||
                         !selectionCollection.name.trim()
                       }

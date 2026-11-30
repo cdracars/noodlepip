@@ -9,9 +9,17 @@ import { newReview } from "./library.ts";
 test("a previously valid near-cap v2 library migrates without losing text or writing storage", async () => {
   const legacy = {
     version: 2,
-    collections: emptyLibrary().collections,
+    collections: emptyLibrary().collections.map(({ id, name, ideaIds }) => ({
+      id,
+      name,
+      ideaIds,
+    })),
     readIds: ideas.map((idea) => idea.id),
-    reviews: ideas.map((idea) => newReview(idea.id)),
+    reviews: ideas.map((idea) => {
+      const review = newReview(idea.id);
+      Reflect.deleteProperty(review, "suspended");
+      return review;
+    }),
   };
   for (const review of legacy.reviews) {
     const remaining = 499_990 - JSON.stringify(legacy).length;
@@ -35,7 +43,10 @@ test("a previously valid near-cap v2 library migrates without losing text or wri
   });
   await store.load();
   assert.equal(store.getSnapshot().phase, "ready");
-  assert.deepEqual(store.getSnapshot().library.reviews, legacy.reviews);
+  assert.deepEqual(
+    store.getSnapshot().library.reviews,
+    legacy.reviews.map((review) => ({ ...review, suspended: false })),
+  );
   assert.deepEqual(store.getSnapshot().library.personalIdeas, []);
 });
 
@@ -121,7 +132,15 @@ test("a semantic no-op import over v2 bytes preserves older recovery and does no
   assert.equal(omittedDiscovery.onboardingDone, false);
   assert.deepEqual(omittedEvents, []);
   assert.equal(omittedPreferences.dailyGoal, 5);
-  const raw = JSON.stringify({ ...legacy, version: 2 });
+  const raw = JSON.stringify({
+    ...legacy,
+    version: 2,
+    collections: legacy.collections.map(({ id, name, ideaIds }) => ({
+      id,
+      name,
+      ideaIds,
+    })),
+  });
   const journal = JSON.stringify({
     version: 2,
     current: { version: 1, createdAt: "2026-01-01T00:00:00Z", raw: null },

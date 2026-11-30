@@ -9,12 +9,13 @@ Status: **reviewed design proposal (S146).** No implementation approval or schem
 - Catalog has 116 ideas (`ideaIds.size`). Personal ideas are capped at 100 (`personalIdeaLimit`). `parseLibrary` requires `reviews.length <= knownIds.size`, so a library has at most 216 reviews.
 - **Existing restore limit.** All 116 catalog reviews at 4,000 characters is 483,155 units. Restoring a different same-size backup through the real `LibraryStore` fails the 900,000-character recovery guard (`storage.ts:93`), with active bytes unchanged. This is a combined-history example, not a universal 450,000-unit limit: acceptance depends on current, incoming and retained recovery text, JSON escaping and UTF-8 size. Revisions neither cause nor fix this guard.
 
-## Schema 7 size headroom
+## Future schema size headroom (rebased 2026-11-30)
 
-- Field: `Review.reflectionRevision: number | null`. Invariant: an empty reflection has `null`.
-- Measured delta: `,"reflectionRevision":null` adds 26 UTF-16 units per row (3,016 across 116 rows).
-- **[proposed default]** v7 canonical cap = 540,736 + 26 × 216 = **546,352**. Compute it in code as `26 × (catalogIdeaCount + personalIdeaLimit)` and assert it in tests, so it follows catalog growth.
-- The v6 raw cap stays 540,736, the v1–v5 raw caps are unchanged, and the 900,000 guard is unchanged. Every valid v6 library migrates within 546,352 because it has at most 216 reviews. Nothing is dropped silently.
+Schema 7 is now used by the separately approved local description, pin and pause controls; it does not implement this proposal. A future revision migration would need its own version and approval.
+
+- Proposed field: `Review.reflectionRevision: number | null`; an empty reflection has `null`.
+- Default delta remains 26 UTF-16 units per review. At today's 216-review bound, a proposed future cap would be current 546,349 + 5,616 = **551,965** units. Re-measure against the shipping catalog and canonical representation before approval.
+- Preserve v7's 546,349 bound and all earlier raw/canonical bounds; the recovery guard is unchanged. No revision field or migration is implemented.
 
 ## Revision identity
 
@@ -57,7 +58,7 @@ The schedule row still follows `lastReviewedAt`. Reflection text and revision me
 
 1. **Correction, archive available.** The card is at revision 2; the reflection was saved at revision 1. Opening writes nothing. _Keep_ writes nothing. _Discard_ asks first and changes no review date.
 2. **Legacy reflection.** It shows "revision not recorded" with the current text. Nothing is inferred.
-3. **Save at cap.** An edit would exceed 546,352 units (540,736 for v6). `parseLibrary` rejects it before any write.
+3. **Save at cap.** An edit would exceed the future approved cap (currently proposed 551,965 units). `parseLibrary` rejects it before any write.
 4. **Restore at the existing guard.** The 483,155-unit case fails with active bytes unchanged and no recovery key written.
 5. **Conflicting merge.** Revision 1 against revision 2 on one card is rejected with no write.
 6. **Unindexed reference.** It shows `stale-missing`, keeps its text, and invents no old text.
@@ -71,5 +72,5 @@ The schedule row still follows `lastReviewedAt`. Reflection text and revision me
 ## Owner decisions
 
 1. Accept the 8-revision archive budget, or require library-held snapshots?
-2. Approve `reflectionRevision` on schema 7, and reconcile S089's wording.
+2. Approve `reflectionRevision` in a future schema, and reconcile S089's wording.
 3. For a conflicting merge, reject (proposed), or keep both as `null`?

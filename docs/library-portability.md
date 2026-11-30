@@ -2,6 +2,12 @@
 
 Open **Backups & restore** from Your learning or your Pocket. Export a file before reinstalling, clearing browser data or changing devices. Backups include collection names, saved/read IDs, review schedules, your last written reflections, dated learning history and learning preferences. They do not upload to a service and are not encrypted. Editorial cards ship with the app and are referenced by stable IDs.
 
+## Local controls and merge
+
+Backups include private collection descriptions, pinned collection IDs and paused-recall status. Descriptions have a 500-unit limit. Matching collections with different nonblank descriptions stop Merge before writes; identical or one-sided descriptions are retained. Ordinary public sharing omits descriptions. Merge keeps current pin choices, including none; Replace restores incoming pins. Pins never rewrite underlying custom order.
+
+Pause keeps the schedule, reflection, attempts and learning history. Due queues omit paused rows. Explicit resume uses the later of the saved due date and now. Merge keeps a review paused if either copy is paused, independently of which schedule row wins; Replace restores incoming status. An older pause can therefore return after Merge and needs explicit resume.
+
 ## Export
 
 Web requests a browser download. On native, the app awaits the file write before opening the share sheet; choose Save to Files or another destination. Closing a share sheet does not prove a file was saved, so the app does not invent a last-successful-backup date. Keep exported copies outside the app's storage.
@@ -10,7 +16,7 @@ Web requests a browser download. On native, the app awaits the file write before
 
 Choose a JSON file or paste its contents. The preview reports its date and resulting counts. Merge keeps current data, combines collections with matching names and keeps the latest review schedule for each idea. Different written reflections are combined without duplicating contained text; if the combined text would exceed 4,000 characters, Merge is rejected before writing. ID collisions between differently named collections receive fresh IDs. Replace switches the active library to the backup. Neither acts until confirmed; Cancel changes nothing.
 
-Files are limited to 2 MB and 2,000,000 pasted characters before JSON parsing. The envelope is `{format: "noodlepip.backup", version: 1, exportedAt, library}`. Library schema 6 is current; schemas 1–5 migrate in memory without writing on load. The canonical library has a combined 540,736-character (UTF-16 code-unit) limit, including text, references and JSON structure. Old-schema raw limits remain enforced, including 540,672 for schema 5 and 524,288 for schema 4. The new cap leaves migration headroom rather than relaxing old limits. Malformed data, unknown versions, unknown idea IDs, duplicate IDs and invalid schedules are rejected. Merge also respects the maximum 100 collections, 100 personal ideas and 1,000 dated learning events; maximum-length text in all 100 ideas does not fit the combined limit.
+Files are limited to 2 MB and 2,000,000 pasted characters before JSON parsing. The envelope is `{format: "noodlepip.backup", version: 1, exportedAt, library}`. Library schema 7 is current; schemas 1-6 migrate in memory without writing on load. The canonical library has a combined 546,349-character (UTF-16 code-unit) limit, including text, references and JSON structure. Old-schema raw limits remain enforced, including 540,736 for schema 6 (raw and canonical), 540,672 for schema 5 and 524,288 for schema 4. The new cap leaves migration headroom rather than relaxing old limits. Malformed data, unknown versions, unknown idea IDs, duplicate IDs and invalid schedules are rejected. Merge also respects the maximum 100 collections, 100 personal ideas and 1,000 dated learning events; maximum-length text in all 100 ideas does not fit the combined limit.
 
 Backups also carry interests, onboarding choice, seen and dismissed card IDs, feed resume and story positions. Merge unions interests/feedback/history and keeps local resume/positions where available, excluding dismissed resume targets. Previously removed interests or undone dismissals can return when an older backup is merged; preview this behavior or use Replace deliberately. Story-position keys are canonicalized so an identical/subset merge does not consume recovery history. Unknown historical story positions are preserved with a bounded allowance; new writes require a real story/card pair. Editorial catalog text stays bundled rather than duplicated in each backup.
 
@@ -44,7 +50,7 @@ If the recovery history itself is unreadable or from a newer format, the app off
 
 [Revision archive proposal](spec/revision-archive.md) describes a possible future
 association between reflections and the exact catalog text displayed when edited.
-It is a design proposal: current backups remain schema 6, use the current limits,
+It is a design proposal: current backups use schema 7, use the current limits,
 and do not pin historical catalog revisions. Its schema, retention and conflict
 choices have not been implemented or approved by this document.
 

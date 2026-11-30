@@ -10,6 +10,37 @@ const day = 24 * 60 * 60 * 1000;
 export const reviewIntervals = [1, 3, 7, 14, 30, 60, 120] as const;
 export type Rating = "again" | "remembered";
 
+export function setReviewSuspended(
+  library: Library,
+  ideaId: string,
+  suspended: boolean,
+  now: number,
+): Library {
+  if (
+    typeof suspended !== "boolean" ||
+    !Number.isSafeInteger(now) ||
+    now < 0 ||
+    now > 8_640_000_000_000_000
+  )
+    throw new Error("Your device clock or pause choice could not be used.");
+  const current = library.reviews.find((item) => item.ideaId === ideaId);
+  if (!current)
+    throw new Error("Read this idea before changing its recall schedule.");
+  if (current.suspended === suspended) return library;
+  return {
+    ...library,
+    reviews: library.reviews.map((item) =>
+      item.ideaId === ideaId
+        ? {
+            ...item,
+            suspended,
+            dueAt: suspended ? item.dueAt : Math.max(item.dueAt, now),
+          }
+        : item,
+    ),
+  };
+}
+
 export function dueReviews(
   library: Library,
   now: number,
@@ -27,6 +58,7 @@ export function dueReviews(
   return library.reviews
     .filter(
       (item) =>
+        !item.suspended &&
         item.dueAt <= now &&
         (!members || members.has(item.ideaId)) &&
         !skipped.has(item.ideaId),
@@ -89,6 +121,8 @@ export function gradeReview(
     throw new Error("Choose a review rating.");
   const current = library.reviews.find((item) => item.ideaId === ideaId);
   if (!current) throw new Error("Read this idea before reviewing it.");
+  if (current.suspended)
+    throw new Error("This idea is paused. Resume recall before assessing it.");
   if (
     expectedReview &&
     (current.ideaId !== expectedReview.ideaId ||
@@ -96,6 +130,7 @@ export function gradeReview(
       current.dueAt !== expectedReview.dueAt ||
       current.attempts !== expectedReview.attempts ||
       current.lastReviewedAt !== expectedReview.lastReviewedAt ||
+      current.suspended !== expectedReview.suspended ||
       current.reflection !== expectedReview.reflection)
   )
     throw new Error(

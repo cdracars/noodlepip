@@ -22,6 +22,7 @@ function privateLibrary(): Library {
       {
         id: "SECRET-ID",
         name: "SECRET-COLLECTION",
+        description: "",
         ideaIds: ["SECRET-ID-a", "SECRET-ID-b"],
       },
     ],
@@ -33,6 +34,7 @@ function privateLibrary(): Library {
         lastReviewedAt: 1764420000123,
         step: 1,
         attempts: 1,
+        suspended: false,
         reflection: "SECRET-REFLECTION",
       },
     ],

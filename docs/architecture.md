@@ -1,5 +1,13 @@
 # Architecture
 
+## Version 0.19 local controls
+
+The portable library is schema 7. Schemas 1-6 migrate in memory without writing on load. Collections gain a private `description` (500 UTF-16 units), reviews gain `suspended: false`, and preferences gain `pinnedCollectionIds: []`. The canonical cap is 546,349 units: the previous 540,736 plus default-field allowance for 100 collections and all catalog/personal reviews. Old raw bounds and the previous 540,736 canonical bound remain for all older versions. Compact numeric input cannot borrow unused migration allowance. Recovery-journal guards remain unchanged.
+
+Pins are a display partition: Pocket first, then up to three pinned collections, then the rest; each group retains underlying custom order. Deletion removes the pin. Merge keeps current pins; Replace restores incoming pins. Matching descriptions merge only when identical or one is blank. Different nonblank descriptions reject before writes. Public card/source sharing does not include descriptions.
+
+Paused reviews keep schedules, reflections, attempts and history, leave due queues/counts, and return only after explicit resume. Resume keeps the later of the saved due date and now. Merge ORs suspension independently of its existing schedule-row choice. Stale assessments cannot grade paused reviews. Draft confirmation and save failures are exercised through real screens; native device acceptance remains separate.
+
 ## Version 0.14 boundaries
 
 Story follows single-card speech using the validated highlighted span and the actual viewport/content rectangles. Targets use the measured content origin, not a throttled scroll-event offset. Cancelled effects and a manual-interaction epoch invalidate pending measurements; wheel, touch movement, native drag and supported web keyboard/scrollbar intent suppress following for five seconds. Motion preference is reactive, defaults to instant movement and cannot be overwritten by an older initial preference read. No valid span or usable geometry means no following. This does not bridge continuous-story boundaries or establish native inline-Text measurement behavior.

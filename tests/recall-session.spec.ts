@@ -21,7 +21,7 @@ function fixture() {
     ...library,
     collections: [
       ...library.collections,
-      { id: "one", name: "Only one", ideaIds: [ideas[1].id] },
+      { id: "one", name: "Only one", description: "", ideaIds: [ideas[1].id] },
     ],
   };
   return library;

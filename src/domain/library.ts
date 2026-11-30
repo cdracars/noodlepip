@@ -14,18 +14,21 @@ import {
 import {
   libraryHasIdea,
   parsePersonalIdeas,
+  personalIdeaLimit,
   type PersonalIdea,
 } from "./personal-ideas.ts";
 
-// Preserve v5's 540,672-character boundary while adding room for the v6 boolean.
-export const maxLibraryCharacters = 540_736;
+// Preserve every valid v6 canonical library while adding default fields.
+export const maxLibraryCharacters =
+  540_736 + 17 * 100 + 18 * (ideaIds.size + personalIdeaLimit) + 25;
 export interface Collection {
   id: string;
   name: string;
+  description: string;
   ideaIds: string[];
 }
 export interface Library {
-  version: 6;
+  version: 7;
   collections: Collection[];
   readIds: string[];
   reviews: Review[];
@@ -41,6 +44,7 @@ export interface Review {
   step: number;
   attempts: number;
   reflection: string;
+  suspended: boolean;
 }
 export const newReview = (ideaId: string): Review => ({
   ideaId,
@@ -49,10 +53,13 @@ export const newReview = (ideaId: string): Review => ({
   step: 0,
   attempts: 0,
   reflection: "",
+  suspended: false,
 });
 export const emptyLibrary = (): Library => ({
-  version: 6,
-  collections: [{ id: "pocket", name: "My pocket", ideaIds: [] }],
+  version: 7,
+  collections: [
+    { id: "pocket", name: "My pocket", description: "", ideaIds: [] },
+  ],
   readIds: [],
   reviews: [],
   personalIdeas: [],
@@ -91,6 +98,8 @@ export function parseLibrary(raw: string): Library {
     throw new Error("This legacy library is too large to open safely.");
   if (record(value) && value.version === 5 && raw.length > 540_672)
     throw new Error("This legacy library is too large to open safely.");
+  if (record(value) && value.version === 6 && raw.length > 540_736)
+    throw new Error("This legacy library is too large to open safely.");
   if (
     !record(value) ||
     (value.version !== 1 &&
@@ -98,7 +107,8 @@ export function parseLibrary(raw: string): Library {
       value.version !== 3 &&
       value.version !== 4 &&
       value.version !== 5 &&
-      value.version !== 6) ||
+      value.version !== 6 &&
+      value.version !== 7) ||
     !Array.isArray(value.collections) ||
     value.collections.length < 1 ||
     value.collections.length > 100
@@ -141,7 +151,10 @@ export function parseLibrary(raw: string): Library {
       : [];
   const preferences =
     value.version >= 5
-      ? parseLearningPreferences(value.preferences, value.version === 5 ? 5 : 6)
+      ? parseLearningPreferences(
+          value.preferences,
+          value.version === 5 ? 5 : value.version === 6 ? 6 : 7,
+        )
       : defaultLearningPreferences();
   const collections: Collection[] = [];
   for (const item of value.collections) {
@@ -152,6 +165,9 @@ export function parseLibrary(raw: string): Library {
       typeof item.name !== "string" ||
       !item.name.trim() ||
       item.name.length > 40 ||
+      (value.version >= 7
+        ? typeof item.description !== "string" || item.description.length > 500
+        : "description" in item) ||
       !validIds(item.ideaIds, knownIds)
     )
       throw new Error(
@@ -160,6 +176,7 @@ export function parseLibrary(raw: string): Library {
     collections.push({
       id: item.id,
       name: item.name,
+      description: value.version >= 7 ? String(item.description) : "",
       ideaIds: [...item.ideaIds],
     });
   }
@@ -171,6 +188,14 @@ export function parseLibrary(raw: string): Library {
       "This library is missing its pocket or has duplicate collections.",
     );
   const reviews: Review[] = [];
+  if (
+    preferences.pinnedCollectionIds.some(
+      (id) => id === "pocket" || !collections.some((item) => item.id === id),
+    )
+  )
+    throw new Error(
+      "This library has invalid pinned collections. Your stored data was kept.",
+    );
   if (value.version === 1) {
     reviews.push(...value.readIds.map(newReview));
   } else {
@@ -193,6 +218,9 @@ export function parseLibrary(raw: string): Library {
         item.attempts > 1_000_000 ||
         typeof item.reflection !== "string" ||
         item.reflection.length > 4000 ||
+        (value.version >= 7
+          ? typeof item.suspended !== "boolean"
+          : "suspended" in item) ||
         (item.attempts === 0) !== (item.lastReviewedAt === null) ||
         (item.lastReviewedAt !== null && item.dueAt <= item.lastReviewedAt)
       )
@@ -204,13 +232,14 @@ export function parseLibrary(raw: string): Library {
         step: item.step,
         attempts: item.attempts,
         reflection: item.reflection,
+        suspended: value.version >= 7 ? item.suspended === true : false,
       });
     }
     if (new Set(reviews.map((item) => item.ideaId)).size !== reviews.length)
       throw new Error("This library has duplicate review entries.");
   }
   const library: Library = {
-    version: 6,
+    version: 7,
     collections,
     readIds: [...value.readIds],
     reviews,
@@ -219,6 +248,33 @@ export function parseLibrary(raw: string): Library {
     learningEvents,
     preferences,
   };
+  if (value.version < 7) {
+    const legacyCanonical = {
+      ...library,
+      version: 6,
+      collections: collections.map((item) => ({
+        id: item.id,
+        name: item.name,
+        ideaIds: item.ideaIds,
+      })),
+      reviews: reviews.map((item) => ({
+        ideaId: item.ideaId,
+        dueAt: item.dueAt,
+        lastReviewedAt: item.lastReviewedAt,
+        step: item.step,
+        attempts: item.attempts,
+        reflection: item.reflection,
+      })),
+      preferences: {
+        hiddenTopics: preferences.hiddenTopics,
+        dailyGoal: preferences.dailyGoal,
+        readerSize: preferences.readerSize,
+        followAlongHighlight: preferences.followAlongHighlight,
+      },
+    };
+    if (JSON.stringify(legacyCanonical).length > 540_736)
+      throw new Error("This legacy library is too large to open safely.");
+  }
   if (JSON.stringify(library).length > maxLibraryCharacters)
     throw new Error(
       `Your library exceeds the ${maxLibraryCharacters.toLocaleString("en-US")}-character total limit. Shorten some text before saving or merging. Your data was kept.`,
@@ -276,7 +332,10 @@ export function addCollection(
     throw new Error("That collection already exists.");
   return {
     ...library,
-    collections: [...library.collections, { id, name: trimmed, ideaIds: [] }],
+    collections: [
+      ...library.collections,
+      { id, name: trimmed, description: "", ideaIds: [] },
+    ],
   };
 }
 export function markRead(library: Library, id: string): Library {

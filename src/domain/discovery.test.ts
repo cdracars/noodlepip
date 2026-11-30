@@ -128,7 +128,14 @@ test("a v3 library opens with empty discovery state without writing or changing 
     collections: [{ id: "pocket", name: "My pocket", ideaIds: [ideas[0].id] }],
     readIds: [ideas[0].id],
     reviews: [
-      { ...newReview(ideas[0].id), reflection: "Keep my earlier answer." },
+      {
+        ideaId: ideas[0].id,
+        dueAt: 0,
+        lastReviewedAt: null,
+        step: 0,
+        attempts: 0,
+        reflection: "Keep my earlier answer.",
+      },
     ],
     personalIdeas: [],
   };
@@ -143,8 +150,11 @@ test("a v3 library opens with empty discovery state without writing or changing 
   await store.load();
   const opened = store.getSnapshot();
   assert.equal(opened.phase, "ready");
-  assert.equal(opened.library.version, 6);
-  assert.deepEqual(opened.library.reviews, legacy.reviews);
+  assert.equal(opened.library.version, 7);
+  assert.deepEqual(
+    opened.library.reviews,
+    legacy.reviews.map((review) => ({ ...review, suspended: false })),
+  );
   assert.deepEqual(opened.library.discovery, {
     onboardingDone: false,
     interests: [],
@@ -158,9 +168,17 @@ test("a v3 library opens with empty discovery state without writing or changing 
 test("a near-cap v3 library remains openable after discovery migration", async () => {
   const legacy = {
     version: 3,
-    collections: emptyLibrary().collections,
+    collections: emptyLibrary().collections.map(({ id, name, ideaIds }) => ({
+      id,
+      name,
+      ideaIds,
+    })),
     readIds: ideas.map((idea) => idea.id),
-    reviews: ideas.map((idea) => newReview(idea.id)),
+    reviews: ideas.map((idea) => {
+      const review = newReview(idea.id);
+      Reflect.deleteProperty(review, "suspended");
+      return review;
+    }),
     personalIdeas: [],
   };
   for (const review of legacy.reviews) {
@@ -185,7 +203,10 @@ test("a near-cap v3 library remains openable after discovery migration", async (
   });
   await store.load();
   assert.equal(store.getSnapshot().phase, "ready");
-  assert.deepEqual(store.getSnapshot().library.reviews, legacy.reviews);
+  assert.deepEqual(
+    store.getSnapshot().library.reviews,
+    legacy.reviews.map((review) => ({ ...review, suspended: false })),
+  );
 });
 
 test("personal idea collisions remap discovery feedback and resume to the imported text", () => {

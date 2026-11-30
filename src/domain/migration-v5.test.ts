@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ideas } from "./catalog.ts";
-import { emptyLibrary, parseLibrary } from "./library.ts";
+import { emptyLibrary, maxLibraryCharacters, parseLibrary } from "./library.ts";
 import { LibraryStore, storageKey } from "./storage.ts";
 
 test("supported libraries migrate in memory without inventing learned dates or rewriting bytes", async () => {
@@ -11,6 +11,9 @@ test("supported libraries migrate in memory without inventing learned dates or r
       version,
       readIds: [ideas[0].id],
     };
+    legacy.collections = emptyLibrary().collections.map(
+      ({ id, name, ideaIds }) => ({ id, name, ideaIds }),
+    );
     delete legacy.learningEvents;
     delete legacy.preferences;
     if (version < 4) delete legacy.discovery;
@@ -40,13 +43,14 @@ test("supported libraries migrate in memory without inventing learned dates or r
     await store.load();
     const current = store.getSnapshot().library;
     assert.equal(store.getSnapshot().phase, "ready");
-    assert.equal(current.version, 6);
+    assert.equal(current.version, 7);
     assert.deepEqual(current.learningEvents, []);
     assert.deepEqual(current.preferences, {
       hiddenTopics: [],
       dailyGoal: 5,
       readerSize: "standard",
       followAlongHighlight: true,
+      pinnedCollectionIds: [],
     });
     assert.deepEqual(current.readIds, [ideas[0].id]);
     assert.equal(values.get(storageKey), raw);
@@ -56,7 +60,11 @@ test("supported libraries migrate in memory without inventing learned dates or r
 test("a near-cap version4 library has migration headroom without losing reflections", () => {
   const legacy = {
     version: 4,
-    collections: emptyLibrary().collections,
+    collections: emptyLibrary().collections.map(({ id, name, ideaIds }) => ({
+      id,
+      name,
+      ideaIds,
+    })),
     readIds: ideas.map((idea) => idea.id),
     reviews: ideas.map((idea) => ({
       ideaId: idea.id,
@@ -82,17 +90,25 @@ test("a near-cap version4 library has migration headroom without losing reflecti
   const raw = JSON.stringify(legacy);
   assert.equal(raw.length, 524_280);
   const migrated = parseLibrary(raw);
-  assert.deepEqual(migrated.reviews, legacy.reviews);
-  assert.equal(migrated.version, 6);
+  assert.deepEqual(
+    migrated.reviews,
+    legacy.reviews.map((review) => ({ ...review, suspended: false })),
+  );
+  assert.equal(migrated.version, 7);
   assert.deepEqual(migrated.learningEvents, []);
   assert.ok(JSON.stringify(migrated).length > 524_288);
 });
 
 test("invalid schema5 fields and oversized libraries preserve original stored bytes", async () => {
-  // Keep these legacy cases explicitly version 5; current v6 validation has its own suite.
+  // Keep these legacy cases explicitly version 5; current v7 validation has its own suite.
   const valid = {
     ...emptyLibrary(),
     version: 5,
+    collections: emptyLibrary().collections.map(({ id, name, ideaIds }) => ({
+      id,
+      name,
+      ideaIds,
+    })),
     preferences: { hiddenTopics: [], dailyGoal: 5, readerSize: "standard" },
   };
   const invalid = [
@@ -134,5 +150,8 @@ test("invalid schema5 fields and oversized libraries preserve original stored by
     await assert.rejects(store.update((state) => state));
     assert.equal(writes, 0);
   }
-  assert.throws(() => parseLibrary(" ".repeat(540_737)), /large/);
+  assert.throws(
+    () => parseLibrary(" ".repeat(maxLibraryCharacters + 1)),
+    /large/,
+  );
 });

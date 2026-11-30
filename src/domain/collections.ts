@@ -1,6 +1,53 @@
 import { addCollection, type Library } from "./library.ts";
 import { libraryHasIdea } from "./personal-ideas.ts";
 
+export const collectionDescriptionLimit = 500;
+export const collectionPinLimit = 3;
+export function toggleCollectionPin(library: Library, id: string): Library {
+  collectionIndex(library, id);
+  if (id === "pocket") throw new Error("Pocket already has a permanent place.");
+  const pins = library.preferences.pinnedCollectionIds;
+  if (!pins.includes(id) && pins.length >= collectionPinLimit)
+    throw new Error("You can pin up to 3 collections. Unpin one first.");
+  return {
+    ...library,
+    preferences: {
+      ...library.preferences,
+      pinnedCollectionIds: pins.includes(id)
+        ? pins.filter((pin) => pin !== id)
+        : [...pins, id],
+    },
+  };
+}
+export function orderedCollections(library: Library) {
+  const pins = new Set(library.preferences.pinnedCollectionIds);
+  return [
+    ...library.collections.filter((item) => item.id === "pocket"),
+    ...library.collections.filter(
+      (item) => item.id !== "pocket" && pins.has(item.id),
+    ),
+    ...library.collections.filter(
+      (item) => item.id !== "pocket" && !pins.has(item.id),
+    ),
+  ];
+}
+export function setCollectionDescription(
+  library: Library,
+  id: string,
+  text: string,
+): Library {
+  const index = collectionIndex(library, id);
+  if (typeof text !== "string" || text.length > collectionDescriptionLimit)
+    throw new Error("Keep the collection description within 500 characters.");
+  if (library.collections[index].description === text) return library;
+  return {
+    ...library,
+    collections: library.collections.map((item, position) =>
+      position === index ? { ...item, description: text } : item,
+    ),
+  };
+}
+
 function collectionIndex(library: Library, id: string) {
   const index = library.collections.findIndex((item) => item.id === id);
   if (index < 0)
@@ -44,6 +91,12 @@ export function deleteCollection(library: Library, id: string): Library {
   const removed = library.collections[index];
   return {
     ...library,
+    preferences: {
+      ...library.preferences,
+      pinnedCollectionIds: library.preferences.pinnedCollectionIds.filter(
+        (pin) => pin !== id,
+      ),
+    },
     collections: library.collections
       .filter((item) => item.id !== id)
       .map((item) =>

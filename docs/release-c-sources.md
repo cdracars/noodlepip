@@ -149,7 +149,7 @@ open; no material was added to the app from this survey.
 
 ## Proposed next source mix for owner review
 
-Proposal prepared 2026-11-29 after the United States-only first-release scope decision. **Not accepted yet.** This selects works for source/edition verification and original editorial writing; it grants no reuse rights and does not approve publication. Unknown evidence in the survey remains unknown.
+Proposal prepared 2026-11-29 after the United States-only first-release scope decision. **Cody approved all five works and drafting one James sample on 2026-11-30. Finished-sample quality approval and publication remain separate.** This selects works for source/edition verification and original editorial writing; it grants no reuse rights and does not approve publication. Unknown evidence in the survey remains unknown.
 
 | Candidate                           | Proposed story focus                             | Topic     | Edition to verify before drafting                                                                                                                                                                                 |
 | ----------------------------------- | ------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
