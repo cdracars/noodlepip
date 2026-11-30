@@ -562,7 +562,10 @@
     "gateReason": "",
     "files": [
       "scripts/build-starter-pack.mjs",
-      "src/domain/starter-pack.test.ts"
+      "src/domain/starter-pack.test.ts",
+      "src/domain/content-pack-types.ts",
+      "src/domain/content-pack-payload.ts",
+      "src/domain/content-pack-payload.test.ts"
     ],
     "seam": "rules",
     "effort": "small",

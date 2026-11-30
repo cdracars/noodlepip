@@ -37,8 +37,11 @@ export interface ContentPackMediaAsset {
 }
 /** Separate payload sections avoid mixing executable media references and editorial text.
  * This is a type contract only: manifest validation does not validate or activate a payload.
+ * Unknown payload input is checked by parseContentPackPayload in content-pack-payload.ts.
  */
 export interface ContentPackPayload {
+  /** Development-only format; no payload has been published under this version. */
+  readonly formatVersion: 1;
   readonly cards: readonly Idea[];
   readonly stories: readonly Story[];
   readonly checks: readonly ComprehensionCheck[];
@@ -70,28 +73,71 @@ const fields = [
   "cardCount",
   "minAppVersion",
 ] as const;
+/** The precedence-bearing parts of a version; build metadata has no precedence. */
+export interface SemanticVersion {
+  readonly core: readonly number[];
+  readonly prerelease: readonly string[];
+}
 /** SemVer 2 syntax: prereleases/build metadata are accepted, never stripped.
  * Core numbers must remain safe integers for downstream comparison. Numeric
  * prerelease identifiers are retained as strings and must not acquire leading zeroes.
  */
-function semver(value: string): boolean {
-  if (value.length > contentPackLimits.versionCharacters) return false;
+export function parseSemver(value: string): SemanticVersion | null {
+  if (value.length > contentPackLimits.versionCharacters) return null;
   const match =
     /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?(?:\+([0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*))?$/.exec(
       value,
     );
+  if (!match || match[0] !== value) return null;
+  const core = match.slice(1, 4).map(Number);
+  const prerelease = match[4]?.split(".") ?? [];
+  return core.every((part) => Number.isSafeInteger(part)) &&
+    prerelease.every(
+      (part) => !/^\d+$/.test(part) || part === "0" || !part.startsWith("0"),
+    )
+    ? { core, prerelease }
+    : null;
+}
+/** A bounded lowercase letter/digit slug with single hyphens and no reserved name. */
+export function isContentPackSlug(value: string): boolean {
   return (
-    !!match &&
-    match[0] === value &&
-    match.slice(1, 4).every((part) => Number.isSafeInteger(Number(part))) &&
-    (!match[4] ||
-      match[4]
-        .split(".")
-        .every(
-          (part) =>
-            !/^\d+$/.test(part) || part === "0" || !part.startsWith("0"),
-        ))
+    value.length <= contentPackLimits.idCharacters &&
+    value.trim() === value &&
+    /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) &&
+    !/^(?:constructor|prototype|con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(value)
   );
+}
+export function isSha256(value: string): boolean {
+  return value.length === 64 && /^[0-9a-f]+$/i.test(value);
+}
+/** Non-blank, bounded, well-formed Unicode without control characters.
+ * Multiline text may also hold tabs and line breaks.
+ */
+export function isReadableText(
+  value: string,
+  maximumCharacters: number,
+  lines: "single-line" | "multiline",
+): boolean {
+  return (
+    value.length <= maximumCharacters &&
+    !!value.trim() &&
+    !/[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(
+      value,
+    ) &&
+    !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value) &&
+    (lines === "multiline" || !/[\r\n\t]/.test(value))
+  );
+}
+/** Own property descriptors of a plain object, or null for any other object.
+ * Reading descriptor values cannot invoke an input getter. Hostile proxies may throw.
+ */
+export function plainRecordDescriptors(
+  input: object,
+): Readonly<Record<string, PropertyDescriptor>> | null {
+  const prototype = Object.getPrototypeOf(input);
+  return prototype === null || prototype === Object.prototype
+    ? Object.getOwnPropertyDescriptors(input)
+    : null;
 }
 function inspect(input: unknown): {
   readonly issues: ContentPackIssue[];
@@ -107,8 +153,8 @@ function inspect(input: unknown): {
   const values: Record<string, unknown> = Object.create(null);
   const issues: ContentPackIssue[] = [];
   try {
-    const prototype = Object.getPrototypeOf(input);
-    if (prototype !== null && prototype !== Object.prototype) {
+    const descriptors = plainRecordDescriptors(input);
+    if (!descriptors) {
       return {
         issues: [
           {
@@ -119,7 +165,6 @@ function inspect(input: unknown): {
         ],
       };
     }
-    const descriptors = Object.getOwnPropertyDescriptors(input);
     for (const key of Reflect.ownKeys(descriptors)) {
       if (typeof key !== "string") {
         issues.push({
@@ -192,7 +237,7 @@ function inspect(input: unknown): {
       });
     } else if (
       (field === "version" || field === "minAppVersion") &&
-      !semver(value)
+      !parseSemver(value)
     ) {
       issues.push({
         field,
@@ -200,25 +245,14 @@ function inspect(input: unknown): {
         message:
           "Use a valid bounded SemVer, including optional prerelease/build identifiers.",
       });
-    } else if (
-      field === "packId" &&
-      (value.length > contentPackLimits.idCharacters ||
-        value.trim() !== value ||
-        !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) ||
-        /^(?:constructor|prototype|con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(
-          value,
-        ))
-    ) {
+    } else if (field === "packId" && !isContentPackSlug(value)) {
       issues.push({
         field,
         code: "invalid",
         message:
           "Use a non-reserved lowercase letter/digit slug with single hyphens, up to 80 characters.",
       });
-    } else if (
-      field === "sha256" &&
-      (value.length !== 64 || !/^[0-9a-f]+$/i.test(value))
-    ) {
+    } else if (field === "sha256" && !isSha256(value)) {
       issues.push({
         field,
         code: "invalid",
@@ -226,15 +260,13 @@ function inspect(input: unknown): {
       });
     } else if (
       (field === "title" || field === "description") &&
-      (value.length >
-        (field === "title"
+      !isReadableText(
+        value,
+        field === "title"
           ? contentPackLimits.titleCharacters
-          : contentPackLimits.descriptionCharacters) ||
-        /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(
-          value,
-        ) ||
-        /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value) ||
-        (field === "title" && /[\r\n\t]/.test(value)))
+          : contentPackLimits.descriptionCharacters,
+        field === "title" ? "single-line" : "multiline",
+      )
     ) {
       issues.push({
         field,

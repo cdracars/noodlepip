@@ -472,13 +472,13 @@ Create build script generating standard manifest and package for the bundled sta
 - Generates valid manifest with computed byte size and SHA-256 digest.
 - Validates that bundled starter pack passes pack integrity and schema tests.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-pack-manifest.
+State: claimed. Seam: rules. Effort: small. Batch: platform-pack-manifest.
 
 Dependencies: [S181](platform.md#s181), [S182](platform.md#s182).
 
 Gate: none recorded.
 
-Candidate ownership: `scripts/build-starter-pack.mjs`, `src/domain/starter-pack.test.ts`.
+Candidate ownership: `scripts/build-starter-pack.mjs`, `src/domain/starter-pack.test.ts`, `src/domain/content-pack-types.ts`, `src/domain/content-pack-payload.ts`, `src/domain/content-pack-payload.test.ts`.
 
 Specification references: O01, R01.
 

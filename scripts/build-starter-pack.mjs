@@ -9,6 +9,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ideas } from "../src/domain/catalog.ts";
 import { checks } from "../src/domain/checks.ts";
+import { parseCompatibleContentPack } from "../src/domain/content-pack-payload.ts";
 import { stories } from "../src/domain/stories.ts";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -46,7 +47,7 @@ const appVersion = JSON.parse(
 ).version;
 
 const payloadText = `${JSON.stringify(
-  canonical({ cards: ideas, stories, checks, media: [] }),
+  canonical({ formatVersion: 1, cards: ideas, stories, checks, media: [] }),
   null,
   2,
 )}\n`;
@@ -63,6 +64,14 @@ const manifest = {
   cardCount: ideas.length,
   minAppVersion: appVersion,
 };
+
+// Throws a named error before any output is created or overwritten. The payload
+// is judged as decoded from the exact bytes that are hashed and written.
+parseCompatibleContentPack(
+  manifest,
+  JSON.parse(payloadBytes.toString("utf8")),
+  appVersion,
+);
 
 await mkdir(outDir, { recursive: true });
 await writeFile(join(outDir, "payload.json"), payloadBytes);

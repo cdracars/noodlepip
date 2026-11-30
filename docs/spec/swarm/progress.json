@@ -1483,7 +1483,12 @@
       ]
     }
   },
-  "claimed": {},
+  "claimed": {
+    "S184": {
+      "owner": "Claude payload contract and starter-generator rules; root integration",
+      "note": "Implementation and root path-conflict fix pass coordinated checks; fresh Antigravity boundary review pending. No installer, library schema or dependency change."
+    }
+  },
   "latestMilestone": {
     "version": "0.18.0",
     "baseline": "ec81cb92b5455a81fd916b7b2b15d94e0ae15a0a",
@@ -1498,12 +1503,20 @@
       "remaining": "Define a policy for actual raster consumers before implementation; bundled file presence does not prove decoded-memory eviction. Native/browser behavior unmeasured."
     },
     "S184": {
-      "summary": "Seven deterministic generator CLI/public-data tests pass; output retains exact bundled arrays and computed size/hash. No installed-pack activation.",
+      "summary": "The generator now emits formatVersion1 and validates unknown payload shape, references, manifest card count and SemVer app compatibility before output writes.",
       "files": [
         "scripts/build-starter-pack.mjs",
-        "src/domain/starter-pack.test.ts"
+        "src/domain/starter-pack.test.ts",
+        "src/domain/content-pack-types.ts",
+        "src/domain/content-pack-payload.ts",
+        "src/domain/content-pack-payload.test.ts"
       ],
-      "remaining": "Shared unknown-input payload validation and compatibility/activation contract remain missing. No downloadable-pack publication or rights approval. Pack version must be reviewed before release."
+      "checks": [
+        "75 focused pack tests pass after root reproduced and fixed a case-insensitive media file/directory prefix conflict.",
+        "Coordinated check passes 440 Node tests, strict typecheck and lint; web/iOS/Android JavaScript exports pass. Runtime web cache remains d0110351b4722f5d214b.",
+        "Two generated candidates are byte-identical: formatVersion1, 116 cards, 22 stories, 80 checks, 208832 payload bytes."
+      ],
+      "remaining": "Fresh independent boundary review is in progress before completion credit. This is a development generator: publication, installed identities, provenance resolution, media bytes and atomic activation remain separate gates."
     },
     "S227": {
       "summary": "Installed RNW source audit found missing app-owned locale/direction launch path; depends on S223. Proposed journey retained outside test discovery until a real launch seam exists.",

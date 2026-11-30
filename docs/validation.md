@@ -1,5 +1,13 @@
 # Validation — 2026-11-29
 
+## Starter payload contract work in progress
+
+S184 now has a shared unknown-input format-version-1 payload parser and manifest/app compatibility check, plus a generator that validates decoded output before creating or overwriting artifact files. The delegated implementation reports sequential RED/GREEN slices; root reproduced an additional accepted file/directory path-prefix collision, then rejected both declaration orders and case variants. The **75 focused pack tests** and full **440 Node tests**, strict typecheck, lint and content/backlog checks pass. Fresh web/iOS/Android JavaScript exports pass; receipts are `.expo/swarm13-pack-green.log`, `.expo/swarm13-check.log`, `.expo/swarm13-web.log`, `.expo/swarm13-ios.log` and `.expo/swarm13-android.log`.
+
+Two default builds are byte-identical: 116 cards, 22 stories, 80 checks, formatVersion1, **208,832 payload bytes**, SHA-256 `360b650815d7e999420b9a0697fa72f46e016854baeda02e28d3d7b85d52879b`. Artifacts remain ignored development output. Identity/version 1.0.0 has not been published as a pack. Validation does not verify media bytes, provenance or publisher rights; a future installer must verify and parse the same immutable bytes. Generator output writes are not an atomic installation protocol.
+
+An independent parser-boundary review is pending. S184 remains claimed/partial; total stays **140/240**. The web cache identity is unchanged (`d0110351b4722f5d214b`), and the phone remains on its exact CI-verified v0.18 source receipt. No new browser journey is added in this rules/CLI slice; the pushed commit's clean-install CI will exercise the whole suite. JavaScript exports do not establish native device behavior.
+
 ## Post-0.18 design checkpoint
 
 S239 adds a reviewed community abuse-control proposal, bringing the record to **140 of 240** outcomes. This is documentation, not a fourth runtime feature or an approved service. Root removed the redundant per-card cap, separated authored-text and transport budgets, required bounded metadata/framing, and corrected proof-of-work, token privacy and content-hash claims. Public submission analysis is explicitly separate from private encrypted sync. Rates, staffing, retention and all capacity/effectiveness assumptions remain untested proposals.
