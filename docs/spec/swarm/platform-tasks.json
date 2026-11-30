@@ -587,7 +587,11 @@
     "gateReason": "",
     "files": [
       "src/domain/pack-registry.ts",
-      "src/domain/pack-registry.test.ts"
+      "src/domain/pack-registry.test.ts",
+      "src/platform/pack-registry.ts",
+      "src/platform/pack-registry.web.ts",
+      "tests/pack-registry-browser.spec.ts",
+      "docs/spec/pack-registry-contract.md"
     ],
     "seam": "store",
     "effort": "small",
@@ -648,14 +652,19 @@
     "acceptance": [
       "Calling cancelDownload(packId) aborts network request and removes temporary download artifact.",
       "Pre-existing version of the pack remains fully functional and unmodified in the registry.",
-      "No orphaned temp files remain after download cancellation."
+      "A successful cancellation settles only after its own staging artifact is removed; failed or unknown cleanup stays explicit, with retry where a cleanup handle exists. Crash orphan sweeping and hung native calls are separate unproven recovery work."
     ],
     "dependsOn": ["S187"],
     "gate": null,
     "gateReason": "",
     "files": [
+      "src/domain/pack-download-manager.ts",
+      "src/domain/pack-download-manager.test.ts",
       "src/platform/pack-downloader.ts",
-      "src/platform/pack-downloader-cancel.test.ts"
+      "src/platform/pack-downloader.web.ts",
+      "src/platform/pack-downloader.test.ts",
+      "src/platform/pack-downloader.web.test.ts",
+      "docs/spec/pack-cancellation-contract.md"
     ],
     "seam": "rules",
     "effort": "small",

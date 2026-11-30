@@ -5,6 +5,7 @@ import type {
   PackStagingAttempt,
 } from "../domain/pack-download.ts";
 import { stagePackDownload } from "../domain/pack-download.ts";
+import { createPackDownloadManager } from "../domain/pack-download-manager.ts";
 import {
   verifyPackBlob,
   webDigestInputCapBytes,
@@ -112,4 +113,9 @@ export function createPackDownloader(options: {
   readonly approvedOrigins: readonly string[];
 }): (request: PackDownloadRequest) => Promise<PackDownloadOutcome<unknown>> {
   return createWebPackDownloader(options);
+}
+
+/** One owner for explicit starts/cancellation. Staged handles remain opaque. */
+export function createManagedPackDownloader(host: WebPackDownloaderHost) {
+  return createPackDownloadManager<unknown>(createWebPackDownloader(host));
 }

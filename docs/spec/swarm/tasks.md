@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":142,"gated:decision":38,"dependency":34,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":4,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":144,"gated:decision":38,"dependency":33,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":3,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -190,11 +190,11 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S182](platform.md#s182) | offline-packs | Implement checksum and payload integrity verification for content packs | complete | S181, S186 | platform-pack-manifest |
 | [S183](platform.md#s183) | offline-packs | Define pack item reference structure and tombstone specification | gated:decision | S181, S089 | platform-pack-manifest |
 | [S184](platform.md#s184) | offline-packs | Build static starter pack generator bundling default catalog | complete | S181, S182 | platform-pack-manifest |
-| [S185](platform.md#s185) | offline-packs | Create ContentPackRegistry tracking installed pack manifests | ready | S181, S186, S182, S184, S187 | platform-pack-manifest |
+| [S185](platform.md#s185) | offline-packs | Create ContentPackRegistry tracking installed pack manifests | complete | S181, S186, S182, S184, S187 | platform-pack-manifest |
 | [S186](platform.md#s186) | offline-packs | Design filesystem storage layout for downloaded packs across platforms | complete | — | platform-pack-storage |
 | [S187](platform.md#s187) | offline-packs | Implement atomic pack downloader with progress reporting | complete | S186, S182 | platform-pack-storage |
-| [S188](platform.md#s188) | offline-packs | Implement cancellation and rollback for interrupted pack downloads | ready | S187 | platform-pack-storage |
-| [S189](platform.md#s189) | offline-packs | Report pack storage estimates and handle unknown quota | dependency | S186, S187, S185 | platform-pack-storage |
+| [S188](platform.md#s188) | offline-packs | Implement cancellation and rollback for interrupted pack downloads | complete | S187 | platform-pack-storage |
+| [S189](platform.md#s189) | offline-packs | Report pack storage estimates and handle unknown quota | ready | S186, S187, S185 | platform-pack-storage |
 | [S190](platform.md#s190) | offline-packs | Test physical airplane-mode pack verification and execution | gated:device | S187 | platform-pack-storage |
 | [S191](platform.md#s191) | offline-packs | Implement safe pack removal rules protecting user collections and notes | dependency | S185, S183, S196 | platform-pack-lifecycle |
 | [S192](platform.md#s192) | offline-packs | Implement 'Content not installed' placeholder reader for uninstalled cards | dependency | S191 | platform-pack-lifecycle |

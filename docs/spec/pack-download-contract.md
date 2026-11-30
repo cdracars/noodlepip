@@ -92,6 +92,6 @@ The child reported eight stub-RED tests as one batch rather than per-behavior cy
 
 ## Remaining
 
-Live-host CORS/cache and device runs remain. S188 owns `cancelDownload(packId)` and previous-pack preservation.
+Live-host CORS/cache and device runs remain. The [S188 manager](pack-cancellation-contract.md) now supplies pack-scoped cancellation and previous-pack preservation checks. No app installer is wired.
 
 Root follow-up also rejects empty userinfo before URL normalization erases it. Cleanup outcomes are snapshots: a later successful retry does not mutate an older `failed` object. Raw adapter errors must not be displayed or exported. Typed app-built adapters must return a valid S182 outcome; malformed JavaScript ports are not sandboxed.

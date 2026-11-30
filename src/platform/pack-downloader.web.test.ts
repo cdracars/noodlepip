@@ -417,3 +417,46 @@ test("the exact 8 MiB byte boundary can be staged and verified", async () => {
     await outcome.discard();
   }
 });
+
+test("the managed web factory cancels a real staging transfer and reports cleanup", async () => {
+  const { createManagedPackDownloader } =
+    await import("./pack-downloader.web.ts");
+  let written!: () => void;
+  const firstWrite = new Promise<void>((resolve) => {
+    written = resolve;
+  });
+  const fixture = fakeTransport(
+    () =>
+      new Response(
+        new ReadableStream<Uint8Array>({
+          start(controller) {
+            controller.enqueue(bytes("a"));
+          },
+          pull() {
+            return new Promise<void>(() => {});
+          },
+        }),
+      ),
+  );
+  const manager = createManagedPackDownloader({
+    approvedOrigins: [origin],
+    fetch: fixture.transport,
+  });
+  const pending = manager.startDownload({
+    manifest: manifest(),
+    url,
+    onProgress: written,
+  });
+  await firstWrite;
+  const cancelled = await manager.cancelDownload("starter-pack");
+  assert.deepEqual(cancelled, {
+    state: "cancelled",
+    cleanup: { state: "removed" },
+  });
+  assert.deepEqual(await pending, {
+    ok: false,
+    reason: "cancelled",
+    cleanup: { state: "removed" },
+  });
+  assert.equal(fixture.calls[0]?.init.signal?.aborted, true);
+});

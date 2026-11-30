@@ -1,5 +1,19 @@
 # Validation — 2026-11-29
 
+## Pack registry and cancellation checkpoint
+
+S185 and S188 add verified metadata storage and pack-scoped cancellation, bringing the record to **144/240**. These are engineering capabilities, not a visible pack installer or a completed offline-pack experience. The source baseline was `332892e`. Claude and Antigravity assignments failed on provider quotas before writing files; Cody explicitly selected Codex for the two implementation tasks. Root collected both, integrated adapters and fixed review findings.
+
+Fresh coordinated checks pass **533 Node tests**, strict typecheck, zero-warning lint, content/backlog checks, web/iOS/Android JavaScript exports and **346 Playwright cases**: 330 app journeys, six browser API cases and ten pure Webb checks. Logs: `.expo/swarm15-first-check.log`, `.expo/swarm15-{web,ios,android}.log`, `.expo/swarm15-full-browser.log`. The web cache remains `d0110351b4722f5d214b`; the frozen phone preview is unchanged. Library schema6, version0.18 and catalog/media quantities stay unchanged.
+
+Registry evidence includes 14 domain tests over a real temporary filesystem/SHA256, native SDK-stand-in integration, and four Chromium cases over real IndexedDB/Blob/WebCrypto/Web Locks. Root observed missing-adapter RED, oversized-pointer pre-read RED, over-cap-payload pre-hash RED and native factory writer race RED. It now bounds reads, shares a native runtime writer and rejects unsafe payload sizes. Missing web writer locks also produced observed RED before mutations were disabled. Two-tab registration/reload and corrupted-pointer preservation are passing characterization. Metadata unregister leaves bytes intact. Degraded state serves only verified metadata and blocks writes, with no silent repair.
+
+The manager has 11 public tests. A fresh read-only Codex review reproduced an abort-listener leak when a mutable caller replaced its signal; root captured the signal, observed RED and fixed it. Managed factories use real adapters. Root verified that cancelling a native fixture transfer preserves an already registered pack and its prior file bytes, and that web Blob staging cleanup settles before reported removal. The native tests substitute only external Expo SDK surfaces and use real Node storage/hash; they are not native execution.
+
+`expo-crypto`58.0.9 is added for native pointer SHA256. Expo's matching SDK installer selected it but its nested npm launcher failed to locate npm-cli.js; ordinary npm install completed that selection, with zero audit vulnerabilities. The [SDK58 Crypto reference](https://docs.expo.dev/versions/v58.0.0/sdk/crypto/) and installed package are recorded in the registry contract. No encryption protocol is selected. JavaScript exports do not prove signed native operation.
+
+The [registry contract](spec/pack-registry-contract.md) and [cancellation contract](spec/pack-cancellation-contract.md) retain limits: no DynamicCatalog activation, installer/recovery UI, approved origin, timeout or orphan sweep. Web Locks coordinate cooperating tabs only; native cross-process writes and power-loss durability are unproven. No physical device acceptance or source-rights clearance is added. S188 criteria now distinguish successful cleanup from explicit failed/unknown cleanup rather than making an impossible unconditional orphan-free claim. Clean-install CI for this checkpoint is pending the push.
+
 ## S187 integrated staging checkpoint
 
 The isolated native adapter and session-only web adapter are integrated behind the shared opaque `createPackDownloader` factory, retaining typed platform factories. The staged-download boundary is complete at its rules seam: **142/240** outcomes recorded. It does not install, register or activate packs, and no approved live origin is configured.

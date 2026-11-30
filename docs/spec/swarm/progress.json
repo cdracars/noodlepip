@@ -1506,6 +1506,31 @@
         "No automatic retry, timeout or orphan sweep. Cleanup failures remain explicit; native files are mutable. App must discard an unwanted success after a late cancellation.",
         "Independent domain review could not run because Antigravity quota was exhausted. Root review and automated checks are the available evidence; routed browser fixtures do not prove live CORS/cache behavior."
       ]
+    },
+    "S185": {
+      "summary": "Authoritative verified pack metadata uses checksummed alternating snapshots with native file and browser IndexedDB adapters; corrupt state is preserved and mutations block pending recovery.",
+      "checks": [
+        "14 public registry tests use real temporary filesystem/SHA256; root native-adapter cases verify persisted metadata, pre-read and pre-hash bounds, and factory writer serialization.",
+        "Four real Chromium API cases verify IndexedDB persistence/non-deletion, missing-lock refusal, corrupt-pointer preservation and two-tab concurrent registration followed by reload.",
+        "Coordinated checks: 533 Node tests, strict typecheck, zero-warning lint, content/backlog checks, web/iOS/Android JavaScript exports and all 346 Playwright cases pass."
+      ],
+      "limits": [
+        "Metadata registration is not content installation or DynamicCatalog activation; personal-library references and payload bytes are unchanged by metadata removal. No recovery UI or automatic pointer repair.",
+        "Native tests use SDK stand-ins with real filesystem/hash; hardware behavior, cross-process ownership and power-loss durability are unproven. Native callers share one JS-runtime writer. Web mutations require cooperating Web Locks.",
+        "expo-crypto58.0.9 is SDK58 matched and MIT licensed; it supplies SHA256 pointer checksums, not sync encryption. Checksums do not establish publisher authenticity or rights."
+      ]
+    },
+    "S188": {
+      "summary": "Pack-scoped managed starts/cancellation wait for cleanup, preserve existing verified metadata and bytes, and discard cancelled late successes; explicit cleanup failure remains retryable.",
+      "checks": [
+        "11 public manager tests use real stagePackDownload and temporary files/hash. Six child RED/GREEN slices plus root observed abort-listener leak regression and fix.",
+        "Both platform factories integrate the manager. Native SDK-stand-in integration verifies cancelling a new transfer preserves the real registry and all earlier bytes; web integration verifies Blob staging cleanup.",
+        "Fresh coordinated checks and 346-case browser run recorded in docs/validation.md. A fresh read-only Codex review found the listener leak, fixed by capturing the original signal."
+      ],
+      "limits": [
+        "No visible installer, background download, automatic retry, timeout or orphan sweep. Failed/unknown cleanup does not claim removal; hung native storage can keep cancellation pending.",
+        "Native runtime is not device-tested. Successful cleanup tests do not prove crash or hardware resource release; unknown cleanup requires host recovery."
+      ]
     }
   },
   "claimed": {},

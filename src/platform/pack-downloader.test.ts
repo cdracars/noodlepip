@@ -47,6 +47,9 @@ interface Init {
 
 const sdk = {
   documentRoot: "",
+  pointerTextReads: 0,
+  payloadDigests: 0,
+  declaredPayloadSize: null as number | null,
   nextId: (): string => randomUUID(),
   fetch: async (_url: string, _init: Init): Promise<unknown> => {
     throw new Error("No response prepared.");
@@ -149,8 +152,28 @@ class File {
       },
     };
   }
+  info() {
+    const path = fileURLToPath(this.uri);
+    return existsSync(path)
+      ? {
+          exists: true,
+          size:
+            this.uri.includes("/packs/") && sdk.declaredPayloadSize !== null
+              ? sdk.declaredPayloadSize
+              : statSync(path).size,
+        }
+      : { exists: false };
+  }
+  async text() {
+    sdk.pointerTextReads += 1;
+    return readFileSync(fileURLToPath(this.uri), "utf8");
+  }
+  async write(text: string) {
+    writeFileSync(fileURLToPath(this.uri), text, "utf8");
+  }
   async digest(algorithm: string) {
     assert.equal(algorithm, "SHA-256");
+    sdk.payloadDigests += 1;
     sdk.openHandlesAtDigest.push(sdk.openHandles.size);
     return createHash("sha256")
       .update(readFileSync(fileURLToPath(this.uri)))
@@ -159,6 +182,11 @@ class File {
 }
 
 Reflect.set(globalThis, "packDownloaderTestSdk", {
+  CryptoDigestAlgorithm: { SHA256: "SHA-256" },
+  digestStringAsync: async (algorithm: string, text: string) => {
+    assert.equal(algorithm, "SHA-256");
+    return createHash("sha256").update(text, "utf8").digest("hex");
+  },
   Directory,
   File,
   FileMode: { ReadWrite: "rw", ReadOnly: "r", WriteOnly: "w" },
@@ -175,6 +203,7 @@ const standIns = new Map(
   Object.entries({
     "expo-file-system": ["Directory", "File", "FileMode", "Paths"],
     "expo/fetch": ["fetch"],
+    "expo-crypto": ["CryptoDigestAlgorithm", "digestStringAsync"],
     expo: ["uuid"],
   }).map(([specifier, names]) => [
     specifier,
@@ -590,5 +619,180 @@ test("an unreadable directory is not reported removed just because exists return
     assert.ok(!outcome.ok && outcome.cleanup.state === "failed");
     await outcome.cleanup.retry();
     assert.deepEqual(await filesUnder(root), existing);
+  });
+});
+
+test("the native registry persists pointer metadata for verified placed bytes and unregister never removes payloads", async () => {
+  await withDocumentRoot(async (root) => {
+    const existing = await filesUnder(root);
+    const payload = join(
+      root,
+      "noodlepip-packs",
+      "packs",
+      published.packId,
+      published.sha256,
+      "payload",
+    );
+    await mkdir(dirname(payload), { recursive: true });
+    await writeFile(payload, "abc");
+    const { createNativePackRegistry } = await import("./pack-registry.ts");
+    const registry = createNativePackRegistry();
+    assert.equal((await registry.getState()).health, "fresh");
+    await registry.registerPack(published);
+    assert.deepEqual(
+      await createNativePackRegistry().getPack(published.packId),
+      published,
+    );
+    assert.equal((await registry.getState()).health, "ready");
+    await registry.unregisterPack(published.packId);
+    assert.deepEqual(await registry.listPacks(), []);
+    assert.equal(await readFile(payload, "utf8"), "abc");
+    const after = await filesUnder(root);
+    for (const [path, content] of Object.entries(existing))
+      assert.equal(after[path], content);
+  });
+});
+
+test("the native registry refuses an oversized pointer before reading its text", async () => {
+  await withDocumentRoot(async (root) => {
+    const state = join(root, "noodlepip-packs", "state");
+    await mkdir(state, { recursive: true });
+    const raw = "x".repeat(262145);
+    const pointer = join(state, "pointer-a.json");
+    await writeFile(pointer, raw);
+    sdk.pointerTextReads = 0;
+    const { createNativePackRegistry } = await import("./pack-registry.ts");
+    const registry = createNativePackRegistry();
+    assert.equal((await registry.getState()).health, "degraded");
+    assert.equal(sdk.pointerTextReads, 0);
+    assert.equal(await readFile(pointer, "utf8"), raw);
+  });
+});
+
+test("the native registry refuses an over-cap placed payload before hashing", async () => {
+  await withDocumentRoot(async (root) => {
+    const payload = join(
+      root,
+      "noodlepip-packs",
+      "packs",
+      published.packId,
+      published.sha256,
+      "payload",
+    );
+    await mkdir(dirname(payload), { recursive: true });
+    await writeFile(payload, "abc");
+    sdk.declaredPayloadSize = 500_000_000_000;
+    sdk.payloadDigests = 0;
+    try {
+      const { createNativePackRegistry } = await import("./pack-registry.ts");
+      await assert.rejects(createNativePackRegistry().registerPack(published));
+      assert.equal(sdk.payloadDigests, 0);
+      assert.equal(await readFile(payload, "utf8"), "abc");
+    } finally {
+      sdk.declaredPayloadSize = null;
+    }
+  });
+});
+
+test("native registry callers share serialization so concurrent registration cannot lose a pack", async () => {
+  await withDocumentRoot(async (root) => {
+    const second = { ...published, packId: "second-pack" };
+    for (const pack of [published, second]) {
+      const payload = join(
+        root,
+        "noodlepip-packs",
+        "packs",
+        pack.packId,
+        pack.sha256,
+        "payload",
+      );
+      await mkdir(dirname(payload), { recursive: true });
+      await writeFile(payload, "abc");
+    }
+    const { createNativePackRegistry } = await import("./pack-registry.ts");
+    await Promise.all([
+      createNativePackRegistry().registerPack(published),
+      createNativePackRegistry().registerPack(second),
+    ]);
+    assert.deepEqual(
+      (await createNativePackRegistry().listPacks()).map((p) => p.packId),
+      ["second-pack", "starter-pack"],
+    );
+  });
+});
+
+test("the managed native factory refuses a pre-aborted start without changing stored packs", async () => {
+  await withDocumentRoot(async (root) => {
+    const existing = await filesUnder(root);
+    let requests = 0;
+    sdk.fetch = async () => {
+      requests++;
+      return response(["abc"]);
+    };
+    const { createManagedPackDownloader } =
+      await import("./pack-downloader.ts");
+    const manager = createManagedPackDownloader({ approvedOrigins: [origin] });
+    const signal = AbortSignal.abort();
+    assert.deepEqual(
+      await manager.startDownload({ manifest: published, url, signal }),
+      {
+        ok: false,
+        reason: "cancelled",
+        cleanup: { state: "not-needed" },
+      },
+    );
+    assert.equal(requests, 0);
+    assert.deepEqual(await filesUnder(root), existing);
+  });
+});
+
+test("cancelling a native managed transfer preserves the existing verified registry and pack bytes", async () => {
+  await withDocumentRoot(async (root) => {
+    const payload = join(
+      root,
+      "noodlepip-packs",
+      "packs",
+      published.packId,
+      published.sha256,
+      "payload",
+    );
+    await mkdir(dirname(payload), { recursive: true });
+    await writeFile(payload, "abc");
+    const { createNativePackRegistry } = await import("./pack-registry.ts");
+    const registry = createNativePackRegistry();
+    await registry.registerPack(published);
+    const before = await filesUnder(root);
+    sdk.fetch = async () => ({
+      status: 200,
+      body: new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("a"));
+        },
+        pull() {
+          return new Promise<void>(() => {});
+        },
+      }),
+    });
+    const { createManagedPackDownloader } =
+      await import("./pack-downloader.ts");
+    const manager = createManagedPackDownloader({ approvedOrigins: [origin] });
+    let written!: () => void;
+    const firstWrite = new Promise<void>((resolve) => {
+      written = resolve;
+    });
+    const pending = manager.startDownload({
+      manifest: { ...published, version: "2.0.0" },
+      url,
+      onProgress: written,
+    });
+    await firstWrite;
+    assert.deepEqual(await manager.cancelDownload(published.packId), {
+      state: "cancelled",
+      cleanup: { state: "removed" },
+    });
+    const result = await pending;
+    assert.ok(!result.ok && result.reason === "cancelled");
+    assert.deepEqual(await registry.getPack(published.packId), published);
+    assert.deepEqual(await filesUnder(root), before);
   });
 });

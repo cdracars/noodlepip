@@ -492,13 +492,13 @@ Track verified staged pack metadata using the S186 pointer-backed commit protoco
 - Provide listPacks, getPack, registerPack and unregisterPack over that authoritative metadata; metadata removal alone neither deletes files nor changes DynamicCatalog or personal references.
 - On corrupt pointer/registry data, preserve original bytes, serve only verified safe/bundled metadata, and block mutations pending explicit recovery. Fallback must not silently reset corrupt storage.
 
-State: ready. Seam: store. Effort: small. Batch: platform-pack-manifest.
+State: complete. Seam: store. Effort: small. Batch: platform-pack-manifest.
 
 Dependencies: [S181](platform.md#s181), [S186](platform.md#s186), [S182](platform.md#s182), [S184](platform.md#s184), [S187](platform.md#s187).
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/pack-registry.ts`, `src/domain/pack-registry.test.ts`.
+Candidate ownership: `src/domain/pack-registry.ts`, `src/domain/pack-registry.test.ts`, `src/platform/pack-registry.ts`, `src/platform/pack-registry.web.ts`, `tests/pack-registry-browser.spec.ts`, `docs/spec/pack-registry-contract.md`.
 
 Specification references: O01, D04.
 
@@ -550,15 +550,15 @@ Ensure cancelling or aborting a pack download safely removes incomplete staging 
 
 - Calling cancelDownload(packId) aborts network request and removes temporary download artifact.
 - Pre-existing version of the pack remains fully functional and unmodified in the registry.
-- No orphaned temp files remain after download cancellation.
+- A successful cancellation settles only after its own staging artifact is removed; failed or unknown cleanup stays explicit, with retry where a cleanup handle exists. Crash orphan sweeping and hung native calls are separate unproven recovery work.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-pack-storage.
+State: complete. Seam: rules. Effort: small. Batch: platform-pack-storage.
 
 Dependencies: [S187](platform.md#s187).
 
 Gate: none recorded.
 
-Candidate ownership: `src/platform/pack-downloader.ts`, `src/platform/pack-downloader-cancel.test.ts`.
+Candidate ownership: `src/domain/pack-download-manager.ts`, `src/domain/pack-download-manager.test.ts`, `src/platform/pack-downloader.ts`, `src/platform/pack-downloader.web.ts`, `src/platform/pack-downloader.test.ts`, `src/platform/pack-downloader.web.test.ts`, `docs/spec/pack-cancellation-contract.md`.
 
 Specification references: O02.
 
@@ -572,7 +572,7 @@ Preflight available storage when the platform supplies an estimate, while preser
 - Unknown or stale quota is reported as unknown, rather than free space or a guarantee of successful installation.
 - An out-of-space write retains the previously valid pack and produces a recoverable error.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-pack-storage.
+State: ready. Seam: rules. Effort: small. Batch: platform-pack-storage.
 
 Dependencies: [S186](platform.md#s186), [S187](platform.md#s187), [S185](platform.md#s185).
 

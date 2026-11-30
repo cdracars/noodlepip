@@ -39,6 +39,7 @@ async function openFixture(
     "platform/pack-downloader.web.ts",
     "platform/pack-integrity.web.ts",
     "domain/pack-download.ts",
+    "domain/pack-download-manager.ts",
     "domain/pack-integrity.ts",
     "domain/content-pack-types.ts",
   ];

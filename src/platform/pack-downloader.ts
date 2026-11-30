@@ -15,6 +15,7 @@ import {
   type PackStagingAttempt,
 } from "../domain/pack-download.ts";
 import { verifyPackFile } from "./pack-integrity.ts";
+import { createPackDownloadManager } from "../domain/pack-download-manager.ts";
 
 export interface NativePackDownloaderOptions {
   readonly approvedOrigins: readonly string[];
@@ -121,4 +122,13 @@ export function createPackDownloader(options: {
   readonly approvedOrigins: readonly string[];
 }): (request: PackDownloadRequest) => Promise<PackDownloadOutcome<unknown>> {
   return createNativePackDownloader(options);
+}
+
+/** One owner for explicit starts/cancellation. Staged handles remain opaque. */
+export function createManagedPackDownloader(
+  options: NativePackDownloaderOptions,
+) {
+  return createPackDownloadManager<unknown>(
+    createNativePackDownloader(options),
+  );
 }
