@@ -16,6 +16,7 @@ test("supported libraries migrate in memory without inventing learned dates or r
     );
     delete legacy.learningEvents;
     delete legacy.preferences;
+    legacy.discovery = { onboardingDone: false, interests: [], dismissedIds: [], seenIds: [], resumeId: null, storyPositions: {} };
     if (version < 4) delete legacy.discovery;
     if (version < 3) delete legacy.personalIdeas;
     if (version === 1) delete legacy.reviews;
@@ -43,7 +44,7 @@ test("supported libraries migrate in memory without inventing learned dates or r
     await store.load();
     const current = store.getSnapshot().library;
     assert.equal(store.getSnapshot().phase, "ready");
-    assert.equal(current.version, 9);
+    assert.equal(current.version, 10);
     assert.deepEqual(current.learningEvents, []);
     assert.deepEqual(current.preferences, {
       hiddenTopics: [],
@@ -53,6 +54,7 @@ test("supported libraries migrate in memory without inventing learned dates or r
       pinnedCollectionIds: [],
       language: "system",
       searchPresets: [],
+      planMode: "ideas", readingMinutes: 5, readerSurface: "paper",
     });
     assert.deepEqual(current.readIds, [ideas[0].id]);
     assert.equal(values.get(storageKey), raw);
@@ -77,7 +79,7 @@ test("a near-cap version4 library has migration headroom without losing reflecti
       reflection: "",
     })),
     personalIdeas: [],
-    discovery: emptyLibrary().discovery,
+    discovery: { onboardingDone: false, interests: [], dismissedIds: [], seenIds: [], resumeId: null, storyPositions: {} },
   };
   for (const review of legacy.reviews) {
     const remaining = 524_280 - JSON.stringify(legacy).length;
@@ -96,7 +98,7 @@ test("a near-cap version4 library has migration headroom without losing reflecti
     migrated.reviews,
     legacy.reviews.map((review) => ({ ...review, suspended: false })),
   );
-  assert.equal(migrated.version, 9);
+  assert.equal(migrated.version, 10);
   assert.deepEqual(migrated.learningEvents, []);
   assert.ok(JSON.stringify(migrated).length > 524_288);
 });

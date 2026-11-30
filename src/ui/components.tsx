@@ -1,3 +1,4 @@
+import { useReaderTheme } from "./reader-surface";
 import { Link } from "expo-router";
 import { useRef, useState } from "react";
 import {
@@ -20,7 +21,7 @@ import { isPersonalIdea } from "../domain/personal-ideas";
 import { storyForIdea } from "../domain/stories";
 import { useLibrary } from "./library-context";
 import { useReducedMotion } from "./use-reduced-motion";
-import { colors, ui } from "./theme";
+import { ui } from "./theme";
 
 export function Button({
   label,
@@ -31,6 +32,7 @@ export function Button({
   onPress: () => void;
   disabled?: boolean;
 }) {
+  const { ui, active } = useReaderTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -39,7 +41,7 @@ export function Button({
       onPress={onPress}
       style={({ pressed }) => [
         ui.button,
-        { opacity: disabled ? 0.45 : pressed ? 0.75 : 1 },
+        { opacity: active ? 1 : disabled ? 0.45 : pressed ? 0.75 : 1 },
       ]}
     >
       <Text style={ui.buttonText}>{label}</Text>
@@ -47,6 +49,7 @@ export function Button({
   );
 }
 export function LibraryStatus() {
+  const { ui } = useReaderTheme();
   const { phase, message, store } = useLibrary();
   if (phase === "ready") return null;
   return (
@@ -78,6 +81,7 @@ export function SaveButton({
   // Supplied only by Pocket. Called after a removal is persisted, never on failure.
   onRemoved?: (removal: RemovalUndo) => void;
 }) {
+  const { colors, ui } = useReaderTheme();
   const { library, phase, store } = useLibrary();
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);

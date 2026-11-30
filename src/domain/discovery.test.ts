@@ -150,7 +150,7 @@ test("a v3 library opens with empty discovery state without writing or changing 
   await store.load();
   const opened = store.getSnapshot();
   assert.equal(opened.phase, "ready");
-  assert.equal(opened.library.version, 9);
+  assert.equal(opened.library.version, 10);
   assert.deepEqual(
     opened.library.reviews,
     legacy.reviews.map((review) => ({ ...review, suspended: false })),
@@ -162,6 +162,9 @@ test("a v3 library opens with empty discovery state without writing or changing 
     seenIds: [],
     resumeId: null,
     storyPositions: {},
+    explorationPreset: "focused",
+    hiddenSourceKeys: [],
+    storyPositionUpdatedAt: {},
   });
 });
 

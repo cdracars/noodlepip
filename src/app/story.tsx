@@ -1,3 +1,4 @@
+import { useReaderTheme, ReaderSurface } from "../ui/reader-surface";
 import {
   Link,
   useLocalSearchParams,
@@ -72,7 +73,17 @@ function isWebAddress(url: string): url is ExternalPathString {
   return url.startsWith("https://");
 }
 
-export default function StoryRoute() {
+export default function StoryReaderRoute() {
+  const { library } = useLibrary();
+  return (
+    <ReaderSurface value={library.preferences.readerSurface}>
+      <StoryRoute />
+    </ReaderSurface>
+  );
+}
+
+function StoryRoute() {
+  const { ui, styles } = useReaderTheme(baseStyles);
   const {
     id,
     idea,
@@ -166,6 +177,7 @@ function Reader({
   entryIdeaId?: string;
   followAudio: boolean;
 }) {
+  const { colors, ui, styles } = useReaderTheme(baseStyles);
   const router = useRouter();
   const handleReturn = useCallback(() => {
     if (router.canGoBack()) {
@@ -1078,7 +1090,7 @@ function Reader({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   textPosition: {
     paddingHorizontal: 16,
     paddingVertical: 8,

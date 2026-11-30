@@ -89,19 +89,29 @@ async function expectKeptLibrary(page: Page, language: "system" | "en" | "es") {
     ...legacy.preferences,
     language,
     searchPresets: [],
+    planMode: "ideas",
+    readingMinutes: 5,
+    readerSurface: "paper",
   });
   for (const field of [
     "collections",
     "readIds",
     "reviews",
-    "personalIdeas",
-    "discovery",
     "learningEvents",
   ] as const) {
     expect(library[field], `${field} survives language selection`).toEqual(
       legacy[field],
     );
   }
+  expect(library.personalIdeas).toEqual(
+    legacy.personalIdeas.map((idea) => ({ ...idea, sourceAttachment: null })),
+  );
+  expect(library.discovery).toEqual({
+    ...legacy.discovery,
+    explorationPreset: "focused",
+    hiddenSourceKeys: [],
+    storyPositionUpdatedAt: {},
+  });
 }
 
 test("language choice updates live main navigation and survives reload while keeping an existing library", async ({
@@ -183,21 +193,10 @@ test("language choice updates live main navigation and survives reload while kee
   expect(savedRaw).not.toBeNull();
   const saved = parseLibrary(savedRaw!);
   expect(saved).toMatchObject({
-    version: 9,
+    version: 10,
     preferences: { ...legacy.preferences, language: "es" },
   });
-  for (const field of [
-    "collections",
-    "readIds",
-    "reviews",
-    "personalIdeas",
-    "discovery",
-    "learningEvents",
-  ] as const) {
-    expect(saved[field], `${field} survives the language save`).toEqual(
-      legacy[field],
-    );
-  }
+  await expectKeptLibrary(page, "es");
   await page.goto("/settings");
   await expect(
     page.getByRole("button", { name: "Español (AI draft)", exact: true }),

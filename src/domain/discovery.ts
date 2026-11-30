@@ -1,7 +1,7 @@
-import { ideaTopics, type Idea } from "./catalog.ts";
+import { ideas, ideaTopics, type Idea } from "./catalog.ts";
 import { markRead, type Library } from "./library.ts";
 import { libraryHasIdea } from "./personal-ideas.ts";
-import { findStory } from "./stories.ts";
+import { findStory, stories, storyForIdea } from "./stories.ts";
 import { learningEventLimit } from "./learning-history.ts";
 
 export interface DiscoveryState {
@@ -11,6 +11,9 @@ export interface DiscoveryState {
   seenIds: string[];
   resumeId: string | null;
   storyPositions: Record<string, string>;
+  explorationPreset: "focused" | "balanced" | "wide";
+  hiddenSourceKeys: string[];
+  storyPositionUpdatedAt: Record<string, number>;
 }
 
 export function emptyDiscovery(): DiscoveryState {
@@ -21,6 +24,9 @@ export function emptyDiscovery(): DiscoveryState {
     seenIds: [],
     resumeId: null,
     storyPositions: {},
+    explorationPreset: "focused",
+    hiddenSourceKeys: [],
+    storyPositionUpdatedAt: {},
   };
 }
 
@@ -92,16 +98,25 @@ export function setStoryPosition(
   library: Library,
   id: string,
   ideaId: string,
+  now: number = Date.now(),
 ): Library {
   requireIdea(library, ideaId);
   if (!storyId(id) || !findStory(id)?.ideaIds.includes(ideaId))
     throw new Error("That card does not belong to this story.");
   if (library.discovery.storyPositions[id] === ideaId) return library;
+  if (!Number.isSafeInteger(now) || now < 0 || now > 8_640_000_000_000_000)
+    throw new Error(
+      "Your device clock could not be used for this reading time.",
+    );
   return {
     ...library,
     discovery: {
       ...library.discovery,
       storyPositions: { ...library.discovery.storyPositions, [id]: ideaId },
+      storyPositionUpdatedAt: {
+        ...library.discovery.storyPositionUpdatedAt,
+        [id]: now,
+      },
     },
   };
 }
@@ -144,21 +159,40 @@ export function mergeDiscovery(
       current.resumeId,
       incoming.resumeId === null ? null : mapId(incoming.resumeId),
     ].find((id) => id !== null && !dismissedIds.includes(id)) ?? null;
+  const storyPositions = {
+    ...Object.fromEntries(
+      Object.entries(incoming.storyPositions).map(([id, ideaId]) => [
+        id,
+        mapId(ideaId),
+      ]),
+    ),
+    ...current.storyPositions,
+  };
+  const storyPositionUpdatedAt: Record<string, number> = {};
+  for (const id of Object.keys(storyPositions)) {
+    const owner = Object.hasOwn(current.storyPositions, id)
+      ? current
+      : incoming;
+    const time = owner.storyPositionUpdatedAt[id];
+    if (time !== undefined) storyPositionUpdatedAt[id] = time;
+  }
   return {
     onboardingDone: current.onboardingDone || incoming.onboardingDone,
     interests: [...new Set([...current.interests, ...incoming.interests])],
     dismissedIds,
     seenIds: [...new Set([...current.seenIds, ...incoming.seenIds.map(mapId)])],
     resumeId,
-    storyPositions: {
-      ...Object.fromEntries(
-        Object.entries(incoming.storyPositions).map(([id, ideaId]) => [
-          id,
-          mapId(ideaId),
-        ]),
-      ),
-      ...current.storyPositions,
-    },
+    storyPositions,
+    explorationPreset: current.explorationPreset,
+    hiddenSourceKeys: [
+      ...new Set([
+        ...current.hiddenSourceKeys,
+        ...incoming.hiddenSourceKeys.map((key) =>
+          key.startsWith("idea:") ? `idea:${mapId(key.slice(5))}` : key,
+        ),
+      ]),
+    ].sort(),
+    storyPositionUpdatedAt,
   };
 }
 
@@ -183,9 +217,36 @@ function storyId(value: string): boolean {
 export function parseDiscovery(
   value: unknown,
   knownIds: ReadonlySet<string>,
+  version = 10,
 ): DiscoveryState {
   if (
+    version < 10 &&
+    record(value) &&
+    ["explorationPreset", "hiddenSourceKeys", "storyPositionUpdatedAt"].some(
+      (key) => key in value,
+    )
+  )
+    throw new Error(
+      "These discovery controls require library version 10. Your stored data was kept.",
+    );
+  const sourceCount =
+    stories.length + ideas.filter((idea) => !storyForIdea(idea.id)).length;
+  if (
     !record(value) ||
+    (version >= 10 &&
+      ((value.explorationPreset !== "focused" &&
+        value.explorationPreset !== "balanced" &&
+        value.explorationPreset !== "wide") ||
+        !Array.isArray(value.hiddenSourceKeys) ||
+        value.hiddenSourceKeys.length > sourceCount + 1000 ||
+        value.hiddenSourceKeys.some(
+          (key: unknown) =>
+            typeof key !== "string" ||
+            !/^(?:story|idea):[a-zA-Z0-9][a-zA-Z0-9-]{0,79}$/.test(key),
+        ) ||
+        new Set(value.hiddenSourceKeys).size !==
+          value.hiddenSourceKeys.length ||
+        !record(value.storyPositionUpdatedAt))) ||
     typeof value.onboardingDone !== "boolean" ||
     !Array.isArray(value.interests) ||
     value.interests.length > ideaTopics.length ||
@@ -219,6 +280,29 @@ export function parseDiscovery(
   for (const [id, ideaId] of positions) {
     if (typeof ideaId === "string") storyPositions[id] = ideaId;
   }
+  const times =
+    version >= 10 && record(value.storyPositionUpdatedAt)
+      ? Object.entries(value.storyPositionUpdatedAt)
+      : [];
+  if (
+    times.some(
+      ([id, time]) =>
+        !Object.hasOwn(storyPositions, id) ||
+        typeof time !== "number" ||
+        !Number.isSafeInteger(time) ||
+        time < 0 ||
+        time > 8_640_000_000_000_000,
+    )
+  )
+    throw new Error(
+      "This library has invalid story position times. Your stored data was kept.",
+    );
+  const storyPositionUpdatedAt: Record<string, number> = {};
+  for (const [id, time] of times.sort(([a], [b]) =>
+    a < b ? -1 : a > b ? 1 : 0,
+  )) {
+    if (typeof time === "number") storyPositionUpdatedAt[id] = time;
+  }
   return {
     onboardingDone: value.onboardingDone,
     interests: [...value.interests],
@@ -226,5 +310,16 @@ export function parseDiscovery(
     seenIds: [...value.seenIds],
     resumeId: value.resumeId,
     storyPositions,
+    explorationPreset:
+      version >= 10 && value.explorationPreset === "balanced"
+        ? "balanced"
+        : version >= 10 && value.explorationPreset === "wide"
+          ? "wide"
+          : "focused",
+    hiddenSourceKeys:
+      version >= 10 && Array.isArray(value.hiddenSourceKeys)
+        ? [...value.hiddenSourceKeys].sort()
+        : [],
+    storyPositionUpdatedAt,
   };
 }

@@ -1,3 +1,4 @@
+import { useReaderTheme } from "./reader-surface";
 import {
   useEffect,
   useEffectEvent,
@@ -34,6 +35,7 @@ export function StoryCheck({
   onClose: () => void;
   closeRequest?: number;
 }) {
+  const { ui, styles } = useReaderTheme(baseStyles);
   const [initial, setInitial] = useState(ideas);
   if (initial.length === 0 && ideas.length > 0) setInitial(ideas);
   if (initial.length === 0)
@@ -60,6 +62,7 @@ function Practice({
   onClose: () => void;
   closeRequest: number;
 }) {
+  const { colors, ui, styles } = useReaderTheme(baseStyles);
   const [cards] = useState(() => new Map(ideas.map((idea) => [idea.id, idea])));
   const [lesson, setLesson] = useState(() => createLesson([...cards.keys()]));
   const [answer, setAnswer] = useState("");
@@ -224,7 +227,7 @@ function Practice({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   panel: {
     ...StyleSheet.flatten(ui.card),
     backgroundColor: colors.paper,

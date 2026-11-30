@@ -1,10 +1,10 @@
+import { useReaderTheme } from "./reader-surface";
 import { useMemo, type ComponentRef, type Ref } from "react";
 import { Text, type StyleProp, type TextStyle } from "react-native";
 import {
   createSpeechBoundaryNormalizer,
   type SpeechRange,
 } from "../domain/speech-boundary";
-import { colors, ui } from "./theme";
 
 /** Visual engine-reported progress. The unchanged prose remains one selectable
  * reading element; boundary updates are deliberately not live announcements.
@@ -24,6 +24,7 @@ export function FollowAlongText({
   enabled?: boolean;
   activeRef?: Ref<ComponentRef<typeof Text>>;
 }) {
+  const { ui } = useReaderTheme();
   const normalize = useMemo(() => createSpeechBoundaryNormalizer(text), [text]);
   const active =
     enabled && range ? normalize(range.start, range.end - range.start) : null;
@@ -41,7 +42,7 @@ export function FollowAlongText({
           <Text
             ref={activeRef}
             testID="follow-along-active"
-            style={{ color: colors.ink, backgroundColor: colors.soft }}
+            style={{ color: "#173F35", backgroundColor: "#E8EEDD" }}
           >
             {text.slice(active.start, active.end)}
           </Text>

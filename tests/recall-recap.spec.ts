@@ -9,6 +9,14 @@ function legacyLibrary(library: Library) {
   return {
     ...library,
     version: 5,
+    discovery: {
+      onboardingDone: library.discovery.onboardingDone,
+      interests: library.discovery.interests,
+      dismissedIds: library.discovery.dismissedIds,
+      seenIds: library.discovery.seenIds,
+      resumeId: library.discovery.resumeId,
+      storyPositions: library.discovery.storyPositions,
+    },
     collections: library.collections.map(({ id, name, ideaIds }) => ({
       id,
       name,

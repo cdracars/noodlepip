@@ -1,10 +1,11 @@
+import { useReaderTheme } from "./reader-surface";
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Idea } from "../domain/catalog";
 import { checkForIdea } from "../domain/checks";
 import { IdeaCheck } from "./idea-check";
 import { claimPlayback } from "../platform/playback-owner";
-import { colors, ui } from "./theme";
+import { colors } from "./theme";
 
 /** Accessible card back: no gesture conflict, automatic learning or persisted answers. */
 export function CardInteraction({
@@ -18,6 +19,7 @@ export function CardInteraction({
   dark?: boolean;
   onChange?: (checking: boolean) => void;
 }) {
+  const { colors, ui, styles } = useReaderTheme(baseStyles);
   const check = checkForIdea(idea.id);
   const [back, setBack] = useState(false);
   return (
@@ -58,7 +60,7 @@ export function CardInteraction({
     </View>
   );
 }
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   button: {
     minHeight: 48,
     padding: 14,

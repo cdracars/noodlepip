@@ -53,6 +53,7 @@ test("source year ties and unknowns use title then ID, including private writing
       prompt: "Why?",
       createdAt: 1,
       updatedAt: 1,
+      sourceAttachment: null,
     },
     {
       id: "personal-a",
@@ -63,6 +64,7 @@ test("source year ties and unknowns use title then ID, including private writing
       prompt: "Why?",
       createdAt: 1,
       updatedAt: 1,
+      sourceAttachment: null,
     },
   ];
   for (const sort of ["oldest", "newest"] as const) {

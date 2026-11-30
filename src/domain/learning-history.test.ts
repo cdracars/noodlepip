@@ -110,6 +110,7 @@ test("history merge keeps the earliest known date and current preferences withou
     pinnedCollectionIds: [],
     language: "system",
     searchPresets: [],
+      planMode: "ideas", readingMinutes: 5, readerSurface: "paper",
   });
   assert.deepEqual(mergeLibraries(merged, incoming), merged);
   assert.deepEqual(mergeLibraries(merged, merged), merged);
@@ -193,6 +194,7 @@ test("learning preferences validate, preserve learning and hide topics only from
     pinnedCollectionIds: [],
     language: "system",
     searchPresets: [],
+      planMode: "ideas", readingMinutes: 5, readerSurface: "paper",
   });
   assert.deepEqual(after.readIds, []);
   assert.deepEqual(after.learningEvents, []);

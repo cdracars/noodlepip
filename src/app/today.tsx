@@ -29,6 +29,7 @@ import { normalizeSearch } from "../domain/catalog-search";
 import { formatCount } from "../domain/i18n-plural";
 import { dueReviews } from "../domain/reviews";
 import { stories, storyForIdea } from "../domain/stories";
+import { continuingStories } from "../domain/continuation";
 import { Button, LibraryStatus } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
 import {
@@ -40,6 +41,7 @@ import { colors, ui } from "../ui/theme";
 import { useClock } from "../ui/use-clock";
 import { useLocale } from "../ui/locale-context";
 import { formatLocaleDate, formatRelativeDate } from "../domain/locale-dates";
+import { buildReadingPlan } from "../domain/reading-plan";
 
 const goals = [3, 5, 10] as const;
 
@@ -234,6 +236,10 @@ export default function Today() {
     selectDay(null);
   }
   const chosenGoal = draftGoal ?? library.preferences.dailyGoal;
+  const readingPlan =
+    library.preferences.planMode === "minutes"
+      ? buildReadingPlan(library)
+      : null;
   const seen = library.discovery.seenIds.length;
   const saved = new Set(
     library.collections.flatMap((collection) => collection.ideaIds),
@@ -243,15 +249,7 @@ export default function Today() {
     .filter((review) => !review.suspended && review.dueAt > now)
     .sort((a, b) => a.dueAt - b.dueAt || a.ideaId.localeCompare(b.ideaId))[0];
   const nextIdea = next ? findIdea(library, next.ideaId) : undefined;
-  const allContinuing = stories
-    .flatMap((story) => {
-      const id = library.discovery.storyPositions[story.id];
-      return story.ideaIds.includes(id) ? [{ story, id }] : [];
-    })
-    .filter(
-      (entry, index, self) =>
-        self.findIndex((item) => item.story.id === entry.story.id) === index,
-    );
+  const allContinuing = continuingStories(library);
   const stalePlaces = stories.filter((story) => {
     const id = library.discovery.storyPositions[story.id];
     return id !== undefined && !story.ideaIds.includes(id);
@@ -336,6 +334,65 @@ export default function Today() {
         </Text>
         {phase === "ready" && (
           <>
+            {readingPlan && (
+              <View style={ui.card}>
+                <Text accessibilityRole="header" style={ui.heading}>
+                  Read queue
+                </Text>
+                <Text style={ui.body}>
+                  Estimated reading plan: about{" "}
+                  {library.preferences.readingMinutes} minutes
+                </Text>
+                <Text style={ui.muted}>
+                  Approximation at 200 body words per minute, rounded up with a
+                  one-minute minimum per card; excludes video and lab duration.
+                  No timer runs and reading does not mark ideas learned.
+                </Text>
+                <Text style={ui.body}>
+                  Queue: about {readingPlan.minutes} minutes
+                </Text>
+                {readingPlan.entries.map(({ entry, minutes }) => (
+                  <View key={entry.idea.id}>
+                    <Link
+                      href={ideaHref(library, entry.idea.id)}
+                      accessibilityLabel={`Read planned idea: ${entry.idea.title}`}
+                      style={ui.body}
+                    >
+                      {entry.idea.title} →
+                    </Link>
+                    <Text style={ui.muted}>
+                      About {minutes} {minutes === 1 ? "minute" : "minutes"}
+                    </Text>
+                  </View>
+                ))}
+                {readingPlan.overBudgetFirst && (
+                  <View>
+                    <Text style={ui.body}>
+                      No card fits your chosen budget. The first card needs
+                      about {readingPlan.overBudgetFirst.minutes} minutes.
+                    </Text>
+                    <Link
+                      href={ideaHref(
+                        library,
+                        readingPlan.overBudgetFirst.entry.idea.id,
+                      )}
+                      accessibilityLabel={`Read over-budget idea: ${readingPlan.overBudgetFirst.entry.idea.title}`}
+                      style={ui.body}
+                    >
+                      Read this card anyway:{" "}
+                      {readingPlan.overBudgetFirst.entry.idea.title} →
+                    </Link>
+                  </View>
+                )}
+                {readingPlan.entries.length === 0 &&
+                  !readingPlan.overBudgetFirst && (
+                    <Text style={ui.body}>
+                      No unlearned Read cards are available. You can change your
+                      discovery choices or explore.
+                    </Text>
+                  )}
+              </View>
+            )}
             <View style={[ui.card, styles.goal]}>
               <Text accessibilityRole="header" style={ui.heading}>
                 {summary.todayCount} learned today
@@ -658,7 +715,9 @@ export default function Today() {
                   Your saved places
                 </Text>
                 <Text style={ui.muted}>
-                  Reading positions, not completion scores.
+                  Most recently saved places first. Older places without a
+                  recorded time follow. These are reading positions, not
+                  completion scores.
                 </Text>
                 {continuing.map(({ story, id }) => (
                   <Link

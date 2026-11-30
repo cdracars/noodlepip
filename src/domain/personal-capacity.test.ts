@@ -60,6 +60,7 @@ function largeLibrary(character: string, count = 76): Library {
     prompt: "What will you remember?",
     createdAt: 1,
     updatedAt: 1,
+    sourceAttachment: null,
   }));
   return parseLibrary(JSON.stringify({ ...emptyLibrary(), personalIdeas }));
 }

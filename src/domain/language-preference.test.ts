@@ -13,6 +13,10 @@ import { exportBackup, importBackup, mergeLibraries } from "./backup.ts";
 function legacyV7() {
   const old = JSON.parse(JSON.stringify(markRead(emptyLibrary(), ideas[0].id)));
   old.version = 7;
+  for (const key of ["explorationPreset", "hiddenSourceKeys", "storyPositionUpdatedAt"]) Reflect.deleteProperty(old.discovery, key);
+  for (const key of ["planMode", "readingMinutes", "readerSurface"]) Reflect.deleteProperty(old.preferences, key);
+  for (const idea of old.personalIdeas) Reflect.deleteProperty(idea, "sourceAttachment");
+
   delete old.preferences.language;
   delete old.preferences.searchPresets;
   old.reviews[0].reflection = "Keep my private thought.";
@@ -25,13 +29,14 @@ test("a v7 library acquires the system language and later preset defaults withou
   const old = legacyV7();
   const raw = JSON.stringify(old);
   const migrated = parseLibrary(raw);
-  assert.equal(migrated.version, 9);
+  assert.equal(migrated.version, 10);
   assert.deepEqual(migrated, {
     ...old,
-    version: 9,
-    preferences: { ...old.preferences, language: "system", searchPresets: [] },
+    version: 10,
+    preferences: { ...old.preferences, language: "system", searchPresets: [], planMode: "ideas", readingMinutes: 5, readerSurface: "paper" },
+    discovery: { ...old.discovery, explorationPreset: "focused", hiddenSourceKeys: [], storyPositionUpdatedAt: {} },
   });
-  assert.equal(JSON.stringify(migrated).length - raw.length, 39);
+  assert.equal(JSON.stringify(migrated).length - raw.length, 182);
   let writes = 0;
   const store = new LibraryStore({
     async getItem(key) {
@@ -117,8 +122,8 @@ test("a full v7 canonical library gets language and later preset-default headroo
   const raw = JSON.stringify(old);
   assert.equal(raw.length, 546_799);
   const migrated = parseLibrary(raw);
-  assert.equal(JSON.stringify(migrated).length, 546_838);
-  assert.equal(maxLibraryCharacters, 547_288);
+  assert.equal(JSON.stringify(migrated).length, 549_381);
+  assert.equal(maxLibraryCharacters, 549_831);
   assert.throws(() => parseLibrary(raw + " "), /large/);
 });
 

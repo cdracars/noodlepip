@@ -15,6 +15,9 @@ export interface LearningPreferences {
   pinnedCollectionIds: string[];
   language: "system" | "en" | "es";
   searchPresets: SearchPreset[];
+  planMode: "ideas" | "minutes";
+  readingMinutes: 5 | 10 | 15;
+  readerSurface: "paper" | "white" | "dark";
 }
 export const learningEventLimit = 1000;
 export const defaultLearningPreferences = (): LearningPreferences => ({
@@ -25,6 +28,9 @@ export const defaultLearningPreferences = (): LearningPreferences => ({
   pinnedCollectionIds: [],
   language: "system",
   searchPresets: [],
+  planMode: "ideas",
+  readingMinutes: 5,
+  readerSurface: "paper",
 });
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -32,8 +38,16 @@ function record(value: unknown): value is Record<string, unknown> {
 }
 export function parseLearningPreferences(
   value: unknown,
-  version: 5 | 6 | 7 | 8 | 9 = 9,
+  version: 5 | 6 | 7 | 8 | 9 | 10 = 10,
 ): LearningPreferences {
+  if (
+    version < 10 &&
+    record(value) &&
+    ["planMode", "readingMinutes", "readerSurface"].some((key) => key in value)
+  )
+    throw new Error(
+      "These reading controls require library version 10. Your stored data was kept.",
+    );
   if (version < 9 && record(value) && "searchPresets" in value)
     throw new Error(
       "Saved search presets require library version 9. Your stored data was kept.",
@@ -52,6 +66,14 @@ export function parseLearningPreferences(
     );
   if (
     !record(value) ||
+    (version >= 10 &&
+      ((value.planMode !== "ideas" && value.planMode !== "minutes") ||
+        (value.readingMinutes !== 5 &&
+          value.readingMinutes !== 10 &&
+          value.readingMinutes !== 15) ||
+        (value.readerSurface !== "paper" &&
+          value.readerSurface !== "white" &&
+          value.readerSurface !== "dark"))) ||
     (version >= 8 &&
       value.language !== "system" &&
       value.language !== "en" &&
@@ -100,6 +122,20 @@ export function parseLearningPreferences(
           ? "es"
           : "system",
     searchPresets: version >= 9 ? parseSearchPresets(value.searchPresets) : [],
+    planMode:
+      version >= 10 && value.planMode === "minutes" ? "minutes" : "ideas",
+    readingMinutes:
+      version >= 10 && value.readingMinutes === 10
+        ? 10
+        : version >= 10 && value.readingMinutes === 15
+          ? 15
+          : 5,
+    readerSurface:
+      version >= 10 && value.readerSurface === "white"
+        ? "white"
+        : version >= 10 && value.readerSurface === "dark"
+          ? "dark"
+          : "paper",
   };
 }
 export function parseLearningEvents(

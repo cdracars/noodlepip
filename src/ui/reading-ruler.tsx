@@ -1,3 +1,4 @@
+import { useReaderTheme } from "./reader-surface";
 import { useState, type ReactNode } from "react";
 import {
   Pressable,
@@ -6,7 +7,7 @@ import {
   View,
   type LayoutChangeEvent,
 } from "react-native";
-import { colors, ui } from "./theme";
+import { colors } from "./theme";
 import { selectionState } from "./selection-state";
 
 /** Height of the reading band. The overlay is clamped inside the reader viewport. */
@@ -59,6 +60,7 @@ export function ReadingRulerViewport({
   ruler: ReadingRuler;
   children: ReactNode;
 }) {
+  const { colors, styles, active } = useReaderTheme(baseStyles);
   return (
     <View
       style={styles.viewport}
@@ -74,7 +76,14 @@ export function ReadingRulerViewport({
           aria-hidden
           accessibilityElementsHidden
           importantForAccessibility="no-hide-descendants"
-          style={[styles.band, { top: ruler.top }]}
+          style={[
+            styles.band,
+            active && {
+              backgroundColor: "transparent",
+              borderColor: colors.controlLine,
+            },
+            { top: ruler.top },
+          ]}
         />
       )}
     </View>
@@ -86,6 +95,7 @@ export function ReadingRulerViewport({
  * showing and hiding the band. Move controls appear only while the band is on.
  */
 export function ReadingRulerControls({ ruler }: { ruler: ReadingRuler }) {
+  const { ui, styles } = useReaderTheme(baseStyles);
   return (
     <View style={styles.controls}>
       <Pressable
@@ -125,7 +135,7 @@ export function ReadingRulerControls({ ruler }: { ruler: ReadingRuler }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   viewport: { flex: 1, position: "relative" },
   band: {
     position: "absolute",

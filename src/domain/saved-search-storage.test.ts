@@ -183,13 +183,14 @@ test("v8 gains empty private search presets without changing data or writing on 
   const previous = legacyV8();
   const raw = JSON.stringify(previous);
   const parsed = parseLibrary(raw);
-  assert.equal(parsed.version, 9);
+  assert.equal(parsed.version, 10);
   assert.deepEqual(parsed, {
     ...previous,
-    version: 9,
-    preferences: { ...previous.preferences, searchPresets: [] },
+    version: 10,
+    preferences: { ...previous.preferences, searchPresets: [], planMode: "ideas", readingMinutes: 5, readerSurface: "paper" },
+    discovery: { ...previous.discovery, explorationPreset: "focused", hiddenSourceKeys: [], storyPositionUpdatedAt: {} },
   });
-  assert.equal(JSON.stringify(parsed).length - raw.length, 19);
+  assert.equal(JSON.stringify(parsed).length - raw.length, 162);
   let writes = 0;
   const store = new LibraryStore({
     async getItem(key) {
@@ -232,8 +233,8 @@ test("a full v8 library gets nineteen default units while its legacy ceiling sta
   }
   const raw = JSON.stringify(old);
   assert.equal(raw.length, 546_819);
-  assert.equal(JSON.stringify(parseLibrary(raw)).length, 546_838);
-  assert.equal(maxLibraryCharacters, 547_288);
+  assert.equal(JSON.stringify(parseLibrary(raw)).length, 549_381);
+  assert.equal(maxLibraryCharacters, 549_831);
   assert.throws(() => parseLibrary(raw + " "), /large/);
 });
 

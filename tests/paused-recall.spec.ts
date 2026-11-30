@@ -23,6 +23,14 @@ test("pause and explicit resume preserve recall history and return an overdue id
   const library = {
     ...emptyLibrary(),
     version: 6,
+    discovery: {
+      onboardingDone: false,
+      interests: [],
+      dismissedIds: [],
+      seenIds: [],
+      resumeId: null,
+      storyPositions: {},
+    },
     collections: [{ id: "pocket", name: "My pocket", ideaIds: [idea.id] }],
     readIds: [idea.id],
     reviews: [review],

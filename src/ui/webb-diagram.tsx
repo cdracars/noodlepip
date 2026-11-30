@@ -1,3 +1,4 @@
+import { useReaderTheme } from "./reader-surface";
 import { useState } from "react";
 import { Link, type ExternalPathString } from "expo-router";
 import { StyleSheet, Text, View, type LayoutChangeEvent } from "react-native";
@@ -32,6 +33,7 @@ function citationKey(citation: SourceCitation): string {
  * from assistive technology. Both read the same typed data object.
  */
 export function WebbDiagram() {
+  const { styles } = useReaderTheme(baseStyles);
   const [drawingWidth, setDrawingWidth] = useState(0);
   const data = webbDiagramData;
   const domain = data.plotDomainMicrometers;
@@ -156,7 +158,7 @@ export function WebbDiagram() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   root: { gap: 12 },
   title: { color: colors.ink, fontSize: 17, fontWeight: "700" },
   drawingSlot: { width: "100%" },

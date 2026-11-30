@@ -33,7 +33,7 @@ test("v5 compact numbers cannot borrow new migration allowance", () => {
       reflection: "",
     })),
     personalIdeas: [],
-    discovery: emptyLibrary().discovery,
+    discovery: { onboardingDone: false, interests: [], dismissedIds: [], seenIds: [], resumeId: null, storyPositions: {} },
     learningEvents: [],
     preferences: { hiddenTopics: [], dailyGoal: 5, readerSize: "standard" },
   };
@@ -56,6 +56,10 @@ test("v5 compact numbers cannot borrow new migration allowance", () => {
 test("v6 at its canonical cap migrates all 100 collections and 216 reviews without writing", async () => {
   const old = JSON.parse(JSON.stringify(emptyLibrary()));
   old.version = 6;
+  for (const key of ["explorationPreset", "hiddenSourceKeys", "storyPositionUpdatedAt"]) Reflect.deleteProperty(old.discovery, key);
+  for (const key of ["planMode", "readingMinutes", "readerSurface"]) Reflect.deleteProperty(old.preferences, key);
+  for (const idea of old.personalIdeas) Reflect.deleteProperty(idea, "sourceAttachment");
+
   old.personalIdeas = Array.from({ length: 100 }, (_, i) => ({
     id: `personal-${i}`,
     originId: `personal-${i}`,
@@ -111,8 +115,8 @@ test("v6 at its canonical cap migrates all 100 collections and 216 reviews witho
   await store.load();
   assert.equal(store.getSnapshot().phase, "ready");
   const migrated = store.getSnapshot().library;
-  assert.equal(JSON.stringify(migrated).length, 546_388);
-  assert.equal(maxLibraryCharacters, 547_288);
+  assert.equal(JSON.stringify(migrated).length, 548_931);
+  assert.equal(maxLibraryCharacters, 549_831);
   assert.deepEqual(
     migrated.reviews.map(({ suspended, ...row }) => row),
     old.reviews,
@@ -339,6 +343,10 @@ test("private descriptions keep exact text, allow clearing, reject oversize with
 test("v6 migration defaults preserve existing private text, schedule and learning", () => {
   const old = JSON.parse(JSON.stringify(markRead(emptyLibrary(), ideas[0].id)));
   old.version = 6;
+  for (const key of ["explorationPreset", "hiddenSourceKeys", "storyPositionUpdatedAt"]) Reflect.deleteProperty(old.discovery, key);
+  for (const key of ["planMode", "readingMinutes", "readerSurface"]) Reflect.deleteProperty(old.preferences, key);
+  for (const idea of old.personalIdeas) Reflect.deleteProperty(idea, "sourceAttachment");
+
   old.collections.forEach(
     (item: Record<string, unknown>) => delete item.description,
   );
@@ -348,7 +356,7 @@ test("v6 migration defaults preserve existing private text, schedule and learnin
   delete old.preferences.searchPresets;
   old.reviews[0].reflection = "Private 🌱 reflection";
   const migrated = parseLibrary(JSON.stringify(old));
-  assert.equal(migrated.version, 9);
+  assert.equal(migrated.version, 10);
   assert.equal(migrated.collections[0].description, "");
   assert.equal(migrated.reviews[0].suspended, false);
   assert.deepEqual(migrated.preferences.pinnedCollectionIds, []);

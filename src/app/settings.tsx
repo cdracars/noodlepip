@@ -20,6 +20,9 @@ import {
 import type { Library } from "../domain/library";
 import { setFollowAlongHighlight } from "../domain/learning-history";
 import type { LanguagePreference } from "../domain/locale";
+import { DiscoverySettings } from "../ui/discovery-settings";
+import { ReadingPlanSettings } from "../ui/reading-plan-settings";
+import { ReaderSurfaceSettings } from "../ui/reader-surface-settings";
 import { findIdea, isPersonalIdea } from "../domain/personal-ideas";
 import { storyForIdea } from "../domain/stories";
 import { Button, LibraryStatus } from "../ui/components";
@@ -176,6 +179,9 @@ export default function Settings() {
         </View>
         {preferencesOpened && <TopicVisibility key={baselineRevision} />}
         {preferencesOpened && <LanguagePreferences key={baselineRevision} />}
+        {preferencesOpened && <DiscoverySettings />}
+        {preferencesOpened && <ReadingPlanSettings />}
+        {preferencesOpened && <ReaderSurfaceSettings />}
         {preferencesOpened && (
           <View style={ui.card}>
             <Text accessibilityRole="header" style={ui.heading}>

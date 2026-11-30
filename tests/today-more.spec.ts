@@ -19,7 +19,9 @@ test("Today can expand beyond first three saved places to reveal all five withou
   const testStories = stories.slice(0, 5);
   for (const story of testStories) {
     const targetIdeaId = story.ideaIds[1] ?? story.ideaIds[0];
-    library = setStoryPosition(library, story.id, targetIdeaId);
+    // Equal recorded times deliberately exercise the catalog-order tie break;
+    // continuation-recency.spec.ts separately covers newest-first movement.
+    library = setStoryPosition(library, story.id, targetIdeaId, now);
   }
 
   await page.addInitScript(({ key, raw }) => localStorage.setItem(key, raw), {

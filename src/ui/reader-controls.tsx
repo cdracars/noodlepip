@@ -1,3 +1,4 @@
+import { useReaderTheme } from "./reader-surface";
 import { useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
@@ -14,7 +15,6 @@ import {
 import { Button } from "./components";
 import { useLibrary } from "./library-context";
 import { selectionState } from "./selection-state";
-import { colors, ui } from "./theme";
 
 export type ReaderSize = LearningPreferences["readerSize"];
 
@@ -103,6 +103,7 @@ export function ReaderControls({
 }: {
   reader: ReturnType<typeof useReaderSize>;
 }) {
+  const { colors, ui, styles } = useReaderTheme(baseStyles);
   const { size, unsaved, busy, status, available, choose, retry } = reader;
   const problem = unsaved
     ? `Could not save ${sizeOption(unsaved).label} text size. Reading stays at ${sizeOption(size).label} until it is saved.`
@@ -158,4 +159,4 @@ export function ReaderControls({
   );
 }
 
-const styles = StyleSheet.create({ controls: { gap: 8 } });
+const baseStyles = StyleSheet.create({ controls: { gap: 8 } });

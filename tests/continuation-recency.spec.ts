@@ -1,0 +1,31 @@
+import { expect, test } from "@playwright/test";
+import { emptyLibrary, parseLibrary } from "../src/domain/library";
+import { findStory } from "../src/domain/stories";
+import { storageKey } from "../src/domain/storage";
+
+test("Today prioritizes recorded recency and a deliberate reader move changes it without learning", async ({ page }) => {
+  const first = findStory("story-darwin-origin-of-species")!;
+  const second = findStory("story-epictetus-enchiridion")!;
+  const library = emptyLibrary();
+  library.discovery.storyPositions = { [first.id]: first.ideaIds[0], [second.id]: second.ideaIds[0] };
+  library.discovery.storyPositionUpdatedAt = { [first.id]: 1000, [second.id]: 2000 };
+  parseLibrary(JSON.stringify(library));
+  await page.addInitScript(({ key, raw }) => { if (!localStorage.getItem(key)) localStorage.setItem(key, raw); }, { key: storageKey, raw: JSON.stringify(library) });
+  await page.clock.setFixedTime(new Date("2026-11-30T12:00:00Z"));
+  await page.goto("/today");
+  await expect(page.getByRole("heading", { name: "Your saved places", exact: true })).toBeVisible();
+  const resumes = page.getByRole("link", { name: /^Resume / });
+  await expect(resumes.nth(0)).toHaveAttribute("aria-label", `Resume ${second.title}`);
+  await expect(resumes.nth(1)).toHaveAttribute("aria-label", `Resume ${first.title}`);
+  await page.getByRole("link", { name: `Resume ${first.title}`, exact: true }).click();
+  await expect(page.getByText("Card 1 of 5", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Next card", exact: true }).click();
+  await expect(page.getByText("Card 2 of 5", { exact: true })).toBeVisible();
+  await page.goto("/today");
+  await expect(resumes.nth(0)).toHaveAttribute("aria-label", `Resume ${first.title}`);
+  const saved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), storageKey);
+  expect(saved.discovery.storyPositionUpdatedAt[first.id]).toBe(Date.parse("2026-11-30T12:00:00Z"));
+  expect(saved.readIds).toEqual([]);
+  expect(saved.reviews).toEqual([]);
+  expect(saved.learningEvents).toEqual([]);
+});

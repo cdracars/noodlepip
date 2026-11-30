@@ -30,7 +30,7 @@ A reader can choose how much discovery leaves explicitly selected interests.
 - Offer bounded named presets with examples before saving.
 - Persist the selected preset through Store failure/retry; apply it only on deliberate feed refresh.
 
-State: ready. Seam: store. Effort: medium. Batch: discovery.
+State: complete. Seam: store. Effort: medium. Batch: discovery.
 
 Dependencies: none.
 
@@ -87,7 +87,7 @@ A reader can explicitly hide one source instead of dismissing each card.
 - Confirmation names the source and number of affected cards; hiding never removes saves or review schedules.
 - A failed Store write leaves the current card and intended choice available for retry.
 
-State: ready. Seam: store. Effort: medium. Batch: discovery.
+State: complete. Seam: store. Effort: medium. Batch: discovery.
 
 Dependencies: none.
 
@@ -106,7 +106,7 @@ A reader can reverse a source-level hide from settings.
 - The hidden-source list uses real source titles and individually restores a source.
 - Restoration does not erase prior explicit card dismissals.
 
-State: dependency. Seam: store. Effort: small. Batch: discovery.
+State: complete. Seam: store. Effort: small. Batch: discovery.
 
 Dependencies: [S005](product.md#s005).
 
@@ -221,7 +221,7 @@ Today resumes the source most recently read rather than catalog order.
 - Record a source-position timestamp only after a successful deliberate position write.
 - Merge and migration preserve unknown old times honestly; no synthetic recency is assigned.
 
-State: ready. Seam: store. Effort: medium. Batch: today.
+State: complete. Seam: store. Effort: medium. Batch: today.
 
 Dependencies: none.
 
@@ -373,7 +373,7 @@ A reader can choose a clearly estimated session budget as an alternative daily p
 - Show that reading-time estimates are approximations and do not replace explicit-learning counts.
 - Save the budget only after validation and retain the previous goal on failure.
 
-State: ready. Seam: journey. Effort: medium. Batch: today.
+State: complete. Seam: journey. Effort: medium. Batch: today.
 
 Dependencies: none.
 
@@ -392,7 +392,7 @@ A reader can choose a comfortable paper, white or dark reading surface.
 - Selected surface keeps text and controls within agreed contrast thresholds.
 - Persist choice through failure/retry without changing feed session, learning or native system appearance.
 
-State: ready. Seam: store. Effort: medium. Batch: reader.
+State: complete. Seam: store. Effort: medium. Batch: reader.
 
 Dependencies: none.
 
@@ -1057,7 +1057,7 @@ A reader can package deliberately selected personal writing in a portable local 
 - Preview lists exact texts, source metadata and license choice; private reflections are excluded by default.
 - Cancellation and malformed-file handling never remove local writing or imply publication.
 
-State: ready. Seam: store. Effort: medium. Batch: private.
+State: claimed. Seam: store. Effort: medium. Batch: private.
 
 Dependencies: none.
 
@@ -1076,7 +1076,7 @@ A reader can record a source privately with a personal idea.
 - Validate an allowed URL and a separate optional source label without fetching it automatically.
 - Edit/merge/export preserve the attachment under explicit conflict and privacy rules.
 
-State: ready. Seam: store. Effort: medium. Batch: private.
+State: complete. Seam: store. Effort: medium. Batch: private.
 
 Dependencies: none.
 
@@ -1266,7 +1266,7 @@ A reader can save an attributed image of a card for use elsewhere.
 - Generated image contains only selected public text and original brand geometry with legible source attribution.
 - Offer a text equivalent; private content requires separate per-export consent.
 
-State: ready. Seam: journey. Effort: medium. Batch: sharing.
+State: claimed. Seam: journey. Effort: medium. Batch: sharing.
 
 Dependencies: none.
 
@@ -1285,7 +1285,7 @@ A writer can omit attached source URLs when deliberately sharing personal text.
 - The preview clearly toggles source inclusion and the payload follows the selected snapshot.
 - A source-URL toggle never changes stored personal writing or its attachment.
 
-State: dependency. Seam: journey. Effort: medium. Batch: sharing.
+State: complete. Seam: journey. Effort: medium. Batch: sharing.
 
 Dependencies: [S057](product.md#s057).
 

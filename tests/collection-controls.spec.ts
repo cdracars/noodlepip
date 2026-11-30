@@ -30,7 +30,14 @@ test("S041 a private collection description survives reload without changing lea
       },
     ],
     personalIdeas: [],
-    discovery: emptyLibrary().discovery,
+    discovery: {
+      onboardingDone: false,
+      interests: [],
+      dismissedIds: [],
+      seenIds: [],
+      resumeId: null,
+      storyPositions: {},
+    },
     learningEvents: [{ ideaId, learnedAt: 1_790_000_000_000 }],
     preferences: {
       hiddenTopics: [],
@@ -157,7 +164,14 @@ test("S042 pins change the visible order persistently without rewriting custom o
     readIds: [],
     reviews: [],
     personalIdeas: [],
-    discovery: library.discovery,
+    discovery: {
+      onboardingDone: false,
+      interests: [],
+      dismissedIds: [],
+      seenIds: [],
+      resumeId: null,
+      storyPositions: {},
+    },
     learningEvents: [],
     preferences: {
       hiddenTopics: [],

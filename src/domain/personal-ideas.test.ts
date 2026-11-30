@@ -26,7 +26,7 @@ const input: PersonalIdeaInput = {
   prompt: "Which question would help with your next task?",
 };
 function entry(id: string, body = input.body, originId = id): PersonalIdea {
-  return { ...input, id, originId, body, createdAt: now, updatedAt: now };
+  return { ...input, id, originId, body, createdAt: now, updatedAt: now, sourceAttachment: null };
 }
 function libraryWith(...personalIdeas: PersonalIdea[]): Library {
   return {
@@ -50,7 +50,7 @@ test("legacy migrations preserve old saved items, schedules and reflections", ()
     readIds: [id],
   };
   const v1 = parseLibrary(JSON.stringify({ version: 1, ...base }));
-  assert.equal(v1.version, 9);
+  assert.equal(v1.version, 10);
   assert.deepEqual(v1.personalIdeas, []);
   assert.deepEqual(
     v1.collections,

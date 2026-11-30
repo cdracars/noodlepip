@@ -33,7 +33,7 @@ function legacyLibrary(version: number): Record<string, unknown> {
         }
       : {}),
     ...(version >= 3 ? { personalIdeas: [] } : {}),
-    ...(version >= 4 ? { discovery: emptyLibrary().discovery } : {}),
+    ...(version >= 4 ? { discovery: { onboardingDone: false, interests: [], dismissedIds: [], seenIds: [], resumeId: null, storyPositions: {} } } : {}),
     ...(version >= 5
       ? {
           learningEvents: [{ ideaId: ideas[0].id, learnedAt: 1 }],
@@ -81,7 +81,7 @@ test("v1 through v5 load highlighting enabled in memory without rewriting existi
     await store.load();
     const { phase, library } = store.getSnapshot();
     assert.equal(phase, "ready");
-    assert.equal(library.version, 9);
+    assert.equal(library.version, 10);
     assert.equal(library.preferences.followAlongHighlight, true);
     assert.equal(library.collections[0].name, "Kept pocket");
     assert.deepEqual(library.collections[0].ideaIds, [ideas[0].id]);

@@ -47,6 +47,7 @@ function libraryWithCollections(): Library {
       pinnedCollectionIds: [],
       language: "system",
       searchPresets: [],
+      planMode: "ideas", readingMinutes: 5, readerSurface: "paper",
     },
   };
   return library;

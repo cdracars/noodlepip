@@ -1,15 +1,20 @@
 import { ideas, ideaIds, ideaTopics, type Idea } from "./catalog.ts";
 import type { Library } from "./library.ts";
+import {
+  parseSourceAttachment,
+  type SourceAttachment,
+} from "./personal-source.ts";
 
 export interface PersonalIdea extends Idea {
   originId: string;
   createdAt: number;
   updatedAt: number;
+  sourceAttachment: SourceAttachment | null;
 }
 export type PersonalIdeaInput = Pick<
   Idea,
   "title" | "body" | "prompt" | "topic"
->;
+> & { sourceAttachment?: SourceAttachment | null };
 export const personalIdeaLimit = 100;
 const defaultPrompt = "What is the key idea, and where could you use it?";
 function record(value: unknown): value is Record<string, unknown> {
@@ -46,15 +51,23 @@ function validTopic(value: unknown): value is Idea["topic"] {
     typeof value === "string" && ideaTopics.some((topic) => topic === value)
   );
 }
-export function parsePersonalIdeas(value: unknown): PersonalIdea[] {
+export function parsePersonalIdeas(
+  value: unknown,
+  version = 10,
+): PersonalIdea[] {
   if (!Array.isArray(value) || value.length > personalIdeaLimit)
     throw new Error(
       "A library can contain up to 100 personal ideas. Your data was kept.",
     );
   const parsed: PersonalIdea[] = [];
   for (const item of value) {
+    if (version < 10 && record(item) && "sourceAttachment" in item)
+      throw new Error(
+        "Personal source attachments require library version 10. Your stored data was kept.",
+      );
     if (
       !record(item) ||
+      (version >= 10 && !Object.hasOwn(item, "sourceAttachment")) ||
       !validId(item.id) ||
       !validId(item.originId) ||
       !validText(item.title, 120) ||
@@ -77,19 +90,38 @@ export function parsePersonalIdeas(value: unknown): PersonalIdea[] {
       topic: item.topic,
       createdAt: item.createdAt,
       updatedAt: item.updatedAt,
+      sourceAttachment:
+        version >= 10 ? parseSourceAttachment(item.sourceAttachment) : null,
     });
   }
   if (new Set(parsed.map((item) => item.id)).size !== parsed.length)
     throw new Error("This library has duplicate personal idea IDs.");
   return parsed;
 }
-export function samePersonalContent(first: Idea, second: Idea): boolean {
+export function samePersonalWriting(
+  first: Pick<Idea, "title" | "body" | "prompt" | "topic">,
+  second: Pick<Idea, "title" | "body" | "prompt" | "topic">,
+): boolean {
   return (
     first.title === second.title &&
     first.body === second.body &&
     first.prompt === second.prompt &&
     first.topic === second.topic
   );
+}
+export function samePersonalContent(first: Idea, second: Idea): boolean {
+  if (!samePersonalWriting(first, second)) return false;
+  const a =
+    "sourceAttachment" in first
+      ? parseSourceAttachment(first.sourceAttachment)
+      : null;
+  const b =
+    "sourceAttachment" in second
+      ? parseSourceAttachment(second.sourceAttachment)
+      : null;
+  return a === null || b === null
+    ? a === b
+    : a.url === b.url && a.label === b.label;
 }
 export function allIdeas(library: Library): readonly (Idea | PersonalIdea)[] {
   return [...ideas, ...library.personalIdeas];
@@ -160,7 +192,14 @@ export function savePersonalIdea(
     );
   if (!existing && library.personalIdeas.length >= personalIdeaLimit)
     throw new Error("You have reached the limit of 100 personal ideas.");
-  const updatedAt = existing ? Math.max(now, existing.updatedAt + 1) : now;
+  const writingChanged =
+    !existing ||
+    !samePersonalWriting(existing, { title, body, prompt, topic: input.topic });
+  const updatedAt = existing
+    ? writingChanged
+      ? Math.max(now, existing.updatedAt + 1)
+      : existing.updatedAt
+    : now;
   if (!timestamp(updatedAt))
     throw new Error("The saved edit time cannot be advanced safely.");
   const entry: PersonalIdea = {
@@ -172,6 +211,12 @@ export function savePersonalIdea(
     topic: input.topic,
     createdAt: existing?.createdAt ?? now,
     updatedAt,
+    sourceAttachment:
+      input.sourceAttachment === undefined
+        ? existing?.sourceAttachment
+          ? { ...existing.sourceAttachment }
+          : null
+        : parseSourceAttachment(input.sourceAttachment),
   };
   if (existing && samePersonalContent(existing, entry)) return library;
   return {
@@ -186,17 +231,20 @@ export function savePersonalIdea(
             ? { ...item, ideaIds: [...item.ideaIds, id] }
             : item,
         ),
-    reviews: library.reviews.map((item) =>
-      item.ideaId === id
-        ? {
-            ...item,
-            dueAt: item.attempts === 0 ? item.dueAt : 0,
-            lastReviewedAt: null,
-            step: 0,
-            attempts: 0,
-          }
-        : item,
-    ),
+    reviews:
+      existing && !writingChanged
+        ? library.reviews
+        : library.reviews.map((item) =>
+            item.ideaId === id
+              ? {
+                  ...item,
+                  dueAt: item.attempts === 0 ? item.dueAt : 0,
+                  lastReviewedAt: null,
+                  step: 0,
+                  attempts: 0,
+                }
+              : item,
+          ),
   };
 }
 
@@ -229,6 +277,11 @@ export function removePersonalIdea(library: Library, id: string): Library {
           ([, ideaId]) => ideaId !== id,
         ),
       ),
+      storyPositionUpdatedAt: Object.fromEntries(
+        Object.entries(library.discovery.storyPositionUpdatedAt).filter(
+          ([storyId]) => library.discovery.storyPositions[storyId] !== id,
+        ),
+      ),
     },
   };
 }
@@ -237,7 +290,12 @@ export function mergePersonalIdeas(
   current: readonly PersonalIdea[],
   incoming: readonly PersonalIdea[],
 ) {
-  const personalIdeas = current.map((item) => ({ ...item }));
+  const personalIdeas = current.map((item) => ({
+    ...item,
+    sourceAttachment: item.sourceAttachment
+      ? { ...item.sourceAttachment }
+      : null,
+  }));
   const reserved = new Set(
     [...current, ...incoming].flatMap((item) => [item.id, item.originId]),
   );
@@ -283,7 +341,13 @@ export function mergePersonalIdeas(
       } while (reserved.has(id));
     }
     reserved.add(id);
-    personalIdeas.push({ ...item, id });
+    personalIdeas.push({
+      ...item,
+      id,
+      sourceAttachment: item.sourceAttachment
+        ? { ...item.sourceAttachment }
+        : null,
+    });
     remap.set(item.id, id);
     claimed.add(id);
   }

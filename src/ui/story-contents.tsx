@@ -1,3 +1,4 @@
+import { useReaderTheme } from "./reader-surface";
 import { useReducedMotion } from "./use-reduced-motion";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
@@ -16,7 +17,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { Idea } from "../domain/catalog";
 import { normalizeSearch } from "../domain/catalog-search";
 import { Button } from "./components";
-import { colors, ui } from "./theme";
+import { colors } from "./theme";
 
 /**
  * Lists every card. A jump is saved by the reader before this closes, so a
@@ -52,6 +53,7 @@ export function StoryContents({
   searchQuery?: string;
   onSearchQueryChange?: (query: string) => void;
 }) {
+  const { colors, ui, styles } = useReaderTheme(baseStyles);
   const reduceMotion = useReducedMotion();
   const heading = useRef<ComponentRef<typeof Text>>(null);
   const scroll = useRef<ScrollViewInstance>(null);
@@ -206,7 +208,7 @@ export function StoryContents({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   fill: { flex: 1 },
   row: {
     minHeight: 48,

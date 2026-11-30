@@ -1,3 +1,4 @@
+import { useReaderTheme } from "./reader-surface";
 import { Link } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import { snowDiagram } from "../domain/snow-diagram";
@@ -5,6 +6,7 @@ import { colors } from "./theme";
 
 /** The visible text is the full equivalent; the supporting bars are decorative. */
 export function SnowDiagram() {
+  const { styles } = useReaderTheme(baseStyles);
   return (
     <View testID="snow-diagram" style={styles.panel}>
       <Text accessibilityRole="header" style={styles.heading}>
@@ -62,7 +64,7 @@ export function SnowDiagram() {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   panel: {
     width: "100%",
     gap: 12,

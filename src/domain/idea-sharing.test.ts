@@ -13,6 +13,38 @@ const darwinStory = findStory("story-darwin-origin-of-species")!;
 const darwinUrl =
   "https://darwin-online.org.uk/content/frameset?itemID=F373&viewtype=text&pageseq=1";
 
+test("personal source sharing is opt in and never grants permission to share writing", () => {
+  const idea: PersonalIdea = {
+    id: "personal-source",
+    originId: "personal-source",
+    createdAt: 10,
+    updatedAt: 10,
+    title: "Look closely",
+    body: "Observe before explaining.",
+    prompt: "How?",
+    topic: "Attention",
+    sourceAttachment: {
+      url: "https://example.org/observations",
+      label: "Observation guide",
+    },
+  };
+  const unchanged = JSON.stringify(idea);
+  assert.throws(
+    () => buildIdeaShare(idea, { includeSource: true }),
+    /permission/i,
+  );
+  assert.doesNotMatch(
+    buildIdeaShare(idea, { includePersonal: true }).message,
+    /example\.org|Observation guide/,
+  );
+  assert.equal(
+    buildIdeaShare(idea, { includePersonal: true, includeSource: true })
+      .message,
+    "Look closely\n\nObserve before explaining.\n\nA personal idea, shared with Noodlepip.\nSource: Observation guide\nhttps://example.org/observations",
+  );
+  assert.equal(JSON.stringify(idea), unchanged);
+});
+
 test("an original-series summary keeps its guarded public provenance link", () => {
   const story = findStory("story-original-attention-1")!;
   assert(buildSourceShare(story).message.includes(story.sourceUrl));
@@ -123,6 +155,7 @@ test("personal writing needs fresh explicit permission and shares no private met
     originId: "personal-origin",
     createdAt: 10,
     updatedAt: 20,
+    sourceAttachment: null,
     title: "My weekend thought",
     topic: "Attention",
     body: "A walk without notifications.",
@@ -184,6 +217,7 @@ test("choosing a preview mode never grants permission to share personal writing"
     originId: "personal-origin",
     createdAt: 10,
     updatedAt: 20,
+    sourceAttachment: null,
     title: "My mode thought",
     topic: "Attention",
     body: "A short private note.",

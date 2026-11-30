@@ -1,3 +1,4 @@
+import { useReaderTheme, ReaderSurface } from "../ui/reader-surface";
 import { Link, useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
@@ -6,7 +7,6 @@ import { learnIdea } from "../domain/discovery";
 import { normalizeSearch } from "../domain/catalog-search";
 import { Button, IdeaCard, LibraryStatus, SaveButton } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
-import { colors, ui } from "../ui/theme";
 import {
   ReaderControls,
   readerTextStyle,
@@ -25,6 +25,20 @@ import type { Library } from "../domain/library";
 import { selectionState } from "../ui/selection-state";
 
 export default function Personal() {
+  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  const { library } = useLibrary();
+  const selectedId = Array.isArray(id) ? id[0] : id;
+  return (
+    <ReaderSurface
+      value={selectedId ? library.preferences.readerSurface : null}
+    >
+      <PersonalContent />
+    </ReaderSurface>
+  );
+}
+
+function PersonalContent() {
+  const { colors, ui } = useReaderTheme();
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();
   const { library, phase, store } = useLibrary();
   const router = useRouter();
@@ -226,6 +240,19 @@ export default function Personal() {
                 </Text>
               </View>
               <SaveButton idea={idea} />
+              {idea.sourceAttachment && (
+                <View style={ui.card}>
+                  <Text style={ui.eyebrow}>Source</Text>
+                  {idea.sourceAttachment.label && (
+                    <Text selectable style={ui.body}>
+                      {idea.sourceAttachment.label}
+                    </Text>
+                  )}
+                  <Text selectable style={ui.body}>
+                    {idea.sourceAttachment.url}
+                  </Text>
+                </View>
+              )}
               <ShareIdeaButton key={idea.id} idea={idea} />
               <Button
                 label={copying ? "Retry duplicate" : "Duplicate as new writing"}

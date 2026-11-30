@@ -26,6 +26,7 @@ test("personal writing remains private metadata and title relevance outranks inc
       prompt: "Why?",
       createdAt: 1,
       updatedAt: 1,
+      sourceAttachment: null,
     },
     {
       id: "personal-first",
@@ -36,6 +37,7 @@ test("personal writing remains private metadata and title relevance outranks inc
       prompt: "Why?",
       createdAt: 1,
       updatedAt: 1,
+      sourceAttachment: null,
     },
   ];
   const result = searchCatalog(library, { query: "cafe", kind: "personal" });
@@ -77,6 +79,7 @@ test("title and reading-length sorts are stable and measure actual body text", (
       prompt: "Why?",
       createdAt: 1,
       updatedAt: 1,
+      sourceAttachment: null,
     },
     {
       id: "personal-acorn",
@@ -87,6 +90,7 @@ test("title and reading-length sorts are stable and measure actual body text", (
       prompt: "Why?",
       createdAt: 1,
       updatedAt: 1,
+      sourceAttachment: null,
     },
     {
       id: "personal-mango",
@@ -97,6 +101,7 @@ test("title and reading-length sorts are stable and measure actual body text", (
       prompt: "Why?",
       createdAt: 1,
       updatedAt: 1,
+      sourceAttachment: null,
     },
   ];
   assert.deepEqual(
@@ -185,6 +190,7 @@ function personalCard(id: string, title: string, body: string): PersonalIdea {
     prompt: "Why?",
     createdAt: 1,
     updatedAt: 1,
+      sourceAttachment: null,
   };
 }
 

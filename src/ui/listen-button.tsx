@@ -1,3 +1,4 @@
+import { useReaderTheme } from "./reader-surface";
 import { useFocusEffect } from "expo-router";
 import {
   useCallback,
@@ -24,7 +25,6 @@ import {
   supported,
   type SpeechRange,
 } from "../platform/narration";
-import { colors, ui } from "./theme";
 import { VoicePicker } from "./voice-picker";
 import { getNarrationRate, getVoiceChoice } from "./voice-choice";
 import {
@@ -62,6 +62,7 @@ function Narrator({
   dark: boolean;
   onProgress?: (range: SpeechRange | null) => void;
 }) {
+  const { colors, ui, active } = useReaderTheme();
   const progress = useRef(onProgress);
   useLayoutEffect(() => {
     progress.current = onProgress;
@@ -184,7 +185,7 @@ function Narrator({
         style={({ pressed }) => [
           ui.button,
           dark && { backgroundColor: colors.soft },
-          { opacity: disabled ? 0.45 : pressed ? 0.75 : 1 },
+          { opacity: active ? 1 : disabled ? 0.45 : pressed ? 0.75 : 1 },
         ]}
       >
         <Text style={[ui.buttonText, dark && { color: colors.ink }]}>
@@ -205,7 +206,9 @@ function Narrator({
           style={[
             ui.button,
             dark && { backgroundColor: colors.soft },
-            { opacity: changing || state === "starting" ? 0.45 : 1 },
+            {
+              opacity: active ? 1 : changing || state === "starting" ? 0.45 : 1,
+            },
           ]}
         >
           <Text style={[ui.buttonText, dark && { color: colors.ink }]}>

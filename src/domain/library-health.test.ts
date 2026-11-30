@@ -48,6 +48,7 @@ function privateLibrary(): Library {
         originId: "SECRET-ID-origin",
         createdAt: 1764420000123,
         updatedAt: 1764420000123,
+      sourceAttachment: null,
       },
     ],
   };

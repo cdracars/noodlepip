@@ -1,3 +1,4 @@
+import { useReaderTheme } from "./reader-surface";
 import { useReducedMotion } from "./use-reduced-motion";
 import {
   useCallback,
@@ -20,6 +21,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Idea } from "../domain/catalog";
+import { isPersonalIdea } from "../domain/personal-ideas";
 import {
   buildIdeaShare,
   buildSourceShare,
@@ -31,7 +33,7 @@ import type { Story } from "../domain/stories";
 import { copyText } from "../platform/copy-text";
 import { shareText } from "../platform/share-text";
 import { Button } from "./components";
-import { colors, ui } from "./theme";
+import { colors } from "./theme";
 
 type Subject = { kind: "idea"; idea: Idea } | { kind: "source"; story: Story };
 
@@ -70,12 +72,14 @@ function previewText(
   mode: SharePreviewMode,
   permitted: boolean,
   omitTracking: boolean,
+  includeSource: boolean,
 ): IdeaShare {
   return subject.kind === "idea"
     ? buildIdeaShare(subject.idea, {
         includePersonal: permitted,
         mode,
         omitTracking,
+        includeSource,
       })
     : buildSourceShare(subject.story, { mode, omitTracking });
 }
@@ -91,12 +95,14 @@ export function ShareSourceButton({ story }: { story: Story }) {
 }
 
 function SharePreview({ subject }: { subject: Subject }) {
+  const { ui, styles } = useReaderTheme(baseStyles);
   const reduceMotion = useReducedMotion();
   const copy = wording[subject.kind];
   const [preview, setPreview] = useState<Subject | null>(null);
   const [mode, setMode] = useState<SharePreviewMode>("full-card");
   const [permitted, setPermitted] = useState(false);
   const [omitTracking, setOmitTracking] = useState(false);
+  const [includeSource, setIncludeSource] = useState(false);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [failed, setFailed] = useState(false);
@@ -110,9 +116,13 @@ function SharePreview({ subject }: { subject: Subject }) {
   const opener = useRef<ComponentRef<typeof Pressable>>(null);
   const text = useRef<ComponentRef<typeof TextInput>>(null);
   const personal = preview ? needsPermission(preview) : false;
+  const attached =
+    preview?.kind === "idea" &&
+    isPersonalIdea(preview.idea) &&
+    !!preview.idea.sourceAttachment;
   // This builds only the visible local preview. The send and copy paths recheck consent.
   const payload = preview
-    ? previewText(preview, mode, true, omitTracking)
+    ? previewText(preview, mode, true, omitTracking, includeSource)
     : null;
 
   useEffect(() => {
@@ -124,6 +134,7 @@ function SharePreview({ subject }: { subject: Subject }) {
     if (busy) return;
     setPreview(null);
     setPermitted(false);
+    setIncludeSource(false);
     setStatus("");
     setFailed(false);
     if (Platform.OS === "web")
@@ -145,7 +156,7 @@ function SharePreview({ subject }: { subject: Subject }) {
     setFailed(false);
     try {
       const result = await shareText(
-        previewText(preview, mode, permitted, omitTracking),
+        previewText(preview, mode, permitted, omitTracking, includeSource),
       );
       setStatus(
         result === "dismissed"
@@ -174,7 +185,8 @@ function SharePreview({ subject }: { subject: Subject }) {
     try {
       // The same text the reader sees; personal copies still need permission above.
       const result = await copyText(
-        previewText(preview, mode, permitted, omitTracking).message,
+        previewText(preview, mode, permitted, omitTracking, includeSource)
+          .message,
       );
       setFailed(result !== "copied");
       setStatus(
@@ -197,12 +209,27 @@ function SharePreview({ subject }: { subject: Subject }) {
         onPress={() => {
           setPreview(
             subject.kind === "idea"
-              ? { kind: "idea", idea: { ...subject.idea } }
+              ? {
+                  kind: "idea",
+                  idea: Object.freeze(
+                    isPersonalIdea(subject.idea)
+                      ? {
+                          ...subject.idea,
+                          sourceAttachment: subject.idea.sourceAttachment
+                            ? Object.freeze({
+                                ...subject.idea.sourceAttachment,
+                              })
+                            : null,
+                        }
+                      : { ...subject.idea },
+                  ),
+                }
               : subject,
           );
           setMode(defaultMode(subject));
           setOmitTracking(false);
           setPermitted(false);
+          setIncludeSource(false);
           setStatus("");
           setFailed(false);
           setPreviewHeight(240);
@@ -245,6 +272,7 @@ function SharePreview({ subject }: { subject: Subject }) {
                     key={option}
                     accessibilityRole="radio"
                     accessibilityLabel={copy.modes[option]}
+                    aria-checked={selected}
                     accessibilityState={{ checked: selected, disabled: busy }}
                     disabled={busy}
                     onPress={() => chooseMode(option)}
@@ -279,6 +307,28 @@ function SharePreview({ subject }: { subject: Subject }) {
                 </Text>
               </Pressable>
             )}
+            {attached && (
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityLabel="Include source"
+                aria-checked={includeSource}
+                accessibilityState={{ checked: includeSource, disabled: busy }}
+                disabled={busy}
+                onPress={() => {
+                  setIncludeSource(!includeSource);
+                  setStatus("");
+                  setFailed(false);
+                }}
+                style={styles.permission}
+              >
+                <Text style={ui.body}>
+                  {includeSource ? "On" : "Off"}: Include source
+                </Text>
+                <Text style={ui.muted}>
+                  Adds the source label and address to this preview only.
+                </Text>
+              </Pressable>
+            )}
             <TextInput
               ref={text}
               accessibilityLabel="Share preview text"
@@ -292,6 +342,7 @@ function SharePreview({ subject }: { subject: Subject }) {
             {personal && (
               <Pressable
                 accessibilityRole="checkbox"
+                aria-checked={permitted}
                 accessibilityState={{ checked: permitted, disabled: busy }}
                 accessibilityLabel="Allow sharing this personal idea"
                 disabled={busy}
@@ -342,7 +393,7 @@ function SharePreview({ subject }: { subject: Subject }) {
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   opener: {
     minHeight: 48,
     paddingVertical: 12,

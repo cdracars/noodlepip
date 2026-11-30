@@ -27,6 +27,7 @@ import { selectionState } from "../ui/selection-state";
 import { colors, ui } from "../ui/theme";
 import { ideaTopics } from "../domain/catalog";
 import { maxLibraryCharacters } from "../domain/library";
+import { parseSourceAttachment } from "../domain/personal-source";
 
 export default function Write() {
   const { id, import: importParam } = useLocalSearchParams<{
@@ -81,6 +82,12 @@ function Editor({
     topic: initial?.topic ?? "Attention",
   }));
   const [busy, setBusy] = useState(false);
+  const [sourceUrl, setSourceUrl] = useState(
+    initial?.sourceAttachment?.url ?? "",
+  );
+  const [sourceLabel, setSourceLabel] = useState(
+    initial?.sourceAttachment?.label ?? "",
+  );
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // Pasted text is kept literally until Preview copies it into the idea body.
@@ -89,13 +96,17 @@ function Editor({
   const overLimit =
     input.title.length > 120 ||
     input.body.length > 6000 ||
-    input.prompt.length > 500;
+    input.prompt.length > 500 ||
+    sourceUrl.length > 2048 ||
+    sourceLabel.length > 120;
   const dirty =
     paste.length > 0 ||
     input.title !== (baseline?.title ?? "") ||
     input.body !== (baseline?.body ?? "") ||
     input.prompt !== (baseline?.prompt ?? "") ||
-    input.topic !== (baseline?.topic ?? "Attention");
+    input.topic !== (baseline?.topic ?? "Attention") ||
+    sourceUrl !== (baseline?.sourceAttachment?.url ?? "") ||
+    sourceLabel !== (baseline?.sourceAttachment?.label ?? "");
 
   function preview() {
     if (!paste.trim()) return;
@@ -144,8 +155,19 @@ function Editor({
     setBusy(true);
     setError(null);
     try {
+      const sourceAttachment = parseSourceAttachment(
+        !sourceUrl && !sourceLabel
+          ? null
+          : { url: sourceUrl, label: sourceLabel || null },
+      );
       await store.update((library) =>
-        savePersonalIdea(library, input, id, Date.now(), baseline),
+        savePersonalIdea(
+          library,
+          { ...input, sourceAttachment },
+          id,
+          Date.now(),
+          baseline,
+        ),
       );
       setLeaving(true);
       disablePrevention();
@@ -197,7 +219,8 @@ function Editor({
         </Text>
         {baseline && (
           <Text style={ui.muted}>
-            Changing an idea makes it due for recall again. Your last reflection
+            Changing your writing makes it due for recall again. Source-only
+            edits keep its schedule. Your last reflection
             is kept.
           </Text>
         )}
@@ -313,6 +336,29 @@ function Editor({
               than one UTF-16 unit.
             </Text>
             <LibraryStatus />
+            <Text style={ui.heading}>Source (optional)</Text>
+            <Text style={ui.muted}>
+              Keep a public HTTPS citation with your idea. Noodlepip does not
+              fetch, preview or open this address automatically.
+            </Text>
+            <TextInput
+              accessibilityLabel="Source URL (optional)"
+              value={sourceUrl}
+              editable={!busy}
+              autoCapitalize="none"
+              autoCorrect={false}
+              onChangeText={setSourceUrl}
+              style={ui.input}
+            />
+            <DraftCount name="Source URL" value={sourceUrl} limit={2048} />
+            <TextInput
+              accessibilityLabel="Source label (optional)"
+              value={sourceLabel}
+              editable={!busy}
+              onChangeText={setSourceLabel}
+              style={ui.input}
+            />
+            <DraftCount name="Source label" value={sourceLabel} limit={120} />
             {error && (
               <View style={ui.error}>
                 <Text accessibilityRole="alert" style={ui.body}>

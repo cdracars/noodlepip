@@ -28,6 +28,11 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Idea } from "../domain/catalog";
 import {
+  discoverySourceForIdea,
+  hideDiscoverySource,
+  type DiscoverySource,
+} from "../domain/discovery-controls";
+import {
   dismissIdea,
   learnIdea,
   recordExposure,
@@ -131,6 +136,24 @@ export default function SwipeFeed({
   }));
   const [notice, setNotice] = useState<Notice | null>(null);
   const [failed, setFailed] = useState<Action | null>(null);
+  const [confirmSource, setConfirmSource] = useState<DiscoverySource | null>(
+    null,
+  );
+  // Removing a source consumes it in this frozen session. Restore can only
+  // reintroduce it when Refresh builds and mounts a new session.
+  const [removedSources, setRemovedSources] = useState<readonly string[]>(
+    library.discovery.hiddenSourceKeys,
+  );
+  const hiddenSources = new Set([
+    ...removedSources,
+    ...library.discovery.hiddenSourceKeys,
+  ]);
+  if (
+    library.discovery.hiddenSourceKeys.some(
+      (key) => !removedSources.includes(key),
+    )
+  )
+    setRemovedSources([...hiddenSources]);
   // Source kind lives in this one session, like unseen-only: a new session starts at All.
   const [sourceKind, setSourceKind] = useState<FeedSourceKind>("all");
   // Unseen-only lives in this one session: it is never saved, and a new session resets it.
@@ -138,10 +161,14 @@ export default function SwipeFeed({
     null,
   );
   const unseenOnlyOn = unseenDeck !== null;
-  const dismissed = (id: string) => library.discovery.dismissedIds.includes(id);
+  const dismissed = (id: string) =>
+    library.discovery.dismissedIds.includes(id) ||
+    hiddenSources.has(discoverySourceForIdea(id)!.key);
   // Mode selection freezes eligibility. The session's own exposures must not
   // consume its navigation history or postpone the five-card recap.
-  const base = unseenDeck ?? queue;
+  const base = (unseenDeck ?? queue).filter(
+    (item) => !hiddenSources.has(discoverySourceForIdea(item.idea.id)!.key),
+  );
   // A source kind is a view over the frozen cards: it adds none and reorders none.
   const deck = sourceKindOnly(base, sourceKind);
   const kindMissing =
@@ -309,6 +336,26 @@ export default function SwipeFeed({
       saved: () => {
         show(next ?? null);
         setNotice({ text: `Showing less like this: ${title}`, undoId: id });
+      },
+    });
+  }
+  function hideSource(source: DiscoverySource) {
+    const next = deck.find(
+      (entry) =>
+        !dismissed(entry.idea.id) &&
+        discoverySourceForIdea(entry.idea.id)!.key !== source.key,
+    )?.idea.id;
+    void attempt({
+      change: (state) => hideDiscoverySource(state, source.key),
+      problem:
+        "Could not hide this source. The card and your choice are still here.",
+      retry: "Retry hiding source",
+      saved: () => {
+        setConfirmSource(null);
+        show(next ?? null);
+        setNotice({
+          text: `Hidden source: ${source.title}. Saved ideas and learning were kept.`,
+        });
       },
     });
   }
@@ -560,6 +607,28 @@ export default function SwipeFeed({
         )}
       </View>
       <SafeAreaView edges={["bottom"]} style={styles.dock}>
+        {confirmSource && (
+          <View style={styles.messages}>
+            <Text style={styles.notice}>
+              Hide “{confirmSource.title}” from discovery?{" "}
+              {confirmSource.cardCount} catalog cards.
+            </Text>
+            <View style={styles.controlRow}>
+              <DockButton
+                label="Confirm hide source"
+                disabled={!ready}
+                onPress={() => hideSource(confirmSource)}
+              />
+              <DockButton
+                label="Cancel hide source"
+                onPress={() => {
+                  setConfirmSource(null);
+                  setFailed(null);
+                }}
+              />
+            </View>
+          </View>
+        )}
         {failed && (
           <View style={[styles.messages, styles.message]}>
             <Text
@@ -631,6 +700,15 @@ export default function SwipeFeed({
                 label="Less like this"
                 disabled={!ready}
                 onPress={() => lessLikeThis(active.idea)}
+              />
+              <DockButton
+                label="Hide source"
+                disabled={!ready}
+                onPress={() =>
+                  setConfirmSource(
+                    discoverySourceForIdea(active.idea.id) ?? null,
+                  )
+                }
               />
               <DockButton
                 label="Next idea"

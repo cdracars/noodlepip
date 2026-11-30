@@ -1,3 +1,4 @@
+import { useReaderTheme } from "./reader-surface";
 import {
   activateKeepAwakeAsync,
   deactivateKeepAwake,
@@ -13,7 +14,6 @@ import {
   type ReaderWakeState,
 } from "../domain/reader-wake";
 import { Button } from "./components";
-import { ui } from "./theme";
 
 let nextTag = 0;
 async function acquire(): Promise<ReaderWakeLease | null> {
@@ -65,6 +65,7 @@ const messages: Record<ReaderWakeState, string> = {
 };
 
 export function ReaderWakeControl() {
+  const { ui } = useReaderTheme();
   const [state, setState] = useState<ReaderWakeState>("off");
   const [session] = useState(() => createReaderWakeSession(acquire, setState));
   useFocusEffect(

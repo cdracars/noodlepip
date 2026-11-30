@@ -1,3 +1,4 @@
+import { useReaderTheme, ReaderSurface } from "../../ui/reader-surface";
 import { Link, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
@@ -6,7 +7,6 @@ import { ideas } from "../../domain/catalog";
 import { learnIdea } from "../../domain/discovery";
 import { Button, LibraryStatus, SaveButton } from "../../ui/components";
 import { useLibrary } from "../../ui/library-context";
-import { colors, ui } from "../../ui/theme";
 import { storyForIdea } from "../../domain/stories";
 import {
   ReaderControls,
@@ -20,6 +20,16 @@ export function generateStaticParams() {
 }
 
 export default function Reader() {
+  const { library } = useLibrary();
+  return (
+    <ReaderSurface value={library.preferences.readerSurface}>
+      <ReaderContent />
+    </ReaderSurface>
+  );
+}
+
+function ReaderContent() {
+  const { colors, ui } = useReaderTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const idea = ideas.find((item) => item.id === id);
   const { library, phase, store } = useLibrary();

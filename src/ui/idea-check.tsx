@@ -1,3 +1,4 @@
+import { useReaderTheme } from "./reader-surface";
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import {
   AccessibilityInfo,
@@ -10,7 +11,7 @@ import {
 import { evaluateCheck, type ComprehensionCheck } from "../domain/checks";
 import { Button } from "./components";
 import { selectionState } from "./selection-state";
-import { colors, ui } from "./theme";
+import { colors } from "./theme";
 import { Link, type ExternalPathString } from "expo-router";
 import { shareableSourceUrl } from "../domain/idea-sharing";
 
@@ -34,6 +35,7 @@ function Question({
   onSelectionChange,
   allowRetry = true,
 }: IdeaCheckProps) {
+  const { ui, styles } = useReaderTheme(baseStyles);
   const [selected, setSelected] = useState<string | null>(null);
   const [result, setResult] = useState<ReturnType<typeof evaluateCheck> | null>(
     null,
@@ -184,7 +186,7 @@ function Question({
   );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   panel: {
     gap: 14,
     borderRadius: 18,

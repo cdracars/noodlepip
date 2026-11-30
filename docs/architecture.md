@@ -1,5 +1,15 @@
 # Architecture
 
+## Version 0.23 local discovery and reading
+
+Schema 10 adds discovery preset/hide keys, a separate position-time map, plan mode/minutes, reader surface and nullable private source metadata. The current cap is 549,831 UTF-16 units: 2,543 units above schema 9, comprising 142 default discovery/preference units, 24 per permitted personal idea and one version digit. A maximum valid v9 library migrates exactly from 547,288 to 549,831; v9/v8/v7/v6 raw and reconstructed canonical ceilings stay frozen at 547,288 / 546,819 / 546,799 / 540,736. No migration writes on load.
+
+Discovery presets reserve interest/non-interest pools inside existing unlearned/unseen cohorts, retaining ranking weights, format rules and source adjacency. Accepted settings affect the queue only after Refresh. Hiding removes a source after persistence; restoring removes only its key and also waits for Refresh. Merge keeps the current preset and unions hides. Continuation timestamps are recorded only with changed deliberate positions, never invented for legacy positions. Merge keeps each position/time pair together, and Today orders dated positions newest first, then undated catalog order.
+
+Reading plans estimate body words at 200 per minute, rounding each card up with a one-minute minimum. They offer a deliberate Read queue, never elapsed-time tracking or automatic learning. Reader palettes use an explicit content-scoped React context and native style values; feed/system appearance remain independent. Settings keep unsaved choices mounted through stale-data reconciliation, following accepted values only while no draft exists.
+
+Personal sources are validated HTTPS addresses, never fetched automatically. Metadata-only edits preserve writing timestamps and recall rows. Merge retains differing source annotations under existing personal-version conflict rules and owns nested copies. Sharing freezes a detached snapshot and requires both fresh private-writing consent and a separate initially unchecked source choice. Address checks reject IP/local destinations, malformed empty hostname labels and named secret query/fragment parameters without DNS lookup; they do not detect every possible secret in arbitrary text or paths.
+
 ## Version 0.22 saved searches and Release D
 
 Schema 9 adds `preferences.searchPresets: []`. Ten bounded private query/filter snapshots use the pure preset rules; Store serialization validates them, Merge rejects conflicting names and Replace restores incoming snapshots. Applying a preset is a session action. The cap is 547,288 units with 166 catalog cards: 19 default-field units plus 450 catalog-reference units over version 0.21. Earlier raw and reconstructed canonical ceilings remain frozen, including schema 8 at 546,819.

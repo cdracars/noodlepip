@@ -1,5 +1,17 @@
 # Validation - 2026-11-30
 
+## Version 0.23 local controls
+
+Eight outcomes add discovery presets, source hide/restore, real continuation recency, estimated reading plans, reader surfaces and private source attachments with separate per-opening share inclusion. Initial real-app tracers failed at missing controls before implementation. The recency journey failed at catalog order before sorting was wired. The current full Chromium suite passes **394/394**. No native touch, physical display, power, VoiceOver or TalkBack acceptance is inferred.
+
+The full check passed **658/658 Node tests**, strict TypeScript, zero-warning lint, content and backlog checks. Nine schema-10 persistence tests cover strict version fences, measured maximum v9 migration, nested ownership, metadata-only schedules, Merge/Replace and historical-position cleanup; three continuation tests include real Store failure/retry. Earlier raw/canonical size caps remain frozen. Fresh web/iOS/Android JavaScript exports pass. Receipts: `.expo/local23-check-first.log`, `local23-web-recovery.log`, `local23-ios.log`, `local23-android.log` and `local23-browser-full.log`.
+
+A fresh independent review passed 38 scoped rules and found one Settings remount defect: stale save → reload discarded draft preset/plan choices. Root reproduced it in the actual browser, removed baseline keys and used nullable drafts, then the regression passed with explicit retry. Private-source review found empty-label host and credential-fragment guard gaps; both were observed RED and fixed, with 18 focused source checks passing. Neither address check performs network lookup.
+
+Actual computed palette audits cover Story, standalone and private readers in paper/white/dark, selectable prose, disabled controls, focus outline, Save and private-sharing modals. Stable text states meet 4.5:1 and control/focus states 3:1. The audit waits for the actual modal entrance animation to finish; this is settled-state contrast evidence, not every animation frame or device rendering. It also exposed missing web checked-state attributes on private consent/radio controls; these were fixed. Surface saves failing before and after the storage write retain choices; after-write failure is reconciled before success. No failed write is assumed to leave bytes unchanged.
+
+The task record advances to **180/240** after these checks and pushed backup. The private collection reader tracer remains proposed and earns no credit. The catalog stays 166/32/130; the frozen v0.18 phone index hash is unchanged. Publication, rights, expert, device, hosting and signing gates remain.
+
 ## Version 0.22 saved searches and Release D
 
 The development catalog is **166 cards / 32 stories / 130 checks**, including 12 book stories and all eight topics. Release D adds the approved James, Bush, Berners-Lee, Ebbinghaus and Thorndike batch. A fresh independent Codex source pass compared all 25 card/check pairs, explanations and distractor rationales. It found no substantive factual or answer-key defect; root adopted its Bush sections 6–7 locator clarification as a wording correction. This is not expert, legal, instructional-effectiveness or publication approval. No source passages, images, scans, OCR files or publisher notices are bundled.

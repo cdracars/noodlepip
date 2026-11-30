@@ -1,6 +1,6 @@
 ﻿# Noodlepip
 
-Version 0.22 adds private saved searches and the approved Release D development batch: James on attention, Bush and Berners-Lee on information, and Ebbinghaus and Thorndike on historical learning research. The five stories add 25 cards and explained checks after an independent AI source pass. Schema 9 preserves earlier data. Language choice, Spanish AI-draft navigation, locale dates, source-year sorting and optional reader wake remain available. Expert review and publication stay separate; the frozen phone preview remains version 0.18.
+Version 0.23 adds Focused/Balanced/Wide discovery, hide/restore by source, recent reading positions, estimated-minute plans, paper/white/dark reader surfaces and private source attachments with separate sharing consent. Schema 10 preserves earlier libraries. The catalog remains 166 cards in 32 stories with 130 checks. Expert review and publication stay separate; the frozen phone preview remains version 0.18.
 
 **Tiny ideas. Good for your noodle.**
 

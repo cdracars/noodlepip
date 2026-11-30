@@ -1,3 +1,4 @@
+import { useReaderTheme } from "./reader-surface";
 import { useReducedMotion } from "./use-reduced-motion";
 import { useFocusEffect } from "expo-router";
 import {
@@ -24,7 +25,6 @@ import {
 } from "../platform/narration-voices";
 import { Button } from "./components";
 import { selectionState } from "./selection-state";
-import { colors, ui } from "./theme";
 import {
   chooseVoice,
   chooseNarrationRate,
@@ -42,6 +42,7 @@ export function VoicePicker({
   onOpen: () => void;
   dark: boolean;
 }) {
+  const { colors, ui } = useReaderTheme();
   const reduceMotion = useReducedMotion();
   const choice = useSyncExternalStore(
     subscribeVoiceChoice,

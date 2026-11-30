@@ -3,6 +3,7 @@ import type { Library } from "./library.ts";
 import { findStory, storyForIdea } from "./stories.ts";
 import { activityForIdea } from "./activities.ts";
 import { videosForIdea } from "./videos.ts";
+import { discoverySourceForIdea } from "./discovery-controls.ts";
 
 export const feedFormats = ["all", "read", "watch", "try"] as const;
 export type FeedFormat = (typeof feedFormats)[number];
@@ -59,8 +60,7 @@ export function firstUnlearnedInSource(
  * idea with no story is its own, so two standalone cards never share a source.
  */
 function sourceIdentity(idea: Idea): string {
-  const story = storyForIdea(idea.id);
-  return story ? `story:${story.id}` : `idea:${idea.id}`;
+  return discoverySourceForIdea(idea.id)!.key;
 }
 const feedAccents: Record<Idea["topic"], string> = {
   Science: "#B8E8D2",
@@ -101,6 +101,7 @@ export function buildFeed(
         options.topic === "All" ||
         idea.topic === options.topic) &&
       !library.preferences.hiddenTopics.includes(idea.topic) &&
+      !library.discovery.hiddenSourceKeys.includes(sourceIdentity(idea)) &&
       !library.discovery.dismissedIds.includes(idea.id),
   );
   const supports = (idea: Idea, format: FeedFormat) =>
@@ -139,8 +140,22 @@ export function buildFeed(
     const interested = fresh.filter((idea) =>
       library.discovery.interests.includes(idea.topic),
     );
-    // Format variety is a tie-break inside the reader's interests, not an override.
-    const base = interested.length ? interested : fresh;
+    const outside = fresh.filter(
+      (idea) => !library.discovery.interests.includes(idea.topic),
+    );
+    const cadence =
+      library.discovery.explorationPreset === "wide"
+        ? 2
+        : library.discovery.explorationPreset === "balanced"
+          ? 5
+          : 0;
+    const requestOutside =
+      library.discovery.interests.length > 0 &&
+      cadence > 0 &&
+      (ordered.length + 1) % cadence === 0;
+    const requested = requestOutside ? outside : interested;
+    // Cohort priority precedes the preset; source and format stay inside its pool.
+    const base = requested.length ? requested : fresh;
     // Adjacent cards differ in source while the cohort offers another source.
     const previous = ordered[ordered.length - 1];
     const otherSource = previous

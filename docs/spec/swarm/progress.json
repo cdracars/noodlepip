@@ -1814,15 +1814,109 @@
       "limits": [
         "Title-image verification, selection, authoring and reuse/publication approval remain separate; no new candidate is approved."
       ]
+    },
+    "S002": {
+      "summary": "Persisted Focused/Balanced/Wide discovery preserves ranking priorities and changes mounted sessions only on Refresh.",
+      "checks": [
+        "docs/validation.md#version-023-local-controls",
+        "Coordinated v0.23: 658 Node tests, 394 Chromium cases and fresh web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/source evidence only; physical-device acceptance and public release remain separate."
+      ]
+    },
+    "S005": {
+      "summary": "Hide a source after title/count confirmation and successful persistence; failed removal retains card and choice.",
+      "checks": [
+        "docs/validation.md#version-023-local-controls",
+        "Coordinated v0.23: 658 Node tests, 394 Chromium cases and fresh web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/source evidence only; physical-device acceptance and public release remain separate."
+      ]
+    },
+    "S006": {
+      "summary": "Restore individual real or historical sources without erasing dismissals; rediscovery waits for Refresh.",
+      "checks": [
+        "docs/validation.md#version-023-local-controls",
+        "Coordinated v0.23: 658 Node tests, 394 Chromium cases and fresh web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/source evidence only; physical-device acceptance and public release remain separate."
+      ]
+    },
+    "S012": {
+      "summary": "Today orders real deliberate saved positions by recorded recency, preserving undated legacy positions and paired merge semantics.",
+      "checks": [
+        "docs/validation.md#version-023-local-controls",
+        "Coordinated v0.23: 658 Node tests, 394 Chromium cases and fresh web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/source evidence only; physical-device acceptance and public release remain separate."
+      ]
+    },
+    "S020": {
+      "summary": "Optional estimated-minute Read plans retain the independent idea goal and record no elapsed time or automatic learning.",
+      "checks": [
+        "docs/validation.md#version-023-local-controls",
+        "Coordinated v0.23: 658 Node tests, 394 Chromium cases and fresh web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/source evidence only; physical-device acceptance and public release remain separate."
+      ]
+    },
+    "S021": {
+      "summary": "Persisted reader-only paper/white/dark surfaces keep feed independent with actual computed contrast and failure/reconciliation journeys.",
+      "checks": [
+        "docs/validation.md#version-023-local-controls",
+        "Coordinated v0.23: 658 Node tests, 394 Chromium cases and fresh web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/source evidence only; physical-device acceptance and public release remain separate."
+      ]
+    },
+    "S057": {
+      "summary": "Private HTTPS source metadata survives edits/backups/merge with no automatic request; source-only edits preserve recall.",
+      "checks": [
+        "docs/validation.md#version-023-local-controls",
+        "Coordinated v0.23: 658 Node tests, 394 Chromium cases and fresh web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/source evidence only; physical-device acceptance and public release remain separate."
+      ]
+    },
+    "S068": {
+      "summary": "Fresh per-opening source inclusion and private-writing consent control an immutable exact outgoing snapshot without storage edits.",
+      "checks": [
+        "docs/validation.md#version-023-local-controls",
+        "Coordinated v0.23: 658 Node tests, 394 Chromium cases and fresh web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser/source evidence only; physical-device acceptance and public release remain separate."
+      ]
     }
   },
-  "claimed": {},
+  "claimed": {
+    "S056": {
+      "owner": "Codex /root/personal_deck_format",
+      "scope": "Pure deck format preparation only; root owns UI integration. No completion credit.",
+      "ownedFiles": [
+        "src/domain/personal-deck.ts",
+        "src/domain/personal-deck.test.ts"
+      ]
+    },
+    "S067": {
+      "owner": "Codex /root/card_image_tracer",
+      "scope": "Proposed browser tracer only; no runtime edits or completion credit.",
+      "ownedFiles": ["docs/spec/card-image.spec.ts.proposed"]
+    }
+  },
   "latestMilestone": {
-    "version": "0.22.0",
-    "baseline": "40c1a22",
-    "tasks": ["S038", "S103", "S104", "S105", "S107"],
+    "version": "0.23.0",
+    "baseline": "efddec3",
+    "tasks": ["S002", "S005", "S006", "S012", "S020", "S021", "S057", "S068"],
     "evidence": "docs/validation.md",
-    "limits": "Development integration and private local feature only; device, expert, signing, hosting, actual retirement and publication gates remain."
+    "limits": "Local controls only; no physical-device, expert, rights, signing, hosting, actual retirement or publication approval."
   },
   "partial": {
     "S213": {
@@ -1984,6 +2078,13 @@
       "tasks": ["S025", "S179", "S100", "S233"],
       "evidence": "docs/validation.md",
       "limits": "Reading aid and audio contract fix plus two reviewed research/design outcomes. RTL remains partial pending real locale plumbing. Catalog, schema6 and dependencies unchanged."
+    },
+    {
+      "version": "0.22.0",
+      "baseline": "40c1a22",
+      "tasks": ["S038", "S103", "S104", "S105", "S107"],
+      "evidence": "docs/validation.md",
+      "limits": "Development integration and private local feature only; device, expert, signing, hosting, actual retirement and publication gates remain."
     }
   ],
   "campaign200": {

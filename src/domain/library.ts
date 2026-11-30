@@ -20,7 +20,17 @@ import {
 
 // Preserve every valid v6 canonical library while adding default fields.
 export const maxLibraryCharacters =
-  540_736 + 17 * 100 + 18 * (ideaIds.size + personalIdeaLimit) + 25 + 20 + 19;
+  540_736 +
+  17 * 100 +
+  18 * (ideaIds.size + personalIdeaLimit) +
+  25 +
+  20 +
+  19 +
+  142 +
+  24 * personalIdeaLimit +
+  1;
+// Schema10: 142 units of discovery/reading defaults, 24 per private source null,
+// and one extra digit in the version. Earlier raw/canonical ceilings stay fixed.
 export interface Collection {
   id: string;
   name: string;
@@ -28,7 +38,7 @@ export interface Collection {
   ideaIds: string[];
 }
 export interface Library {
-  version: 9;
+  version: 10;
   collections: Collection[];
   readIds: string[];
   reviews: Review[];
@@ -56,7 +66,7 @@ export const newReview = (ideaId: string): Review => ({
   suspended: false,
 });
 export const emptyLibrary = (): Library => ({
-  version: 9,
+  version: 10,
   collections: [
     { id: "pocket", name: "My pocket", description: "", ideaIds: [] },
   ],
@@ -104,6 +114,8 @@ export function parseLibrary(raw: string): Library {
     throw new Error("This legacy library is too large to open safely.");
   if (record(value) && value.version === 8 && raw.length > 546_819)
     throw new Error("This legacy library is too large to open safely.");
+  if (record(value) && value.version === 9 && raw.length > 547_288)
+    throw new Error("This legacy library is too large to open safely.");
   if (
     !record(value) ||
     (value.version !== 1 &&
@@ -114,7 +126,8 @@ export function parseLibrary(raw: string): Library {
       value.version !== 6 &&
       value.version !== 7 &&
       value.version !== 8 &&
-      value.version !== 9) ||
+      value.version !== 9 &&
+      value.version !== 10) ||
     !Array.isArray(value.collections) ||
     value.collections.length < 1 ||
     value.collections.length > 100
@@ -127,7 +140,9 @@ export function parseLibrary(raw: string): Library {
       "Personal ideas require library version 3. Your data was kept.",
     );
   const personalIdeas =
-    value.version >= 3 ? parsePersonalIdeas(value.personalIdeas) : [];
+    value.version >= 3
+      ? parsePersonalIdeas(value.personalIdeas, value.version)
+      : [];
   const knownIds = new Set([
     ...ideaIds,
     ...personalIdeas.map((item) => item.id),
@@ -138,7 +153,7 @@ export function parseLibrary(raw: string): Library {
     );
   const discovery =
     value.version >= 4
-      ? parseDiscovery(value.discovery, knownIds)
+      ? parseDiscovery(value.discovery, knownIds, value.version)
       : emptyDiscovery();
   if (!validIds(value.readIds, knownIds))
     throw new Error(
@@ -167,7 +182,9 @@ export function parseLibrary(raw: string): Library {
                 ? 7
                 : value.version === 8
                   ? 8
-                  : 9,
+                  : value.version === 9
+                    ? 9
+                    : 10,
         )
       : defaultLearningPreferences();
   const collections: Collection[] = [];
@@ -253,7 +270,7 @@ export function parseLibrary(raw: string): Library {
       throw new Error("This library has duplicate review entries.");
   }
   const library: Library = {
-    version: 9,
+    version: 10,
     collections,
     readIds: [...value.readIds],
     reviews,
@@ -262,9 +279,30 @@ export function parseLibrary(raw: string): Library {
     learningEvents,
     preferences,
   };
+  const beforeLocalControls = {
+    ...library,
+    personalIdeas: personalIdeas.map((idea) => ({
+      id: idea.id,
+      originId: idea.originId,
+      title: idea.title,
+      body: idea.body,
+      prompt: idea.prompt,
+      topic: idea.topic,
+      createdAt: idea.createdAt,
+      updatedAt: idea.updatedAt,
+    })),
+    discovery: {
+      onboardingDone: discovery.onboardingDone,
+      interests: discovery.interests,
+      dismissedIds: discovery.dismissedIds,
+      seenIds: discovery.seenIds,
+      resumeId: discovery.resumeId,
+      storyPositions: discovery.storyPositions,
+    },
+  };
   if (value.version < 7) {
     const legacyCanonical = {
-      ...library,
+      ...beforeLocalControls,
       version: 6,
       collections: collections.map((item) => ({
         id: item.id,
@@ -292,7 +330,7 @@ export function parseLibrary(raw: string): Library {
   if (
     value.version === 7 &&
     JSON.stringify({
-      ...library,
+      ...beforeLocalControls,
       version: 7,
       preferences: {
         hiddenTopics: preferences.hiddenTopics,
@@ -307,7 +345,7 @@ export function parseLibrary(raw: string): Library {
   if (
     value.version === 8 &&
     JSON.stringify({
-      ...library,
+      ...beforeLocalControls,
       version: 8,
       preferences: {
         hiddenTopics: preferences.hiddenTopics,
@@ -318,6 +356,23 @@ export function parseLibrary(raw: string): Library {
         language: preferences.language,
       },
     }).length > 546_819
+  )
+    throw new Error("This legacy library is too large to open safely.");
+  if (
+    value.version === 9 &&
+    JSON.stringify({
+      ...beforeLocalControls,
+      version: 9,
+      preferences: {
+        hiddenTopics: preferences.hiddenTopics,
+        dailyGoal: preferences.dailyGoal,
+        readerSize: preferences.readerSize,
+        followAlongHighlight: preferences.followAlongHighlight,
+        pinnedCollectionIds: preferences.pinnedCollectionIds,
+        language: preferences.language,
+        searchPresets: preferences.searchPresets,
+      },
+    }).length > 547_288
   )
     throw new Error("This legacy library is too large to open safely.");
   if (JSON.stringify(library).length > maxLibraryCharacters)
