@@ -1497,8 +1497,8 @@
   },
   "claimed": {
     "S187": {
-      "owner": "Root integration; next isolated platform adapters and fresh domain review",
-      "note": "Domain implementation collected and checked; count remains partial until platform work is collected. No active pack, personal library, app UI or live hosting changes."
+      "owner": "Claude native adapter; root web/domain integration",
+      "note": "Web adapter and routed-browser API cases collected; native source/tests remain exclusively child-owned. Antigravity review failed on quota with no findings; no replacement was launched."
     }
   },
   "latestMilestone": {
@@ -1548,14 +1548,18 @@
       "files": [
         "src/domain/pack-download.ts",
         "src/domain/pack-download.test.ts",
-        "docs/spec/pack-download-contract.md"
+        "docs/spec/pack-download-contract.md",
+        "src/platform/pack-downloader.web.ts",
+        "src/platform/pack-downloader.web.test.ts",
+        "tests/pack-downloader-browser.spec.ts"
       ],
       "checks": [
         "40 domain tests use real Node Web streams, owned temporary files and S182 integrity. Child reports 31 observed RED/GREEN cycles plus characterization cases.",
         "Root observed and fixed false not-needed cleanup after partial creation, a retained reader lock on creation failure, and empty userinfo erased by URL normalization.",
-        "Coordinated check passes 483 Node tests, strict typecheck, lint/content/backlog checks and web/iOS/Android JavaScript exports."
+        "Coordinated check passes 483 Node tests, strict typecheck, lint/content/backlog checks and web/iOS/Android JavaScript exports.",
+        "Web adapter: 10 Node cases and two routed Chromium API cases pass; selected project-settings typecheck and lint pass. Routing does not verify host CORS/cache."
       ],
-      "remaining": "Native/web adapters are not implemented or integrated. No live origin is approved. Source-read native memory/cache limits, liveness, same-realm byte behavior and device operation remain unproven; no activation or installed registry."
+      "remaining": "Native adapter assignment still active; fresh independent domain review failed before analysis on Antigravity quota, so no review evidence exists. Root reviewed and fixed the domain. No live origin, installed registry, app integration or device acceptance. Native cache/memory limits remain source-only."
     }
   },
   "milestones": [

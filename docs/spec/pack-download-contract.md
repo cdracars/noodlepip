@@ -1,6 +1,6 @@
 # Pack download contract (S187)
 
-**Status:** the domain boundary, `src/domain/pack-download.ts`, is implemented and tested under Node 24 with real Web streams, an owned temporary filesystem and the S182 web verifier (40 tests). No native or web adapter, app integration or device run exists. It stages and verifies only: no activation, installation, catalog, library or payload parsing.
+**Status:** the domain boundary, `src/domain/pack-download.ts`, is implemented and tested under Node 24 with real Web streams, an owned temporary filesystem and the S182 web verifier (40 tests). The web Blob adapter is collected; native work is in progress. No app integration or device run exists. It stages and verifies only: no activation, installation, catalog, library or payload parsing.
 
 ## API
 
@@ -74,12 +74,18 @@ Not memory or disk guarantees. expo 58.1.0, expo-file-system 58.0.15, under `nod
 - Use `File.open(WriteOnly)`, `writeBytes`, `close` on a fresh file; verify with `verifyPackFile`. `writableStream()` left its sink unclosed after a rejected write in a Node probe.
 - Layout: S186 `staging/<packId>/<attemptId>/`, ID from expo `uuid.v4()`.
 
-## Web adapter (proposed)
+## Web adapter (implemented)
 
-Session-only Blob, `verifyPackBlob`, 8 MiB cap, lost on reload. CORS applies; browser HTTP cache is uncontrolled. No IndexedDB, Cache API or background work.
+`createWebPackDownloader({ approvedOrigins, fetch? })` returns a per-request function with an 8 MiB cap shared with `verifyPackBlob`. Origins are copied once; request fields cannot widen them. Each isolated attempt copies chunks, seals one Blob and verifies it. Discard releases internal references without erasing a Blob the caller still holds. Nothing is written to IndexedDB, the Cache API or installed storage.
+
+Transport uses GET, no-store, omitted credentials, redirect-error and the domain abort signal. The factory accepts an app-trusted injected transport or defaults to global fetch. Cache behavior beyond this request is not controlled.
+
+Ten Node tests exercise actual Blob/streams/WebCrypto, including an overlapping hash failure, an exact 8 MiB success and transferred buffers. Two Chromium API cases execute the real adapter against routed HTTP fixtures and verify bytes or named transport failure. Routing disables cache and can bypass CORS: these cases do not establish actual host CORS or cache compliance. The initial attempted CORS-negative fixture was invalid and was replaced, not called a product defect.
+
+The child reported eight stub-RED tests as one batch rather than per-behavior cycles, plus three mutation checks. Root's two extra Node and two browser cases were characterization; no RED is claimed for those passing cases.
 
 ## Remaining
 
-Both adapters and device runs. S188 owns `cancelDownload(packId)` and previous-pack preservation.
+Native adapter collection, full integration checks, live-host CORS/cache and device runs remain. S188 owns `cancelDownload(packId)` and previous-pack preservation.
 
 Root follow-up also rejects empty userinfo before URL normalization erases it. Cleanup outcomes are snapshots: a later successful retry does not mutate an older `failed` object. Raw adapter errors must not be displayed or exported. Typed app-built adapters must return a valid S182 outcome; malformed JavaScript ports are not sandboxed.

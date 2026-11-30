@@ -1,5 +1,13 @@
 # Validation — 2026-11-29
 
+## S187 web adapter checkpoint (partial)
+
+The session-only Blob adapter passes **10 Node tests** using real Web streams/Blob/WebCrypto and **two Chromium API cases** using the actual adapter with routed HTTP. Root added overlapping failure/success isolation and exact-8-MiB acceptance as characterization. Selected files pass typecheck with project settings and zero-warning lint. Receipts: `.expo/swarm14-web-reviewed.log` and `.expo/swarm14-web-browser.log`. Native files remain in a separate active assignment and are not included in this checkpoint.
+
+The browser fixture originally expected a missing CORS header to reject fetch. Playwright response fulfillment bypassed that policy, so the assertion exposed a harness limitation, not an adapter defect. The retained cases verify browser Blob/digest execution and a routed transport failure. Routing disables HTTP cache too; actual host CORS/cache acceptance remains open. The two cases are browser API checks, not additional app user journeys. The web child reported a batch stub-RED, three mutation checks, and skipped the required skill/learning reads; root does not claim per-case TDD from that handoff.
+
+The proposed independent S187 domain review failed before analysis because Antigravity hit its individual quota. No findings or approval resulted, and no provider replacement was launched. Root's existing review/fixes and automated evidence remain the basis. [Domain commit30ef8e8 passed clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46343318770). S187 remains partial, total **141/240**, and the frozen phone preview is unchanged.
+
 ## S187 domain checkpoint (partial)
 
 The staged-download domain boundary passes **40 tests**, using real Node Web streams, an owned temporary filesystem and S182 integrity. The child reports 31 observed RED/GREEN cycles; five cases were characterization and the original tracer was retained. Root observed three further failures: creation leaving partial bytes while claiming cleanup was unnecessary, a retained response-reader lock on creation failure, and empty URL userinfo being erased before origin validation. Creation now reports `unknown` cleanup, reader resources are released, and raw userinfo/whitespace are refused before URL normalization.
