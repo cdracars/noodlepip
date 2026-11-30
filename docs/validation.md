@@ -1,5 +1,15 @@
 # Validation - 2026-11-30
 
+## Campaign to 200 and review protocol
+
+The campaign starts from pushed, CI-passing `3179e44`,157/240 outcomes. The [proposed dependency route](spec/road-to-200.md) contains43 distinct remaining IDs and has no dependency outside itself and completed work. Cody selected Codex for this campaign. Local feature, language, archive/pack and next-content choices remain explicit approval requests; they are not implementation evidence.
+
+S086's original brief explicitly permits drafting its protocol before expert appointment. Its gate is reconciled to that scope only. The [protocol](content-review-protocol.md) covers source facts, editorial applications, check explanations/distractors, exact scope, disagreements, corrections and sign-off. Provenance accepts optional `reviewerRole`, `reviewDate` and `reviewScope`. Existing records stay valid; no reviewer names or invented sign-offs are entered. AI review has a distinct role. S097/S147/S148 retain expert, outreach and study gates.
+
+Observed RED rejected no invalid review metadata; the minimal validator made that test GREEN. A follow-up object coercion case went RED, then primitive-only role validation made it GREEN. All564 Node tests, typecheck, lint, content and backlog checks pass. Fresh web export retains cache `b299e87736c736401be9` with221files. Runtime browser/native evidence remains the361-case [CI-passing checkpoint](https://github.com/cdracars/noodlepip/actions/runs/46461442103); no new app behavior, library field, dependency or native binary is introduced. Receipts: `.expo/campaign-protocol-check.log` and `.expo/campaign-protocol-web.log`.
+
+The locale tracer was run and failed at the missing Use system language control, then retained at `docs/spec/language-choice.spec.ts.proposed` until its language choice and runtime implementation. Its authored state earns no completion credit. Local/archive/content/locale proposals and the iOS encryption-declaration inventory also earn no completion credit. S217 leaves owner and actual native-candidate reconciliation pending. Count after the protocol is158/240, subject to pushed backup.
+
 ## Version 0.20: Release C development integration
 
 S098 and S099 bring the record to **157/240 outcomes**, including research, design and verification rather than 157 features. The approved Bacon, James, Poincare, Wallas and Emerson mix now joins the development app: **141 cards / 27 stories / 105 authored checks**. This is the integration explicitly allowed before S097 expert sign-off, not a public release or a change to the frozen phone preview.

@@ -10,6 +10,10 @@ export interface ProvenanceRecord {
   readonly attribution: string;
   readonly changes: string;
   readonly jurisdictionNote: string;
+  readonly reviewerRole?:
+    "ai-reviewer" | "editor" | "source-checker" | "subject-expert";
+  readonly reviewDate?: string;
+  readonly reviewScope?: string;
 }
 export interface ProvenanceError {
   readonly field: keyof ProvenanceRecord;
@@ -69,6 +73,45 @@ export function validateProvenance(input: unknown): ProvenanceError[] {
     ) {
       errors.push({
         field: "retrievedAt",
+        message: "Use a real calendar date (YYYY-MM-DD).",
+      });
+    }
+  }
+  if (
+    Object.hasOwn(record, "reviewerRole") &&
+    (typeof record.reviewerRole !== "string" ||
+      !["ai-reviewer", "editor", "source-checker", "subject-expert"].includes(
+        record.reviewerRole,
+      ))
+  ) {
+    errors.push({
+      field: "reviewerRole",
+      message: "Choose an explicit review role.",
+    });
+  }
+  if (
+    Object.hasOwn(record, "reviewScope") &&
+    (typeof record.reviewScope !== "string" || !record.reviewScope.trim())
+  ) {
+    errors.push({
+      field: "reviewScope",
+      message: "Describe the exact reviewed content and claims.",
+    });
+  }
+  if (Object.hasOwn(record, "reviewDate")) {
+    const date = record.reviewDate;
+    const parsed =
+      typeof date === "string"
+        ? new Date(`${date}T00:00:00.000Z`)
+        : new Date(NaN);
+    if (
+      typeof date !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+      !Number.isFinite(parsed.getTime()) ||
+      parsed.toISOString().slice(0, 10) !== date
+    ) {
+      errors.push({
+        field: "reviewDate",
         message: "Use a real calendar date (YYYY-MM-DD).",
       });
     }

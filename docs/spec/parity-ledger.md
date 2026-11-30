@@ -2,14 +2,14 @@
 
 Reconciled **2026-11-30** against app version **0.20.0**, source and focused verification in the Release C development integration checkpoint, and the authoritative [task progress record](swarm/progress.json). This is the current capability list. Release history and earlier results remain in [validation](../validation.md).
 
-Noodlepip is a working learning preview. Full Deepstash parity remains the target. The **157 completed outcomes out of 240** include research, designs and verification. They are not 157 features or a parity percentage.
+Noodlepip is a working learning preview. Full Deepstash parity remains the target. The **158 completed outcomes out of 240** include research, designs and verification. They are not 158 features or a parity percentage.
 
 ## Current snapshot
 
 - 141 cards in 27 stories, with 105 scheduled authored checks.
 - Five labs: natural selection, wavelength stretching, text contrast, seasons and Sun-Moon tidal alignment. The tides lab has a separate local check.
 - Four original video clips and three explicitly loaded online publisher-video entries.
-- The latest local checkpoint passed 563 Node tests and 361 Playwright cases: 344 app journeys, seven browser API cases and ten pure Webb checks. Type checks, lint and web/iOS/Android JavaScript exports passed. [Validation details](../validation.md#version-020-release-c-development-integration) retain the evidence and limits. Exact-commit CI is recorded separately after push.
+- The review-protocol checkpoint passed 564 Node tests and a fresh unchanged web export. The preceding runtime checkpoint passed 361 Playwright cases: 344 app journeys, seven browser API cases and ten pure Webb checks. Type checks, lint and web/iOS/Android JavaScript exports passed. [Validation details](../validation.md#version-020-release-c-development-integration) retain the evidence and limits. [Runtime checkpoint3179e44 passed CI](https://github.com/cdracars/noodlepip/actions/runs/46461442103). The protocol adds optional validation fields; it appoints no experts.
 - The verified phone preview remains on version 0.18 at `e90113d`. Later pack modules add engineering code, with no pack installer or app activation.
 
 ## How to read the list

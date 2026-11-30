@@ -105,17 +105,17 @@ Specification references: C05, D7.
 
 **Subject-expert review protocol and sign-off fields**
 
-Draft docs/content-review-protocol.md covering which subject each review covers, what a reviewer signs (source facts, explanations, distractors), how disagreement and corrections are recorded, and how the review is labeled. Add optional reviewer role, review date and scope fields to the provenance record. No reviewer names are entered.
+Draft docs/content-review-protocol.md covering which subject each review covers, what a reviewer signs (source facts, explanations, distractors), how disagreement and corrections are recorded, and how the review is labeled. Add optional reviewer role, review date and scope fields to the provenance record. No reviewer names are entered. This task covers the protocol and optional record fields only, which may be implemented before expert appointment. Named sign-off, outreach and payment remain separately gated.
 
 - The protocol separates source-fact checks, editorial application and expert sign-off.
 - The new provenance fields are optional and covered by validator tests.
 - The protocol states that agent review is never recorded as expert sign-off.
 
-State: gated:decision. Seam: research. Effort: small. Batch: pipe-review.
+State: complete. Seam: research. Effort: small. Batch: pipe-review.
 
 Dependencies: [S081](content.md#s081).
 
-Gate: Cody must choose the subject experts and any outreach or payment before any named sign-off. The protocol itself can be drafted now..
+Gate: none recorded.
 
 Candidate ownership: `docs/content-review-protocol.md`, `src/domain/content-provenance.ts`.
 

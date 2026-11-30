@@ -71,3 +71,32 @@ test("valid evidence is left untouched; invalid URLs, dates and kinds are named"
   }
   assert.equal(input.sourceUrl, "https://example.org/source");
 });
+
+test("optional review metadata names its scope and rejects invalid roles, dates and empty scope", () => {
+  const reviewed = Object.freeze({
+    ...complete,
+    reviewerRole: "ai-reviewer",
+    reviewDate: "2026-11-30",
+    reviewScope: "Source argument and check explanation for card-example only",
+  });
+  assert.deepEqual(validateProvenance(reviewed), []);
+  assert.deepEqual(validateProvenance(complete), []);
+  const invalid: readonly [string, unknown][] = [
+    ["reviewerRole", "expert"],
+    ["reviewerRole", { toString: () => "subject-expert" }],
+    ["reviewerRole", ""],
+    ["reviewDate", "2026-02-30"],
+    ["reviewDate", "yesterday"],
+    ["reviewScope", "   "],
+    ["reviewScope", 7],
+  ];
+  for (const [field, value] of invalid) {
+    assert.ok(
+      validateProvenance({ ...reviewed, [field]: value }).some(
+        (error) => error.field === field,
+      ),
+      field,
+    );
+  }
+  assert.equal(reviewed.reviewerRole, "ai-reviewer");
+});

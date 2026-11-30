@@ -1680,15 +1680,26 @@
         "Phone-sized Chromium evidence; no physical iPhone/Android, screen-reader or learner study.",
         "Expert review and publication are separate from reader verification."
       ]
+    },
+    "S086": {
+      "summary": "Review protocol separates source-fact checks, editorial applications and subject-expert sign-off; optional provenance role/date/scope fields validate without appointing or naming reviewers.",
+      "checks": [
+        "content-provenance.test.ts:4/4 pass; observed invalid-metadata RED thenGREEN, plus object-coercion RED then primitive-only rolevalidationGREEN.",
+        "Whole check:564 Node tests, typecheck, zero-warning lint, content/backlog checks pass. Fresh web export keeps cacheb299e87736c736401be9/221files unchanged."
+      ],
+      "limits": [
+        "Protocol scope was explicitly allowed before choosing experts in the original task. No named expert, outreach, payment, S097/S147sign-off or S148study approval is recorded.",
+        "Language tracer observed RED at missing control and retained outside discovery as a proposed test until language choice and implementation."
+      ]
     }
   },
   "claimed": {},
   "latestMilestone": {
     "version": "0.20.0",
-    "baseline": "be6f335",
-    "tasks": ["S098", "S099"],
+    "baseline": "3179e44",
+    "tasks": ["S086"],
     "evidence": "docs/validation.md",
-    "limits": "Development catalog141/27/105; schema7/dependencies unchanged, existing catalog-based cap grows450. Expert/publication and physical-device steps remain open. Frozen phone preview staysv0.18/e90113d."
+    "limits": "Optional provenance review fields/protocol only; no namedexpertappointment. Campaign policy proposals and unimplemented locale tracer earn no completion credit. Runtime catalog/schema/dependencies and frozen phone preview unchanged."
   },
   "partial": {
     "S213": {
@@ -1847,5 +1858,20 @@
       "evidence": "docs/validation.md",
       "limits": "Reading aid and audio contract fix plus two reviewed research/design outcomes. RTL remains partial pending real locale plumbing. Catalog, schema6 and dependencies unchanged."
     }
-  ]
+  ],
+  "campaign200": {
+    "targetCompleted": 200,
+    "baseline": "3179e44",
+    "baselineCompleted": 157,
+    "plan": "docs/spec/road-to-200.md",
+    "provider": "Codex approved by Cody for this campaign on2026-11-30",
+    "pendingDecisions": [
+      "local-feature defaults",
+      "Spanish AI-draft navigation preview",
+      "archive/pack identities and revisions",
+      "Release D source mix and sample step",
+      "interim editorial target/cadence"
+    ],
+    "limits": "Proposals do not complete tasks; device/signing/rights/hosting and public-release gates remain."
+  }
 }

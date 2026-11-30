@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":157,"gated:decision":32,"dependency":27,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":2,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":158,"gated:decision":31,"dependency":27,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":2,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -91,7 +91,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S083](content.md#s083) | provenance-pipeline | Provenance gate wired into the check script | complete | S081, S082 | pipe-validation |
 | [S084](content.md#s084) | provenance-pipeline | Source link checker with a dated report | complete | — | pipe-tools |
 | [S085](content.md#s085) | provenance-pipeline | Content report against the preview and launch bars | complete | S082 | pipe-validation |
-| [S086](content.md#s086) | provenance-pipeline | Subject-expert review protocol and sign-off fields | gated:decision | S081 | pipe-review |
+| [S086](content.md#s086) | provenance-pipeline | Subject-expert review protocol and sign-off fields | complete | S081 | pipe-review |
 | [S087](content.md#s087) | corrections | Correction register and review-invalidation rule | complete | S081 | corrections-rules |
 | [S088](content.md#s088) | corrections | Retired-card tombstones in the library | gated:decision | S087 | corrections-store |
 | [S089](content.md#s089) | corrections | Revision IDs for bundled cards | gated:decision | S088, S146 | corrections-store |
