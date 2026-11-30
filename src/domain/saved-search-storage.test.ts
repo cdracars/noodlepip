@@ -183,14 +183,29 @@ test("v8 gains empty private search presets without changing data or writing on 
   const previous = legacyV8();
   const raw = JSON.stringify(previous);
   const parsed = parseLibrary(raw);
-  assert.equal(parsed.version, 10);
+  assert.equal(parsed.version, 11);
   assert.deepEqual(parsed, {
     ...previous,
-    version: 10,
-    preferences: { ...previous.preferences, searchPresets: [], planMode: "ideas", readingMinutes: 5, readerSurface: "paper" },
-    discovery: { ...previous.discovery, explorationPreset: "focused", hiddenSourceKeys: [], storyPositionUpdatedAt: {} },
+    version: 11,
+    externalCards: [],
+    packVersions: [],
+    retiredCards: [],
+    preferences: {
+      ...previous.preferences,
+      searchPresets: [],
+      planMode: "ideas",
+      readingMinutes: 5,
+      readerSurface: "paper",
+    },
+    discovery: {
+      ...previous.discovery,
+      explorationPreset: "focused",
+      hiddenSourceKeys: [],
+      storyPositionUpdatedAt: {},
+    },
   });
-  assert.equal(JSON.stringify(parsed).length - raw.length, 162);
+  // No reviews: schema 11 adds only 55 units for empty portable metadata arrays.
+  assert.equal(JSON.stringify(parsed).length - raw.length, 217);
   let writes = 0;
   const store = new LibraryStore({
     async getItem(key) {
@@ -233,8 +248,8 @@ test("a full v8 library gets nineteen default units while its legacy ceiling sta
   }
   const raw = JSON.stringify(old);
   assert.equal(raw.length, 546_819);
-  assert.equal(JSON.stringify(parseLibrary(raw)).length, 549_381);
-  assert.equal(maxLibraryCharacters, 549_831);
+  assert.equal(JSON.stringify(parseLibrary(raw)).length, 549_436);
+  assert.equal(maxLibraryCharacters, 597_250);
   assert.throws(() => parseLibrary(raw + " "), /large/);
 });
 

@@ -4,6 +4,7 @@ import { allIdeas, isPersonalIdea } from "./personal-ideas.ts";
 import { stories, storyForIdea, type Story } from "./stories.ts";
 import { videosForIdea } from "./videos.ts";
 import { activityForIdea } from "./activities.ts";
+import type { DynamicCatalog } from "./dynamic-catalog.ts";
 
 export type MatchField = "title" | "source" | "author" | "topic" | "body";
 export type SearchKind = "all" | Story["kind"] | "personal";
@@ -467,6 +468,7 @@ export function suggestCatalogSpelling(query: string): string[] {
 export function searchCatalog(
   library: Library,
   options: CatalogSearchOptions = {},
+  content?: Pick<DynamicCatalog, "ideas" | "stories" | "storyForIdea">,
 ): CatalogSearchResult {
   const query = normalizeSearch(options.query ?? "");
   const parsed = parseSearchQuery(query);
@@ -488,7 +490,7 @@ export function searchCatalog(
     options.length && options.length !== "all"
       ? cardLengthBands.find((range) => range.band === options.length)
       : undefined;
-  const catalog = allIdeas(library);
+  const catalog = allIdeas(library, content?.ideas);
   const saved = new Set(
     library.collections.flatMap((collection) => collection.ideaIds),
   );
@@ -499,7 +501,11 @@ export function searchCatalog(
     )
       return [];
     const personal = isPersonalIdea(idea);
-    const story = personal ? undefined : storyForIdea(idea.id);
+    const story = personal
+      ? undefined
+      : content
+        ? content.storyForIdea(idea.id)
+        : storyForIdea(idea.id);
     const kind = personal ? "personal" : (story?.kind ?? "original");
     const hasWatch = videosForIdea(idea.id).length > 0;
     const hasTry = Boolean(activityForIdea(idea.id));
@@ -588,7 +594,7 @@ export function searchCatalog(
           : relevance(b) - relevance(a) ||
             (query ? titleOrder(a.idea, b.idea) : 0),
   );
-  const storyMatches = stories.flatMap((story) => {
+  const storyMatches = (content?.stories ?? stories).flatMap((story) => {
     const candidates = matches.filter((match) => match.story?.id === story.id);
     if (candidates.length === 0) return [];
     const own: FieldTexts = {

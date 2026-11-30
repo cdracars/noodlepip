@@ -17,22 +17,31 @@ import {
   saveReflectionEditToStore,
   type ReflectionPin,
 } from "../domain/reflection-edit";
+import { findIdea } from "../domain/personal-ideas";
 import { Button, LibraryStatus } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
+import { usePacks } from "../ui/pack-context";
 import { colors, ui } from "../ui/theme";
 
 export default function Reflection() {
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();
   const { phase } = useLibrary();
+  const packs = usePacks();
   // Once opened, the editor stays mounted through failed reads or reloads.
   const [opened, setOpened] = useState(false);
   const [revision, setRevision] = useState(0);
-  if (!opened && phase === "ready") setOpened(true);
+  if (!opened && phase === "ready" && packs.phase === "ready" && packs.catalog)
+    setOpened(true);
   if (!opened)
     return (
       <SafeAreaView style={ui.page}>
         <View style={ui.content}>
           <LibraryStatus />
+          {packs.phase !== "ready" && (
+            <Text style={ui.muted}>
+              {packs.message ?? "Opening source context…"}
+            </Text>
+          )}
         </View>
       </SafeAreaView>
     );
@@ -56,9 +65,10 @@ function Session({
 }) {
   const router = useRouter();
   const { library } = useLibrary();
+  const { catalog } = usePacks();
   const [pin] = useState<ReflectionPin | null>(() => {
     try {
-      return pinReflectionEdit(library, ideaId);
+      return pinReflectionEdit(library, ideaId, catalog ?? undefined);
     } catch {
       return null;
     }
@@ -101,7 +111,13 @@ function Editor({
   pin: ReflectionPin;
   onReopen: () => void;
 }) {
-  const { phase, store } = useLibrary();
+  const { phase, store, library } = useLibrary();
+  const {
+    catalog,
+    host: packHost,
+    phase: packPhase,
+    message: packMessage,
+  } = usePacks();
   const router = useRouter();
   // The baseline moves only after a save the store confirms.
   const [base, setBase] = useState(initialPin);
@@ -116,6 +132,15 @@ function Editor({
   const overLimit = reflectionDraftError(draft);
   const dirty = draft.trim() !== base.reflection;
   const working = busy || reopening;
+  const ready = phase === "ready" && packPhase === "ready" && catalog !== null;
+  const original =
+    base.reflectionRevision !== null && packPhase === "ready"
+      ? catalog?.resolveCard(base.ideaId, base.reflectionRevision)
+      : undefined;
+  const current =
+    packPhase === "ready" && catalog
+      ? findIdea(library, base.ideaId, catalog)
+      : undefined;
 
   const disablePrevention = usePreventRemove(
     (dirty || working) && !leaving,
@@ -138,22 +163,30 @@ function Editor({
     else router.replace("/review");
   }
 
-  async function save() {
-    if (busy || overLimit || phase !== "ready") return;
-    const text = draft;
+  async function save(action: "save" | "keep" = "save") {
+    if (working || overLimit || !ready || (action === "keep" && dirty)) return;
+    const text = action === "keep" ? base.reflection : draft;
     setBusy(true);
     setError(null);
     setNotice(null);
     setCopyNotice(null);
     try {
-      const result = await saveReflectionEditToStore(store, base, text);
-      setBase({ ...base, reflection: text.trim() });
-      setDraft(text.trim());
-      setNotice(
-        result === "saved"
-          ? "Reflection saved. Your schedule and learning history are unchanged."
-          : "This reflection is already saved.",
-      );
+      const result = await saveReflectionEditToStore(store, base, text, () => {
+        const snapshot = packHost.getSnapshot();
+        return snapshot.phase === "ready"
+          ? (snapshot.catalog ?? undefined)
+          : undefined;
+      });
+      if (action === "keep") setNotice("Reflection kept.");
+      else {
+        setBase({ ...base, reflection: text.trim() });
+        setDraft(text.trim());
+        setNotice(
+          result === "saved"
+            ? "Reflection saved. Your schedule and learning history are unchanged."
+            : "This reflection is already saved.",
+        );
+      }
     } catch (cause) {
       setError(
         cause instanceof Error
@@ -190,7 +223,7 @@ function Editor({
   // Re-read the stored bytes first. Remount only after the store is ready, so
   // the new pin shows the latest saved reflection rather than memory.
   async function reopenLatest() {
-    if (working) return;
+    if (working || packHost.getSnapshot().phase !== "ready") return;
     setReopening(true);
     setError(null);
     setNotice(null);
@@ -208,6 +241,14 @@ function Editor({
       );
       return;
     }
+    const sources = packHost.getSnapshot();
+    if (sources.phase !== "ready" || !sources.catalog) {
+      setReopening(false);
+      setError(
+        "Source context changed while reopening. Your draft is still here. Wait for source context before reopening again.",
+      );
+      return;
+    }
     onReopen();
   }
 
@@ -221,15 +262,89 @@ function Editor({
         <Text accessibilityRole="header" style={ui.title}>
           Edit your reflection
         </Text>
-        <Text accessibilityRole="header" style={ui.heading}>
-          {base.idea.title}
-        </Text>
-        <Text style={ui.body}>{base.idea.body}</Text>
+        <View
+          {...(Platform.OS === "web"
+            ? {
+                role: "region" as const,
+                accessibilityLabel: "Source context for this reflection",
+              }
+            : {})}
+          style={ui.card}
+        >
+          <Text accessibilityRole="header" style={ui.heading}>
+            Source context for this reflection
+          </Text>
+          {base.reflectionRevision === null ? (
+            <>
+              <Text style={ui.body}>Revision not recorded.</Text>
+              <Text style={ui.muted}>
+                The original card text cannot be identified from this saved
+                reflection.
+              </Text>
+            </>
+          ) : original?.status === "available" ? (
+            <>
+              <Text style={ui.muted}>
+                Recorded card revision {original.reference.revision}
+              </Text>
+              <Text accessibilityRole="header" style={ui.heading}>
+                {original.idea.title}
+              </Text>
+              <Text selectable style={ui.body}>
+                {original.idea.body}
+              </Text>
+              <Text selectable style={ui.muted}>
+                {original.idea.prompt}
+              </Text>
+            </>
+          ) : (
+            <Text style={ui.muted}>
+              {packPhase === "ready"
+                ? "The recorded revision is not available on this device. Your reflection is still here."
+                : "Source context is being checked. Your reflection is still here."}
+            </Text>
+          )}
+        </View>
+        <View
+          {...(Platform.OS === "web"
+            ? { role: "region" as const, accessibilityLabel: "Current card" }
+            : {})}
+          style={ui.card}
+        >
+          <Text accessibilityRole="header" style={ui.heading}>
+            Current card
+          </Text>
+          {current ? (
+            <>
+              <Text accessibilityRole="header" style={ui.heading}>
+                {current.title}
+              </Text>
+              <Text selectable style={ui.body}>
+                {current.body}
+              </Text>
+              <Text selectable style={ui.muted}>
+                {current.prompt}
+              </Text>
+            </>
+          ) : (
+            <Text style={ui.muted}>
+              {packPhase === "ready"
+                ? "This card is not available in the current catalog."
+                : "Current card context is being checked."}
+            </Text>
+          )}
+        </View>
         <Text style={ui.muted}>
           Only the reflection changes here. Your schedule, attempts and learning
           history stay as they are. Saving an empty reflection clears it.
         </Text>
         <LibraryStatus />
+        {packPhase !== "ready" && (
+          <Text style={ui.muted}>
+            {packMessage ??
+              "Wait for source context before saving. Your draft is still here."}
+          </Text>
+        )}
         <Text style={ui.heading}>Your reflection</Text>
         <TextInput
           accessibilityLabel="Your reflection"
@@ -267,11 +382,22 @@ function Editor({
         )}
         <Button
           label={busy ? "Saving…" : "Save reflection"}
-          disabled={working || phase !== "ready" || !!overLimit}
+          disabled={working || !ready || !!overLimit}
           onPress={() => {
             void save();
           }}
         />
+        <Button
+          label="Keep this reflection"
+          disabled={working || !ready || dirty || !!overLimit}
+          onPress={() => void save("keep")}
+        />
+        {dirty && (
+          <Text style={ui.muted}>
+            Save your changes or discard draft changes before keeping the saved
+            reflection.
+          </Text>
+        )}
         <Button
           label="Copy draft"
           disabled={copying || !draft.length}
@@ -299,7 +425,7 @@ function Editor({
         />
         <Button
           label={reopening ? "Reopening…" : "Reopen latest reflection"}
-          disabled={working}
+          disabled={working || packPhase !== "ready"}
           onPress={() => {
             if (dirty)
               confirmDiscard(

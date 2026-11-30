@@ -27,6 +27,8 @@ async function seedPrivateContext(page: Page) {
     step: 0,
     attempts: 1,
     suspended: false,
+    reflectionRevision: null,
+    assessmentRevision: null,
     reflection: "Only my private recall answer belongs here",
   });
   library.collections.push({

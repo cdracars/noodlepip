@@ -1950,7 +1950,7 @@
   "claimed": {
     "S088": {
       "owner": "Codex root coordinates approved archive and pack integration",
-      "scope": "Root owns schema, Store, backup, app consumers and acceptance. An independent agent owns only new editorial-content.ts and editorial-content.test.ts for complete validated revision snapshots; no completion credit until actual app integration."
+      "scope": "Root coordinates schema11, Store/backup, app consumers and acceptance. Handed-back modules provide complete editorial snapshots, local pack file parsing, portable metadata, DynamicCatalog and lifecycle/native storage. Public correction-report work remains separate and uncredited. No completion credit until actual integrated journeys pass."
     }
   },
   "latestMilestone": {
@@ -1986,8 +1986,17 @@
       "remaining": "Choose and specify authenticated enrollment/membership, canonical origin/signature framing, nonce/epoch/replay rules, bounded receipt expiry/deleted-scope retries, snapshot recovery and client commit/sequence handling. No service/client code or crypto protocol is implemented."
     },
     "S089": {
-      "summary": "Pure exact editorial identity/revision/archive foundation; thirteen public tests pass.",
-      "remaining": "No persisted reference associations or history UI; no completion credit."
+      "summary": "328 exact bundled editorial snapshots and a checked release index; schema11 stores nullable reflection/assessment revision references with frozen older caps. Pure models and initial app integration exist; no completion credit.",
+      "remaining": "Finish current/historical private annotation and stale-content journeys, explicit Copy/Discard, qualified external context, failure/retry, full regressions and backed-up acceptance."
+    },
+    "S088": {
+      "summary": "Unfinished schema11 and local-file lifecycle integration on work/local-pack-archive; completion count remains185. Portable labels, retirement metadata and version proof remain unverified backup context until actual content resolves.",
+      "evidence": [
+        "src/domain/revision-library.test.ts",
+        "src/domain/pack-lifecycle.test.ts",
+        "tests/pack-install.spec.ts"
+      ],
+      "remaining": "Complete real update/removal/restore/reinstall and unavailable-note journeys, all dynamic consumers, full regressions and platform exports before outcome credit."
     }
   },
   "milestones": [

@@ -1,7 +1,16 @@
-import { parseLibrary, type Library } from "./library.ts";
+import {
+  parseLibrary,
+  sameRevisionAssociation,
+  type Library,
+} from "./library.ts";
 import { mergePersonalIdeas } from "./personal-ideas.ts";
 import { mergeDiscovery } from "./discovery.ts";
 import { mergeSearchPresets } from "./search-presets.ts";
+import {
+  mergeExternalCardReferences,
+  mergePackVersionReferences,
+  mergeRetiredCardReferences,
+} from "./pack-references.ts";
 
 export type RestoreMode = "merge" | "replace";
 export interface Backup {
@@ -136,12 +145,29 @@ export function mergeLibraries(current: Library, incoming: Library): Library {
     if (index === -1) reviews.push({ ...item });
     else {
       const existing = reviews[index];
+      if (
+        existing.reflection.trim() &&
+        item.reflection.trim() &&
+        !sameRevisionAssociation(
+          existing.reflectionRevision,
+          item.reflectionRevision,
+        )
+      )
+        throw new Error(
+          "These reflections refer to different editorial revisions. Export both libraries and review the notes before merging. Your data was kept.",
+        );
       const reflection = mergeReflections(existing.reflection, item.reflection);
+      const reflectionRevision = existing.reflection.trim()
+        ? existing.reflectionRevision
+        : item.reflection.trim()
+          ? item.reflectionRevision
+          : existing.reflectionRevision;
       reviews[index] = {
         ...((item.lastReviewedAt ?? -1) > (existing.lastReviewedAt ?? -1)
           ? item
           : existing),
         reflection,
+        reflectionRevision,
         suspended: existing.suspended || item.suspended,
       };
     }
@@ -157,7 +183,19 @@ export function mergeLibraries(current: Library, incoming: Library): Library {
   }
   return parseLibrary(
     JSON.stringify({
-      version: 10,
+      version: 11,
+      externalCards: mergeExternalCardReferences(
+        current.externalCards,
+        incoming.externalCards,
+      ),
+      packVersions: mergePackVersionReferences(
+        current.packVersions,
+        incoming.packVersions,
+      ),
+      retiredCards: mergeRetiredCardReferences(
+        current.retiredCards,
+        incoming.retiredCards,
+      ),
       collections,
       readIds: [...new Set([...current.readIds, ...remappedIncoming.readIds])],
       reviews,

@@ -1,4 +1,13 @@
 import { ideaIds } from "./catalog.ts";
+import type { DynamicCatalog } from "./dynamic-catalog.ts";
+import {
+  parseExternalCardReferences,
+  parsePackVersionReferences,
+  parseRetiredCardReferences,
+  type ExternalCardReference,
+  type PackVersionReference,
+  type RetiredCardReference,
+} from "./pack-references.ts";
 import {
   defaultLearningPreferences,
   parseLearningEvents,
@@ -19,7 +28,7 @@ import {
 } from "./personal-ideas.ts";
 
 // Preserve every valid v6 canonical library while adding default fields.
-export const maxLibraryCharacters =
+export const schema10LibraryCharacters =
   540_736 +
   17 * 100 +
   18 * (ideaIds.size + personalIdeaLimit) +
@@ -28,6 +37,16 @@ export const maxLibraryCharacters =
   19 +
   142 +
   24 * personalIdeaLimit +
+  1;
+// Preserve a completely full v10 library, both unknown fields on every migrated
+// review, and both maximum compact associations on each bundled card. Optional
+// pack metadata shares this total budget; count limits do not bypass it.
+export const maxLibraryCharacters =
+  schema10LibraryCharacters +
+  52 * (ideaIds.size + personalIdeaLimit) +
+  202 * ideaIds.size +
+  JSON.stringify({ externalCards: [], packVersions: [], retiredCards: [] })
+    .length -
   1;
 // Schema10: 142 units of discovery/reading defaults, 24 per private source null,
 // and one extra digit in the version. Earlier raw/canonical ceilings stay fixed.
@@ -38,7 +57,7 @@ export interface Collection {
   ideaIds: string[];
 }
 export interface Library {
-  version: 10;
+  version: 11;
   collections: Collection[];
   readIds: string[];
   reviews: Review[];
@@ -46,6 +65,41 @@ export interface Library {
   discovery: DiscoveryState;
   learningEvents: LearningEvent[];
   preferences: LearningPreferences;
+  externalCards: ExternalCardReference[];
+  packVersions: PackVersionReference[];
+  retiredCards: RetiredCardReference[];
+}
+export interface RevisionAssociation {
+  readonly revision: number;
+  readonly digest: string;
+}
+export function sameRevisionAssociation(
+  first: RevisionAssociation | null,
+  second: RevisionAssociation | null,
+): boolean {
+  return (
+    first === second ||
+    (first !== null &&
+      second !== null &&
+      first.revision === second.revision &&
+      first.digest === second.digest)
+  );
+}
+function parseRevisionAssociation(value: unknown): RevisionAssociation | null {
+  if (value === null) return null;
+  if (
+    !record(value) ||
+    Object.keys(value).sort().join(",") !== "digest,revision" ||
+    typeof value.revision !== "number" ||
+    !Number.isSafeInteger(value.revision) ||
+    value.revision < 1 ||
+    typeof value.digest !== "string" ||
+    !/^[a-f0-9]{64}$/.test(value.digest)
+  )
+    throw new Error(
+      "This library has an invalid editorial revision reference. Your stored data was kept.",
+    );
+  return { revision: value.revision, digest: value.digest };
 }
 export interface Review {
   ideaId: string;
@@ -55,6 +109,8 @@ export interface Review {
   attempts: number;
   reflection: string;
   suspended: boolean;
+  reflectionRevision: RevisionAssociation | null;
+  assessmentRevision: RevisionAssociation | null;
 }
 export const newReview = (ideaId: string): Review => ({
   ideaId,
@@ -64,9 +120,11 @@ export const newReview = (ideaId: string): Review => ({
   attempts: 0,
   reflection: "",
   suspended: false,
+  reflectionRevision: null,
+  assessmentRevision: null,
 });
 export const emptyLibrary = (): Library => ({
-  version: 10,
+  version: 11,
   collections: [
     { id: "pocket", name: "My pocket", description: "", ideaIds: [] },
   ],
@@ -76,6 +134,9 @@ export const emptyLibrary = (): Library => ({
   discovery: emptyDiscovery(),
   learningEvents: [],
   preferences: defaultLearningPreferences(),
+  externalCards: [],
+  packVersions: [],
+  retiredCards: [],
 });
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -117,6 +178,12 @@ export function parseLibrary(raw: string): Library {
   if (record(value) && value.version === 9 && raw.length > 547_288)
     throw new Error("This legacy library is too large to open safely.");
   if (
+    record(value) &&
+    value.version === 10 &&
+    raw.length > schema10LibraryCharacters
+  )
+    throw new Error("This legacy library is too large to open safely.");
+  if (
     !record(value) ||
     (value.version !== 1 &&
       value.version !== 2 &&
@@ -127,7 +194,8 @@ export function parseLibrary(raw: string): Library {
       value.version !== 7 &&
       value.version !== 8 &&
       value.version !== 9 &&
-      value.version !== 10) ||
+      value.version !== 10 &&
+      value.version !== 11) ||
     !Array.isArray(value.collections) ||
     value.collections.length < 1 ||
     value.collections.length > 100
@@ -139,14 +207,34 @@ export function parseLibrary(raw: string): Library {
     throw new Error(
       "Personal ideas require library version 3. Your data was kept.",
     );
+  if (
+    value.version < 11 &&
+    ["externalCards", "packVersions", "retiredCards"].some(
+      (field) => field in value,
+    )
+  )
+    throw new Error(
+      "Pack references require library version 11. Your data was kept.",
+    );
   const personalIdeas =
     value.version >= 3
       ? parsePersonalIdeas(value.personalIdeas, value.version)
       : [];
+  const externalCards =
+    value.version >= 11 ? parseExternalCardReferences(value.externalCards) : [];
+  const packVersions =
+    value.version >= 11 ? parsePackVersionReferences(value.packVersions) : [];
+  const retiredCards =
+    value.version >= 11 ? parseRetiredCardReferences(value.retiredCards) : [];
   const knownIds = new Set([
     ...ideaIds,
     ...personalIdeas.map((item) => item.id),
+    ...externalCards.map((item) => item.id),
   ]);
+  if (retiredCards.some((item) => !knownIds.has(item.ideaId)))
+    throw new Error(
+      "This library has an unknown retired reference. Your stored data was kept.",
+    );
   if (value.version < 4 && "discovery" in value)
     throw new Error(
       "Discovery preferences require library version 4. Your data was kept.",
@@ -220,6 +308,18 @@ export function parseLibrary(raw: string): Library {
     );
   const reviews: Review[] = [];
   if (
+    value.version < 11 &&
+    Array.isArray(value.reviews) &&
+    value.reviews.some(
+      (item) =>
+        record(item) &&
+        ("reflectionRevision" in item || "assessmentRevision" in item),
+    )
+  )
+    throw new Error(
+      "Editorial references require library version 11. Your data was kept.",
+    );
+  if (
     preferences.pinnedCollectionIds.some(
       (id) => id === "pocket" || !collections.some((item) => item.id === id),
     )
@@ -264,13 +364,32 @@ export function parseLibrary(raw: string): Library {
         attempts: item.attempts,
         reflection: item.reflection,
         suspended: value.version >= 7 ? item.suspended === true : false,
+        reflectionRevision:
+          value.version >= 11
+            ? parseRevisionAssociation(item.reflectionRevision)
+            : null,
+        assessmentRevision:
+          value.version >= 11
+            ? parseRevisionAssociation(item.assessmentRevision)
+            : null,
       });
     }
     if (new Set(reviews.map((item) => item.ideaId)).size !== reviews.length)
       throw new Error("This library has duplicate review entries.");
   }
+  if (
+    reviews.some(
+      (review) =>
+        personalIdeas.some((idea) => idea.id === review.ideaId) &&
+        (review.reflectionRevision !== null ||
+          review.assessmentRevision !== null),
+    )
+  )
+    throw new Error(
+      "Private ideas cannot carry a public editorial revision. Your stored data was kept.",
+    );
   const library: Library = {
-    version: 10,
+    version: 11,
     collections,
     readIds: [...value.readIds],
     reviews,
@@ -278,9 +397,33 @@ export function parseLibrary(raw: string): Library {
     discovery,
     learningEvents,
     preferences,
+    externalCards,
+    packVersions,
+    retiredCards,
   };
+  const beforeRevisions = {
+    version: 10,
+    collections,
+    readIds: library.readIds,
+    reviews: reviews.map(
+      ({ reflectionRevision, assessmentRevision, ...review }) => {
+        void reflectionRevision;
+        void assessmentRevision;
+        return review;
+      },
+    ),
+    personalIdeas,
+    discovery,
+    learningEvents,
+    preferences,
+  };
+  if (
+    value.version < 11 &&
+    JSON.stringify(beforeRevisions).length > schema10LibraryCharacters
+  )
+    throw new Error("This legacy library is too large to open safely.");
   const beforeLocalControls = {
-    ...library,
+    ...beforeRevisions,
     personalIdeas: personalIdeas.map((idea) => ({
       id: idea.id,
       originId: idea.originId,
@@ -438,7 +581,15 @@ export function addCollection(
     ],
   };
 }
-export function markRead(library: Library, id: string): Library {
+export function markRead(
+  library: Library,
+  id: string,
+  catalog?: Pick<DynamicCatalog, "resolveCard">,
+): Library {
+  if (id.startsWith("pack:") && catalog?.resolveCard(id).status !== "available")
+    throw new Error(
+      "This pack card is unavailable. Your saved references were kept.",
+    );
   if (!libraryHasIdea(library, id))
     throw new Error("That idea could not be found.");
   return {

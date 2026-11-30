@@ -35,6 +35,8 @@ function privateLibrary(): Library {
         step: 1,
         attempts: 1,
         suspended: false,
+        reflectionRevision: null,
+        assessmentRevision: null,
         reflection: "SECRET-REFLECTION",
       },
     ],

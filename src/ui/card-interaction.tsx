@@ -6,6 +6,7 @@ import { checkForIdea } from "../domain/checks";
 import { IdeaCheck } from "./idea-check";
 import { claimPlayback } from "../platform/playback-owner";
 import { colors } from "./theme";
+import { usePacks } from "./pack-context";
 
 /** Accessible card back: no gesture conflict, automatic learning or persisted answers. */
 export function CardInteraction({
@@ -20,7 +21,8 @@ export function CardInteraction({
   onChange?: (checking: boolean) => void;
 }) {
   const { colors, ui, styles } = useReaderTheme(baseStyles);
-  const check = checkForIdea(idea.id);
+  const { catalog } = usePacks();
+  const check = catalog ? catalog.checkForIdea(idea.id) : checkForIdea(idea.id);
   const [back, setBack] = useState(false);
   return (
     <View style={{ gap: 14 }}>

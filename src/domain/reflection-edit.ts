@@ -1,5 +1,9 @@
 import type { Idea } from "./catalog.ts";
-import type { Library } from "./library.ts";
+import {
+  sameRevisionAssociation,
+  type Library,
+  type RevisionAssociation,
+} from "./library.ts";
 import {
   findIdea,
   isPersonalIdea,
@@ -7,6 +11,7 @@ import {
   type PersonalIdea,
 } from "./personal-ideas.ts";
 import type { LibraryStore } from "./storage.ts";
+import type { DynamicCatalog } from "./dynamic-catalog.ts";
 
 /** Same limit as recall reflections; measured in UTF-16 code units, never truncated. */
 export const maxReflectionCharacters = 4000;
@@ -16,6 +21,8 @@ export interface ReflectionPin {
   readonly ideaId: string;
   readonly idea: Idea | PersonalIdea;
   readonly reflection: string;
+  readonly reflectionRevision: RevisionAssociation | null;
+  readonly displayedRevision: RevisionAssociation | null;
 }
 
 export interface SavedReflectionLink {
@@ -37,12 +44,24 @@ export function savedReflectionLinks(library: Library): SavedReflectionLink[] {
 export function pinReflectionEdit(
   library: Library,
   ideaId: string,
+  catalog?: DynamicCatalog,
 ): ReflectionPin {
-  const idea = findIdea(library, ideaId);
+  const idea = findIdea(library, ideaId, catalog);
   const review = library.reviews.find((item) => item.ideaId === ideaId);
   if (!idea || !review || review.reflection.trim() === "")
     throw new Error("There is no saved reflection for this idea.");
-  return { ideaId, idea: { ...idea }, reflection: review.reflection };
+  const reference = catalog?.cardContext(ideaId)?.reference;
+  return {
+    ideaId,
+    idea: { ...idea },
+    reflection: review.reflection,
+    reflectionRevision: review.reflectionRevision
+      ? { ...review.reflectionRevision }
+      : null,
+    displayedRevision: reference
+      ? { revision: reference.revision, digest: reference.digest }
+      : null,
+  };
 }
 
 /** The message to show while a draft is over the limit, or null when it can be saved. */
@@ -75,16 +94,32 @@ export function saveReflectionEdit(
   library: Library,
   pin: ReflectionPin,
   draft: string,
+  catalog?: DynamicCatalog,
 ): Library {
   const overLimit = reflectionDraftError(draft);
   if (overLimit) throw new Error(overLimit);
-  const current = findIdea(library, pin.ideaId);
+  const current = findIdea(library, pin.ideaId, catalog);
+  const reference = catalog?.cardContext(pin.ideaId)?.reference;
+  const currentRevision = reference
+    ? { revision: reference.revision, digest: reference.digest }
+    : null;
+  if (
+    pin.displayedRevision !== null &&
+    !sameRevisionAssociation(pin.displayedRevision, currentRevision)
+  )
+    throw new Error(
+      "This verified content revision changed or is unavailable. Your reflection draft is still here.",
+    );
   if (!current || !sameIdea(current, pin.idea))
     throw new Error(
       "This idea changed since you opened it. Your draft is still here; copy it before reopening the latest version.",
     );
   const review = library.reviews.find((item) => item.ideaId === pin.ideaId);
-  if (!review || review.reflection !== pin.reflection)
+  if (
+    !review ||
+    review.reflection !== pin.reflection ||
+    !sameRevisionAssociation(review.reflectionRevision, pin.reflectionRevision)
+  )
     throw new Error(
       "This saved reflection changed in another window. Your draft is still here; copy it before reopening the latest version.",
     );
@@ -99,20 +134,24 @@ export function saveReflectionEdit(
 }
 
 /**
- * Saves through the real store. Unchanged text never reaches the store's write
- * path. A rejected check or failed write publishes no candidate. An adapter may
+ * Every explicit Save reaches the store's persisted-byte guard; canonical
+ * unchanged text performs no adapter write. An adapter may
  * persist before throwing; physical bytes must then be reconciled by reloading.
  */
 export async function saveReflectionEditToStore(
   store: LibraryStore,
   pin: ReflectionPin,
   draft: string,
+  getCatalog?: () => DynamicCatalog | undefined,
 ): Promise<"saved" | "unchanged"> {
   const snapshot = store.getSnapshot();
   if (snapshot.phase !== "ready")
     throw new Error("Open your library before making changes.");
-  if (saveReflectionEdit(snapshot.library, pin, draft) === snapshot.library)
-    return "unchanged";
-  await store.update((library) => saveReflectionEdit(library, pin, draft));
-  return "saved";
+  let result: "saved" | "unchanged" = "unchanged";
+  await store.update((library) => {
+    const candidate = saveReflectionEdit(library, pin, draft, getCatalog?.());
+    result = candidate === library ? "unchanged" : "saved";
+    return candidate;
+  });
+  return result;
 }

@@ -1,5 +1,11 @@
-import type { Library, Review } from "./library.ts";
-import type { Idea } from "./catalog.ts";
+import {
+  sameRevisionAssociation,
+  type Library,
+  type Review,
+  type RevisionAssociation,
+} from "./library.ts";
+import type { DynamicCatalog } from "./dynamic-catalog.ts";
+import { ideaIds, type Idea } from "./catalog.ts";
 import {
   findIdea,
   isPersonalIdea,
@@ -46,6 +52,7 @@ export function dueReviews(
   now: number,
   collectionId?: string,
   skippedIds: readonly string[] = [],
+  catalog?: DynamicCatalog,
 ) {
   const members =
     collectionId === undefined
@@ -59,6 +66,10 @@ export function dueReviews(
     .filter(
       (item) =>
         !item.suspended &&
+        (library.personalIdeas.some((idea) => idea.id === item.ideaId) ||
+          (catalog
+            ? catalog.resolveCard(item.ideaId).status === "available"
+            : ideaIds.has(item.ideaId))) &&
         item.dueAt <= now &&
         (!members || members.has(item.ideaId)) &&
         !skipped.has(item.ideaId),
@@ -92,6 +103,8 @@ export function gradeReview(
   expected?: Idea,
   collectionId?: string,
   expectedReview?: Readonly<Review>,
+  catalog?: DynamicCatalog,
+  expectedEditorial?: RevisionAssociation | null,
 ): Library {
   if (
     collectionId !== undefined &&
@@ -102,7 +115,7 @@ export function gradeReview(
     throw new Error(
       "This idea is no longer in the selected collection. Your recall draft is still here.",
     );
-  const idea = findIdea(library, ideaId);
+  const idea = findIdea(library, ideaId, catalog);
   if (
     !idea ||
     (isPersonalIdea(idea) &&
@@ -121,6 +134,17 @@ export function gradeReview(
     throw new Error("Choose a review rating.");
   const current = library.reviews.find((item) => item.ideaId === ideaId);
   if (!current) throw new Error("Read this idea before reviewing it.");
+  const reference = catalog?.cardContext(ideaId)?.reference;
+  const currentEditorial = reference
+    ? { revision: reference.revision, digest: reference.digest }
+    : null;
+  if (
+    expectedEditorial !== undefined &&
+    !sameRevisionAssociation(expectedEditorial, currentEditorial)
+  )
+    throw new Error(
+      "This content revision changed. Your recall draft is still here; reopen the current card before assessing it.",
+    );
   if (current.suspended)
     throw new Error("This idea is paused. Resume recall before assessing it.");
   if (
@@ -131,7 +155,15 @@ export function gradeReview(
       current.attempts !== expectedReview.attempts ||
       current.lastReviewedAt !== expectedReview.lastReviewedAt ||
       current.suspended !== expectedReview.suspended ||
-      current.reflection !== expectedReview.reflection)
+      current.reflection !== expectedReview.reflection ||
+      !sameRevisionAssociation(
+        current.reflectionRevision,
+        expectedReview.reflectionRevision,
+      ) ||
+      !sameRevisionAssociation(
+        current.assessmentRevision,
+        expectedReview.assessmentRevision,
+      ))
   )
     throw new Error(
       "This review schedule changed. Your draft is still here; check the refreshed preview before assessing again.",
@@ -156,6 +188,11 @@ export function gradeReview(
             lastReviewedAt: now,
             dueAt: now + days * day,
             reflection: reflection.trim() || item.reflection,
+            assessmentRevision: currentEditorial,
+            reflectionRevision:
+              reflection.trim() && reflection.trim() !== item.reflection
+                ? currentEditorial
+                : item.reflectionRevision,
           },
     ),
   };
@@ -168,8 +205,19 @@ export function previewReviewDueAt(
   rating: Rating,
   now: number,
   expected?: Idea,
+  catalog?: DynamicCatalog,
+  expectedEditorial?: RevisionAssociation | null,
 ): number {
-  return gradeReview(library, ideaId, rating, "", now, expected).reviews.find(
-    (item) => item.ideaId === ideaId,
-  )!.dueAt;
+  return gradeReview(
+    library,
+    ideaId,
+    rating,
+    "",
+    now,
+    expected,
+    undefined,
+    undefined,
+    catalog,
+    expectedEditorial,
+  ).reviews.find((item) => item.ideaId === ideaId)!.dueAt;
 }

@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { ideas } from "./catalog.ts";
 import {
-  newReview,
   emptyLibrary,
   toggleSaved,
   parseLibrary,
@@ -150,9 +149,11 @@ test("a v3 library opens with empty discovery state without writing or changing 
   await store.load();
   const opened = store.getSnapshot();
   assert.equal(opened.phase, "ready");
-  assert.equal(opened.library.version, 10);
+  assert.equal(opened.library.version, 11);
   assert.deepEqual(
-    opened.library.reviews,
+    opened.library.reviews.map(
+      ({ reflectionRevision, assessmentRevision, ...review }) => review,
+    ),
     legacy.reviews.map((review) => ({ ...review, suspended: false })),
   );
   assert.deepEqual(opened.library.discovery, {
@@ -177,11 +178,14 @@ test("a near-cap v3 library remains openable after discovery migration", async (
       ideaIds,
     })),
     readIds: ideas.map((idea) => idea.id),
-    reviews: ideas.map((idea) => {
-      const review = newReview(idea.id);
-      Reflect.deleteProperty(review, "suspended");
-      return review;
-    }),
+    reviews: ideas.map((idea) => ({
+      ideaId: idea.id,
+      dueAt: 0,
+      lastReviewedAt: null,
+      step: 0,
+      attempts: 0,
+      reflection: "",
+    })),
     personalIdeas: [],
   };
   for (const review of legacy.reviews) {
@@ -207,7 +211,11 @@ test("a near-cap v3 library remains openable after discovery migration", async (
   await store.load();
   assert.equal(store.getSnapshot().phase, "ready");
   assert.deepEqual(
-    store.getSnapshot().library.reviews,
+    store
+      .getSnapshot()
+      .library.reviews.map(
+        ({ reflectionRevision, assessmentRevision, ...review }) => review,
+      ),
     legacy.reviews.map((review) => ({ ...review, suspended: false })),
   );
 });

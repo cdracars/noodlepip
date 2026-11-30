@@ -32,6 +32,7 @@ import {
 import { Button, IdeaCard, LibraryStatus } from "../../ui/components";
 import LearningStatus from "../../ui/learning-status";
 import { useLibrary } from "../../ui/library-context";
+import { usePacks } from "../../ui/pack-context";
 import { selectionState } from "../../ui/selection-state";
 import { colors, ui } from "../../ui/theme";
 
@@ -59,6 +60,7 @@ function rememberExploreState(change: Partial<typeof savedExploreState>) {
 }
 
 export default function Explore() {
+  const { catalog: installedCatalog } = usePacks();
   const { library, phase, store } = useLibrary();
   const [presetName, setPresetName] = useState("");
   const [presetBusy, setPresetBusy] = useState(false);
@@ -96,7 +98,11 @@ export default function Explore() {
     sort,
     includeHidden,
   };
-  const results = searchCatalog(library, searchOptions);
+  const results = searchCatalog(
+    library,
+    searchOptions,
+    installedCatalog ?? undefined,
+  );
   const presets = library.preferences.searchPresets;
   const filtered = results.ideas;
   const found = results.stories;

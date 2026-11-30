@@ -21,8 +21,8 @@ test("pause and explicit resume preserve recall history and return an overdue id
   // Explicit v6 data exercises the existing-library migration independently of
   // whichever library version the application currently creates.
   const library = {
-    ...emptyLibrary(),
     version: 6,
+    personalIdeas: [],
     discovery: {
       onboardingDone: false,
       interests: [],
@@ -42,10 +42,12 @@ test("pause and explicit resume preserve recall history and return an overdue id
       followAlongHighlight: true,
     },
   };
+  const raw = JSON.stringify(library);
+  parseLibrary(raw);
   await page.goto("/explore");
   await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
     key: storageKey,
-    raw: JSON.stringify(library),
+    raw,
   });
   await page.goto("/review");
   await expect(
@@ -88,7 +90,14 @@ test("pause and explicit resume preserve recall history and return an overdue id
     (key) => JSON.parse(localStorage.getItem(key)!),
     storageKey,
   );
-  expect(saved.reviews).toEqual([{ ...review, suspended: true }]);
+  expect(saved.reviews).toEqual([
+    {
+      ...review,
+      suspended: true,
+      reflectionRevision: null,
+      assessmentRevision: null,
+    },
+  ]);
   expect(saved.readIds).toEqual(library.readIds);
   expect(saved.learningEvents).toEqual(library.learningEvents);
   expect(saved.collections).toEqual([
@@ -119,6 +128,8 @@ test("pause and explicit resume preserve recall history and return an overdue id
       ...review,
       dueAt: Date.parse("2026-11-30T12:00:00Z"),
       suspended: false,
+      reflectionRevision: null,
+      assessmentRevision: null,
     },
   ]);
   expect(resumed.readIds).toEqual(library.readIds);
@@ -129,6 +140,7 @@ test("an old mounted recall draft cannot pause an identical review after replaci
   page,
 }) => {
   const library = markRead(emptyLibrary(), ideas[0].id);
+  parseLibrary(JSON.stringify(library));
   await page.addInitScript(
     ({ key, raw }) => {
       if (!localStorage.getItem(key)) localStorage.setItem(key, raw);
@@ -208,6 +220,8 @@ test("pausing a draft needs explicit discard and a rejected write keeps it for r
     attempts: 0,
     reflection: "Original saved reflection",
     suspended: false,
+    reflectionRevision: null,
+    assessmentRevision: null,
   };
   const library = {
     ...emptyLibrary(),
@@ -215,6 +229,7 @@ test("pausing a draft needs explicit discard and a rejected write keeps it for r
     reviews: [review],
   };
   const initial = JSON.stringify(library);
+  parseLibrary(initial);
   await page.goto("/explore");
   await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
     key: storageKey,

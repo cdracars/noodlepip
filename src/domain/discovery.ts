@@ -3,6 +3,7 @@ import { markRead, type Library } from "./library.ts";
 import { libraryHasIdea } from "./personal-ideas.ts";
 import { findStory, stories, storyForIdea } from "./stories.ts";
 import { learningEventLimit } from "./learning-history.ts";
+import type { DynamicCatalog } from "./dynamic-catalog.ts";
 
 export interface DiscoveryState {
   onboardingDone: boolean;
@@ -121,8 +122,17 @@ export function setStoryPosition(
   };
 }
 
-export function learnIdea(library: Library, id: string, now: number): Library {
+export function learnIdea(
+  library: Library,
+  id: string,
+  now: number,
+  catalog?: DynamicCatalog,
+): Library {
   requireIdea(library, id);
+  if (id.startsWith("pack:") && catalog?.resolveCard(id).status !== "available")
+    throw new Error(
+      "This pack card is unavailable. Your saved references were kept.",
+    );
   if (!Number.isSafeInteger(now) || now < 0 || now > 8_639_999_913_600_000)
     throw new Error(
       "Your device clock could not be used for this learning event.",
@@ -133,7 +143,7 @@ export function learnIdea(library: Library, id: string, now: number): Library {
     throw new Error(
       "Dated learning history has reached its limit. Export a backup before adding more learning.",
     );
-  const learned = markRead(library, id);
+  const learned = markRead(library, id, catalog);
   return {
     ...learned,
     learningEvents: firstLearning

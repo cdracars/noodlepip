@@ -20,6 +20,8 @@ import { toggleSaved } from "../domain/library";
 import { isPersonalIdea } from "../domain/personal-ideas";
 import { storyForIdea } from "../domain/stories";
 import { useLibrary } from "./library-context";
+import { usePacks } from "./pack-context";
+import { rememberPackCard } from "../domain/pack-references";
 import { useReducedMotion } from "./use-reduced-motion";
 import { ui } from "./theme";
 
@@ -83,6 +85,8 @@ export function SaveButton({
 }) {
   const { colors, ui } = useReaderTheme();
   const { library, phase, store } = useLibrary();
+  const { catalog, host: packHost } = usePacks();
+  const renderedReference = catalog?.cardContext(idea.id)?.reference;
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -118,7 +122,36 @@ export function SaveButton({
               store.getSnapshot().baselineRevision,
             )
           : undefined;
-        return toggleSaved(state, idea.id, id);
+        let prepared = state;
+        if (
+          idea.id.startsWith("pack:") &&
+          !collection.ideaIds.includes(idea.id)
+        ) {
+          const current = packHost.getSnapshot();
+          const context = current.catalog?.cardContext(idea.id);
+          const release = current.installed?.packs.find(
+            (file) => file.manifest.packId === context?.packId,
+          );
+          if (
+            current.phase !== "ready" ||
+            !context ||
+            !release ||
+            context.reference.digest !== renderedReference?.digest
+          )
+            throw new Error(
+              "This content changed. Reopen the current card before saving it.",
+            );
+          prepared = rememberPackCard(
+            state,
+            { id: idea.id, title: idea.title, packTitle: context.packTitle },
+            {
+              packId: context.packId,
+              version: release.manifest.version,
+              digest: release.releaseDigest,
+            },
+          );
+        }
+        return toggleSaved(prepared, idea.id, id);
       });
       persisted = true;
       removal = captured;
@@ -206,8 +239,13 @@ export function IdeaCard({
   onRemoved?: (removal: RemovalUndo) => void;
 }) {
   const { library } = useLibrary();
+  const { catalog } = usePacks();
   const personal = isPersonalIdea(idea);
-  const story = personal ? undefined : storyForIdea(idea.id);
+  const story = personal
+    ? undefined
+    : catalog
+      ? catalog.storyForIdea(idea.id)
+      : storyForIdea(idea.id);
   const sourceStory = story;
   const minutes = Math.max(
     1,
@@ -222,15 +260,17 @@ export function IdeaCard({
       </Text>
       <Link
         href={
-          sourceStory
-            ? {
-                pathname: "/story",
-                params: { id: sourceStory.id, idea: idea.id },
-              }
-            : {
-                pathname: personal ? "/personal" : "/idea/[id]",
-                params: { id: idea.id },
-              }
+          idea.id.startsWith("pack:")
+            ? { pathname: "/pack-card", params: { id: idea.id } }
+            : sourceStory
+              ? {
+                  pathname: "/story",
+                  params: { id: sourceStory.id, idea: idea.id },
+                }
+              : {
+                  pathname: personal ? "/personal" : "/idea/[id]",
+                  params: { id: idea.id },
+                }
         }
         accessibilityLabel={`Read ${idea.title}`}
       >

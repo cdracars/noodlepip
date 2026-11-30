@@ -33,7 +33,18 @@ function legacyLibrary(version: number): Record<string, unknown> {
         }
       : {}),
     ...(version >= 3 ? { personalIdeas: [] } : {}),
-    ...(version >= 4 ? { discovery: { onboardingDone: false, interests: [], dismissedIds: [], seenIds: [], resumeId: null, storyPositions: {} } } : {}),
+    ...(version >= 4
+      ? {
+          discovery: {
+            onboardingDone: false,
+            interests: [],
+            dismissedIds: [],
+            seenIds: [],
+            resumeId: null,
+            storyPositions: {},
+          },
+        }
+      : {}),
     ...(version >= 5
       ? {
           learningEvents: [{ ideaId: ideas[0].id, learnedAt: 1 }],
@@ -81,7 +92,7 @@ test("v1 through v5 load highlighting enabled in memory without rewriting existi
     await store.load();
     const { phase, library } = store.getSnapshot();
     assert.equal(phase, "ready");
-    assert.equal(library.version, 10);
+    assert.equal(library.version, 11);
     assert.equal(library.preferences.followAlongHighlight, true);
     assert.equal(library.collections[0].name, "Kept pocket");
     assert.deepEqual(library.collections[0].ideaIds, [ideas[0].id]);
@@ -174,15 +185,21 @@ test("backup round trips false, merge keeps the current choice, and Replace hono
 });
 
 test("invalid v6 choices and v5 future preferences block writes and preserve original stored bytes", async () => {
-  const current = emptyLibrary();
   const valid = {
-    ...current,
     version: 6,
-    collections: current.collections.map(({ id, name, ideaIds }) => ({
-      id,
-      name,
-      ideaIds,
-    })),
+    collections: [{ id: "pocket", name: "My pocket", ideaIds: [] }],
+    readIds: [],
+    reviews: [],
+    personalIdeas: [],
+    learningEvents: [],
+    discovery: {
+      onboardingDone: false,
+      interests: [],
+      dismissedIds: [],
+      seenIds: [],
+      resumeId: null,
+      storyPositions: {},
+    },
     preferences: {
       hiddenTopics: [],
       dailyGoal: 5,
@@ -286,7 +303,9 @@ test("a maximum-sized v5 library gains migration headroom without truncating esc
   const migrated = store.getSnapshot().library;
   assert.equal(migrated.preferences.followAlongHighlight, true);
   assert.deepEqual(
-    migrated.reviews,
+    migrated.reviews.map(
+      ({ reflectionRevision, assessmentRevision, ...review }) => review,
+    ),
     reviews.map((review) => ({ ...review, suspended: false })),
   );
   assert.ok(JSON.stringify(migrated).length > 540_672);

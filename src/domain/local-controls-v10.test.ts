@@ -70,7 +70,7 @@ test("Merge keeps current controls and position-time pairs, unions hides and ret
   };
   const before = structuredClone(first);
   const merged = mergeLibraries(first, incoming);
-  assert.equal(merged.version, 10);
+  assert.equal(merged.version, 11);
   assert.deepEqual(merged.preferences, first.preferences);
   assert.equal(merged.discovery.explorationPreset, "wide");
   assert.deepEqual(merged.discovery.hiddenSourceKeys, [
@@ -298,8 +298,9 @@ test("a full v9 library with100 private ideas gets exact default headroom while 
   const raw = JSON.stringify(old);
   assert.equal(raw.length, 547_288);
   const migrated = parseLibrary(raw);
-  assert.equal(JSON.stringify(migrated).length, 549_831);
-  assert.equal(maxLibraryCharacters, 549_831);
+  // No review rows: schema 11 contributes only the three 55-unit empty arrays.
+  assert.equal(JSON.stringify(migrated).length, 549_886);
+  assert.equal(maxLibraryCharacters, 597_250);
   assert.throws(() => parseLibrary(raw + " "), /legacy.*large/);
 });
 
@@ -346,10 +347,18 @@ test("v9 migrates approved local-control defaults without rewriting private writ
   const old = legacyNine();
   const raw = JSON.stringify(old);
   const current = parseLibrary(raw);
-  assert.equal(current.version, 10);
+  assert.equal(current.version, 11);
   assert.deepEqual(current, {
     ...old,
-    version: 10,
+    version: 11,
+    externalCards: [],
+    packVersions: [],
+    retiredCards: [],
+    reviews: old.reviews.map((review) => ({
+      ...review,
+      reflectionRevision: null,
+      assessmentRevision: null,
+    })),
     personalIdeas: old.personalIdeas.map((idea) => ({
       ...idea,
       sourceAttachment: null,
@@ -367,7 +376,8 @@ test("v9 migrates approved local-control defaults without rewriting private writ
       readerSurface: "paper",
     },
   });
-  assert.equal(JSON.stringify(current).length - raw.length, 167);
+  // Existing 167 default units plus 55 for arrays and 52 for one Review.
+  assert.equal(JSON.stringify(current).length - raw.length, 274);
   let writes = 0;
   const store = new LibraryStore({
     async getItem(key) {

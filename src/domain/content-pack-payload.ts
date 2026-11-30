@@ -568,7 +568,7 @@ function compareIdentifiers(left: string, right: string): number {
     return left.length - right.length;
   return left < right ? -1 : left > right ? 1 : 0;
 }
-function comparePrecedence(
+export function comparePrecedence(
   left: SemanticVersion,
   right: SemanticVersion,
 ): number {

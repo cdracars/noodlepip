@@ -12,8 +12,10 @@ function legacyLibrary(library: Library) {
   // Explicit legacy fixture runs against both the old preview and current migration.
   // Do not serialize newer preference fields into a version-5 record.
   return {
-    ...library,
     version: 5,
+    personalIdeas: library.personalIdeas,
+    readIds: library.readIds,
+    learningEvents: library.learningEvents,
     discovery: {
       onboardingDone: library.discovery.onboardingDone,
       interests: library.discovery.interests,
@@ -299,6 +301,8 @@ test("replacing the library invalidates old session totals instead of attributin
     .getByRole("link", { name: "Learning settings", exact: true })
     .click();
   await page.getByRole("link", { name: /Backups & restore/ }).click();
+  const replacement = legacyLibrary(emptyLibrary());
+  parseLibrary(JSON.stringify(replacement));
   await page.getByLabel("Choose backup file").setInputFiles({
     name: "fresh-library.json",
     mimeType: "application/json",
@@ -307,7 +311,7 @@ test("replacing the library invalidates old session totals instead of attributin
         format: "noodlepip.backup",
         version: 1,
         exportedAt: "2026-11-29T12:00:00.000Z",
-        library: legacyLibrary(emptyLibrary()),
+        library: replacement,
       }),
     ),
   });

@@ -193,6 +193,8 @@ test("personal copy and length choices never bypass fresh permission or copy ref
     step: 0,
     attempts: 1,
     suspended: false,
+    reflectionRevision: null,
+    assessmentRevision: null,
     reflection: "A secret reflection",
   });
   await page.addInitScript(

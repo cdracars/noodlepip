@@ -93,16 +93,18 @@ async function expectKeptLibrary(page: Page, language: "system" | "en" | "es") {
     readingMinutes: 5,
     readerSurface: "paper",
   });
-  for (const field of [
-    "collections",
-    "readIds",
-    "reviews",
-    "learningEvents",
-  ] as const) {
+  for (const field of ["collections", "readIds", "learningEvents"] as const) {
     expect(library[field], `${field} survives language selection`).toEqual(
       legacy[field],
     );
   }
+  expect(library.reviews, "reviews survive language selection").toEqual(
+    legacy.reviews.map((review) => ({
+      ...review,
+      reflectionRevision: null,
+      assessmentRevision: null,
+    })),
+  );
   expect(library.personalIdeas).toEqual(
     legacy.personalIdeas.map((idea) => ({ ...idea, sourceAttachment: null })),
   );
@@ -193,7 +195,7 @@ test("language choice updates live main navigation and survives reload while kee
   expect(savedRaw).not.toBeNull();
   const saved = parseLibrary(savedRaw!);
   expect(saved).toMatchObject({
-    version: 10,
+    version: 11,
     preferences: { ...legacy.preferences, language: "es" },
   });
   await expectKeptLibrary(page, "es");

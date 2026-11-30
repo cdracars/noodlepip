@@ -176,6 +176,9 @@ export default function Settings() {
           <Link href="/health" style={[ui.chip, styles.navLink]}>
             Offline and library health
           </Link>
+          <Link href="/packs" style={[ui.chip, styles.navLink]}>
+            Manage content packs
+          </Link>
         </View>
         {preferencesOpened && <TopicVisibility key={baselineRevision} />}
         {preferencesOpened && <LanguagePreferences key={baselineRevision} />}

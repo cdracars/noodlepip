@@ -123,21 +123,29 @@ export function samePersonalContent(first: Idea, second: Idea): boolean {
     ? a === b
     : a.url === b.url && a.label === b.label;
 }
-export function allIdeas(library: Library): readonly (Idea | PersonalIdea)[] {
-  return [...ideas, ...library.personalIdeas];
+export function allIdeas(
+  library: Library,
+  editorialIdeas: readonly Idea[] = ideas,
+): readonly (Idea | PersonalIdea)[] {
+  return [...editorialIdeas, ...library.personalIdeas];
 }
 export function findIdea(
   library: Library,
   id: string,
+  editorial?: { findIdea: (id: string) => Idea | undefined },
 ): Idea | PersonalIdea | undefined {
   return (
-    ideas.find((item) => item.id === id) ??
+    (editorial
+      ? editorial.findIdea(id)
+      : ideas.find((item) => item.id === id)) ??
     library.personalIdeas.find((item) => item.id === id)
   );
 }
 export function libraryHasIdea(library: Library, id: string): boolean {
   return (
-    ideaIds.has(id) || library.personalIdeas.some((item) => item.id === id)
+    ideaIds.has(id) ||
+    library.personalIdeas.some((item) => item.id === id) ||
+    library.externalCards.some((item) => item.id === id)
   );
 }
 export function isPersonalIdea(

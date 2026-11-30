@@ -237,6 +237,8 @@ test("Today displays completed sources only when all current cards are explicitl
     step: 2,
     attempts: 4,
     suspended: false,
+    reflectionRevision: null,
+    assessmentRevision: null,
     reflection: "Key perspective",
   };
   library.reviews = [existingReview];

@@ -26,7 +26,15 @@ const input: PersonalIdeaInput = {
   prompt: "Which question would help with your next task?",
 };
 function entry(id: string, body = input.body, originId = id): PersonalIdea {
-  return { ...input, id, originId, body, createdAt: now, updatedAt: now, sourceAttachment: null };
+  return {
+    ...input,
+    id,
+    originId,
+    body,
+    createdAt: now,
+    updatedAt: now,
+    sourceAttachment: null,
+  };
 }
 function libraryWith(...personalIdeas: PersonalIdea[]): Library {
   return {
@@ -50,7 +58,7 @@ test("legacy migrations preserve old saved items, schedules and reflections", ()
     readIds: [id],
   };
   const v1 = parseLibrary(JSON.stringify({ version: 1, ...base }));
-  assert.equal(v1.version, 10);
+  assert.equal(v1.version, 11);
   assert.deepEqual(v1.personalIdeas, []);
   assert.deepEqual(
     v1.collections,
@@ -73,12 +81,18 @@ test("legacy migrations preserve old saved items, schedules and reflections", ()
     discovery: omittedDiscovery,
     learningEvents: omittedEvents,
     preferences: omittedPreferences,
+    externalCards: omittedExternal,
+    packVersions: omittedVersions,
+    retiredCards: omittedRetired,
     ...v2
   } = reviewed;
   assert.deepEqual(omitted, []);
   assert.equal(omittedDiscovery.onboardingDone, false);
   assert.deepEqual(omittedEvents, []);
   assert.equal(omittedPreferences.dailyGoal, 5);
+  assert.deepEqual(omittedExternal, []);
+  assert.deepEqual(omittedVersions, []);
+  assert.deepEqual(omittedRetired, []);
   assert.deepEqual(
     parseLibrary(
       JSON.stringify({
@@ -172,6 +186,8 @@ test("identical edits keep identity and schedule; changed edits reset recall and
     attempts: 0,
     reflection: "Use this tomorrow.",
     suspended: false,
+    reflectionRevision: null,
+    assessmentRevision: null,
   });
   assert.deepEqual(parseLibrary(JSON.stringify(edited)), edited);
 });

@@ -1,5 +1,17 @@
 # Architecture
 
+## Archive/pack work in progress
+
+The `work/local-pack-archive` branch is an unfinished engineering backup after verified outcome 185 (`3d1aabe`). It does not certify S088–S090 or pack activation outcomes. Schema 11 adds nullable `reflectionRevision`/`assessmentRevision`, bounded external-card labels, pack-version digests and portable retirement metadata. Legacy associations stay null. Metadata imported from a backup is unverified and cannot establish installation, original text or authoritative retirement.
+
+The shared canonical library ceiling is 597,250 UTF-16 units: old 549,831 plus 52 units for each of 266 migrated review rows, 55 for three empty metadata arrays, and 202 for both maximum compact associations on 166 bundled cards. Optional pack metadata shares this total ceiling; 100-reference/100-version count limits do not guarantee every maximum-length record fits simultaneously. Version 10 raw and reconstructed canonical limits remain 549,831; all earlier caps, 2 MB backup inputs and recovery-row guards remain frozen. No overflow pruning occurs.
+
+Complete editorial snapshots include source/citation context, ordered checks/rationales, membership and declared media metadata. The committed 328-item bundle index stores exact sealed snapshots; `node scripts/check-bundled-revisions.mjs` refuses changed bytes under indexed revisions. Personal annotation migration never assigns these initial revision 1 records to old notes.
+
+Local text-only files carry exact hashed payload text, release metadata, language, attribution, revision declarations and explicit tombstones. Current engineering limits are 8 MiB payload/20 MiB container; unverifiable media refuses. IndexedDB/native placement, alternating identity/history state and verified Registry publication are separate from private Library writes. Whole-lifecycle writers serialize; removal commits metadata before deletion. Cleanup markers survive failed placement/pruning/deletion and block new changes until explicit retry. Historical recovery copies/checksums share the 8 MiB state-file budget; usable history is correspondingly smaller. Native tests use SDK stand-ins, not a device.
+
+Intermediate evidence: a full check passed 808 Node cases/types/lint before the last UI/pin edits. The initial full browser run was 404/415; all eleven schema-fixture failures were corrected, and the relevant 16-case browser rerun passes, including actual local installation, reading, saving, deliberate learning and legacy-reflection Keep/reload. A subsequent complete file-to-recall journey also passes with exact persisted card-revision associations and unchanged learning dates. These are recorded checkpoints, not a current full-suite pass or final feature acceptance. No content host, publisher authentication, source rights clearance, actual shipped retirement or publication is approved.
+
 ## Version 0.25 layout direction
 
 `LayoutDirectionProvider` supplies a real root RNW `View dir` and Expo Router's public `LocaleProvider`. The explicit `EXPO_PUBLIC_RTL_PREVIEW=1` web audit build selects RTL; normal web remains LTR, and native reads the existing OS `I18nManager.isRTL` without forcing or persisting a direction. Main navigation carries explicit direction alongside its bounded English/Spanish `lang`, since RNW resolves a local language before inherited direction. Logical navigation rows/progress and glyphs mirror; scientific coordinates, physical safe-area insets and vertical paging do not.

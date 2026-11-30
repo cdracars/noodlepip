@@ -7,16 +7,25 @@ import { LibraryStore, storageKey } from "./storage.ts";
 test("supported libraries migrate in memory without inventing learned dates or rewriting bytes", async () => {
   for (const version of [1, 2, 3, 4]) {
     const legacy: Record<string, unknown> = {
-      ...emptyLibrary(),
       version,
+      collections: [{ id: "pocket", name: "My pocket", ideaIds: [] }],
       readIds: [ideas[0].id],
+      reviews: [],
+      personalIdeas: [],
     };
     legacy.collections = emptyLibrary().collections.map(
       ({ id, name, ideaIds }) => ({ id, name, ideaIds }),
     );
     delete legacy.learningEvents;
     delete legacy.preferences;
-    legacy.discovery = { onboardingDone: false, interests: [], dismissedIds: [], seenIds: [], resumeId: null, storyPositions: {} };
+    legacy.discovery = {
+      onboardingDone: false,
+      interests: [],
+      dismissedIds: [],
+      seenIds: [],
+      resumeId: null,
+      storyPositions: {},
+    };
     if (version < 4) delete legacy.discovery;
     if (version < 3) delete legacy.personalIdeas;
     if (version === 1) delete legacy.reviews;
@@ -44,7 +53,7 @@ test("supported libraries migrate in memory without inventing learned dates or r
     await store.load();
     const current = store.getSnapshot().library;
     assert.equal(store.getSnapshot().phase, "ready");
-    assert.equal(current.version, 10);
+    assert.equal(current.version, 11);
     assert.deepEqual(current.learningEvents, []);
     assert.deepEqual(current.preferences, {
       hiddenTopics: [],
@@ -54,7 +63,9 @@ test("supported libraries migrate in memory without inventing learned dates or r
       pinnedCollectionIds: [],
       language: "system",
       searchPresets: [],
-      planMode: "ideas", readingMinutes: 5, readerSurface: "paper",
+      planMode: "ideas",
+      readingMinutes: 5,
+      readerSurface: "paper",
     });
     assert.deepEqual(current.readIds, [ideas[0].id]);
     assert.equal(values.get(storageKey), raw);
@@ -79,7 +90,14 @@ test("a near-cap version4 library has migration headroom without losing reflecti
       reflection: "",
     })),
     personalIdeas: [],
-    discovery: { onboardingDone: false, interests: [], dismissedIds: [], seenIds: [], resumeId: null, storyPositions: {} },
+    discovery: {
+      onboardingDone: false,
+      interests: [],
+      dismissedIds: [],
+      seenIds: [],
+      resumeId: null,
+      storyPositions: {},
+    },
   };
   for (const review of legacy.reviews) {
     const remaining = 524_280 - JSON.stringify(legacy).length;
@@ -95,24 +113,37 @@ test("a near-cap version4 library has migration headroom without losing reflecti
   assert.equal(raw.length, 524_280);
   const migrated = parseLibrary(raw);
   assert.deepEqual(
-    migrated.reviews,
+    migrated.reviews.map(
+      ({ reflectionRevision, assessmentRevision, ...review }) => review,
+    ),
     legacy.reviews.map((review) => ({ ...review, suspended: false })),
   );
-  assert.equal(migrated.version, 10);
+  assert.equal(migrated.version, 11);
   assert.deepEqual(migrated.learningEvents, []);
   assert.ok(JSON.stringify(migrated).length > 524_288);
 });
 
 test("invalid schema5 fields and oversized libraries preserve original stored bytes", async () => {
-  // Keep these legacy cases explicitly version 5; current v8 validation has its own suite.
+  // Freeze schema 5 so each malformed fixture exercises its intended legacy field.
   const valid = {
-    ...emptyLibrary(),
     version: 5,
     collections: emptyLibrary().collections.map(({ id, name, ideaIds }) => ({
       id,
       name,
       ideaIds,
     })),
+    readIds: [],
+    reviews: [],
+    personalIdeas: [],
+    learningEvents: [],
+    discovery: {
+      onboardingDone: false,
+      interests: [],
+      dismissedIds: [],
+      seenIds: [],
+      resumeId: null,
+      storyPositions: {},
+    },
     preferences: { hiddenTopics: [], dailyGoal: 5, readerSize: "standard" },
   };
   const invalid = [

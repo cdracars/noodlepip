@@ -121,7 +121,7 @@ test("a failed highlighting change keeps the old choice and bytes, then retry pe
     (key) => JSON.parse(localStorage.getItem(key)!),
     storageKey,
   );
-  expect(saved.version).toBe(10);
+  expect(saved.version).toBe(11);
   expect(saved.preferences.followAlongHighlight).toBe(false);
   expect(saved.readIds).toEqual([]);
   expect(saved.reviews).toEqual([]);

@@ -294,3 +294,38 @@ test("the displayed text pin survives later mutation of the source idea object",
   );
   assert.equal(pin.idea.body, "Original body.");
 });
+
+test("explicit unchanged Save still rejects a library replaced in another window without writing", async () => {
+  const original = scheduled(emptyLibrary(), first, "First thought.");
+  const disk = fixture(original);
+  const store = new LibraryStore(disk.adapter);
+  await store.load();
+  const pin = pinReflectionEdit(store.getSnapshot().library, first);
+  const otherWindow = scheduled(original, first, "Written elsewhere.");
+  const raw = JSON.stringify(otherWindow);
+  disk.data.set(storageKey, raw);
+  await assert.rejects(
+    saveReflectionEditToStore(store, pin, "First thought."),
+    /another window/,
+  );
+  assert.equal(disk.activeWrites.length, 0);
+  assert.equal(disk.data.get(storageKey), raw);
+});
+
+test("a changed saved revision association rejects an old reflection pin even when its text is identical", () => {
+  const library = scheduled(emptyLibrary(), first, "Kept.");
+  library.reviews[0].reflectionRevision = {
+    revision: 1,
+    digest: "a".repeat(64),
+  };
+  const pin = pinReflectionEdit(library, first);
+  library.reviews[0].reflectionRevision = {
+    revision: 2,
+    digest: "b".repeat(64),
+  };
+  assert.throws(
+    () => saveReflectionEdit(library, pin, "Rewritten."),
+    /revision|reflection changed/,
+  );
+  assert.equal(library.reviews[0].reflection, "Kept.");
+});

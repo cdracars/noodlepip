@@ -1,6 +1,7 @@
 import {
   ContentPackRegistry,
   packRegistryLimits,
+  type PackRegistryIO,
 } from "../domain/pack-registry.ts";
 import { webDigestInputCapBytes } from "./pack-integrity.web.ts";
 import { parseContentPackManifest } from "../domain/content-pack-types.ts";
@@ -35,7 +36,7 @@ class WebPackRegistry extends ContentPackRegistry {
   }
 }
 
-function connection(): Promise<IDBDatabase> {
+export function webPackDatabase(): Promise<IDBDatabase> {
   if (database) return database;
   database = new Promise((resolve, reject) => {
     const request = indexedDB.open(webPackRegistryDatabaseName, 1);
@@ -75,12 +76,12 @@ function connection(): Promise<IDBDatabase> {
   return database;
 }
 
-async function transact<T>(
+export async function transactWebPackStore<T>(
   store: string,
   mode: IDBTransactionMode,
   action: (store: IDBObjectStore) => IDBRequest<T>,
 ): Promise<T> {
-  const db = await connection();
+  const db = await webPackDatabase();
   return new Promise((resolve, reject) => {
     const tx = db.transaction(store, mode);
     const request = action(tx.objectStore(store));
@@ -98,10 +99,18 @@ async function transact<T>(
  */
 export function createWebPackRegistry(): ContentPackRegistry {
   if (shared) return shared;
-  shared = new WebPackRegistry({
+  shared = new WebPackRegistry(createWebPackRegistryIO());
+  return shared;
+}
+
+/** Raw storage seam for a lifecycle owner already holding the shared writer
+ * lock. Ordinary callers use createWebPackRegistry, whose mutations lock.
+ */
+export function createWebPackRegistryIO(): PackRegistryIO {
+  return {
     async readPointer(slot) {
       // getAll distinguishes an absent key from a stored undefined value.
-      const rows = await transact<unknown[]>(
+      const rows = await transactWebPackStore<unknown[]>(
         webPackRegistryStores.pointers,
         "readonly",
         (store) => store.getAll(IDBKeyRange.only(slot)),
@@ -120,8 +129,10 @@ export function createWebPackRegistry(): ContentPackRegistry {
       const blob = new Blob([text]);
       if (blob.size > packRegistryLimits.pointerBytes)
         throw new Error("Pack pointer exceeds its cap.");
-      await transact(webPackRegistryStores.pointers, "readwrite", (store) =>
-        store.put(blob, slot),
+      await transactWebPackStore(
+        webPackRegistryStores.pointers,
+        "readwrite",
+        (store) => store.put(blob, slot),
       );
     },
     async sha256(text) {
@@ -134,7 +145,7 @@ export function createWebPackRegistry(): ContentPackRegistry {
       ).join("");
     },
     async observePayload({ packId, sha256 }) {
-      const payload = await transact<unknown>(
+      const payload = await transactWebPackStore<unknown>(
         webPackRegistryStores.payloads,
         "readonly",
         (store) => store.get(`${packId}/${sha256}`),
@@ -153,6 +164,5 @@ export function createWebPackRegistry(): ContentPackRegistry {
         ).join(""),
       };
     },
-  });
-  return shared;
+  };
 }

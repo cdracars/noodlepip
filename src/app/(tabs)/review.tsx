@@ -28,6 +28,8 @@ import { useClock } from "../../ui/use-clock";
 import { copyText } from "../../platform/copy-text";
 import { useLocale } from "../../ui/locale-context";
 import { formatLocaleDate } from "../../domain/locale-dates";
+import { sameRevisionAssociation } from "../../domain/library";
+import { usePacks } from "../../ui/pack-context";
 
 function RecallChoice({
   label,
@@ -85,6 +87,13 @@ function RecallCard({
   collectionId?: string;
 }) {
   const { library, store, phase, baselineRevision } = useLibrary();
+  const { catalog, phase: contentPhase, host: packHost } = usePacks();
+  const [openedEditorial] = useState(() => {
+    const reference = catalog?.cardContext(initialIdea.id)?.reference;
+    return reference
+      ? { revision: reference.revision, digest: reference.digest }
+      : null;
+  });
   const { formattingLocale } = useLocale();
   const [openedBaseline] = useState(baselineRevision);
   const [openedReview] = useState(() =>
@@ -113,7 +122,7 @@ function RecallCard({
       setAssessmentAt(clockNow);
   }
   const previous = library.reviews.find((item) => item.ideaId === idea.id);
-  const latest = findIdea(library, idea.id);
+  const latest = findIdea(library, idea.id, catalog ?? undefined);
   const changed =
     !latest ||
     latest.title !== idea.title ||
@@ -128,9 +137,26 @@ function RecallCard({
     previous?.attempts !== openedReview?.attempts ||
     previous?.lastReviewedAt !== openedReview?.lastReviewedAt ||
     previous?.reflection !== openedReview?.reflection ||
-    previous?.suspended !== openedReview?.suspended;
+    previous?.suspended !== openedReview?.suspended ||
+    !sameRevisionAssociation(
+      previous?.reflectionRevision ?? null,
+      openedReview?.reflectionRevision ?? null,
+    ) ||
+    !sameRevisionAssociation(
+      previous?.assessmentRevision ?? null,
+      openedReview?.assessmentRevision ?? null,
+    );
   const baselineChanged = baselineRevision !== openedBaseline;
-  const canGrade = eligible && !changed && !reviewChanged;
+  const latestReference = catalog?.cardContext(idea.id)?.reference;
+  const latestEditorial = latestReference
+    ? { revision: latestReference.revision, digest: latestReference.digest }
+    : null;
+  const canGrade =
+    eligible &&
+    !changed &&
+    !reviewChanged &&
+    contentPhase === "ready" &&
+    sameRevisionAssociation(openedEditorial, latestEditorial);
   const canPause = canGrade && !baselineChanged;
   const answerTooLong = answer.length > 4_000;
   let againDue: number | null = null;
@@ -143,6 +169,8 @@ function RecallCard({
         "again",
         assessmentAt,
         idea,
+        catalog ?? undefined,
+        openedEditorial,
       );
       rememberedDue = previewReviewDueAt(
         library,
@@ -150,6 +178,8 @@ function RecallCard({
         "remembered",
         assessmentAt,
         idea,
+        catalog ?? undefined,
+        openedEditorial,
       );
     } catch {
       /* The existing changed/due state keeps grading disabled. */
@@ -175,6 +205,11 @@ function RecallCard({
           throw new Error(
             "Your library changed. Your recall draft is still here to copy before continuing.",
           );
+        const currentContent = packHost.getSnapshot();
+        if (currentContent.phase !== "ready" || !currentContent.catalog)
+          throw new Error(
+            "Verified content is changing. Your recall draft is still here.",
+          );
         return gradeReview(
           state,
           idea.id,
@@ -184,6 +219,8 @@ function RecallCard({
           idea,
           collectionId,
           openedReview,
+          currentContent.catalog,
+          openedEditorial,
         );
       });
       onSaved(rating, expectedBaseline);
@@ -485,6 +522,7 @@ const reviewIntervalLabel = `${reviewIntervals.slice(0, -1).join(", ")} and then
 
 export default function Review() {
   const { library, phase, store, baselineRevision } = useLibrary();
+  const { catalog, phase: contentPhase } = usePacks();
   const { formattingLocale } = useLocale();
   const { now, refresh } = useClock();
   const [grades, setGrades] = useState({ remembered: 0, again: 0 });
@@ -516,13 +554,28 @@ export default function Review() {
       setSkippedIds([]);
     }
   }
-  const due = dueReviews(library, now, collectionId || undefined, skippedIds);
+  const due = dueReviews(
+    library,
+    now,
+    collectionId || undefined,
+    skippedIds,
+    catalog ?? undefined,
+  );
   const queue = limitSessionQueue(due, sessionCap, completed);
   const capReached =
     sessionCap !== "all" && completed >= sessionCap && due.length > 0;
-  const stillDue = dueReviews(library, now, collectionId || undefined).length;
+  const stillDue = dueReviews(
+    library,
+    now,
+    collectionId || undefined,
+    [],
+    catalog ?? undefined,
+  ).length;
   const active =
-    pinnedIdea ?? (queue[0] ? findIdea(library, queue[0].ideaId) : undefined);
+    pinnedIdea ??
+    (catalog && queue[0]
+      ? findIdea(library, queue[0].ideaId, catalog)
+      : undefined);
   const next = library.reviews
     .filter(
       (item) =>
@@ -673,7 +726,11 @@ export default function Review() {
                 key={`${active.id}-${cardRevision}`}
                 idea={active}
                 collectionId={collectionId || undefined}
-                locked={pendingCollection !== null || resuming}
+                locked={
+                  pendingCollection !== null ||
+                  resuming ||
+                  contentPhase !== "ready"
+                }
                 onBusyChange={setGrading}
                 eligible={due.some((item) => item.ideaId === active.id)}
                 onBegin={setPinnedIdea}
@@ -699,6 +756,8 @@ export default function Review() {
                   refresh();
                 }}
               />
+            ) : !catalog ? (
+              <Text style={ui.muted}>Opening verified content for recall…</Text>
             ) : (
               <View style={ui.card}>
                 <Text accessibilityRole="header" style={ui.heading}>
