@@ -1481,14 +1481,21 @@
       "limits": [
         "No backend, limiter, keys, classifier, issuer or proof-of-work implementation. All capacity, efficacy, retention and staffing choices need adoption and measurement."
       ]
-    }
-  },
-  "claimed": {
+    },
     "S184": {
-      "owner": "Claude payload contract and starter-generator rules; root integration",
-      "note": "Implementation and root path-conflict fix pass coordinated checks; fresh Antigravity boundary review pending. No installer, library schema or dependency change."
+      "summary": "Deterministic text-only starter generator emits formatVersion1 and validates unknown payload shape, links, manifest agreement and SemVer app compatibility before artifact writes.",
+      "checks": [
+        "75 initial focused tests and a fresh independent boundary review; root observed additional RED/GREEN for blank output directory, canonical shared-directory spelling and ambiguous citation URLs. Final pack batch: 78 tests.",
+        "Coordinated check: 443 Node tests, strict typecheck, lint and content/backlog checks; fresh web/iOS/Android JavaScript exports pass.",
+        "Generator candidate is deterministic: 116 cards, 22 stories, 80 checks, 208832 payload bytes; exact size/hash verified. Reviewed baseline fcf0f61 also passed exact-commit clean-install CI including the full browser suite."
+      ],
+      "limits": [
+        "Development-only generator, no installer or catalog activation. No media bytes, provenance or publisher rights verified; publication remains S200. Two artifact writes are not an atomic installation.",
+        "Byte integrity is separate from schema/compatibility; installers must verify and parse the same immutable bytes. Proxy traps/key enumeration are not an execution/allocation sandbox."
+      ]
     }
   },
+  "claimed": {},
   "latestMilestone": {
     "version": "0.18.0",
     "baseline": "ec81cb92b5455a81fd916b7b2b15d94e0ae15a0a",
@@ -1501,22 +1508,6 @@
       "summary": "Installed-source audit found no expo-image consumer, unsupported API names in the original brief, and vector View story art. No cache controls added.",
       "files": ["docs/image-cache-audit.md"],
       "remaining": "Define a policy for actual raster consumers before implementation; bundled file presence does not prove decoded-memory eviction. Native/browser behavior unmeasured."
-    },
-    "S184": {
-      "summary": "The generator now emits formatVersion1 and validates unknown payload shape, references, manifest card count and SemVer app compatibility before output writes.",
-      "files": [
-        "scripts/build-starter-pack.mjs",
-        "src/domain/starter-pack.test.ts",
-        "src/domain/content-pack-types.ts",
-        "src/domain/content-pack-payload.ts",
-        "src/domain/content-pack-payload.test.ts"
-      ],
-      "checks": [
-        "75 focused pack tests pass after root reproduced and fixed a case-insensitive media file/directory prefix conflict.",
-        "Coordinated check passes 440 Node tests, strict typecheck and lint; web/iOS/Android JavaScript exports pass. Runtime web cache remains d0110351b4722f5d214b.",
-        "Two generated candidates are byte-identical: formatVersion1, 116 cards, 22 stories, 80 checks, 208832 payload bytes."
-      ],
-      "remaining": "Fresh independent boundary review is in progress before completion credit. This is a development generator: publication, installed identities, provenance resolution, media bytes and atomic activation remain separate gates."
     },
     "S227": {
       "summary": "Installed RNW source audit found missing app-owned locale/direction launch path; depends on S223. Proposed journey retained outside test discovery until a real launch seam exists.",

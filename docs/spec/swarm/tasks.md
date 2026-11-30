@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":140,"gated:decision":38,"dependency":35,"gated:device":15,"gated:rights":3,"gated:hosting":1,"claimed":1,"ready":4,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":141,"gated:decision":38,"dependency":35,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":4,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -189,7 +189,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S181](platform.md#s181) | offline-packs | Define ContentPack schema and manifest validation rules | complete | — | platform-pack-manifest |
 | [S182](platform.md#s182) | offline-packs | Implement checksum and payload integrity verification for content packs | complete | S181, S186 | platform-pack-manifest |
 | [S183](platform.md#s183) | offline-packs | Define pack item reference structure and tombstone specification | gated:decision | S181, S089 | platform-pack-manifest |
-| [S184](platform.md#s184) | offline-packs | Build static starter pack generator bundling default catalog | claimed | S181, S182 | platform-pack-manifest |
+| [S184](platform.md#s184) | offline-packs | Build static starter pack generator bundling default catalog | complete | S181, S182 | platform-pack-manifest |
 | [S185](platform.md#s185) | offline-packs | Create ContentPackRegistry tracking installed pack manifests | ready | S181, S186, S182 | platform-pack-manifest |
 | [S186](platform.md#s186) | offline-packs | Design filesystem storage layout for downloaded packs across platforms | complete | — | platform-pack-storage |
 | [S187](platform.md#s187) | offline-packs | Implement atomic pack downloader with progress reporting | ready | S186, S182 | platform-pack-storage |

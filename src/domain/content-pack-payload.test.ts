@@ -1019,3 +1019,39 @@ test("a media file cannot also be a directory regardless of path case or declara
     assert.deepEqual(failure(input), ["media[1].relativePath", "invalid"]);
   }
 });
+
+test("shared media directories use one spelling across case-sensitive and case-insensitive hosts", () => {
+  for (const paths of [
+    ["images/a.png", "Images/b.png"],
+    ["Images/b.png", "images/a.png"],
+  ]) {
+    const input = sample();
+    const asset = input.media[0];
+    input.media = [
+      { ...asset, relativePath: paths[0] },
+      { ...asset, id: "media-b", relativePath: paths[1] },
+    ];
+    assert.deepEqual(failure(input), ["media[1].relativePath", "invalid"]);
+  }
+});
+
+test("pack citation URLs reject ambiguous authorities, credential fragments and Unicode line separators", () => {
+  for (const url of [
+    "https://:@example.org/",
+    "https://a.localhost../",
+    "https://example.org:443/",
+    "https://example.org/#access_token=private",
+    "https://example.org/a" + String.fromCodePoint(0x85) + "b",
+    "https://example.org/a" + String.fromCodePoint(0x2028) + "b",
+  ]) {
+    assert.deepEqual(failure(edited(["stories", 0, "sourceUrl"], url)), [
+      "stories[0].sourceUrl",
+      "invalid",
+    ]);
+  }
+  const valid = edited(
+    ["stories", 0, "sourceUrl"],
+    "https://example.org/article#part-one",
+  );
+  assert.deepEqual(parseContentPackPayload(valid), valid);
+});

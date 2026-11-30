@@ -33,7 +33,10 @@ function canonical(value) {
 }
 
 const args = process.argv.slice(2);
-if (args.length !== 0 && !(args.length === 2 && args[0] === "--out")) {
+if (
+  args.length !== 0 &&
+  !(args.length === 2 && args[0] === "--out" && args[1].trim().length > 0)
+) {
   console.error(
     "Usage: node scripts/build-starter-pack.mjs [--out <directory>]",
   );

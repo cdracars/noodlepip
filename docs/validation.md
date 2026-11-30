@@ -1,5 +1,13 @@
 # Validation — 2026-11-29
 
+## S184 reviewed generator checkpoint
+
+S184 is now complete, bringing the record to **141 of 240**. The independent AI review found a real blank-`--out` defect; root reproduced it in a disposable working directory, then required nonblank output. Root also adopted consistent shared-directory spelling and tightened pack-only citation syntax after the reviewer identified inherited sharing-helper edges. Each follow-up has observed RED/GREEN; the final focused batch passes **78 tests**. [Review dispositions](spec/starter-pack-review.md) distinguish actual defects from future-installer policies.
+
+Final coordinated verification passes **443 Node tests**, strict typecheck, zero-warning lint, content/backlog checks and fresh web/iOS/Android JavaScript exports. Logs: `.expo/swarm13-reviewed-pack.log`, `.expo/swarm13-reviewed-check.log`, `.expo/swarm13-reviewed-web.log`, `.expo/swarm13-reviewed-ios.log`, `.expo/swarm13-reviewed-android.log`. [Clean-install CI at reviewed baseline fcf0f61](https://github.com/cdracars/noodlepip/actions/runs/46338131424) also passed the full browser suite. No browser behavior changed; final pushed-commit CI will exercise that suite again.
+
+The generated payload remains exactly **208,832 bytes**, SHA-256 `360b650815d7e999420b9a0697fa72f46e016854baeda02e28d3d7b85d52879b`. The unchanged web cache/index mean the phone can retain its exact verified v0.18 receipt. Pack formatVersion1 does not migrate the personal library. No dependency, catalog/media quantity or app version changed. Generation/validation is complete; installation, atomic publication, source rights and trusted provenance are not established.
+
 ## Starter payload contract work in progress
 
 S184 now has a shared unknown-input format-version-1 payload parser and manifest/app compatibility check, plus a generator that validates decoded output before creating or overwriting artifact files. The delegated implementation reports sequential RED/GREEN slices; root reproduced an additional accepted file/directory path-prefix collision, then rejected both declaration orders and case variants. The **75 focused pack tests** and full **440 Node tests**, strict typecheck, lint and content/backlog checks pass. Fresh web/iOS/Android JavaScript exports pass; receipts are `.expo/swarm13-pack-green.log`, `.expo/swarm13-check.log`, `.expo/swarm13-web.log`, `.expo/swarm13-ios.log` and `.expo/swarm13-android.log`.

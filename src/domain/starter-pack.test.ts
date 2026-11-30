@@ -331,3 +331,19 @@ for (const { name, expected, inject } of defects) {
     });
   });
 }
+
+test("CLI refuses a blank output directory without writing into its working directory", async () => {
+  await withProjectCopy(async ({ root }) => {
+    const before = (await readdir(root)).sort();
+    for (const outDir of ["", "   "]) {
+      const result = spawnSync(
+        process.execPath,
+        [join(root, "scripts/build-starter-pack.mjs"), "--out", outDir],
+        { cwd: root, encoding: "utf8" },
+      );
+      assert.equal(result.status, 1, String(result.stderr));
+      assert.match(String(result.stderr), /Usage:/);
+      assert.deepEqual((await readdir(root)).sort(), before);
+    }
+  });
+});

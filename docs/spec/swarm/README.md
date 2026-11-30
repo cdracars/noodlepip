@@ -85,3 +85,7 @@ v0.17 records 134 outcomes: the optional reading ruler, narration interruption c
 ## Version 0.18
 
 v0.18 records 139 of 240 outcomes: source variety, plain-text draft import, the selected tides decision, its model and its screen. These represent three runtime features. Five labs are bundled; the 116 cards, 22 stories, 80 scheduled questions, schema 6 and dependencies are unchanged. The offline-sync queue proposal remains partial with unresolved commit, writer and representation contracts. See [validation](../../validation.md).
+
+## Post-0.18 pack foundation
+
+The reviewed starter payload contract and deterministic generator complete S184, bringing the record to 141 of 240. This is a development tool and parser, not installed content or publication approval. S236 and S237 remain partial; the phone remains on the frozen CI-verified v0.18 build.

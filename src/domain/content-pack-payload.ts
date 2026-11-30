@@ -176,14 +176,39 @@ const accent = matching(
   (value) => value.length === 7 && /^#[0-9a-f]{6}$/i.test(value),
 );
 const limits = contentPackPayloadLimits;
-/** Applies the public citation guard and keeps the exact declared text. */
-const sourceUrl = matching(
-  (value) =>
-    isReadableText(value, limits.sourceUrlCharacters, "single-line") &&
-    value.startsWith("https://") &&
-    !value.includes("\\") &&
-    shareableSourceUrl(value) !== null,
-);
+/** Pack citations additionally reject ambiguous authority spelling and known
+ * credential fragments. This checks syntax, not DNS reachability or source rights.
+ */
+function publicSourceUrl(value: string): boolean {
+  if (
+    !isReadableText(value, limits.sourceUrlCharacters, "single-line") ||
+    /[\s\u0085]/u.test(value) ||
+    !value.startsWith("https://") ||
+    value.includes("\\") ||
+    shareableSourceUrl(value) === null
+  )
+    return false;
+  const authority = value.slice(8).split(/[/?#]/, 1)[0];
+  if (/[@:]/.test(authority)) return false;
+  const url = new URL(value);
+  const hostname = url.hostname.replace(/\.$/, "");
+  if (
+    hostname.length > 253 ||
+    !hostname
+      .split(".")
+      .every((label) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))
+  )
+    return false;
+  try {
+    const fragment = decodeURIComponent(url.hash.slice(1));
+    return !/(?:^|[?&;/])(?:token|access_token|api_key|apikey|secret|password|authorization)=/i.test(
+      fragment,
+    );
+  } catch {
+    return false;
+  }
+}
+const sourceUrl = matching(publicSourceUrl);
 const originalSourceUrl: Reader<string> = (value, path) =>
   value === "" ? "" : sourceUrl(value, path);
 /** Rejects the first repeated value at the path of its repeat. */
@@ -419,18 +444,27 @@ function checkMedia(media: readonly ContentPackMediaAsset[]): void {
     (index) => `media[${index}].relativePath`,
   );
   const files = new Set<string>();
-  const directories = new Set<string>();
+  const directories = new Map<string, string>();
   let total = 0;
   media.forEach((asset, index) => {
     const path = asset.relativePath.toLowerCase();
-    const parts = path.split("/");
+    const parts = asset.relativePath.split("/");
     const parents = parts
       .slice(0, -1)
       .map((_, parent) => parts.slice(0, parent + 1).join("/"));
-    if (directories.has(path) || parents.some((parent) => files.has(parent)))
+    if (
+      directories.has(path) ||
+      parents.some((parent) => files.has(parent.toLowerCase()))
+    )
       fail(`media[${index}].relativePath`);
+    for (const parent of parents) {
+      const key = parent.toLowerCase();
+      const spelling = directories.get(key);
+      if (spelling !== undefined && spelling !== parent)
+        fail(`media[${index}].relativePath`);
+      directories.set(key, parent);
+    }
     files.add(path);
-    parents.forEach((parent) => directories.add(parent));
     total += asset.sizeBytes;
     if (total > limits.mediaTotalBytes)
       fail(`media[${index}].sizeBytes`, "limit");

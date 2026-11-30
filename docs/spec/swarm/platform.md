@@ -472,7 +472,7 @@ Create build script generating standard manifest and package for the bundled sta
 - Generates valid manifest with computed byte size and SHA-256 digest.
 - Validates that bundled starter pack passes pack integrity and schema tests.
 
-State: claimed. Seam: rules. Effort: small. Batch: platform-pack-manifest.
+State: complete. Seam: rules. Effort: small. Batch: platform-pack-manifest.
 
 Dependencies: [S181](platform.md#s181), [S182](platform.md#s182).
 
