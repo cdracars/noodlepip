@@ -1512,7 +1512,7 @@ Draft complete OpenAPI 3.1 specification for minimal, open-source self-hostable 
 - Specifies payload bounds, rate limiting headers, and ETag-based optimistic concurrency.
 - Ensures server can be implemented in a single lightweight Go, Node, or Rust service with SQLite.
 
-State: ready. Seam: research. Effort: medium. Batch: platform-sync-protocol.
+State: claimed. Seam: research. Effort: medium. Batch: platform-sync-protocol.
 
 Dependencies: [S235](platform.md#s235).
 
@@ -1572,7 +1572,7 @@ Specify client proof-of-work, payload size limits, and rate limits protecting co
 - Specify rate limits per device identity to prevent automated spam publishing.
 - Document automated spam heuristics for detecting duplicate or low-effort submissions.
 
-State: ready. Seam: research. Effort: small. Batch: platform-community-governance.
+State: complete. Seam: research. Effort: small. Batch: platform-community-governance.
 
 Dependencies: [S238](platform.md#s238).
 

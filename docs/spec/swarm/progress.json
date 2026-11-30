@@ -1471,9 +1471,24 @@
       "limits": [
         "Illustrative equatorial index, no coastal height or timing forecast. No human-expert/device/learner-effectiveness acceptance. Local lab check is separate from the 80 scheduled checks."
       ]
+    },
+    "S239": {
+      "summary": "Reviewed design-only community abuse proposal bounds public deck text and transport separately, proposes admission rates, and states identity, heuristic and optional proof-of-work limitations.",
+      "checks": [
+        "Root reviewed the S238/D6 boundary and corrected unbounded excluded metadata, misleading throughput/privacy claims, ambiguous duplicate framing and private-sync versus public-content scope.",
+        "RFC6585/9110 rate-response semantics and RFC9576 deployment-dependent privacy were directly checked. Numerical budgets and operating policy remain proposals."
+      ],
+      "limits": [
+        "No backend, limiter, keys, classifier, issuer or proof-of-work implementation. All capacity, efficacy, retention and staffing choices need adoption and measurement."
+      ]
     }
   },
-  "claimed": {},
+  "claimed": {
+    "S236": {
+      "owner": "Antigravity sync API proposal",
+      "note": "Design-only, exclusive sync-server-api.yaml and sync-server-design.md; unresolved crypto/membership/receipt contracts must remain explicit."
+    }
+  },
   "latestMilestone": {
     "version": "0.18.0",
     "baseline": "ec81cb92b5455a81fd916b7b2b15d94e0ae15a0a",

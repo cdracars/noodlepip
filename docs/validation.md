@@ -1,5 +1,11 @@
 # Validation — 2026-11-29
 
+## Post-0.18 design checkpoint
+
+S239 adds a reviewed community abuse-control proposal, bringing the record to **140 of 240** outcomes. This is documentation, not a fourth runtime feature or an approved service. Root removed the redundant per-card cap, separated authored-text and transport budgets, required bounded metadata/framing, and corrected proof-of-work, token privacy and content-hash claims. Public submission analysis is explicitly separate from private encrypted sync. Rates, staffing, retention and all capacity/effectiveness assumptions remain untested proposals.
+
+The phone preview serves the frozen v0.18 build at `e90113d656b103b6fc5f3f7286c3f2387498667f`, after [clean-install CI success](https://github.com/cdracars/noodlepip/actions/runs/46334962487). Root observed HTTP 200 and index SHA-256 `e1814d7a850c4f2b55f805514df997729e646329a3ffadfa615e9f70f7f95f51` on port 8082. Later documentation work does not mutate that directory. S236's API proposal remains in progress, with no sync implementation.
+
 ## Version 0.18 swarm checkpoint
 
 Five outcomes bring the record to **139 of 240**: S008 source variety, S058 plain-text draft import, S139 the user's tides choice, S140 its pure model and S141 its screen. These represent three runtime features. Baseline `ec81cb9` passed [exact-commit clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46329907988); the phone stays on that frozen build until this release's pushed commit passes.

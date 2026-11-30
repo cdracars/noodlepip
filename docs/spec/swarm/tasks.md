@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":139,"gated:decision":37,"dependency":35,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":7,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":140,"gated:decision":37,"dependency":35,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":5,"gated:signing":3,"claimed":1}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -241,8 +241,8 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S233](platform.md#s233) | sync-prerequisites | Specify right-to-be-forgotten remote deletion and export protocol | complete | S232 | platform-sync-crypto |
 | [S234](platform.md#s234) | sync-prerequisites | Propose a privacy-preserving public-deck link format | complete | — | platform-sync-crypto |
 | [S235](platform.md#s235) | sync-prerequisites | Specify multi-device conflict resolution model for collections and history | complete | S231 | platform-sync-protocol |
-| [S236](platform.md#s236) | sync-prerequisites | Define OpenAPI specification for self-hostable sync server | ready | S235 | platform-sync-protocol |
+| [S236](platform.md#s236) | sync-prerequisites | Define OpenAPI specification for self-hostable sync server | claimed | S235 | platform-sync-protocol |
 | [S237](platform.md#s237) | sync-prerequisites | Design offline change queue and background sync manager | dependency | S235, S236 | platform-sync-protocol |
 | [S238](platform.md#s238) | sync-prerequisites | Design content reporting and moderation workflow for community decks | complete | — | platform-community-governance |
-| [S239](platform.md#s239) | sync-prerequisites | Design abuse prevention and rate-limiting framework for community sharing | ready | S238 | platform-community-governance |
+| [S239](platform.md#s239) | sync-prerequisites | Design abuse prevention and rate-limiting framework for community sharing | complete | S238 | platform-community-governance |
 | [S240](platform.md#s240) | sync-prerequisites | Formulate hosting cost and infrastructure evaluation framework | complete | — | platform-community-governance |
