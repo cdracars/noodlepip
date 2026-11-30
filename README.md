@@ -2,7 +2,7 @@
 
 **Tiny ideas. Good for your noodle.**
 
-**Read. Watch. Try.** Trade a few minutes of scrolling for an idea worth keeping. Version 0.16 adds one-level undo for removals made in Library and an independent saved-reflection editor that preserves review schedules and unfinished recall drafts. Session-only recall limits, public history reports, optional UTM omission, reduced-motion sheets, spoken-text following and Read/Watch/Try discovery remain available. The pilot has **116 cards, 22 stories and 80 authored checks**, with four original clips, three publisher-video entries and four labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
+**Read. Watch. Try.** Trade a few minutes of scrolling for an idea worth keeping. Version 0.17 adds an optional, keyboard-operated reading ruler and hardens narration interruption handling and smooth spoken-text scrolling. Library removal undo, independent reflection editing, session-only recall limits, public history reports, optional UTM omission and Read/Watch/Try discovery remain available. The pilot has **116 cards, 22 stories and 80 authored checks**, with four original clips, three publisher-video entries and four labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 

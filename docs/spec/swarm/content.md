@@ -389,7 +389,7 @@ Identify candidate primary works or articles in technology, learning and attenti
 - Candidates are checked for usable terms, and government or open-license claims cite the page that states them.
 - No candidate is recorded as verified from search snippets alone.
 
-State: ready. Seam: research. Effort: medium. Batch: rel-d-sources.
+State: complete. Seam: research. Effort: medium. Batch: rel-d-sources.
 
 Dependencies: [S084](content.md#s084).
 

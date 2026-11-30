@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":130,"gated:decision":42,"dependency":34,"ready":12,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":134,"gated:decision":41,"dependency":35,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":8,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -30,7 +30,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S022](product.md#s022) | reader | Jump to the next unlearned card from contents | complete | — | reader |
 | [S023](product.md#s023) | reader | Find text within the current story | complete | — | reader |
 | [S024](product.md#s024) | reader | Open the exact card citation | complete | — | reader |
-| [S025](product.md#s025) | reader | Use an optional reading ruler | gated:decision | — | reader |
+| [S025](product.md#s025) | reader | Use an optional reading ruler | complete | — | reader |
 | [S026](product.md#s026) | reader | Keep the screen awake during explicit reading | gated:decision | — | reader |
 | [S027](product.md#s027) | reader | Explain related source recommendations | complete | — | reader |
 | [S028](product.md#s028) | reader | Copy a selected public card locally | complete | S066 | reader |
@@ -105,7 +105,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S097](content.md#s097) | editorial-release-c | Release C subject-expert review | gated:decision | S096, S086 | rel-c-review |
 | [S098](content.md#s098) | editorial-release-c | Release C integration into the catalog | dependency | S096, S082 | rel-c-integration |
 | [S099](content.md#s099) | editorial-release-c | Release C reader journey | dependency | S098 | rel-c-integration |
-| [S100](content.md#s100) | editorial-release-d | Research: technology, learning and attention source candidates | ready | S084 | rel-d-sources |
+| [S100](content.md#s100) | editorial-release-d | Research: technology, learning and attention source candidates | complete | S084 | rel-d-sources |
 | [S101](content.md#s101) | editorial-release-d | Decision: approve the Release D source mix | gated:decision | S100 | rel-d-sources |
 | [S102](content.md#s102) | editorial-release-d | Release D sample story with a fact map | dependency | S101 | rel-d-content |
 | [S103](content.md#s103) | editorial-release-d | Remaining approved Release D stories | gated:decision | S102, S082 | rel-d-content |
@@ -184,7 +184,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S176](platform.md#s176) | listening | Research iOS audio session category and hardware silent switch behavior | complete | — | platform-listening-native |
 | [S177](platform.md#s177) | listening | Configure iOS background audio mode and audio session in app.json | gated:decision | S176 | platform-listening-native |
 | [S178](platform.md#s178) | listening | Design lock-screen and Control Center media command integration | complete | S168, S176 | platform-listening-native |
-| [S179](platform.md#s179) | listening | Model foreground audio interruption transitions | ready | S162 | platform-listening-native |
+| [S179](platform.md#s179) | listening | Model foreground audio interruption transitions | complete | S162 | platform-listening-native |
 | [S180](platform.md#s180) | listening | Physical iPhone test of audio playback under silent switch and lock screen | gated:device | S177, S179 | platform-listening-native |
 | [S181](platform.md#s181) | offline-packs | Define ContentPack schema and manifest validation rules | complete | — | platform-pack-manifest |
 | [S182](platform.md#s182) | offline-packs | Implement checksum and payload integrity verification for content packs | complete | S181, S186 | platform-pack-manifest |
@@ -232,13 +232,13 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S224](platform.md#s224) | localization | Implement fallback mechanism for missing locale translations | dependency | S222, S223 | platform-i18n-foundation |
 | [S225](platform.md#s225) | localization | Prepare a reviewed Spanish navigation sample | gated:decision | S224 | platform-i18n-foundation |
 | [S226](platform.md#s226) | localization | Implement locale-aware pluralization rules | complete | S221 | platform-i18n-formatting |
-| [S227](platform.md#s227) | localization | Audit Right-to-Left layout safety for Arabic and Hebrew support | ready | S221 | platform-i18n-formatting |
+| [S227](platform.md#s227) | localization | Audit Right-to-Left layout safety for Arabic and Hebrew support | dependency | S221, S223 | platform-i18n-formatting |
 | [S228](platform.md#s228) | localization | Localize date and relative time formatting in learning history | dependency | S223 | platform-i18n-formatting |
 | [S229](platform.md#s229) | localization | Support content pack language filtering and multi-language discovery | dependency | S223, S181, S196 | platform-i18n-formatting |
 | [S230](platform.md#s230) | localization | Define translation review and provenance standards for translated content | complete | — | platform-i18n-formatting |
 | [S231](platform.md#s231) | sync-prerequisites | Compare opt-in sync encryption and recovery designs | complete | — | platform-sync-crypto |
 | [S232](platform.md#s232) | sync-prerequisites | Compare device identity and pairing models | complete | S231 | platform-sync-crypto |
-| [S233](platform.md#s233) | sync-prerequisites | Specify right-to-be-forgotten remote deletion and export protocol | ready | S232 | platform-sync-crypto |
+| [S233](platform.md#s233) | sync-prerequisites | Specify right-to-be-forgotten remote deletion and export protocol | complete | S232 | platform-sync-crypto |
 | [S234](platform.md#s234) | sync-prerequisites | Propose a privacy-preserving public-deck link format | complete | — | platform-sync-crypto |
 | [S235](platform.md#s235) | sync-prerequisites | Specify multi-device conflict resolution model for collections and history | complete | S231 | platform-sync-protocol |
 | [S236](platform.md#s236) | sync-prerequisites | Define OpenAPI specification for self-hostable sync server | ready | S235 | platform-sync-protocol |

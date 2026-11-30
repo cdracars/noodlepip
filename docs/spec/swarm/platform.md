@@ -372,13 +372,13 @@ Define and exercise adapter interruption events without claiming a model test re
 - Interruption completion never autoplays without the explicitly selected resume policy.
 - Platform event availability and Android fallback are documented from S161; real device delivery remains S180.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-listening-native.
+State: complete. Seam: rules. Effort: small. Batch: platform-listening-native.
 
 Dependencies: [S162](platform.md#s162).
 
 Gate: none recorded.
 
-Candidate ownership: `src/platform/narration.ts`, `src/platform/playback-owner.ts`, `src/platform/audio-interruption.test.ts`.
+Candidate ownership: `src/platform/narration.ts`, `src/platform/narration.web.ts`, `src/platform/audio-interruption.test.ts`, `tests/audio-interruption.spec.ts`, `docs/audio-interruption-trace.md`.
 
 Specification references: A02.
 
@@ -1332,13 +1332,13 @@ Audit UI layout styles, margins, and gesture directions under I18nManager.isRTL 
 - Verify tab bar icons, swipe arrows, and reader headers mirror correctly under RTL.
 - Ensure vertical card swipe gesture remains consistent across LTR and RTL modes.
 
-State: ready. Seam: journey. Effort: small. Batch: platform-i18n-formatting.
+State: dependency. Seam: journey. Effort: small. Batch: platform-i18n-formatting.
 
-Dependencies: [S221](platform.md#s221).
+Dependencies: [S221](platform.md#s221), [S223](platform.md#s223).
 
 Gate: none recorded.
 
-Candidate ownership: `src/ui/theme.ts`, `src/ui/main-navigation.tsx`, `docs/spec/rtl-audit.md`.
+Candidate ownership: `src/ui/theme.ts`, `src/ui/main-navigation.tsx`, `docs/spec/rtl-audit.md`, `tests/rtl-layout.spec.ts`.
 
 Specification references: X01.
 
@@ -1452,7 +1452,7 @@ Specify proposed remote export/deletion semantics with explicit limits for backu
 - Retained backups, untrusted copies and offline devices are explicit limitations; no universal verifiable-erasure promise is made.
 - No remote deletion or account creation occurs while preparing the proposal.
 
-State: ready. Seam: research. Effort: small. Batch: platform-sync-crypto.
+State: complete. Seam: research. Effort: small. Batch: platform-sync-crypto.
 
 Dependencies: [S232](platform.md#s232).
 

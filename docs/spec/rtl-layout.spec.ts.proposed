@@ -1,0 +1,107 @@
+import { expect, test, type Page } from "@playwright/test";
+import type { Library } from "../src/domain/library";
+import { storageKey } from "../src/domain/storage";
+
+/**
+ * S227 tracer, expected RED until app-owned locale plumbing exists.
+ *
+ * Right-to-left is supplied only through the app root's own render: React
+ * Native Web reads a `dir` prop on a View, which wraps its subtree in
+ * LocaleProvider. Nothing in the app sets that prop yet, and I18nManager is a
+ * web no-op. This test does not set document.dir, does not rewrite CSS after
+ * render, and does not claim native behaviour. It fails at the precondition
+ * until the root renders with dir="rtl" (locale plumbing, S223).
+ */
+const rtlRootMessage =
+  "No right-to-left direction reaches the app root at launch. Locale plumbing (S223) is a prerequisite; mirrored controls cannot be observed in left-to-right.";
+
+function shown(page: Page, text: string) {
+  return page.getByText(text, { exact: true }).filter({ visible: true });
+}
+
+function press(page: Page, name: string) {
+  return page.getByRole("button", { name, exact: true }).click();
+}
+
+/** Moves the pager one screen, as a settled upward swipe would. */
+async function scrollToNextPage(page: Page) {
+  await page.getByTestId("active-card").evaluate((card) => {
+    let pager = card.parentElement;
+    while (
+      pager &&
+      !["auto", "scroll"].includes(getComputedStyle(pager).overflowY)
+    )
+      pager = pager.parentElement;
+    if (!pager) throw new Error("The feed has no vertical pager.");
+    pager.scrollTop += card.getBoundingClientRect().height;
+  });
+}
+
+async function readLibrary(page: Page): Promise<Library> {
+  const raw = await page.evaluate(
+    (key) => localStorage.getItem(key),
+    storageKey,
+  );
+  expect(
+    raw,
+    "The library should be stored once the first card is shown.",
+  ).not.toBeNull();
+  return JSON.parse(raw ?? "") as Library;
+}
+
+test("right-to-left launch mirrors navigation and dock while vertical Next and Previous keep their meaning", async ({
+  page,
+}) => {
+  await page.goto("/");
+
+  const tablist = page.getByRole("tablist");
+  const rtlRoot = page.locator('[dir="rtl"]').filter({ has: tablist });
+  expect(await rtlRoot.count(), rtlRootMessage).toBeGreaterThan(0);
+  await expect(tablist).toHaveCSS("direction", "rtl");
+
+  await press(page, "Skip for now");
+  await expect(shown(page, "Card 1 of 5")).toBeVisible();
+
+  // Main destinations: logical first item sits at the start edge (right in RTL).
+  const forYou = page.getByRole("tab", { name: "For you", exact: true });
+  const review = page.getByRole("tab", { name: "Review", exact: true });
+  const forYouBox = await forYou.boundingBox();
+  const reviewBox = await review.boundingBox();
+  expect(forYouBox).not.toBeNull();
+  expect(reviewBox).not.toBeNull();
+  expect(forYouBox!.x).toBeGreaterThan(reviewBox!.x);
+
+  // Dock: the horizontal row mirrors, but Next still advances the card order.
+  const next = page
+    .getByRole("button", { name: "Next idea", exact: true })
+    .filter({ visible: true });
+  const previous = page
+    .getByRole("button", { name: "Previous idea", exact: true })
+    .filter({ visible: true });
+  const nextBox = await next.boundingBox();
+  const previousBox = await previous.boundingBox();
+  expect(nextBox).not.toBeNull();
+  expect(previousBox).not.toBeNull();
+  expect(nextBox!.x).toBeLessThan(previousBox!.x);
+
+  // Button navigation moves one card each way and writes only the saved place.
+  const before = await readLibrary(page);
+  await next.click();
+  await expect(shown(page, "Card 2 of 5")).toBeVisible();
+  await previous.click();
+  await expect(shown(page, "Card 1 of 5")).toBeVisible();
+
+  // A settled vertical swipe still advances exactly one card.
+  await scrollToNextPage(page);
+  await expect(shown(page, "Card 2 of 5")).toBeVisible();
+
+  const after = await readLibrary(page);
+  expect(after.readIds).toEqual(before.readIds);
+  expect(after.discovery.dismissedIds).toEqual(before.discovery.dismissedIds);
+
+  // Story header: the back link keeps its destination; glyph direction is undecided.
+  await page.goto("/story?id=story-darwin-origin-of-species");
+  await expect(
+    page.getByRole("link", { name: /Back to feed/ }).filter({ visible: true }),
+  ).toHaveAttribute("href", "/");
+});

@@ -530,18 +530,18 @@
     "id": "S025",
     "area": "reader",
     "title": "Use an optional reading ruler",
-    "outcome": "A reader can temporarily highlight a horizontal reading band to track a long card.",
+    "outcome": "A reader can opt into a temporary horizontal reading band, moved with explicit buttons rather than a new gesture layer.",
     "acceptance": [
       "The band can be moved without selecting text or grading a card and can be dismissed with a reachable control.",
       "Reduce Motion and keyboard use remain supported; the overlay never blocks text selection."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Confirm this reading aid is desired and approve its interaction before creating another gesture layer.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/app/story.tsx",
-      "src/ui/story-contents.tsx",
-      "tests/reader-controls.spec.ts"
+      "src/ui/reading-ruler.tsx",
+      "tests/reading-ruler.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",

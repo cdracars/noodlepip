@@ -1,5 +1,7 @@
 # Product parity ledger
 
+Version 0.17 adds an opt-in session-only reading ruler, corrected paused narration completion and synchronized web scroll geometry. Source-candidate reconciliation and a remote deletion/export proposal add evidence, not new catalog content or sync. RTL remains a partial audit pending actual locale plumbing.
+
 Version 0.16 adds one-level Library-removal undo and independent reflection editing. Undo preserves later saves and names its target collection; the editor preserves schedules/history, keeps failed drafts, reloads actual stored data on request, and returns to the existing Review screen. A reconciled source survey adds no catalog cards or reuse clearance. Schema 6 and catalog/media quantities are unchanged.
 
 Version 0.15 adds session-only recall limits, exact-preview public history reports, optional UTM omission for outgoing citation links, and system reduced-motion handling across sheets. Reports exclude private ideas and reflections. The starter-pack generator and integrity adapters remain development foundations: there is no downloadable-pack installer, sync runtime, translation rollout or catalog expansion in this wave.

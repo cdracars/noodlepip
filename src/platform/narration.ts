@@ -62,6 +62,14 @@ export async function listVoices(): Promise<readonly NarrationVoice[]> {
   }));
 }
 
+// An end while this narration is paused is an interruption, not completion, so
+// a queue must not advance. Read the state before finish() releases the lease.
+function endReason(narration: Narration): NarrationEnd {
+  return current === narration && getNarrationState() === "paused"
+    ? "stopped"
+    : "finished";
+}
+
 async function start(
   narration: Narration,
   text: string,
@@ -96,7 +104,10 @@ async function start(
         if (current === narration && getNarrationState() === "starting")
           setNarrationState("playing");
       },
-      onDone: () => finish(narration, "finished"),
+      onDone: () => {
+        const reason = endReason(narration);
+        finish(narration, reason);
+      },
       onStopped: () => finish(narration, "stopped"),
       onError: () => fail(narration, failed),
       ...(onProgress && normalize

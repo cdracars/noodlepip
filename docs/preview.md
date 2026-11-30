@@ -172,3 +172,9 @@ the stored library before displaying a fresh snapshot. Back to Review preserves
 an unfinished recall answer on the screen that opened the editor.
 
 These actions add no accounts, sync service or archived reflection history.
+
+## Version 0.17 controls
+
+In a Story, choose **Reading ruler** (accessible name **Show reading ruler**) to show a horizontal band. **Up** and **Down** move it; **Hide ruler** dismisses it. These buttons work from the keyboard, and the band does not intercept text selection. It starts off after a reload and makes no learning or Library writes. It is a visual aid, with no reading-performance claim.
+
+An interrupted foreground story queue keeps its current card and offers explicit restart. A paused utterance ending is treated as stopped rather than completed. Physical calls, alarms, headphone events and native sound remain separate device checks.

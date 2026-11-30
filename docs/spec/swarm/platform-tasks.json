@@ -450,8 +450,10 @@
     "gateReason": "",
     "files": [
       "src/platform/narration.ts",
-      "src/platform/playback-owner.ts",
-      "src/platform/audio-interruption.test.ts"
+      "src/platform/narration.web.ts",
+      "src/platform/audio-interruption.test.ts",
+      "tests/audio-interruption.spec.ts",
+      "docs/audio-interruption-trace.md"
     ],
     "seam": "rules",
     "effort": "small",
@@ -1470,13 +1472,14 @@
       "Verify tab bar icons, swipe arrows, and reader headers mirror correctly under RTL.",
       "Ensure vertical card swipe gesture remains consistent across LTR and RTL modes."
     ],
-    "dependsOn": ["S221"],
+    "dependsOn": ["S221", "S223"],
     "gate": null,
     "gateReason": "",
     "files": [
       "src/ui/theme.ts",
       "src/ui/main-navigation.tsx",
-      "docs/spec/rtl-audit.md"
+      "docs/spec/rtl-audit.md",
+      "tests/rtl-layout.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",

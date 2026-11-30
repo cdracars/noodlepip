@@ -41,6 +41,11 @@ import {
   useReaderSize,
 } from "../ui/reader-controls";
 import { StoryContents } from "../ui/story-contents";
+import {
+  ReadingRulerControls,
+  ReadingRulerViewport,
+  useReadingRuler,
+} from "../ui/reading-ruler";
 import { StoryArt } from "../ui/story-art";
 import { SnowDiagram } from "../ui/snow-diagram";
 import { WebbDiagram } from "../ui/webb-diagram";
@@ -171,6 +176,7 @@ function Reader({
   const { library, phase, store } = useLibrary();
   const audio = useStoryAudio();
   const scroll = useRef<ScrollViewInstance>(null);
+  const ruler = useReadingRuler();
   const prose = useRef<ComponentRef<typeof View>>(null);
   const measuredCardId = useRef("");
   const measurement = useRef(0);
@@ -316,6 +322,41 @@ function Reader({
       typeof span.measureInWindow !== "function"
     )
       return;
+    if (Platform.OS === "web" && typeof HTMLElement !== "undefined") {
+      const viewport = scroll.current?.getNativeScrollRef();
+      const content = scroll.current?.getInnerViewRef();
+      if (
+        span instanceof HTMLElement &&
+        viewport instanceof HTMLElement &&
+        content instanceof HTMLElement
+      ) {
+        // RN Web measureInWindow schedules callbacks on separate turns. During
+        // smooth scrolling those positions can come from different frames and
+        // overshoot the word. Read all three rectangles in this one turn.
+        const wordBox = span.getBoundingClientRect();
+        const viewportBox = viewport.getBoundingClientRect();
+        const contentBox = content.getBoundingClientRect();
+        if (
+          !stale() &&
+          [
+            wordBox.top,
+            wordBox.height,
+            viewportBox.top,
+            viewportBox.height,
+            contentBox.top,
+          ].every(Number.isFinite) &&
+          wordBox.height > 0 &&
+          viewportBox.height > 0 &&
+          (wordBox.top < viewportBox.top || wordBox.bottom > viewportBox.bottom)
+        ) {
+          scroll.current?.scrollTo({
+            y: Math.max(0, wordBox.top - contentBox.top - 16),
+            animated: !reduceFollowMotion,
+          });
+        }
+        return;
+      }
+    }
     span.measureInWindow((_x, spanY, _width, spanHeight) => {
       if (stale()) return;
       scroll.current?.measureInWindow((_vx, viewportY, _vw, viewportHeight) => {
@@ -535,485 +576,491 @@ function Reader({
 
   return (
     <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
-      <ScrollView
-        ref={scroll}
-        testID="story-reader-scroll"
-        scrollEventThrottle={32}
-        onScroll={measureTextPosition}
-        onScrollBeginDrag={suspendTextFollowing}
-        onTouchMove={suspendTextFollowing}
-        {...(Platform.OS === "web"
-          ? {
-              onWheel: suspendTextFollowing,
-              onPointerDown: (event: unknown) => {
-                if (!event || typeof event !== "object") return;
-                const target: unknown = Reflect.get(event, "target");
-                const currentTarget: unknown = Reflect.get(
-                  event,
-                  "currentTarget",
-                );
-                // Scrollbar tracks/thumbs target the scroller itself;
-                // nested controls retain their activation behavior.
-                if (target === currentTarget) suspendTextFollowing();
-              },
-              onKeyDownCapture: (event: unknown) => {
-                if (!event || typeof event !== "object") return;
-                const key: unknown = Reflect.get(event, "key");
-                const target: unknown = Reflect.get(event, "target");
-                if (typeof key !== "string") return;
-                if (
-                  ![
-                    "PageUp",
-                    "PageDown",
-                    "Home",
-                    "End",
-                    "ArrowUp",
-                    "ArrowDown",
-                    " ",
-                  ].includes(key)
-                )
-                  return;
-                // Space activates focused controls; it is scrolling intent only
-                // when the focused target is not an interactive control.
-                if (
-                  key === " " &&
-                  target instanceof Element &&
-                  target.closest(
-                    "button,a,input,textarea,select,[contenteditable=true]",
+      <ReadingRulerViewport ruler={ruler}>
+        <ScrollView
+          ref={scroll}
+          testID="story-reader-scroll"
+          scrollEventThrottle={32}
+          onScroll={measureTextPosition}
+          onScrollBeginDrag={suspendTextFollowing}
+          onTouchMove={suspendTextFollowing}
+          {...(Platform.OS === "web"
+            ? {
+                onWheel: suspendTextFollowing,
+                onPointerDown: (event: unknown) => {
+                  if (!event || typeof event !== "object") return;
+                  const target: unknown = Reflect.get(event, "target");
+                  const currentTarget: unknown = Reflect.get(
+                    event,
+                    "currentTarget",
+                  );
+                  // Scrollbar tracks/thumbs target the scroller itself;
+                  // nested controls retain their activation behavior.
+                  if (target === currentTarget) suspendTextFollowing();
+                },
+                onKeyDownCapture: (event: unknown) => {
+                  if (!event || typeof event !== "object") return;
+                  const key: unknown = Reflect.get(event, "key");
+                  const target: unknown = Reflect.get(event, "target");
+                  if (typeof key !== "string") return;
+                  if (
+                    ![
+                      "PageUp",
+                      "PageDown",
+                      "Home",
+                      "End",
+                      "ArrowUp",
+                      "ArrowDown",
+                      " ",
+                    ].includes(key)
                   )
-                )
-                  return;
-                suspendTextFollowing();
-              },
-            }
-          : {})}
-        onLayout={measureTextPosition}
-        onContentSizeChange={measureTextPosition}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={ui.content}
-      >
-        <View style={ui.row}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Return"
-            onPress={handleReturn}
-            style={[ui.chip, styles.navLink]}
-          >
-            <Text style={ui.chipText}>Return</Text>
-          </Pressable>
-          <Link href="/" dismissTo style={[ui.chip, styles.navLink]}>
-            ← Back to feed
-          </Link>
-          <Link href="/explore" dismissTo style={[ui.chip, styles.navLink]}>
-            Explore stories →
-          </Link>
-        </View>
-        <View style={styles.header}>
-          <View
-            aria-hidden
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={[styles.band, { backgroundColor: story.accent }]}
-          />
-          <Text style={ui.eyebrow}>
-            {kindLabels[story.kind]} / {story.topic}
-          </Text>
-          <Text accessibilityRole="header" style={[ui.title, styles.serif]}>
-            {story.title}
-          </Text>
-          <Text style={ui.body}>{story.subtitle}</Text>
-          <Text style={ui.muted}>
-            By {story.author} · {cards.length}{" "}
-            {cards.length === 1 ? "card" : "cards"} · about {minutes}{" "}
-            {minutes === 1 ? "minute" : "minutes"}
-          </Text>
-          <Text style={ui.body}>{story.summary}</Text>
-          <Link
-            href={{ pathname: "/source", params: { id: story.id } }}
-            accessibilityLabel={`Source details: ${story.title}`}
-            style={[ui.body, styles.sourceLink]}
-          >
-            About this source · contents and progress →
-          </Link>
-          <StoryArt topic={story.topic} accent={story.accent} compact />
-          {isWebAddress(story.sourceUrl) && (
+                    return;
+                  // Space activates focused controls; it is scrolling intent only
+                  // when the focused target is not an interactive control.
+                  if (
+                    key === " " &&
+                    target instanceof Element &&
+                    target.closest(
+                      "button,a,input,textarea,select,[contenteditable=true]",
+                    )
+                  )
+                    return;
+                  suspendTextFollowing();
+                },
+              }
+            : {})}
+          onLayout={measureTextPosition}
+          onContentSizeChange={measureTextPosition}
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={ui.content}
+        >
+          <View style={ui.row}>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Return"
+              onPress={handleReturn}
+              style={[ui.chip, styles.navLink]}
+            >
+              <Text style={ui.chipText}>Return</Text>
+            </Pressable>
+            <Link href="/" dismissTo style={[ui.chip, styles.navLink]}>
+              ← Back to feed
+            </Link>
+            <Link href="/explore" dismissTo style={[ui.chip, styles.navLink]}>
+              Explore stories →
+            </Link>
+          </View>
+          <View style={styles.header}>
+            <View
+              aria-hidden
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={[styles.band, { backgroundColor: story.accent }]}
+            />
+            <Text style={ui.eyebrow}>
+              {kindLabels[story.kind]} / {story.topic}
+            </Text>
+            <Text accessibilityRole="header" style={[ui.title, styles.serif]}>
+              {story.title}
+            </Text>
+            <Text style={ui.body}>{story.subtitle}</Text>
+            <Text style={ui.muted}>
+              By {story.author} · {cards.length}{" "}
+              {cards.length === 1 ? "card" : "cards"} · about {minutes}{" "}
+              {minutes === 1 ? "minute" : "minutes"}
+            </Text>
+            <Text style={ui.body}>{story.summary}</Text>
             <Link
-              href={story.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              accessibilityLabel={`Open source for ${story.title} by ${story.author} (external website, needs internet)`}
+              href={{ pathname: "/source", params: { id: story.id } }}
+              accessibilityLabel={`Source details: ${story.title}`}
               style={[ui.body, styles.sourceLink]}
             >
-              Open source (external website, needs internet) ↗
+              About this source · contents and progress →
             </Link>
-          )}
-          <Text selectable style={ui.muted}>
-            {story.sourceUrl}
-          </Text>
-        </View>
-        <LibraryStatus />
-        <View
-          onLayout={(event) => {
-            cardTop.current = event.nativeEvent.layout.y;
-          }}
-          style={styles.leaf}
-        >
-          <Text
-            accessibilityLiveRegion="polite"
-            accessibilityLabel={`Card ${index + 1} of ${cards.length}: ${card.title}`}
-            style={ui.eyebrow}
-          >
-            Card {index + 1} of {cards.length}
-          </Text>
-          <View
-            aria-hidden
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-            style={styles.track}
-          >
-            {cards.map((item) => (
-              <View
-                key={item.id}
-                style={[
-                  styles.segment,
-                  library.readIds.includes(item.id) && {
-                    backgroundColor: colors.ink,
-                  },
-                ]}
-              />
-            ))}
-          </View>
-          <Text style={ui.muted}>
-            {learnedCount} of {cards.length} cards learned. Reading position is
-            shown above.
-          </Text>
-          <Text style={ui.muted}>
-            {card.topic}
-            {learned ? " · Learned" : ""}
-          </Text>
-          <Pressable
-            ref={contentsOpener}
-            accessibilityRole="button"
-            accessibilityState={{ expanded: contents }}
-            onPress={openContents}
-            style={[ui.chip, styles.contents]}
-          >
-            <Text style={ui.chipText}>Story contents</Text>
-          </Pressable>
-          <ReaderControls reader={reader} />
-          <Text
-            ref={heading}
-            {...(Platform.OS === "web" ? { tabIndex: -1 } : {})}
-            accessibilityRole="header"
-            style={[ui.heading, styles.serif]}
-          >
-            {card.title}
-          </Text>
-          <CardInteraction
-            key={`check-${card.id}`}
-            idea={card}
-            onChange={(value) => {
-              if (value && audio.session?.storyId === story.id) audio.close();
-              setCheckingId(value ? card.id : null);
-            }}
-          >
-            <View
-              key={`prose-${card.id}`}
-              ref={prose}
-              collapsable={false}
-              onLayout={measureTextPosition}
-              testID="story-card-prose"
-            >
-              <FollowAlongText
-                text={card.body}
-                range={spoken?.ideaId === card.id ? spoken.range : null}
-                enabled={library.preferences.followAlongHighlight}
-                activeRef={activeSpan}
-                style={[styles.reading, readerTextStyle(reader.size)]}
-              />
-            </View>
-          </CardInteraction>
-          {!checking && card.id === "discovery-snow-grand-experiment" && (
-            <SnowDiagram />
-          )}
-          {!checking && card.id === "discovery-nasa-webb-redshift" && (
-            <WebbDiagram />
-          )}
-          {!checking && (
-            <Button
-              label="Listen to story"
-              disabled={
-                phase !== "ready" ||
-                (audio.session?.storyId === story.id &&
-                  ["preparing", "playing", "paused"].includes(
-                    audio.session.phase,
-                  ))
-              }
-              onPress={() => audio.startStory(story.id, card.id)}
-            />
-          )}
-          {!checking && (
-            <ListenButton
-              key={`listen-${card.id}`}
-              text={`${card.title}. ${card.body}`}
-              onProgress={(range) => {
-                const prefixLength = card.title.length + 2;
-                const bodyRange =
-                  range &&
-                  range.start >= prefixLength &&
-                  range.end <= prefixLength + card.body.length
-                    ? {
-                        start: range.start - prefixLength,
-                        end: range.end - prefixLength,
-                      }
-                    : null;
-                setSpoken({ ideaId: card.id, range: bodyRange });
-              }}
-            />
-          )}
-          <View style={ui.row}>
-            {companion && (
+            <StoryArt topic={story.topic} accent={story.accent} compact />
+            {isWebAddress(story.sourceUrl) && (
               <Link
-                href={{ pathname: "/watch", params: { id: companion.id } }}
-                style={[ui.body, styles.sourceLink]}
-              >
-                Watch this idea
-              </Link>
-            )}
-            {activity && (
-              <Link
-                href={{ pathname: "/activity", params: { id: activity.id } }}
-                style={[ui.body, styles.sourceLink]}
-              >
-                Try this idea
-              </Link>
-            )}
-            {checksForStory(story.id).length > 0 && (
-              <Link
-                href={{ pathname: "/practice", params: { id: story.id } }}
-                style={[ui.body, styles.sourceLink]}
-              >
-                Practice with checks
-              </Link>
-            )}
-          </View>
-          <View style={styles.citationBox}>
-            <Text style={ui.eyebrow}>Card source</Text>
-            <Text selectable style={ui.body}>
-              {citationLabel}
-            </Text>
-            {validCitationUrl ? (
-              <Link
-                href={validCitationUrl as ExternalPathString}
+                href={story.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                accessibilityLabel={`Open card source for ${card.title} (external website, needs internet)`}
+                accessibilityLabel={`Open source for ${story.title} by ${story.author} (external website, needs internet)`}
                 style={[ui.body, styles.sourceLink]}
               >
-                Open card source (external website, needs internet) ↗
+                Open source (external website, needs internet) ↗
               </Link>
-            ) : rawCitationUrl ? (
-              <Text style={ui.muted}>
-                Source link unavailable: {rawCitationUrl}
-              </Text>
-            ) : (
-              <Text style={ui.muted}>Source link unavailable.</Text>
             )}
+            <Text selectable style={ui.muted}>
+              {story.sourceUrl}
+            </Text>
           </View>
-          <View style={styles.question}>
-            <Text style={ui.eyebrow}>Optional question</Text>
+          <LibraryStatus />
+          <View
+            onLayout={(event) => {
+              cardTop.current = event.nativeEvent.layout.y;
+            }}
+            style={styles.leaf}
+          >
             <Text
-              style={[
-                ui.body,
-                readerTextStyle(reader.size, { fontSize: 17, lineHeight: 27 }),
-              ]}
+              accessibilityLiveRegion="polite"
+              accessibilityLabel={`Card ${index + 1} of ${cards.length}: ${card.title}`}
+              style={ui.eyebrow}
             >
-              {card.prompt}
+              Card {index + 1} of {cards.length}
+            </Text>
+            <View
+              aria-hidden
+              accessibilityElementsHidden
+              importantForAccessibility="no-hide-descendants"
+              style={styles.track}
+            >
+              {cards.map((item) => (
+                <View
+                  key={item.id}
+                  style={[
+                    styles.segment,
+                    library.readIds.includes(item.id) && {
+                      backgroundColor: colors.ink,
+                    },
+                  ]}
+                />
+              ))}
+            </View>
+            <Text style={ui.muted}>
+              {learnedCount} of {cards.length} cards learned. Reading position
+              is shown above.
             </Text>
             <Text style={ui.muted}>
-              Answer in your own head if you like. Nothing is graded or saved.
+              {card.topic}
+              {learned ? " · Learned" : ""}
             </Text>
-          </View>
-          <SaveButton key={card.id} idea={card} />
-          <ShareIdeaButton key={`share-${card.id}`} idea={card} />
-          <Button
-            label={learned ? "Learned ✓" : "Mark learned"}
-            disabled={learned || phase !== "ready"}
-            onPress={() => learn(card.id)}
-          />
-          {learnError === card.id && !learned && (
-            <Text accessibilityRole="alert" style={styles.danger}>
-              Could not mark this card learned. It is still unmarked. Please try
-              again.
+            <Pressable
+              ref={contentsOpener}
+              accessibilityRole="button"
+              accessibilityState={{ expanded: contents }}
+              onPress={openContents}
+              style={[ui.chip, styles.contents]}
+            >
+              <Text style={ui.chipText}>Story contents</Text>
+            </Pressable>
+            <ReaderControls reader={reader} />
+            <Text
+              ref={heading}
+              {...(Platform.OS === "web" ? { tabIndex: -1 } : {})}
+              accessibilityRole="header"
+              style={[ui.heading, styles.serif]}
+            >
+              {card.title}
             </Text>
-          )}
-          {learned && (
-            <Link href="/review" style={[ui.body, styles.sourceLink]}>
-              Go to recall practice →
-            </Link>
-          )}
-        </View>
-        {phase === "error" && (
-          <View style={ui.error}>
-            <Text style={ui.body}>
-              Reload the library before retrying this save. Your current card
-              stays here.
-            </Text>
-            <Button
-              label="Reload library"
-              onPress={() => {
-                void store.load().then(() => {
-                  if (store.getSnapshot().phase === "ready") {
-                    setLearnError(null);
-                    setStorySaveError(false);
-                  }
-                });
+            <CardInteraction
+              key={`check-${card.id}`}
+              idea={card}
+              onChange={(value) => {
+                if (value && audio.session?.storyId === story.id) audio.close();
+                setCheckingId(value ? card.id : null);
               }}
-            />
-          </View>
-        )}
-        {blockedId !== null && !contents && (
-          <View style={ui.error}>
-            <Text accessibilityRole="alert" style={ui.body}>
-              Could not save your place. You are still on card {index + 1}.
-            </Text>
-            <Button
-              label="Retry saving place"
-              onPress={() => moveTo(blockedId)}
-            />
-            <Button
-              label="Read on without saving"
-              onPress={() => show(blockedId)}
-            />
-          </View>
-        )}
-        {placeUnsaved && blockedId === null && (
-          <View style={ui.error}>
-            <Text accessibilityLiveRegion="polite" style={ui.body}>
-              Your place on this card is not saved.
-            </Text>
-            <Button
-              label="Save my place"
-              disabled={phase !== "ready"}
-              onPress={() => moveTo(card.id)}
-            />
-          </View>
-        )}
-        <View style={ui.row}>
-          <View style={styles.control}>
-            <Button
-              label="Previous card"
-              disabled={index === 0}
-              onPress={() => moveTo(cards[index - 1].id)}
-            />
-          </View>
-          <View style={styles.control}>
-            <Button
-              label="Next card"
-              disabled={index === cards.length - 1}
-              onPress={() => moveTo(cards[index + 1].id)}
-            />
-          </View>
-        </View>
-        {busy && (
-          <Text accessibilityLiveRegion="polite" style={ui.muted}>
-            Saving…
-          </Text>
-        )}
-        <Button
-          label={
-            wholeStorySaved
-              ? `Whole story is in ${pocket?.name ?? "your pocket"} ✓`
-              : `Save whole story to ${pocket?.name ?? "your pocket"}`
-          }
-          disabled={wholeStorySaved || phase !== "ready"}
-          onPress={saveStory}
-        />
-        {storySaveError && !wholeStorySaved && (
-          <Text accessibilityRole="alert" style={styles.danger}>
-            Could not save the whole story. Please try again.
-          </Text>
-        )}
-        {index === cards.length - 1 && (
-          <View style={[ui.card, { backgroundColor: colors.soft }]}>
-            <Text accessibilityRole="header" style={ui.heading}>
-              You reached the last card.
-            </Text>
-            <Text style={ui.body}>
-              {learnedCount} of {cards.length}{" "}
-              {cards.length === 1 ? "card" : "cards"} marked learned.
-            </Text>
-            <Button
-              label="Practice this story"
-              onPress={() => {
-                if (audio.session?.storyId === story.id) audio.close();
-                setPractice(true);
-              }}
-            />
-            {related.map((item) => (
-              <View key={item.id} style={styles.relatedItem}>
-                <Link
-                  href={{ pathname: "/story", params: { id: item.id } }}
-                  replace
-                  style={[ui.body, styles.sourceLink]}
-                >
-                  Related story: {item.title} →
-                </Link>
-                <Text style={ui.muted}>
-                  Why recommended: {relatedReason(item, story)}
-                </Text>
+            >
+              <View
+                key={`prose-${card.id}`}
+                ref={prose}
+                collapsable={false}
+                onLayout={measureTextPosition}
+                testID="story-card-prose"
+              >
+                <FollowAlongText
+                  text={card.body}
+                  range={spoken?.ideaId === card.id ? spoken.range : null}
+                  enabled={library.preferences.followAlongHighlight}
+                  activeRef={activeSpan}
+                  style={[styles.reading, readerTextStyle(reader.size)]}
+                />
               </View>
-            ))}
-            <Link
-              href="/explore"
-              dismissTo
-              style={[ui.body, styles.sourceLink]}
-            >
-              Find another story →
-            </Link>
-          </View>
-        )}
-        <StoryContents
-          open={contents}
-          storyTitle={story.title}
-          cards={cards}
-          currentIndex={index}
-          learnedIds={library.readIds}
-          busy={busy}
-          blocked={blockedId !== null}
-          onJump={moveTo}
-          onRetry={() => {
-            if (blockedId !== null) moveTo(blockedId);
-          }}
-          onClose={closeContents}
-          onClosed={contentsClosed}
-          searchQuery={contentsQuery}
-          onSearchQueryChange={setContentsQuery}
-        />
-        <Modal
-          visible={practice}
-          animationType={reduceFollowMotion ? "none" : "slide"}
-          onRequestClose={() => setPracticeClose((request) => request + 1)}
-        >
-          <SafeAreaView style={ui.page}>
-            <ScrollView
-              keyboardShouldPersistTaps="handled"
-              contentContainerStyle={ui.content}
-            >
-              <StoryCheck
-                key={story.id}
-                ideas={cards}
-                closeRequest={practiceClose}
-                onClose={() => {
-                  setPractice(false);
-                  if (Platform.OS === "web")
-                    setTimeout(() => heading.current?.focus(), 0);
+            </CardInteraction>
+            {!checking && card.id === "discovery-snow-grand-experiment" && (
+              <SnowDiagram />
+            )}
+            {!checking && card.id === "discovery-nasa-webb-redshift" && (
+              <WebbDiagram />
+            )}
+            {!checking && (
+              <Button
+                label="Listen to story"
+                disabled={
+                  phase !== "ready" ||
+                  (audio.session?.storyId === story.id &&
+                    ["preparing", "playing", "paused"].includes(
+                      audio.session.phase,
+                    ))
+                }
+                onPress={() => audio.startStory(story.id, card.id)}
+              />
+            )}
+            {!checking && (
+              <ListenButton
+                key={`listen-${card.id}`}
+                text={`${card.title}. ${card.body}`}
+                onProgress={(range) => {
+                  const prefixLength = card.title.length + 2;
+                  const bodyRange =
+                    range &&
+                    range.start >= prefixLength &&
+                    range.end <= prefixLength + card.body.length
+                      ? {
+                          start: range.start - prefixLength,
+                          end: range.end - prefixLength,
+                        }
+                      : null;
+                  setSpoken({ ideaId: card.id, range: bodyRange });
                 }}
               />
-            </ScrollView>
-          </SafeAreaView>
-        </Modal>
-      </ScrollView>
+            )}
+            <View style={ui.row}>
+              {companion && (
+                <Link
+                  href={{ pathname: "/watch", params: { id: companion.id } }}
+                  style={[ui.body, styles.sourceLink]}
+                >
+                  Watch this idea
+                </Link>
+              )}
+              {activity && (
+                <Link
+                  href={{ pathname: "/activity", params: { id: activity.id } }}
+                  style={[ui.body, styles.sourceLink]}
+                >
+                  Try this idea
+                </Link>
+              )}
+              {checksForStory(story.id).length > 0 && (
+                <Link
+                  href={{ pathname: "/practice", params: { id: story.id } }}
+                  style={[ui.body, styles.sourceLink]}
+                >
+                  Practice with checks
+                </Link>
+              )}
+            </View>
+            <View style={styles.citationBox}>
+              <Text style={ui.eyebrow}>Card source</Text>
+              <Text selectable style={ui.body}>
+                {citationLabel}
+              </Text>
+              {validCitationUrl ? (
+                <Link
+                  href={validCitationUrl as ExternalPathString}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  accessibilityLabel={`Open card source for ${card.title} (external website, needs internet)`}
+                  style={[ui.body, styles.sourceLink]}
+                >
+                  Open card source (external website, needs internet) ↗
+                </Link>
+              ) : rawCitationUrl ? (
+                <Text style={ui.muted}>
+                  Source link unavailable: {rawCitationUrl}
+                </Text>
+              ) : (
+                <Text style={ui.muted}>Source link unavailable.</Text>
+              )}
+            </View>
+            <View style={styles.question}>
+              <Text style={ui.eyebrow}>Optional question</Text>
+              <Text
+                style={[
+                  ui.body,
+                  readerTextStyle(reader.size, {
+                    fontSize: 17,
+                    lineHeight: 27,
+                  }),
+                ]}
+              >
+                {card.prompt}
+              </Text>
+              <Text style={ui.muted}>
+                Answer in your own head if you like. Nothing is graded or saved.
+              </Text>
+            </View>
+            <SaveButton key={card.id} idea={card} />
+            <ShareIdeaButton key={`share-${card.id}`} idea={card} />
+            <Button
+              label={learned ? "Learned ✓" : "Mark learned"}
+              disabled={learned || phase !== "ready"}
+              onPress={() => learn(card.id)}
+            />
+            {learnError === card.id && !learned && (
+              <Text accessibilityRole="alert" style={styles.danger}>
+                Could not mark this card learned. It is still unmarked. Please
+                try again.
+              </Text>
+            )}
+            {learned && (
+              <Link href="/review" style={[ui.body, styles.sourceLink]}>
+                Go to recall practice →
+              </Link>
+            )}
+          </View>
+          {phase === "error" && (
+            <View style={ui.error}>
+              <Text style={ui.body}>
+                Reload the library before retrying this save. Your current card
+                stays here.
+              </Text>
+              <Button
+                label="Reload library"
+                onPress={() => {
+                  void store.load().then(() => {
+                    if (store.getSnapshot().phase === "ready") {
+                      setLearnError(null);
+                      setStorySaveError(false);
+                    }
+                  });
+                }}
+              />
+            </View>
+          )}
+          {blockedId !== null && !contents && (
+            <View style={ui.error}>
+              <Text accessibilityRole="alert" style={ui.body}>
+                Could not save your place. You are still on card {index + 1}.
+              </Text>
+              <Button
+                label="Retry saving place"
+                onPress={() => moveTo(blockedId)}
+              />
+              <Button
+                label="Read on without saving"
+                onPress={() => show(blockedId)}
+              />
+            </View>
+          )}
+          {placeUnsaved && blockedId === null && (
+            <View style={ui.error}>
+              <Text accessibilityLiveRegion="polite" style={ui.body}>
+                Your place on this card is not saved.
+              </Text>
+              <Button
+                label="Save my place"
+                disabled={phase !== "ready"}
+                onPress={() => moveTo(card.id)}
+              />
+            </View>
+          )}
+          <View style={ui.row}>
+            <View style={styles.control}>
+              <Button
+                label="Previous card"
+                disabled={index === 0}
+                onPress={() => moveTo(cards[index - 1].id)}
+              />
+            </View>
+            <View style={styles.control}>
+              <Button
+                label="Next card"
+                disabled={index === cards.length - 1}
+                onPress={() => moveTo(cards[index + 1].id)}
+              />
+            </View>
+          </View>
+          {busy && (
+            <Text accessibilityLiveRegion="polite" style={ui.muted}>
+              Saving…
+            </Text>
+          )}
+          <Button
+            label={
+              wholeStorySaved
+                ? `Whole story is in ${pocket?.name ?? "your pocket"} ✓`
+                : `Save whole story to ${pocket?.name ?? "your pocket"}`
+            }
+            disabled={wholeStorySaved || phase !== "ready"}
+            onPress={saveStory}
+          />
+          {storySaveError && !wholeStorySaved && (
+            <Text accessibilityRole="alert" style={styles.danger}>
+              Could not save the whole story. Please try again.
+            </Text>
+          )}
+          {index === cards.length - 1 && (
+            <View style={[ui.card, { backgroundColor: colors.soft }]}>
+              <Text accessibilityRole="header" style={ui.heading}>
+                You reached the last card.
+              </Text>
+              <Text style={ui.body}>
+                {learnedCount} of {cards.length}{" "}
+                {cards.length === 1 ? "card" : "cards"} marked learned.
+              </Text>
+              <Button
+                label="Practice this story"
+                onPress={() => {
+                  if (audio.session?.storyId === story.id) audio.close();
+                  setPractice(true);
+                }}
+              />
+              {related.map((item) => (
+                <View key={item.id} style={styles.relatedItem}>
+                  <Link
+                    href={{ pathname: "/story", params: { id: item.id } }}
+                    replace
+                    style={[ui.body, styles.sourceLink]}
+                  >
+                    Related story: {item.title} →
+                  </Link>
+                  <Text style={ui.muted}>
+                    Why recommended: {relatedReason(item, story)}
+                  </Text>
+                </View>
+              ))}
+              <Link
+                href="/explore"
+                dismissTo
+                style={[ui.body, styles.sourceLink]}
+              >
+                Find another story →
+              </Link>
+            </View>
+          )}
+          <StoryContents
+            open={contents}
+            storyTitle={story.title}
+            cards={cards}
+            currentIndex={index}
+            learnedIds={library.readIds}
+            busy={busy}
+            blocked={blockedId !== null}
+            onJump={moveTo}
+            onRetry={() => {
+              if (blockedId !== null) moveTo(blockedId);
+            }}
+            onClose={closeContents}
+            onClosed={contentsClosed}
+            searchQuery={contentsQuery}
+            onSearchQueryChange={setContentsQuery}
+          />
+          <Modal
+            visible={practice}
+            animationType={reduceFollowMotion ? "none" : "slide"}
+            onRequestClose={() => setPracticeClose((request) => request + 1)}
+          >
+            <SafeAreaView style={ui.page}>
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={ui.content}
+              >
+                <StoryCheck
+                  key={story.id}
+                  ideas={cards}
+                  closeRequest={practiceClose}
+                  onClose={() => {
+                    setPractice(false);
+                    if (Platform.OS === "web")
+                      setTimeout(() => heading.current?.focus(), 0);
+                  }}
+                />
+              </ScrollView>
+            </SafeAreaView>
+          </Modal>
+        </ScrollView>
+      </ReadingRulerViewport>
+      <ReadingRulerControls ruler={ruler} />
       {!checking && (
         <View style={styles.textPosition}>
           <Text testID="story-text-position" style={ui.muted}>

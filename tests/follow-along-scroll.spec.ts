@@ -433,6 +433,9 @@ test("rapid consecutive boundaries settle on the latest word and completion reje
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  // Exercise boundary changes while layout callbacks compete on a slower main thread.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("Emulation.setCPUThrottlingRate", { rate: 6 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto(storyUrl);
   await page
@@ -455,7 +458,32 @@ test("rapid consecutive boundaries settle on the latest word and completion reje
   await expect(page.getByTestId("follow-along-active")).toHaveText(
     trailingWord,
   );
-  await expect.poll(() => activeSpanInViewport(page)).toBe(true);
+  try {
+    await expect.poll(() => activeSpanInViewport(page)).toBe(true);
+  } catch (error) {
+    const geometry = await page.evaluate(() => {
+      const viewport = document.querySelector(
+        '[data-testid="story-reader-scroll"]',
+      );
+      const active = document.querySelector(
+        '[data-testid="follow-along-active"]',
+      );
+      return {
+        viewport: viewport?.getBoundingClientRect().toJSON(),
+        active: active?.getBoundingClientRect().toJSON(),
+        scrollTop: viewport?.scrollTop,
+        scrollHeight: viewport?.scrollHeight,
+        clientHeight: viewport?.clientHeight,
+      };
+    });
+    await test.info().attach("follow-scroll-failure-geometry", {
+      body: JSON.stringify(geometry, null, 2),
+      contentType: "application/json",
+    });
+    throw new Error(`Follow scroll geometry: ${JSON.stringify(geometry)}`, {
+      cause: error,
+    });
+  }
   await page.waitForTimeout(700);
   const viewport = page.getByTestId("story-reader-scroll");
   const settled = await viewport.evaluate((element) => element.scrollTop);
@@ -467,6 +495,17 @@ test("rapid consecutive boundaries settle on the latest word and completion reje
   ).toBeLessThanOrEqual(1);
   await page.evaluate(() => document.dispatchEvent(new Event("follow:finish")));
   await expect(page.getByTestId("follow-along-active")).toHaveCount(0);
+  // Completion can shrink the Listen controls and trigger browser scroll anchoring.
+  // Compare late callbacks against that settled layout, not the pre-completion one.
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      ),
+  );
+  const afterCompletion = await viewport.evaluate(
+    (element) => element.scrollTop,
+  );
   await page.evaluate(
     (word) =>
       document.dispatchEvent(
@@ -475,6 +514,8 @@ test("rapid consecutive boundaries settle on the latest word and completion reje
     trailingWord,
   );
   await page.waitForTimeout(100);
-  expect(await viewport.evaluate((element) => element.scrollTop)).toBe(settled);
+  expect(await viewport.evaluate((element) => element.scrollTop)).toBe(
+    afterCompletion,
+  );
   expect(errors).toEqual([]);
 });

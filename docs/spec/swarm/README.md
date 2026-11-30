@@ -75,3 +75,9 @@ or verified cache eviction. See [validation](../../validation.md) for exact loca
 checks, corrected harness assumptions and native limits. Continue independent
 work through the generated task index; completion totals include reviewed designs
 and verification as well as product features.
+
+## Versions 0.16 and 0.17
+
+v0.16 records 130 outcomes and passed [exact-commit CI](https://github.com/cdracars/noodlepip/actions/runs/46328021175), including 393 Node tests, 328 Playwright cases and all three JavaScript exports. Its frozen build remains the phone preview while later work is verified. It adds Library removal undo and independent reflection editing.
+
+v0.17 records 134 outcomes: the optional reading ruler, narration interruption contract, Release D source reconciliation and a remote deletion/export proposal. That total includes research/design; it is not a count of new product features. RTL stays partial and now depends on S223 because the app lacks a real locale/direction launch path. See [validation](../../validation.md) for the final checks and remaining limits.

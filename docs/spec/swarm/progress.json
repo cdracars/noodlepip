@@ -1379,22 +1379,57 @@
       "limits": [
         "Zero candidates cleared for reuse. Unknown contributor dates and edition layers stay unknown. S092 selection/sample and S108 territorial/public-launch gates remain open; no new cards or sources were activated."
       ]
+    },
+    "S025": {
+      "summary": "Optional session-only reader band with explicit toggle/up/down controls, keyboard operation, nonintercepting overlay and unchanged storage.",
+      "checks": [
+        "Observed missing Show reading ruler RED, then five real browser journeys GREEN.",
+        "Reader/autofollow regressions exercised; root fixed a separately reproduced smooth-scroll measurement race and ten sixfold-CPU stress repetitions pass."
+      ],
+      "limits": [
+        "No efficacy or physical native measurement claim; no new gesture, persistence or schema."
+      ]
+    },
+    "S179": {
+      "summary": "Supported browser interruption lifecycle exercised; a paused end now reports stopped at the adapter boundary, with native reason classification mirrored.",
+      "checks": [
+        "Paused engine-end public adapter regression observed finished vs stopped RED, then three Node adapter tests GREEN.",
+        "Real story queue interruption characterization passes: position retained, late end ignored, explicit playback/restart only."
+      ],
+      "limits": [
+        "No native interruption listener exists in installed expo-speech. Physical iOS/Android delivery remains S180; native change is source/type/export verified only."
+      ]
+    },
+    "S100": {
+      "summary": "Reconciled twelve source candidates with fetched-passage/edition evidence, corrected prior claims and explicit unverified entries.",
+      "checks": [
+        "docs/release-d-sources.md records direct/prior/search-only evidence and full requested URLs.",
+        "Root spot-read W3C proposal frontmatter and MIT Licklider section3.1; corrected locator and informal single-subject scope."
+      ],
+      "limits": [
+        "No selection, new catalog content, translation/edition clearance or publication approval. S101/S108 remain open."
+      ]
+    },
+    "S233": {
+      "summary": "Reviewed remote export/deletion proposal with conditional version checks, bounded receipts, authorization/retention choices and separate local consent.",
+      "checks": [
+        "docs/spec/sync-deletion-protocol.md addresses controlled logs/backups vs external copies and nonverifiable erasure.",
+        "Root checked RFC9110 and IETF draft status, corrected membership/recovery authorization and expired-request semantics."
+      ],
+      "limits": [
+        "Design only; no account, server, keys or remote deletion. Policy/crypto/retention choices remain proposals."
+      ]
     }
   },
   "claimed": {},
   "latestMilestone": {
-    "version": "0.16.0",
-    "baseline": "8886b71a411be78b0950596a5e9ce619b893d1a8",
-    "tasks": ["S048", "S078", "S091"],
+    "version": "0.17.0",
+    "baseline": "479c78032cad3df6ac775fb9cb91200cef6cbe89",
+    "tasks": ["S025", "S179", "S100", "S233"],
     "evidence": "docs/validation.md",
-    "limits": "Two user-facing features plus one research outcome. Schema6/dependencies/catalog/media unchanged. Source reuse, new-lab selection, native/signing/hosting gates remain."
+    "limits": "Reading aid and audio contract fix plus two reviewed research/design outcomes. RTL remains partial pending real locale plumbing. Catalog, schema6 and dependencies unchanged."
   },
   "partial": {
-    "S100": {
-      "summary": "Candidate survey and reported passage checks exist; root removed unsupported universal copyright and CERN-document clearance claims.",
-      "files": ["docs/release-d-sources.md"],
-      "remaining": "Exact-edition/contributor/territorial rights bases need further verification; source mix and representative samples remain unapproved."
-    },
     "S213": {
       "summary": "Installed-source audit found no expo-image consumer, unsupported API names in the original brief, and vector View story art. No cache controls added.",
       "files": ["docs/image-cache-audit.md"],
@@ -1407,6 +1442,16 @@
         "src/domain/starter-pack.test.ts"
       ],
       "remaining": "Shared unknown-input payload validation and compatibility/activation contract remain missing. No downloadable-pack publication or rights approval. Pack version must be reviewed before release."
+    },
+    "S227": {
+      "summary": "Installed RNW source audit found missing app-owned locale/direction launch path; depends on S223. Proposed journey retained outside test discovery until a real launch seam exists.",
+      "evidence": [
+        "docs/spec/rtl-audit.md",
+        "docs/spec/rtl-layout.spec.ts.proposed"
+      ],
+      "limits": [
+        "No runtime fix or RTL browser/native verification; not complete."
+      ]
     }
   },
   "milestones": [
@@ -1515,6 +1560,13 @@
       "tasks": ["S070", "S204", "S072", "S016"],
       "evidence": "docs/validation.md",
       "limits": "Schema6/dependencies/catalog/media unchanged. Generator and cache audit remain partial foundations, not installed-pack or eviction delivery. Native/signing/rights/hosting gates remain."
+    },
+    {
+      "version": "0.16.0",
+      "baseline": "8886b71a411be78b0950596a5e9ce619b893d1a8",
+      "tasks": ["S048", "S078", "S091"],
+      "evidence": "docs/validation.md",
+      "limits": "Two user-facing features plus one research outcome. Schema6/dependencies/catalog/media unchanged. Source reuse, new-lab selection, native/signing/hosting gates remain."
     }
   ]
 }

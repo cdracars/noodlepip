@@ -462,18 +462,18 @@ Specification references: C02.
 
 **Use an optional reading ruler**
 
-A reader can temporarily highlight a horizontal reading band to track a long card.
+A reader can opt into a temporary horizontal reading band, moved with explicit buttons rather than a new gesture layer.
 
 - The band can be moved without selecting text or grading a card and can be dismissed with a reachable control.
 - Reduce Motion and keyboard use remain supported; the overlay never blocks text selection.
 
-State: gated:decision. Seam: journey. Effort: small. Batch: reader.
+State: complete. Seam: journey. Effort: small. Batch: reader.
 
 Dependencies: none.
 
-Gate: Confirm this reading aid is desired and approve its interaction before creating another gesture layer..
+Gate: none recorded.
 
-Candidate ownership: `src/app/story.tsx`, `src/ui/story-contents.tsx`, `tests/reader-controls.spec.ts`.
+Candidate ownership: `src/app/story.tsx`, `src/ui/reading-ruler.tsx`, `tests/reading-ruler.spec.ts`.
 
 Specification references: C02.
 

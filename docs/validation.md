@@ -1,5 +1,26 @@
 # Validation — 2026-11-29
 
+## Version 0.17 swarm checkpoint
+
+Four reviewed outcomes bring the record to **134 of 240**: S025 reading ruler, S179 narration interruption contract, S100 source reconciliation and S233 deletion/export proposal. Two change runtime behavior. Baseline `479c780` passed [exact-commit clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46328021175); its frozen build remains the phone preview until the new pushed commit passes.
+
+Coordinated verification passes **396 Node tests**, strict typecheck, zero-warning lint, content/backlog checks, fresh web export, **334 Playwright cases** (324 browser journeys and ten pure Webb checks), and iOS/Android JavaScript exports. Receipts: `.expo/swarm11-verified-check.log`, `.expo/swarm11-follow-fix-web.log`, `.expo/swarm11-verified-playwright.log`, `.expo/swarm11-verified-ios.log` and `.expo/swarm11-verified-android.log`. Visual inspection at 320px compacted the ruler controls while retaining full accessible names.
+
+### Observed behavior and corrections
+
+- **Ruler:** observed missing-control RED, then five passing journeys for opt-in/move/hide, keyboard operation, actual drag selection beneath the nonintercepting band, reduced motion and reload reset. Session-only; no Library writes or efficacy claim.
+- **Audio:** observed paused-end adapter RED (`finished` vs `stopped`), then three passing public adapter tests, now in `npm test`. The real queue interruption journey is characterization: it already retained its card, ignored late completion and required explicit restart. Both reason-classification adapters are updated. No native event or additional global engine-stop command was added; native delivery remains S180.
+- **Text following:** the initial combined run passed 32/33 focused cases. Five serial and twelve ordinary parallel repetitions did not reproduce the final word outside the viewport; sixfold CPU throttling did. Captured geometry showed word top -224 vs viewport top 102, ruling out a subpixel assertion. RNW's asynchronous measurement callbacks sampled different animation frames. The web path now reads word, viewport and content rectangles synchronously. Ten throttled repetitions pass, followed by the complete 334-case run. Native measurement fallback is unchanged and unverified on hardware.
+- The stress tracer also exposed a separate assumption: completion can shrink Listen controls and trigger browser scroll anchoring. Late callbacks are compared with the settled post-completion layout. In-viewport and pre-completion stability assertions remain, with failure geometry captured for diagnosis.
+
+### Research and partial work
+
+The twelve-candidate Release D survey corrects prior quotations/locators and distinguishes direct, prior and search-only evidence. Helmholtz and Simon support remain unverified. Root spot-read W3C and MIT texts: Licklider's 85% observation is one author's informal self-study. No source is selected or cleared; no cards are added.
+
+The deletion/export proposal distinguishes controlled logs/backups from external copies, conditional version deletion, bounded receipts, membership permissions and decryption versus authorization-key loss. Root checked RFC9110 and the active IETF working-group draft. No remote action, account or backend exists.
+
+S227 stays **partial**: installed RNW source establishes missing locale/direction plumbing, now dependency S223. Its unexecuted proposed journey is outside Playwright discovery, not a passing or skipped test. Version is 0.17.0; schema 6, dependencies and catalog/media counts stay unchanged. Device, signing, rights, hosting, source-selection and new-lab choices remain open.
+
 ## Version 0.16 swarm checkpoint
 
 Three more reviewed outcomes bring the recorded total to **130 of 240**: S048 Library removal undo, S078 independent reflection editing and S091 source-evidence reconciliation. Two are user-facing features; the research outcome adds no catalog material. Baseline `8886b71` has [successful clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46324113076).

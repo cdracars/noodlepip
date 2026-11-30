@@ -229,7 +229,8 @@ export function speak(
       const wasPaused = getNarrationState() === "paused";
       if (!release(next)) return;
       if (wasPaused) cancelOwned(synthesis, true);
-      onDone("finished");
+      // An end while paused is an interruption: it must never advance a queue.
+      onDone(wasPaused ? "stopped" : "finished");
     };
     utterance.onerror = ({ error }) => {
       const wasPaused = getNarrationState() === "paused";
