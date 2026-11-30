@@ -1,6 +1,6 @@
 # Proposed route to 200 outcomes
 
-Baseline on 2026-11-30: 157 of 240 outcomes, commit `3179e44`. The route below contains 43 tasks unfinished at that baseline. The next verified checkpoint records 185 outcomes, leaving 15 on this route. The count includes decision and research outcomes; it is not a feature count. Every prerequisite is either in this route or already recorded complete. This is a dependency plan, not completion evidence or approval.
+Baseline on 2026-11-30:157/240 outcomes at `3179e44`. This 43-task route now reaches **200/240 completed engineering outcomes**. Cody approved counting the final15 verified outcomes separately from physical-phone lifecycle acceptance, which remains an explicit release gate. The count includes research, decisions and verification; it is not a feature count or public-release approval.
 
 | Group                              | Outcomes | Task IDs                                                                                 |
 | ---------------------------------- | -------- | ---------------------------------------------------------------------------------------- |

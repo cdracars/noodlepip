@@ -452,7 +452,7 @@ Specify tombstone and deprecation format for retired cards to preserve saved col
 - Queries for retired idea IDs return structured tombstone rather than throwing missing-key error.
 - Tombstone preserves user-authored reflections and reviews attached to the retired card.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-pack-manifest.
+State: complete. Seam: rules. Effort: small. Batch: platform-pack-manifest.
 
 Dependencies: [S181](platform.md#s181), [S089](content.md#s089).
 
@@ -612,7 +612,7 @@ Build domain logic that uninstalls pack assets while keeping user notes, reflect
 - Collection items, dated learning events, and review reflections referencing pack ideas remain in the library.
 - Returns summary of affected saved ideas so UI can warn user before confirming removal.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-pack-lifecycle.
+State: complete. Seam: rules. Effort: small. Batch: platform-pack-lifecycle.
 
 Dependencies: [S185](platform.md#s185), [S183](platform.md#s183), [S196](platform.md#s196).
 
@@ -632,7 +632,7 @@ Render informational placeholder screen when opening a saved idea whose pack is 
 - Offers 'Install pack' button if pack source is known or 'Remove from collection' action.
 - Never throws or crashes when opening missing-card route.
 
-State: dependency. Seam: journey. Effort: small. Batch: platform-pack-lifecycle.
+State: complete. Seam: journey. Effort: small. Batch: platform-pack-lifecycle.
 
 Dependencies: [S191](platform.md#s191).
 
@@ -652,7 +652,7 @@ Filter out or pause review schedule items whose underlying card text is uninstal
 - Reinstalling the pack immediately restores the review item to its existing schedule without resetting interval.
 - User cannot accidentally grade an uninstalled card with empty content.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-pack-lifecycle.
+State: complete. Seam: rules. Effort: small. Batch: platform-pack-lifecycle.
 
 Dependencies: [S191](platform.md#s191).
 
@@ -672,7 +672,7 @@ Provide UI screen in Settings showing installed packs, disk space used, availabl
 - Tapping remove presents confirmation dialog detailing how many saved ideas will become uninstalled.
 - Provides button to check for pack updates or reinstall missing packs.
 
-State: dependency. Seam: journey. Effort: medium. Batch: platform-pack-lifecycle.
+State: complete. Seam: journey. Effort: medium. Batch: platform-pack-lifecycle.
 
 Dependencies: [S191](platform.md#s191), [S192](platform.md#s192).
 
@@ -692,7 +692,7 @@ Ensure restoring a backup from another phone gracefully reconciles pack referenc
 - Restoring backup on device lacking those packs preserves all collections and marks ideas as uninstalled.
 - Subsequent installation of the missing pack reconnects cards without altering existing learning timestamps.
 
-State: dependency. Seam: store. Effort: small. Batch: platform-pack-lifecycle.
+State: complete. Seam: store. Effort: small. Batch: platform-pack-lifecycle.
 
 Dependencies: [S192](platform.md#s192), [S193](platform.md#s193).
 
@@ -712,7 +712,7 @@ Create unified catalog resolver that merges bundled content with all registered 
 - Unrelated packs with colliding card IDs are rejected or namespaced by the approved contract, never silently selected by a higher semver.
 - Retired, missing and incompatible revisions produce explicit results and preserve private references.
 
-State: dependency. Seam: rules. Effort: medium. Batch: platform-pack-catalog.
+State: complete. Seam: rules. Effort: medium. Batch: platform-pack-catalog.
 
 Dependencies: [S185](platform.md#s185), [S183](platform.md#s183).
 
@@ -732,7 +732,7 @@ Update search query indexer in catalog-search.ts to index cards and stories from
 - Filtering by topic or source kind works seamlessly across multiple installed packs.
 - Uninstalling a pack immediately purges its cards from search index.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-pack-catalog.
+State: complete. Seam: rules. Effort: small. Batch: platform-pack-catalog.
 
 Dependencies: [S196](platform.md#s196).
 
@@ -752,7 +752,7 @@ Support upgrading an installed pack to a newer revision, preserving user review 
 - Applies tombstone migrations for any cards retired in the new pack version.
 - Old pack files are deleted only after new pack successfully registers.
 
-State: dependency. Seam: store. Effort: medium. Batch: platform-pack-catalog.
+State: complete. Seam: store. Effort: medium. Batch: platform-pack-catalog.
 
 Dependencies: [S183](platform.md#s183), [S196](platform.md#s196).
 
@@ -772,7 +772,7 @@ Display distinct license, attribution, and source terms for each installed pack 
 - Card details sheet indicates owning pack and applicable content license (e.g. CC BY-SA or MIT).
 - Packs with separate terms are kept isolated from Noodlepip's MIT codebase.
 
-State: dependency. Seam: journey. Effort: small. Batch: platform-pack-catalog.
+State: complete. Seam: journey. Effort: small. Batch: platform-pack-catalog.
 
 Dependencies: [S181](platform.md#s181), [S194](platform.md#s194).
 
@@ -1372,7 +1372,7 @@ Add language metadata to content packs and allow readers to filter Explore disco
 - Explore search includes language filter matching content pack language.
 - Discovery feed defaults to matching device language packs when available.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-i18n-formatting.
+State: complete. Seam: rules. Effort: small. Batch: platform-i18n-formatting.
 
 Dependencies: [S223](platform.md#s223), [S181](platform.md#s181), [S196](platform.md#s196).
 

@@ -151,7 +151,7 @@ Retiring a card writes a tombstone with ID, title, reason and optional replaceme
 - A failed tombstone write publishes no change and retries safely under fault injection.
 - The schema change follows the migration rule in docs/architecture.md and has existing-data tests.
 
-State: claimed. Seam: store. Effort: medium. Batch: corrections-store.
+State: complete. Seam: store. Effort: medium. Batch: corrections-store.
 
 Dependencies: [S087](content.md#s087).
 
@@ -170,7 +170,7 @@ Give each bundled card, check and story a revision identifier that a correction 
 - Cards have stable revision identities, and reflections retain the identity and original text snapshot required by the accepted bounded archive contract.
 - Migration, backup/merge, missing-revision and size/failure paths preserve existing bytes and never silently reassign a reflection to updated text.
 
-State: dependency. Seam: store. Effort: medium. Batch: corrections-store.
+State: complete. Seam: store. Effort: medium. Batch: corrections-store.
 
 Dependencies: [S088](content.md#s088), [S146](content.md#s146).
 
@@ -190,7 +190,7 @@ When a reflection's card has moved to a newer revision, show an honest earlier-t
 - Choosing keep leaves the reflection on its original revision after reopening the app.
 - Dismissing the warning changes no review date or schedule.
 
-State: dependency. Seam: journey. Effort: medium. Batch: corrections-ui.
+State: complete. Seam: journey. Effort: medium. Batch: corrections-ui.
 
 Dependencies: [S089](content.md#s089).
 
@@ -1386,7 +1386,7 @@ A reader can prepare an editable correction report for an original catalog card,
 - Private reflections, collection names and learning history are excluded; opening or cancelling sends nothing.
 - Oversized input is retained with validation; export/share is an explicit action through the existing share flow.
 
-State: dependency. Seam: journey. Effort: medium. Batch: reader-feedback.
+State: complete. Seam: journey. Effort: medium. Batch: reader-feedback.
 
 Dependencies: [S089](content.md#s089).
 

@@ -10,11 +10,11 @@ Root subsequently completed the fixed-candidate verification: **841/841 Node che
 
 ### Device gate remains open
 
-Section 5 of the approved decision says: "Failure injection, migration/cap measurements, backup conflict journeys and device lifecycle acceptance remain required before completion."
+Originally, section 5 required device lifecycle acceptance before completion. Cody subsequently clarified on 2026-11-30: **“Count engineering outcomes; keep phone release gate.”** This authorizes completion credit for the 15 verified engineering outcomes without asserting native acceptance.
 
-No iOS or Android device lifecycle run was established. JavaScript exports do not meet that requirement. This blocks an unrestricted completion claim for the archive/pack implementation group: **S088, S089, S090, S183 and S191 through S199**. The language behavior in **S229** also uses this installed-pack lifecycle, so browser evidence alone cannot establish its native completion. **S150** has its own public-report criteria and no separate device criterion, but its S089 dependency is not unconditionally complete while this gate remains open. Root must retain those distinctions in the progress record or obtain an explicit scope decision. This audit does not change the policy or award any of the 15 outcomes.
+No iOS or Android device lifecycle run was established. JavaScript exports do not meet that release requirement. Under Cody’s explicit clarification, **S088–S090, S150, S183, S191–S199 and S229** are recorded as completed engineering outcomes. Native lifecycle acceptance remains open before release; no rights, hosting, signing, actual bundled retirement or publication approval is inferred.
 
-Task-specific domain/browser acceptance and this cross-cutting completion gate are separate below. No actual bundled retirement, public release, host, publisher or distribution rights are approved by these results.
+Task-specific domain/browser completion and this cross-cutting release gate are separate below. No actual bundled retirement, public release, host, publisher or distribution rights are approved by these results.
 
 ## Task-specific acceptance
 

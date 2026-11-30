@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":185,"gated:decision":11,"dependency":20,"claimed":1,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":1,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":200,"gated:decision":11,"dependency":6,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":1,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -93,9 +93,9 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S085](content.md#s085) | provenance-pipeline | Content report against the preview and launch bars | complete | S082 | pipe-validation |
 | [S086](content.md#s086) | provenance-pipeline | Subject-expert review protocol and sign-off fields | complete | S081 | pipe-review |
 | [S087](content.md#s087) | corrections | Correction register and review-invalidation rule | complete | S081 | corrections-rules |
-| [S088](content.md#s088) | corrections | Retired-card tombstones in the library | claimed | S087 | corrections-store |
-| [S089](content.md#s089) | corrections | Revision IDs for bundled cards | dependency | S088, S146 | corrections-store |
-| [S090](content.md#s090) | corrections | Stale-revision reflection journey | dependency | S089 | corrections-ui |
+| [S088](content.md#s088) | corrections | Retired-card tombstones in the library | complete | S087 | corrections-store |
+| [S089](content.md#s089) | corrections | Revision IDs for bundled cards | complete | S088, S146 | corrections-store |
+| [S090](content.md#s090) | corrections | Stale-revision reflection journey | complete | S089 | corrections-ui |
 | [S091](content.md#s091) | editorial-release-c | Research: philosophy and creativity source candidates | complete | S084 | rel-c-sources |
 | [S092](content.md#s092) | editorial-release-c | Decision: approve the Release C source mix | complete | S091 | rel-c-sources |
 | [S093](content.md#s093) | editorial-release-c | Release C sample story with a fact map | complete | S092 | rel-c-content |
@@ -155,7 +155,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S147](content.md#s147) | comprehension | Distractor plausibility review by subject reviewers | gated:decision | S146, S086 | comprehension-review |
 | [S148](content.md#s148) | comprehension | Voluntary reader comprehension protocol | gated:decision | S147 | comprehension-review |
 | [S149](content.md#s149) | comprehension | Explain a wrong choice with authored rationale | complete | — | comprehension-journey |
-| [S150](content.md#s150) | corrections | Preview a local content correction report | dependency | S089 | reader-feedback |
+| [S150](content.md#s150) | corrections | Preview a local content correction report | complete | S089 | reader-feedback |
 | [S151](content.md#s151) | device-acceptance | Prepare lesson-specific device acceptance fixture | complete | — | device-acceptance |
 | [S152](content.md#s152) | device-acceptance | Airplane-mode lesson playback on iPhone | gated:device | S151 | device-acceptance |
 | [S153](content.md#s153) | device-acceptance | Background and interruption behavior for lesson media | gated:device | S151 | device-acceptance |
@@ -188,7 +188,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S180](platform.md#s180) | listening | Physical iPhone test of audio playback under silent switch and lock screen | gated:device | S177, S179 | platform-listening-native |
 | [S181](platform.md#s181) | offline-packs | Define ContentPack schema and manifest validation rules | complete | — | platform-pack-manifest |
 | [S182](platform.md#s182) | offline-packs | Implement checksum and payload integrity verification for content packs | complete | S181, S186 | platform-pack-manifest |
-| [S183](platform.md#s183) | offline-packs | Define pack item reference structure and tombstone specification | dependency | S181, S089 | platform-pack-manifest |
+| [S183](platform.md#s183) | offline-packs | Define pack item reference structure and tombstone specification | complete | S181, S089 | platform-pack-manifest |
 | [S184](platform.md#s184) | offline-packs | Build static starter pack generator bundling default catalog | complete | S181, S182 | platform-pack-manifest |
 | [S185](platform.md#s185) | offline-packs | Create ContentPackRegistry tracking installed pack manifests | complete | S181, S186, S182, S184, S187 | platform-pack-manifest |
 | [S186](platform.md#s186) | offline-packs | Design filesystem storage layout for downloaded packs across platforms | complete | — | platform-pack-storage |
@@ -196,15 +196,15 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S188](platform.md#s188) | offline-packs | Implement cancellation and rollback for interrupted pack downloads | complete | S187 | platform-pack-storage |
 | [S189](platform.md#s189) | offline-packs | Report pack storage estimates and handle unknown quota | complete | S186, S187, S185 | platform-pack-storage |
 | [S190](platform.md#s190) | offline-packs | Test physical airplane-mode pack verification and execution | gated:device | S187 | platform-pack-storage |
-| [S191](platform.md#s191) | offline-packs | Implement safe pack removal rules protecting user collections and notes | dependency | S185, S183, S196 | platform-pack-lifecycle |
-| [S192](platform.md#s192) | offline-packs | Implement 'Content not installed' placeholder reader for uninstalled cards | dependency | S191 | platform-pack-lifecycle |
-| [S193](platform.md#s193) | offline-packs | Pause spaced reviews for cards belonging to uninstalled packs | dependency | S191 | platform-pack-lifecycle |
-| [S194](platform.md#s194) | offline-packs | Add Pack Management interface in Settings | dependency | S191, S192 | platform-pack-lifecycle |
-| [S195](platform.md#s195) | offline-packs | Handle missing pack reconnection upon backup restore on a new device | dependency | S192, S193 | platform-pack-lifecycle |
-| [S196](platform.md#s196) | offline-packs | Implement DynamicCatalog aggregator combining starter and installed packs | dependency | S185, S183 | platform-pack-catalog |
-| [S197](platform.md#s197) | offline-packs | Integrate DynamicCatalog with catalog search index | dependency | S196 | platform-pack-catalog |
-| [S198](platform.md#s198) | offline-packs | Implement pack update detection and non-destructive version upgrade | dependency | S183, S196 | platform-pack-catalog |
-| [S199](platform.md#s199) | offline-packs | Implement pack licensing boundary and attribution display | dependency | S181, S194 | platform-pack-catalog |
+| [S191](platform.md#s191) | offline-packs | Implement safe pack removal rules protecting user collections and notes | complete | S185, S183, S196 | platform-pack-lifecycle |
+| [S192](platform.md#s192) | offline-packs | Implement 'Content not installed' placeholder reader for uninstalled cards | complete | S191 | platform-pack-lifecycle |
+| [S193](platform.md#s193) | offline-packs | Pause spaced reviews for cards belonging to uninstalled packs | complete | S191 | platform-pack-lifecycle |
+| [S194](platform.md#s194) | offline-packs | Add Pack Management interface in Settings | complete | S191, S192 | platform-pack-lifecycle |
+| [S195](platform.md#s195) | offline-packs | Handle missing pack reconnection upon backup restore on a new device | complete | S192, S193 | platform-pack-lifecycle |
+| [S196](platform.md#s196) | offline-packs | Implement DynamicCatalog aggregator combining starter and installed packs | complete | S185, S183 | platform-pack-catalog |
+| [S197](platform.md#s197) | offline-packs | Integrate DynamicCatalog with catalog search index | complete | S196 | platform-pack-catalog |
+| [S198](platform.md#s198) | offline-packs | Implement pack update detection and non-destructive version upgrade | complete | S183, S196 | platform-pack-catalog |
+| [S199](platform.md#s199) | offline-packs | Implement pack licensing boundary and attribution display | complete | S181, S194 | platform-pack-catalog |
 | [S200](platform.md#s200) | offline-packs | Verify content pack distribution rights before publishing | gated:rights | S184 | platform-pack-catalog |
 | [S201](platform.md#s201) | native | Audit the rendered accessible tree of feed and readers | complete | — | platform-native-accessibility |
 | [S202](platform.md#s202) | native | Fill announcement gaps found in the accessible-tree audit | complete | S201 | platform-native-accessibility |
@@ -234,7 +234,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S226](platform.md#s226) | localization | Implement locale-aware pluralization rules | complete | S221 | platform-i18n-formatting |
 | [S227](platform.md#s227) | localization | Audit Right-to-Left layout safety for Arabic and Hebrew support | complete | S221, S223 | platform-i18n-formatting |
 | [S228](platform.md#s228) | localization | Localize date and relative time formatting in learning history | complete | S223 | platform-i18n-formatting |
-| [S229](platform.md#s229) | localization | Support content pack language filtering and multi-language discovery | dependency | S223, S181, S196 | platform-i18n-formatting |
+| [S229](platform.md#s229) | localization | Support content pack language filtering and multi-language discovery | complete | S223, S181, S196 | platform-i18n-formatting |
 | [S230](platform.md#s230) | localization | Define translation review and provenance standards for translated content | complete | — | platform-i18n-formatting |
 | [S231](platform.md#s231) | sync-prerequisites | Compare opt-in sync encryption and recovery designs | complete | — | platform-sync-crypto |
 | [S232](platform.md#s232) | sync-prerequisites | Compare device identity and pairing models | complete | S231 | platform-sync-crypto |

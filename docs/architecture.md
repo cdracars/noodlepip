@@ -2,7 +2,7 @@
 
 ## Version 0.26 archive/pack engineering candidate
 
-The `work/local-pack-archive` branch contains an integrated engineering candidate after verified outcome 185 (`3d1aabe`). No additional completion credit is awarded while the approved device-lifecycle gate remains unresolved. Schema 11 adds nullable `reflectionRevision`/`assessmentRevision`, bounded external-card labels, pack-version digests and portable retirement metadata. Legacy associations stay null. Metadata imported from a backup is unverified and cannot establish installation, original text or authoritative retirement.
+Version 0.26 records 200 engineering outcomes after verified outcome 185 (`3d1aabe`). Cody explicitly approved counting the 15 automated archive/pack outcomes while retaining physical-phone lifecycle acceptance as a release gate. Schema 11 adds nullable `reflectionRevision`/`assessmentRevision`, bounded external-card labels, pack-version digests and portable retirement metadata. Legacy associations stay null. Backup metadata is unverified and cannot establish installation, original text or authoritative retirement.
 
 The shared canonical library ceiling is 597,250 UTF-16 units: old 549,831 plus 52 units for each of 266 migrated review rows, 55 for three empty metadata arrays, and 202 for both maximum compact associations on 166 bundled cards. Optional pack metadata shares this total ceiling; 100-reference/100-version count limits do not guarantee every maximum-length record fits simultaneously. Version 10 raw and reconstructed canonical limits remain 549,831; all earlier caps, 2 MB backup inputs and recovery-row guards remain frozen. No overflow pruning occurs.
 

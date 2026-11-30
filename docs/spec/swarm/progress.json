@@ -1693,7 +1693,7 @@
       ]
     },
     "S101": {
-      "summary": "Cody approved ReleaseDsource mix Bush/BernersLee/Ebbinghaus/Thorndike/James and the five-card Jamesattention sample step on2026-11-30.",
+      "summary": "Cody approved ReleaseDsource mix Bush/BernersLee/Ebbinghaus/Thorndike/James and the five-card Jamesattention sample step on 2026-11-30.",
       "checks": [
         "Exact work/edition representations, topic/kind balance and verification plan recorded in docs/spec/next-content-decisions.md; source/sample approval quoted in current conversation."
       ],
@@ -1945,20 +1945,255 @@
       "limits": [
         "Layout audit with English fallback, not RTL translations or physical-device restart, touch or speech acceptance. Takeaway logical styling is source-only because no current consumer renders it."
       ]
-    }
-  },
-  "claimed": {
+    },
     "S088": {
-      "owner": "Codex root coordinates approved archive and pack integration",
-      "scope": "Integrated engineering candidate and evidence complete or under final verification. Root retains coordination while the approved device-lifecycle completion gate is unresolved. Count remains 185; no other dependent completion is inferred."
+      "summary": "Explicit retirement metadata preserves known saved references and private work, with confirmed-install/private-write retry.",
+      "checks": [
+        "src/domain/pack-retirement.test.ts",
+        "tests/pack-retirement.spec.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
+    },
+    "S089": {
+      "summary": "Independent immutable editorial revisions and bounded snapshots pin new assessments and reflections while legacy associations remain unknown.",
+      "checks": [
+        "src/domain/editorial-content.test.ts",
+        "src/domain/editorial-revisions.test.ts",
+        "src/domain/bundled-revisions.test.ts",
+        "src/domain/revision-library.test.ts",
+        "src/domain/revision-assessments.test.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
+    },
+    "S090": {
+      "summary": "Earlier/current reflection contexts remain distinct; Keep, Copy and confirmed Discard preserve the agreed association and scheduling rules.",
+      "checks": [
+        "tests/reflection-context.spec.ts",
+        "tests/pack-history.spec.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
+    },
+    "S150": {
+      "summary": "Editable public correction previews retain exact identity/revision/citation, exclude private state, and require explicit outbound action.",
+      "checks": [
+        "src/domain/content-feedback.test.ts",
+        "tests/content-feedback.spec.ts",
+        "tests/pack-stale.spec.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
+    },
+    "S183": {
+      "summary": "Pack-qualified identities, immutable revision proofs and explicit tombstones prevent collision or silent replacement.",
+      "checks": [
+        "src/domain/editorial-revisions.test.ts",
+        "src/domain/pack-file.test.ts",
+        "src/domain/dynamic-catalog.test.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
+    },
+    "S191": {
+      "summary": "Serialized removal unregisters before deleting owned assets and retains collections, reflections and learning dates; failed cleanup retries explicitly.",
+      "checks": [
+        "src/domain/pack-lifecycle.test.ts",
+        "tests/pack-removal.spec.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
+    },
+    "S192": {
+      "summary": "Unavailable saved-card readers show unverified labels and retained notes, offer local-file reinstall and confirmed collection-only removal with retry.",
+      "checks": [
+        "tests/pack-removal.spec.ts",
+        "tests/pack-library.spec.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
+    },
+    "S193": {
+      "summary": "Derived eligibility excludes unavailable cards without changing pause choices or exact due dates; reinstall reconnects existing schedules.",
+      "checks": [
+        "src/domain/revision-assessments.test.ts",
+        "tests/pack-removal.spec.ts",
+        "tests/pack-portability.spec.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
+    },
+    "S194": {
+      "summary": "Settings pack management previews and installs local files, displays ownership/version/bytes/count, confirms removal and offers update/verify/reinstall/cleanup retry.",
+      "checks": [
+        "tests/pack-install.spec.ts",
+        "tests/pack-removal.spec.ts",
+        "tests/pack-history.spec.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
+    },
+    "S195": {
+      "summary": "Actual exported backups restore missing-pack references and notes on separate empty browser storage; reinstall preserves dates, associations and pause state.",
+      "checks": [
+        "src/domain/revision-library.test.ts",
+        "tests/pack-portability.spec.ts",
+        "tests/backup-preview-read.spec.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
+    },
+    "S196": {
+      "summary": "Verified DynamicCatalog combines bundled/current installed content with qualified lookups, historical context and explicit unavailable/failure boundaries.",
+      "checks": [
+        "src/domain/dynamic-catalog.test.ts",
+        "tests/pack-install.spec.ts",
+        "tests/pack-portability.spec.ts",
+        "tests/pack-stale.spec.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
+    },
+    "S197": {
+      "summary": "Available installed content participates in search/topic/source filters; removal purges its results without affecting other packs.",
+      "checks": [
+        "src/domain/pack-discovery.test.ts",
+        "tests/pack-portability.spec.ts",
+        "tests/pack-language.spec.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
+    },
+    "S198": {
+      "summary": "Explicit verified updates retain private work and earlier text, apply tombstones and prune old owned files only after confirmed replacement.",
+      "checks": [
+        "src/domain/pack-lifecycle.test.ts",
+        "tests/pack-history.spec.ts",
+        "tests/pack-retirement.spec.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
+    },
+    "S199": {
+      "summary": "Per-pack attribution and MIT/CC0 declaration boundaries remain separate from app code licensing and publisher/rights authority.",
+      "checks": [
+        "src/domain/pack-file.test.ts",
+        "tests/pack-portability.spec.ts",
+        "tests/pack-install.spec.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
+    },
+    "S229": {
+      "summary": "Canonical manifest language, Explore filters and device-language discovery work across installed packs, with legacy English fallback and no translation-quality claim.",
+      "checks": [
+        "src/domain/content-language.test.ts",
+        "src/domain/pack-discovery.test.ts",
+        "tests/pack-language.spec.ts",
+        "Full local and CI verification:841/841 Node tests, 443/443 normal Chromium journeys, 6/6 RTL journeys and fresh web/iOS/Android JavaScript exports.",
+        "Runtime commit bf3de270b3f866d510285e6babc63360d5f66e10; successful CI https://github.com/cdracars/noodlepip/actions/runs/46530099646; criterion audit docs/reports/archive26-acceptance-map.md.",
+        "Cody explicitly approved engineering-outcome completion while retaining physical-phone lifecycle testing as a release gate on 2026-11-30."
+      ],
+      "limits": [
+        "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
+        "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
+      ]
     }
   },
+  "claimed": {},
   "latestMilestone": {
-    "version": "0.25.0",
-    "baseline": "27d7539",
-    "tasks": ["S227"],
+    "version": "0.26.0",
+    "baseline": "3d1aabe",
+    "tasks": [
+      "S088",
+      "S089",
+      "S090",
+      "S150",
+      "S183",
+      "S191",
+      "S192",
+      "S193",
+      "S194",
+      "S195",
+      "S196",
+      "S197",
+      "S198",
+      "S199",
+      "S229"
+    ],
     "evidence": "docs/validation.md",
-    "limits": "RTL browser layout only; no new translations, schema, content, physical device, rights, hosting, signing or publication approval."
+    "limits": "Cody-approved engineering completion. Physical-phone lifecycle testing remains an explicit release gate. Rights, hosting, signing, actual bundled retirement and publication remain separate."
   },
   "partial": {
     "S213": {
@@ -1984,81 +2219,6 @@
         "Root directly checked OpenAPI security semantics, HTTP conditional/deletion behavior and SQLite WAL limits. These checks are not full OpenAPI conformance or protocol acceptance."
       ],
       "remaining": "Choose and specify authenticated enrollment/membership, canonical origin/signature framing, nonce/epoch/replay rules, bounded receipt expiry/deleted-scope retries, snapshot recovery and client commit/sequence handling. No service/client code or crypto protocol is implemented."
-    },
-    "S089": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
-    },
-    "S088": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
-    },
-    "S090": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
-    },
-    "S150": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
-    },
-    "S183": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
-    },
-    "S191": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
-    },
-    "S192": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
-    },
-    "S193": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
-    },
-    "S194": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
-    },
-    "S195": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
-    },
-    "S196": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
-    },
-    "S197": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
-    },
-    "S198": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
-    },
-    "S199": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
-    },
-    "S229": {
-      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
-      "evidence": "docs/reports/archive26-acceptance-map.md",
-      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
     }
   },
   "milestones": [
@@ -2202,6 +2362,29 @@
       "tasks": ["S056", "S060", "S067", "S069"],
       "evidence": "docs/validation.md",
       "limits": "Local private/file/image flows only; no physical device, expert, hosting, signing, rights, actual retirement or publication approval."
+    },
+    {
+      "version": "0.26.0",
+      "baseline": "3d1aabe",
+      "tasks": [
+        "S088",
+        "S089",
+        "S090",
+        "S150",
+        "S183",
+        "S191",
+        "S192",
+        "S193",
+        "S194",
+        "S195",
+        "S196",
+        "S197",
+        "S198",
+        "S199",
+        "S229"
+      ],
+      "evidence": "docs/validation.md",
+      "limits": "Cody-approved engineering completion. Physical-phone lifecycle testing remains an explicit release gate. Rights, hosting, signing, actual bundled retirement and publication remain separate."
     }
   ],
   "campaign200": {
@@ -2209,10 +2392,8 @@
     "baseline": "3179e44",
     "baselineCompleted": 157,
     "plan": "docs/spec/road-to-200.md",
-    "provider": "Codex approved by Cody for this campaign on2026-11-30",
-    "pendingDecisions": [
-      "Reconcile whether the 15 demonstrated domain/browser outcomes may be recorded separately while physical device lifecycle acceptance remains an explicit release gate; current approved policy requires device lifecycle acceptance before completion."
-    ],
+    "provider": "Codex approved by Cody for this campaign on 2026-11-30",
+    "pendingDecisions": [],
     "limits": "Proposals do not complete tasks; device/signing/rights/hosting and public-release gates remain.",
     "approvedPolicies": {
       "date": "2026-11-30",
@@ -2221,7 +2402,30 @@
       "language": "SpanishAI-draftnavigationpreviewonly; qualifiedreviewbeforequalityclaims",
       "archivePacks": "All defaults in docs/spec/archive-pack-decisions.md; noactualretirement/hosting/publication",
       "releaseD": "Five-work mix and revised James attention sample approved by Cody on 2026-11-30; remaining four stories may be drafted. Independent factual review and publication remain separate.",
-      "interimTarget": "Atleast200cards40stories8topics15books; one25-cardbatchatimewithweeklyreviewcheckpoint"
+      "interimTarget": "Atleast200cards40stories8topics15books; one25-cardbatchatimewithweeklyreviewcheckpoint",
+      "archiveCompletionScope": {
+        "date": "2026-11-30",
+        "source": "Explicit Cody response in this conversation",
+        "choice": "Count engineering outcomes; keep phone release gate",
+        "tasks": [
+          "S088",
+          "S089",
+          "S090",
+          "S150",
+          "S183",
+          "S191",
+          "S192",
+          "S193",
+          "S194",
+          "S195",
+          "S196",
+          "S197",
+          "S198",
+          "S199",
+          "S229"
+        ],
+        "scope": "The 15 verified engineering outcomes count toward 200/240. Physical-phone lifecycle acceptance remains mandatory before release. No device pass, release, hosting, rights or signing approval is inferred."
+      }
     },
     "engineeringCandidate": {
       "version": "0.26.0",
@@ -2245,7 +2449,7 @@
       "baseline": "3d1aabe",
       "summary": "docs/reports/2026-11-30-local-packs-summary.html",
       "evidence": "docs/reports/archive26-acceptance-map.md",
-      "status": "Runtime candidate locally and CI verified and pushed; completion remains unproven while required physical-device acceptance and the pending owner scope decision are unresolved.",
+      "status": "Engineering outcomes accepted by Cody and recorded complete; physical-phone lifecycle release gate remains open.",
       "checks": [
         "npm run check: 841/841 Node tests plus strict types/lint/content/backlog/swarm checks",
         "Complete normal Chromium:443/443, four workers",
@@ -2264,8 +2468,41 @@
           "6 RTL journeys",
           "web/iOS/Android JavaScript exports"
         ],
-        "limits": "Physical-device lifecycle acceptance is still open. No task-count increase."
+        "limits": "Automated engineering verification only. Physical-phone lifecycle release gate remains open."
+      },
+      "completionApproval": {
+        "date": "2026-11-30",
+        "source": "Explicit Cody response in this conversation",
+        "choice": "Count engineering outcomes; keep phone release gate",
+        "tasks": [
+          "S088",
+          "S089",
+          "S090",
+          "S150",
+          "S183",
+          "S191",
+          "S192",
+          "S193",
+          "S194",
+          "S195",
+          "S196",
+          "S197",
+          "S198",
+          "S199",
+          "S229"
+        ],
+        "scope": "The 15 verified engineering outcomes count toward 200/240. Physical-phone lifecycle acceptance remains mandatory before release. No device pass, release, hosting, rights or signing approval is inferred."
       }
+    },
+    "completedCount": 200
+  },
+  "releaseGates": {
+    "nativePackLifecycle": {
+      "status": "open",
+      "worksheet": "docs/spec/local-pack-device-acceptance.md",
+      "evidence": "Nine physical-device cases remain Not run. No physical-phone lifecycle pass is recorded.",
+      "requiredBefore": "Public/release acceptance of the archive and local-pack lifecycle",
+      "ownerDecision": "Count engineering outcomes; keep phone release gate"
     }
   }
 }

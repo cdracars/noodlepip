@@ -1,6 +1,6 @@
 # Local pack device acceptance — not yet run
 
-This is the physical-device gate from [archive/pack decisions, section 5](archive-pack-decisions.md#5-portable-bounds-restore-and-failures). Node, Chromium and JavaScript exports are separate evidence. This worksheet records no device pass, signing approval or public release.
+This is the open physical-device **release gate** from [archive/pack decisions, section 5](archive-pack-decisions.md#5-portable-bounds-restore-and-failures). Cody approved counting the 15 verified engineering outcomes separately on 2026-11-30. Node, Chromium and JavaScript exports remain separate evidence; this worksheet records no device pass, signing approval or public release.
 
 Use only original test-owned material. The maintained generator in [local-content-pack.ts](../../tests/fixtures/local-content-pack.ts) supplies a tiny text-only pack; the browser retirement/history tests construct its explicit v2 variants. Use no real private notes in exported evidence. Record the exact app commit, OS/device, file digest, pack version, and visible outcome for each case.
 
