@@ -630,7 +630,9 @@
       "src/domain/pack-download.ts",
       "src/domain/pack-download.test.ts",
       "src/platform/pack-downloader.ts",
+      "src/platform/pack-downloader.test.ts",
       "src/platform/pack-downloader.web.ts",
+      "src/platform/pack-downloader.web.test.ts",
       "docs/spec/pack-download-contract.md"
     ],
     "seam": "rules",

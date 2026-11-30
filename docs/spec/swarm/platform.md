@@ -538,7 +538,7 @@ Dependencies: [S186](platform.md#s186), [S182](platform.md#s182).
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/pack-download.ts`, `src/domain/pack-download.test.ts`, `src/platform/pack-downloader.ts`, `src/platform/pack-downloader.web.ts`, `docs/spec/pack-download-contract.md`.
+Candidate ownership: `src/domain/pack-download.ts`, `src/domain/pack-download.test.ts`, `src/platform/pack-downloader.ts`, `src/platform/pack-downloader.test.ts`, `src/platform/pack-downloader.web.ts`, `src/platform/pack-downloader.web.test.ts`, `docs/spec/pack-download-contract.md`.
 
 Specification references: O02.
 

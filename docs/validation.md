@@ -1,5 +1,13 @@
 # Validation — 2026-11-29
 
+## S187 domain checkpoint (partial)
+
+The staged-download domain boundary passes **40 tests**, using real Node Web streams, an owned temporary filesystem and S182 integrity. The child reports 31 observed RED/GREEN cycles; five cases were characterization and the original tracer was retained. Root observed three further failures: creation leaving partial bytes while claiming cleanup was unnecessary, a retained response-reader lock on creation failure, and empty URL userinfo being erased before origin validation. Creation now reports `unknown` cleanup, reader resources are released, and raw userinfo/whitespace are refused before URL normalization.
+
+Coordinated checks pass **483 Node tests**, strict typecheck, zero-warning lint, content/backlog checks and fresh web/iOS/Android JavaScript exports. Logs: `.expo/swarm14-domain-reviewed.log`, `.expo/swarm14-domain-check.log`, `.expo/swarm14-domain-web.log`, `.expo/swarm14-domain-ios.log`, `.expo/swarm14-domain-android.log`. S187 remains partial and total stays **141/240**: no platform adapter, approved live origin, installer or catalog activation exists yet. The existing phone preview remains frozen and unchanged.
+
+Progress100 means bytes written; success additionally requires a closed stage passing integrity. Cancellation before the last verification check prevents success; a later abort may lose that completion race, so a future caller must check its own live intent before activation and discard an unwanted result. Storage waits and cleanup can hang; there is no timeout. Typed app-built ports are trusted, not a JavaScript sandbox. Raw adapter cleanup errors must not be displayed or exported. Native memory/HTTP-cache behavior is source evidence only, not a measured quota.
+
 ## S184 reviewed generator checkpoint
 
 S184 is now complete, bringing the record to **141 of 240**. The independent AI review found a real blank-`--out` defect; root reproduced it in a disposable working directory, then required nonblank output. Root also adopted consistent shared-directory spelling and tightened pack-only citation syntax after the reviewer identified inherited sharing-helper edges. Each follow-up has observed RED/GREEN; the final focused batch passes **78 tests**. [Review dispositions](spec/starter-pack-review.md) distinguish actual defects from future-installer policies.

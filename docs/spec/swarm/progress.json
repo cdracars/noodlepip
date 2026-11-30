@@ -1497,8 +1497,8 @@
   },
   "claimed": {
     "S187": {
-      "owner": "Claude first download tracer and SDK preflight; root interface review",
-      "note": "Root collected the tracer, observed RED and first GREEN, and authorized sequential domain refusal/failure/cancellation slices. Domain module/tests/contract have one child owner; platform adapters and UI remain unimplemented."
+      "owner": "Root integration; next isolated platform adapters and fresh domain review",
+      "note": "Domain implementation collected and checked; count remains partial until platform work is collected. No active pack, personal library, app UI or live hosting changes."
     }
   },
   "latestMilestone": {
@@ -1542,6 +1542,20 @@
         "Root directly checked OpenAPI security semantics, HTTP conditional/deletion behavior and SQLite WAL limits. These checks are not full OpenAPI conformance or protocol acceptance."
       ],
       "remaining": "Choose and specify authenticated enrollment/membership, canonical origin/signature framing, nonce/epoch/replay rules, bounded receipt expiry/deleted-scope retries, snapshot recovery and client commit/sequence handling. No service/client code or crypto protocol is implemented."
+    },
+    "S187": {
+      "summary": "The generic staged-download domain boundary is implemented, with snapshotted manifest/origin preflight, pre-write byte limits, exact staged-byte verification, abort handling and explicit cleanup outcomes.",
+      "files": [
+        "src/domain/pack-download.ts",
+        "src/domain/pack-download.test.ts",
+        "docs/spec/pack-download-contract.md"
+      ],
+      "checks": [
+        "40 domain tests use real Node Web streams, owned temporary files and S182 integrity. Child reports 31 observed RED/GREEN cycles plus characterization cases.",
+        "Root observed and fixed false not-needed cleanup after partial creation, a retained reader lock on creation failure, and empty userinfo erased by URL normalization.",
+        "Coordinated check passes 483 Node tests, strict typecheck, lint/content/backlog checks and web/iOS/Android JavaScript exports."
+      ],
+      "remaining": "Native/web adapters are not implemented or integrated. No live origin is approved. Source-read native memory/cache limits, liveness, same-realm byte behavior and device operation remain unproven; no activation or installed registry."
     }
   },
   "milestones": [
