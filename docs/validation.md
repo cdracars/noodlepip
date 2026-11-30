@@ -1,5 +1,13 @@
 # Validation - 2026-11-30
 
+## Translation fallback foundation
+
+S224 remains partial: `createTranslator` accepts an isolated catalog and explicit development-warning options, retaining the typed English default API. Missing, blank, nonstring or incompatible-placeholder translations fall back to English with validated interpolation, then readable unavailable text. Own data descriptors prevent catalog/parameter getters from running. Diagnostics are bounded per instance and never include unknown keys or private parameter values.
+
+The Codex implementer reports five observed behavior RED/GREEN cycles. Root reproduced17/17 translation/plural tests, then the whole check passed570/570 Node tests with typecheck, lint and content/backlog checks. Fresh web/iOS/Android JavaScript exports pass. The existing English-navigation journey passes1/1 on the fresh web export, cache `7312fcc449fce3a88d9b`/221files. Receipts are `.expo/campaign-fallback-{check,web,ios,android,browser}.log`. The full361 browser cases last passed at runtime3179e44; this checkpoint repeated the relevant existing navigation journey only.
+
+No language preference, provider, extra-language catalog, live locale switching or translated-content claim is delivered. The app still uses its English default, and the phone preview remains unchanged. Count remains158/240; policy approvals and later acceptance journeys are still required for the route to200.
+
 ## Campaign to 200 and review protocol
 
 The campaign starts from pushed, CI-passing `3179e44`,157/240 outcomes. The [proposed dependency route](spec/road-to-200.md) contains43 distinct remaining IDs and has no dependency outside itself and completed work. Cody selected Codex for this campaign. Local feature, language, archive/pack and next-content choices remain explicit approval requests; they are not implementation evidence.

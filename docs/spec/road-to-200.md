@@ -1,6 +1,6 @@
 # Proposed route to 200 outcomes
 
-Baseline on 2026-11-30: 157 of 240 outcomes, commit `3179e44`. The route below contains 43 distinct unfinished tasks. Every prerequisite is either in this route or already recorded complete. This is a dependency plan, not completion evidence or approval.
+Baseline on 2026-11-30: 157 of 240 outcomes, commit `3179e44`. The route below contains 43 tasks unfinished at that baseline. S086 is now verified and pushed, bringing the current count to 158 and leaving 42 tasks on this route. Every prerequisite is either in this route or already recorded complete. This is a dependency plan, not completion evidence or approval.
 
 | Group                              | Outcomes | Task IDs                                                                                 |
 | ---------------------------------- | -------- | ---------------------------------------------------------------------------------------- |

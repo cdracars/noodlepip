@@ -1735,6 +1735,15 @@
         "Root directly checked OpenAPI security semantics, HTTP conditional/deletion behavior and SQLite WAL limits. These checks are not full OpenAPI conformance or protocol acceptance."
       ],
       "remaining": "Choose and specify authenticated enrollment/membership, canonical origin/signature framing, nonce/epoch/replay rules, bounded receipt expiry/deleted-scope retries, snapshot recovery and client commit/sequence handling. No service/client code or crypto protocol is implemented."
+    },
+    "S224": {
+      "summary": "Isolated typed translator factory falls back to English then readable unavailable text, validates placeholder names, and bounds development-only private-safe warnings. Existing module English API remains the active app path.",
+      "files": ["src/domain/i18n.ts", "src/domain/i18n-fallback.test.ts"],
+      "checks": [
+        "Delegate observed five RED/GREEN behavior cycles; root reproduced17/17 i18n/plural tests.",
+        "Root whole check570/570, strict typecheck, lint/content/backlog checks; fresh web/iOS/Android JavaScript exports pass. Existing English-navigation browser journey1/1 passes."
+      ],
+      "remaining": "S223 language preference/provider and owner-selected extra-language preview remain unimplemented; configure development flag and wire actual active catalog, then verify live fallback. No completion credit."
     }
   },
   "milestones": [
