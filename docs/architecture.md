@@ -1,5 +1,15 @@
 # Architecture
 
+## Version 0.24 private decks and card images
+
+The portable library remains schema 10 with the same 549,831-unit combined cap and frozen legacy bounds. Personal deck files are a separate strict format: `noodlepip.personal-deck`, version 1, `no-new-license-grant`, and 1–100 selected personal cards in selection order. They contain identity/origin, text, topic, creation/update times and optional source metadata; they exclude review rows, reflections, learning, collection descriptions and device preferences. Both pasted units and actual UTF-8 input bytes are bounded at 2,000,000 before parsing. Parsing uses data descriptors and returns detached records.
+
+Confirmed import reuses personal-version/origin matching and deterministic conflict remapping. Unrelated destination references retain order, then imported references appear together in file order. Preview reports that order change. The queued write rechecks its pinned destination name/order/membership, Store baseline and total capacity. Repeated identical imports are no-ops. A stale or failed import retains its exact input/preview for deliberate repreview or retry. Personal keeps the opened list mounted during reconciliation; preserving state only inside its child controls was insufficient.
+
+Private collection reading freezes only personal members in manual order, with position kept in component state. It creates no public source or progress event. Paging and outbound actions reload and compare identities, writing/source metadata, membership/order and baseline; changed sessions require explicit reopen. Open share previews retain their exact text/mode/consent while blocked. This is read-then-check validation, not atomic cross-window locking. Shared text actions also drop guarded continuations after component retirement; already-started external requests cannot be recalled.
+
+Card images use a dedicated allowlisted document, never the reader DOM. Browser Canvas measures the bundled OFL font and produces 1080×1350 PNGs with fixed title/body/attribution sizes of 56/38/28 pixels. Overflow or unsupported glyphs block image generation while preserving a selectable text equivalent; choosing title-only is explicit. Private permission and source inclusion are fresh per opening, independent of ordinary text sharing. Native captures a dedicated measured view, disables font scaling only on capture text, rechecks the original view after awaited availability/capture, and attempts cleanup of its captured file. Native pixels and device cleanup remain unverified.
+
 ## Version 0.23 local discovery and reading
 
 Schema 10 adds discovery preset/hide keys, a separate position-time map, plan mode/minutes, reader surface and nullable private source metadata. The current cap is 549,831 UTF-16 units: 2,543 units above schema 9, comprising 142 default discovery/preference units, 24 per permitted personal idea and one version digit. A maximum valid v9 library migrates exactly from 547,288 to 549,831; v9/v8/v7/v6 raw and reconstructed canonical ceilings stay frozen at 547,288 / 546,819 / 546,799 / 540,736. No migration writes on load.

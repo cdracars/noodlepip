@@ -1057,7 +1057,7 @@ A reader can package deliberately selected personal writing in a portable local 
 - Preview lists exact texts, source metadata and license choice; private reflections are excluded by default.
 - Cancellation and malformed-file handling never remove local writing or imply publication.
 
-State: claimed. Seam: store. Effort: medium. Batch: private.
+State: complete. Seam: store. Effort: medium. Batch: private.
 
 Dependencies: none.
 
@@ -1133,7 +1133,7 @@ A reader can page through personal ideas in a chosen collection without creating
 - Only personal ideas from that collection participate and their manual order is preserved.
 - Exact idea identity, private sharing consent and stale-edit review protections remain intact.
 
-State: ready. Seam: journey. Effort: medium. Batch: private.
+State: complete. Seam: journey. Effort: medium. Batch: private.
 
 Dependencies: none.
 
@@ -1266,7 +1266,7 @@ A reader can save an attributed image of a card for use elsewhere.
 - Generated image contains only selected public text and original brand geometry with legible source attribution.
 - Offer a text equivalent; private content requires separate per-export consent.
 
-State: claimed. Seam: journey. Effort: medium. Batch: sharing.
+State: complete. Seam: journey. Effort: medium. Batch: sharing.
 
 Dependencies: none.
 
@@ -1304,7 +1304,7 @@ A writer can declare only the permission they actually want to grant to selected
 - The UI defaults to no new license grant and explains that the app MIT license does not license user writing.
 - The selected declaration appears in the exact preview and portable file; cancelling changes no stored license.
 
-State: dependency. Seam: journey. Effort: medium. Batch: sharing.
+State: complete. Seam: journey. Effort: medium. Batch: sharing.
 
 Dependencies: [S056](product.md#s056).
 

@@ -1,6 +1,11 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ideas } from "../src/domain/catalog";
-import { emptyLibrary, markRead, type Library } from "../src/domain/library";
+import {
+  emptyLibrary,
+  markRead,
+  parseLibrary,
+  type Library,
+} from "../src/domain/library";
 import { storageKey } from "../src/domain/storage";
 
 function legacyLibrary(library: Library) {
@@ -41,10 +46,12 @@ function legacyLibrary(library: Library) {
 }
 
 async function seed(page: Page, library: Library) {
+  const raw = JSON.stringify(legacyLibrary(library));
+  parseLibrary(raw);
   await page.goto("/explore");
   await page.evaluate(({ key, raw }) => localStorage.setItem(key, raw), {
     key: storageKey,
-    raw: JSON.stringify(legacyLibrary(library)),
+    raw,
   });
   await page.goto("/review");
 }

@@ -4,6 +4,15 @@ Noodlepip is [MIT-licensed](LICENSE). This file records third-party code that
 has been adapted into this repository. Dependencies installed from package
 registries keep their own license files.
 
+## Atkinson Hyperlegible Regular
+
+- Copyright 2020 Braille Institute of America, Inc.
+- Source: [Google Fonts repository](https://github.com/google/fonts/blob/main/ofl/atkinsonhyperlegible/AtkinsonHyperlegible-Regular.ttf), retrieved 2026-11-30 for local card-image rendering.
+- Bundled unmodified at `assets/fonts/AtkinsonHyperlegible-Regular.ttf`.
+- SHA-256: `7fb917c89019896d0b52ee84b7cbb3304c18cb90b19a62f5e32712bd23e97669`.
+- License: SIL Open Font License 1.1; the complete copyright and license notice is retained in [AtkinsonHyperlegible-OFL.txt](assets/fonts/AtkinsonHyperlegible-OFL.txt).
+- This font retains its own license and is not relicensed under Noodlepip's MIT license.
+
 ## Stash
 
 - Author and copyright holder: safwanpp

@@ -1,5 +1,9 @@
 # Content provenance
 
+## Card-image font
+
+The card-image implementation bundles unmodified Atkinson Hyperlegible Regular from the official Google Fonts repository under SIL Open Font License 1.1, with its full notice. [Third-party notices](../THIRD_PARTY_NOTICES.md#atkinson-hyperlegible-regular) records the exact asset hash and source. Browser rendering loads this local font rather than a remote font service. Unsupported glyphs produce an explicit text-equivalent fallback; this does not claim universal script coverage or native rendering acceptance. The font is separately licensed from the app's original MIT content.
+
 ## First-release rights-review scope
 
 **Owner decision, 2026-11-29:** Cody selected **United States only for the first release** in response to the S108/D4 territory question. Apply United States rules when researching public-domain claims for that release. This is a review/distribution scope decision, not a work-level clearance or a legal conclusion about any candidate.

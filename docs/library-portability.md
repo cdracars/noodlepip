@@ -16,6 +16,12 @@ Discovery preset, hidden-source keys, estimated reading plan and reader surface 
 
 Private source attachments also travel in backups. Metadata-only edits preserve schedules and reflections; differing attachments use existing personal-version conflict handling. Ordinary sharing omits them unless explicitly selected in that opening, after private-writing consent. Nothing automatically fetches an attachment.
 
+## Personal deck files
+
+Personal decks are separate from backups. Deliberately select 1–100 personal ideas; their selection order becomes file order. The exact preview includes IDs/origin, title/body/prompt/topic, creation/update times and source metadata. It excludes reflections, practice schedules, learning history, collection descriptions and device settings. The only rights declaration is “No new license grant”; the app's MIT license does not license your writing. Export does not publish or alter the library.
+
+Import a file or paste JSON, review all fields, choose an existing destination, then confirm. Input is capped at 2,000,000 UTF-8 bytes and 2,000,000 pasted units; existing personal/combined-library limits also apply. Conflicting versions receive deterministic distinct identities without inheriting old practice. Other destination references retain their order, followed by this deck's ideas in file order. Repeating the same import changes nothing. A changed destination or replaced baseline requires a fresh preview. Failed writes retain the mounted draft and cannot establish unchanged stored bytes; reload and review before retrying when needed. Browser downloads and native share sheets cannot prove external saving.
+
 ## Export
 
 Web requests a browser download. On native, the app awaits the file write before opening the share sheet; choose Save to Files or another destination. Closing a share sheet does not prove a file was saved, so the app does not invent a last-successful-backup date. Keep exported copies outside the app's storage.

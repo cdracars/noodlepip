@@ -1894,29 +1894,55 @@
       "limits": [
         "Browser/source evidence only; physical-device acceptance and public release remain separate."
       ]
-    }
-  },
-  "claimed": {
+    },
     "S056": {
-      "owner": "Codex /root/personal_deck_format",
-      "scope": "Pure deck format preparation only; root owns UI integration. No completion credit.",
-      "ownedFiles": [
-        "src/domain/personal-deck.ts",
-        "src/domain/personal-deck.test.ts"
+      "summary": "Select personal writing in deliberate order and preview/export exact bounded deck files with source metadata, no new license grant and no private practice.",
+      "checks": [
+        "docs/validation.md#version-024-private-files-and-images",
+        "Coordinated v0.24: 677 Node tests, 414 full Chromium cases and fresh web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser and explicit SDK-stand-in/source evidence; native physical acceptance and publication remain separate."
+      ]
+    },
+    "S060": {
+      "summary": "Read only personal collection members in frozen manual order without learning writes; stale membership/text/identity/baseline blocks paging and outbound actions until reopen.",
+      "checks": [
+        "docs/validation.md#version-024-private-files-and-images",
+        "Coordinated v0.24: 677 Node tests, 414 full Chromium cases and fresh web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser and explicit SDK-stand-in/source evidence; native physical acceptance and publication remain separate."
       ]
     },
     "S067": {
-      "owner": "Codex /root/card_image_tracer",
-      "scope": "Proposed browser tracer only; no runtime edits or completion credit.",
-      "ownedFiles": ["docs/spec/card-image.spec.ts.proposed"]
+      "summary": "Export a real attributed 1080x1350 PNG from selected allowlisted text with text equivalent, private consent, overflow/glyph refusal and fixed minimum sizes.",
+      "checks": [
+        "docs/validation.md#version-024-private-files-and-images",
+        "Coordinated v0.24: 677 Node tests, 414 full Chromium cases and fresh web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser and explicit SDK-stand-in/source evidence; native physical acceptance and publication remain separate."
+      ]
+    },
+    "S069": {
+      "summary": "Validate and preview personal deck files/pastes, explicitly select destination, and confirm idempotent version-preserving imports with retained failure/stale drafts.",
+      "checks": [
+        "docs/validation.md#version-024-private-files-and-images",
+        "Coordinated v0.24: 677 Node tests, 414 full Chromium cases and fresh web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser and explicit SDK-stand-in/source evidence; native physical acceptance and publication remain separate."
+      ]
     }
   },
+  "claimed": {},
   "latestMilestone": {
-    "version": "0.23.0",
-    "baseline": "efddec3",
-    "tasks": ["S002", "S005", "S006", "S012", "S020", "S021", "S057", "S068"],
+    "version": "0.24.0",
+    "baseline": "46069f2",
+    "tasks": ["S056", "S060", "S067", "S069"],
     "evidence": "docs/validation.md",
-    "limits": "Local controls only; no physical-device, expert, rights, signing, hosting, actual retirement or publication approval."
+    "limits": "Local private/file/image flows only; no physical device, expert, hosting, signing, rights, actual retirement or publication approval."
   },
   "partial": {
     "S213": {
@@ -2085,6 +2111,13 @@
       "tasks": ["S038", "S103", "S104", "S105", "S107"],
       "evidence": "docs/validation.md",
       "limits": "Development integration and private local feature only; device, expert, signing, hosting, actual retirement and publication gates remain."
+    },
+    {
+      "version": "0.23.0",
+      "baseline": "efddec3",
+      "tasks": ["S002", "S005", "S006", "S012", "S020", "S021", "S057", "S068"],
+      "evidence": "docs/validation.md",
+      "limits": "Local controls only; no physical-device, expert, rights, signing, hosting, actual retirement or publication approval."
     }
   ],
   "campaign200": {

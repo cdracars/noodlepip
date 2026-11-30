@@ -5,11 +5,13 @@ import { maxBackupBytes } from "../domain/backup";
 import { Button } from "../ui/components";
 
 export interface BackupImportProps {
+  purpose?: "backup" | "personal-deck";
   onData: (raw: string) => void;
   onError: (message: string) => void;
   disabled: boolean;
 }
 export default function BackupImport({
+  purpose = "backup",
   onData,
   onError,
   disabled,
@@ -26,7 +28,11 @@ export default function BackupImport({
       if (result.canceled) return;
       const file = new File(result.assets[0].uri);
       if (file.size > maxBackupBytes)
-        throw new Error("Choose a backup smaller than 2 MB.");
+        throw new Error(
+          purpose === "personal-deck"
+            ? "Choose a personal deck smaller than 2 MB."
+            : "Choose a backup smaller than 2 MB.",
+        );
       onData(await file.text());
     } catch (error) {
       onError(
@@ -38,7 +44,11 @@ export default function BackupImport({
   }
   return (
     <Button
-      label="Choose backup file"
+      label={
+        purpose === "personal-deck"
+          ? "Choose personal deck file"
+          : "Choose backup file"
+      }
       disabled={disabled || busy}
       onPress={() => {
         void choose();

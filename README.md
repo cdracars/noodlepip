@@ -1,6 +1,6 @@
 ﻿# Noodlepip
 
-Version 0.23 adds Focused/Balanced/Wide discovery, hide/restore by source, recent reading positions, estimated-minute plans, paper/white/dark reader surfaces and private source attachments with separate sharing consent. Schema 10 preserves earlier libraries. The catalog remains 166 cards in 32 stories with 130 checks. Expert review and publication stay separate; the frozen phone preview remains version 0.18.
+Version 0.24 adds selected private deck files, an ordered private collection reader and attributed card-image export. Exact previews precede file actions; private practice stays out, and changed writing blocks stale reader actions. The catalog remains 166 cards in 32 stories with 130 checks. Expert review and publication stay separate; the frozen phone preview remains version 0.18. See a [generated card image](docs/reports/2026-11-30-card-image-example.png).
 
 **Tiny ideas. Good for your noodle.**
 

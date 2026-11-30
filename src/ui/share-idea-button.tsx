@@ -33,6 +33,7 @@ import type { Story } from "../domain/stories";
 import { copyText } from "../platform/copy-text";
 import { shareText } from "../platform/share-text";
 import { Button } from "./components";
+import { CardImageButton } from "./card-image-button";
 import { colors } from "./theme";
 
 type Subject = { kind: "idea"; idea: Idea } | { kind: "source"; story: Story };
@@ -85,8 +86,22 @@ function previewText(
 }
 
 /** A preview and explicit consent precede every outbound sharing request. */
-export function ShareIdeaButton({ idea }: { idea: Idea }) {
-  return <SharePreview subject={{ kind: "idea", idea }} />;
+export function ShareIdeaButton({
+  idea,
+  beforeAction,
+}: {
+  idea: Idea;
+  beforeAction?: () => Promise<boolean>;
+}) {
+  return (
+    <>
+      <SharePreview
+        subject={{ kind: "idea", idea }}
+        beforeAction={beforeAction}
+      />
+      <CardImageButton idea={idea} beforeAction={beforeAction} />
+    </>
+  );
 }
 
 /** Shares an attributed overview of one public source, never reader progress. */
@@ -94,7 +109,13 @@ export function ShareSourceButton({ story }: { story: Story }) {
   return <SharePreview subject={{ kind: "source", story }} />;
 }
 
-function SharePreview({ subject }: { subject: Subject }) {
+function SharePreview({
+  subject,
+  beforeAction,
+}: {
+  subject: Subject;
+  beforeAction?: () => Promise<boolean>;
+}) {
   const { ui, styles } = useReaderTheme(baseStyles);
   const reduceMotion = useReducedMotion();
   const copy = wording[subject.kind];
@@ -115,6 +136,13 @@ function SharePreview({ subject }: { subject: Subject }) {
   );
   const opener = useRef<ComponentRef<typeof Pressable>>(null);
   const text = useRef<ComponentRef<typeof TextInput>>(null);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
   const personal = preview ? needsPermission(preview) : false;
   const attached =
     preview?.kind === "idea" &&
@@ -149,12 +177,31 @@ function SharePreview({ subject }: { subject: Subject }) {
     setFailed(false);
   }
 
+  async function actionAllowed() {
+    if (!beforeAction) return true;
+    try {
+      const allowed = await beforeAction();
+      if (!mounted.current) return false;
+      if (allowed) return true;
+    } catch {
+      // An unsuccessful preflight never authorizes outbound copying or sharing.
+    }
+    if (!mounted.current) return false;
+    setFailed(true);
+    setStatus(
+      "This preview is out of date. Close it and reopen the reader before sharing.",
+    );
+    return false;
+  }
+
   async function send() {
     if (!preview || busy || (personal && !permitted)) return;
     setBusy(true);
     setStatus("");
     setFailed(false);
     try {
+      if (beforeAction && !(await actionAllowed())) return;
+      if (!mounted.current) return;
       const result = await shareText(
         previewText(preview, mode, permitted, omitTracking, includeSource),
       );
@@ -183,6 +230,8 @@ function SharePreview({ subject }: { subject: Subject }) {
     setStatus("");
     setFailed(false);
     try {
+      if (beforeAction && !(await actionAllowed())) return;
+      if (!mounted.current) return;
       // The same text the reader sees; personal copies still need permission above.
       const result = await copyText(
         previewText(preview, mode, permitted, omitTracking, includeSource)
@@ -206,7 +255,18 @@ function SharePreview({ subject }: { subject: Subject }) {
       <Pressable
         ref={opener}
         accessibilityRole="button"
-        onPress={() => {
+        disabled={busy}
+        onPress={async () => {
+          if (busy) return;
+          if (beforeAction) {
+            setBusy(true);
+            try {
+              if (!(await actionAllowed())) return;
+            } finally {
+              if (mounted.current) setBusy(false);
+            }
+          }
+          if (!mounted.current) return;
           setPreview(
             subject.kind === "idea"
               ? {

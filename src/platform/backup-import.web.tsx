@@ -3,13 +3,18 @@ import { colors } from "../ui/theme";
 import type { BackupImportProps } from "./backup-import";
 
 export default function BackupImport({
+  purpose = "backup",
   onData,
   onError,
   disabled,
 }: BackupImportProps) {
   return (
     <input
-      aria-label="Choose backup file"
+      aria-label={
+        purpose === "personal-deck"
+          ? "Choose personal deck file"
+          : "Choose backup file"
+      }
       type="file"
       accept=".json,application/json,text/plain"
       disabled={disabled}
@@ -25,7 +30,11 @@ export default function BackupImport({
         event.currentTarget.value = "";
         if (!file) return;
         if (file.size > maxBackupBytes) {
-          onError("Choose a backup smaller than 2 MB.");
+          onError(
+            purpose === "personal-deck"
+              ? "Choose a personal deck smaller than 2 MB."
+              : "Choose a backup smaller than 2 MB.",
+          );
           return;
         }
         void file

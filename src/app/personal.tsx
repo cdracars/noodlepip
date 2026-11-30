@@ -23,16 +23,28 @@ import {
 } from "../domain/personal-ideas";
 import type { Library } from "../domain/library";
 import { selectionState } from "../ui/selection-state";
+import { PersonalDeckReader } from "../ui/personal-deck-reader";
+import { PersonalDeckControls } from "../ui/personal-deck-controls";
 
 export default function Personal() {
-  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  const { id, collection } = useLocalSearchParams<{
+    id?: string | string[];
+    collection?: string | string[];
+  }>();
   const { library } = useLibrary();
   const selectedId = Array.isArray(id) ? id[0] : id;
+  const collectionId = Array.isArray(collection) ? collection[0] : collection;
   return (
     <ReaderSurface
-      value={selectedId ? library.preferences.readerSurface : null}
+      value={
+        selectedId || collectionId ? library.preferences.readerSurface : null
+      }
     >
-      <PersonalContent />
+      {collectionId ? (
+        <PersonalDeckReader key={collectionId} collectionId={collectionId} />
+      ) : (
+        <PersonalContent />
+      )}
     </ReaderSurface>
   );
 }
@@ -58,6 +70,8 @@ function PersonalContent() {
   } | null>(null);
   const action = useRef(false);
   const selectedId = Array.isArray(id) ? id[0] : id;
+  const [listOpened, setListOpened] = useState(false);
+  if (!listOpened && !selectedId && phase === "ready") setListOpened(true);
   const currentId = useRef(selectedId);
   const [observedId, setObservedId] = useState(selectedId);
   useEffect(() => {
@@ -202,7 +216,7 @@ function PersonalContent() {
     <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
       <ScrollView contentContainerStyle={ui.content}>
         {/* An open idea stays on screen while the library reloads. */}
-        {phase !== "ready" && !idea ? (
+        {phase !== "ready" && !idea && (selectedId || !listOpened) ? (
           <LibraryStatus />
         ) : selectedId ? (
           idea ? (
@@ -368,6 +382,7 @@ function PersonalContent() {
           )
         ) : (
           <>
+            <LibraryStatus />
             <Text style={ui.eyebrow}>Good thoughts deserve a pocket</Text>
             <Text accessibilityRole="header" style={ui.title}>
               Your own ideas
@@ -390,6 +405,25 @@ function PersonalContent() {
               automatically licensed under MIT. Include it in a backup to keep a
               copy elsewhere.
             </Text>
+            <PersonalDeckControls />
+            {library.collections
+              .filter((collection) =>
+                collection.ideaIds.some((id) =>
+                  library.personalIdeas.some((idea) => idea.id === id),
+                ),
+              )
+              .map((collection) => (
+                <Link
+                  key={collection.id}
+                  href={{
+                    pathname: "/personal",
+                    params: { collection: collection.id },
+                  }}
+                  style={ui.body}
+                >
+                  Read private collection: {collection.name}
+                </Link>
+              ))}
             {library.personalIdeas.length > 0 && (
               <>
                 <TextInput

@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":180,"claimed":2,"ready":4,"gated:decision":11,"dependency":21,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":184,"gated:decision":11,"dependency":20,"ready":3,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -61,20 +61,20 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S053](product.md#s053) | private | Sort private writing by title or last edit | complete | S052 | private |
 | [S054](product.md#s054) | private | Filter private writing by topic | complete | S052 | private |
 | [S055](product.md#s055) | private | Duplicate a personal idea as new writing | complete | — | private |
-| [S056](product.md#s056) | private | Export a selected personal deck | claimed | — | private |
+| [S056](product.md#s056) | private | Export a selected personal deck | complete | — | private |
 | [S057](product.md#s057) | private | Attach a source URL to personal writing | complete | — | private |
 | [S058](product.md#s058) | private | Preview plain-text import as one personal idea | complete | — | private |
 | [S059](product.md#s059) | private | Show live authoring word and size counts | complete | — | private |
-| [S060](product.md#s060) | private | Read a local authored collection as an ordered deck | ready | — | private |
+| [S060](product.md#s060) | private | Read a local authored collection as an ordered deck | complete | — | private |
 | [S061](product.md#s061) | sharing | Share a stable public source-reading link | gated:decision | S234 | sharing |
 | [S062](product.md#s062) | sharing | Open a validated incoming public card link | dependency | S061 | sharing |
 | [S063](product.md#s063) | sharing | Explain unavailable incoming source revisions | dependency | S062 | sharing |
 | [S064](product.md#s064) | sharing | Share a whole public source summary | complete | — | sharing |
 | [S065](product.md#s065) | sharing | Choose title-only versus full-card sharing | complete | — | sharing |
 | [S066](product.md#s066) | sharing | Copy the exact share preview with one action | complete | — | sharing |
-| [S067](product.md#s067) | sharing | Export an original public card image | claimed | — | sharing |
+| [S067](product.md#s067) | sharing | Export an original public card image | complete | — | sharing |
 | [S068](product.md#s068) | sharing | Redact personal source URLs from a private share | complete | S057 | sharing |
-| [S069](product.md#s069) | sharing | Review rights before exporting a personal deck | dependency | S056 | sharing |
+| [S069](product.md#s069) | sharing | Review rights before exporting a personal deck | complete | S056 | sharing |
 | [S070](product.md#s070) | sharing | Remove tracking parameters from displayed public share URLs | complete | — | sharing |
 | [S071](product.md#s071) | recall | Preserve oversized recall drafts | complete | — | recall |
 | [S072](product.md#s072) | recall | Limit one recall session deliberately | complete | — | recall |

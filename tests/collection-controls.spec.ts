@@ -180,11 +180,13 @@ test("S042 pins change the visible order persistently without rewriting custom o
       followAlongHighlight: true,
     },
   };
+  const raw = JSON.stringify(seed);
+  parseLibrary(raw);
   await page.addInitScript(
     ({ key, raw }) => {
       if (!localStorage.getItem(key)) localStorage.setItem(key, raw);
     },
-    { key: storageKey, raw: JSON.stringify(seed) },
+    { key: storageKey, raw },
   );
   await page.goto("/pocket");
   await expect(
