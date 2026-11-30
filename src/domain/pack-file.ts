@@ -240,6 +240,8 @@ async function open(
   )
     fail("attribution");
   const language = languageTag(row.language);
+  if (manifest.language !== undefined && manifest.language !== language)
+    fail("language-mismatch");
   const revisionInputs = list(row.revisions);
   if (
     revisionInputs.length >

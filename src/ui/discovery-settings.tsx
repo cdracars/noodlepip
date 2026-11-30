@@ -8,10 +8,12 @@ import {
 } from "../domain/discovery-controls";
 import { Button } from "./components";
 import { useLibrary } from "./library-context";
+import { usePacks } from "./pack-context";
 import { selectionState } from "./selection-state";
 import { colors, ui } from "./theme";
 
 export function DiscoverySettings() {
+  const { catalog } = usePacks();
   const { library, store, phase } = useLibrary();
   const [draft, setDraft] = useState<DiscoveryPreset | null>(null);
   const selected = draft ?? library.discovery.explorationPreset;
@@ -120,7 +122,7 @@ export function DiscoverySettings() {
         <Text style={ui.muted}>No hidden sources.</Text>
       )}
       {library.discovery.hiddenSourceKeys.slice(0, sourceLimit).map((key) => {
-        const source = discoverySource(key);
+        const source = discoverySource(key, catalog ?? undefined);
         return (
           <View key={key}>
             <Text style={ui.body}>{source.title}</Text>

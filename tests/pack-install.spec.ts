@@ -2,77 +2,25 @@ import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { emptyLibrary, parseLibrary } from "../src/domain/library";
 import { parsePackFile } from "../src/domain/pack-file";
-import {createEditorialContent} from "../src/domain/editorial-content";
+import { createEditorialContent } from "../src/domain/editorial-content";
 import { storageKey } from "../src/domain/storage";
 
-const title = "A tiny original bridge experiment";
-const body =
-  "Fold one sheet into a ridge before comparing how it spans two books. Keep the books and sheet the same so the fold is the change you are exploring. This is an original test-owned example, not an engineering safety guide.";
-const payloadText = JSON.stringify({
-  formatVersion: 1,
-  cards: [
-    {
-      id: "one",
-      title,
-      body,
-      prompt: "What did you keep the same?",
-      topic: "Learning",
-    },
-  ],
-  stories: [
-    {
-      id: "source",
-      title: "Original local experiments",
-      subtitle: "One small comparison",
-      author: "Noodlepip test authors",
-      kind: "original",
-      sourceUrl: "",
-      topic: "Learning",
-      accent: "#245C4F",
-      ideaIds: ["one"],
-      summary:
-        "Original test-owned material for exercising local installation.",
-    },
-  ],
-  checks: [],
-  media: [],
-});
-const raw = JSON.stringify({
-  format: "noodlepip.content-pack",
-  formatVersion: 1,
-  manifest: {
-    packId: "original-test",
-    version: "1.0.0",
-    title: "Original local experiments",
-    description: "Original test-owned content, used only for local acceptance.",
-    sizeBytes: Buffer.byteLength(payloadText),
-    sha256: createHash("sha256").update(payloadText).digest("hex"),
-    license: "CC0-1.0",
-    cardCount: 1,
-    minAppVersion: "0.25.0",
-  },
-  payloadText,
-  language: "en",
-  attribution: {
-    label: "Original Noodlepip test authors; CC0-1.0 declaration",
-    url: "https://example.org/original-test",
-  },
-  revisions: [
-    { kind: "card", itemId: "one", revision: 1 },
-    { kind: "story", itemId: "source", revision: 1 },
-  ],
-  tombstones: [],
-});
+import { title, body, raw } from "./fixtures/local-content-pack";
 
 test("an actual local file persists and supports reading, saving, learning and revision-pinned recall", async ({
   page,
 }) => {
   // Verify the fixture itself before any browser action; no synthetic registry injection.
-  const inspected=await parsePackFile(raw, "0.25.0", async (bytes) =>
+  const inspected = await parsePackFile(raw, "0.25.0", async (bytes) =>
     createHash("sha256").update(bytes).digest("hex"),
   );
-  const sealed=await createEditorialContent(inspected.payload,inspected.manifest.packId,inspected.revisions,async bytes=>createHash("sha256").update(bytes).digest("hex"));
-  const cardRevision=sealed.find(entry=>entry.identity.kind==="card")!;
+  const sealed = await createEditorialContent(
+    inspected.payload,
+    inspected.manifest.packId,
+    inspected.revisions,
+    async (bytes) => createHash("sha256").update(bytes).digest("hex"),
+  );
+  const cardRevision = sealed.find((entry) => entry.identity.kind === "card")!;
   const library = emptyLibrary();
   library.discovery.onboardingDone = true;
   const initial = JSON.stringify(library);
@@ -160,25 +108,91 @@ test("an actual local file persists and supports reading, saving, learning and r
   ).toEqual([{ packId: "original-test", version: "1.0.0" }]);
   expect(saved.readIds).toEqual([]);
   expect(saved.reviews).toEqual([]);
-  const learn=page.getByRole("button",{name:"Mark this idea learned",exact:true});
+  await page
+    .getByRole("link", { name: "Read this pack story", exact: true })
+    .click();
+  await expect(page).toHaveURL(
+    /\/story\?id=pack%3Aoriginal-test%3Astory%3Asource&idea=pack%3Aoriginal-test%3Acard%3Aone/,
+  );
+  await expect(
+    page.getByRole("heading", { name: title, exact: true }),
+  ).toBeVisible();
+  await expect(page.getByText("Card 1 of 1", { exact: true })).toBeVisible();
+  await expect(
+    page.getByTestId("story-reader-scroll").getByText(body, { exact: true }),
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Return", exact: true }).click();
+  await expect(page).toHaveURL(/\/pack-card\?id=/);
+  const returned = parseLibrary(
+    await page.evaluate((key) => localStorage.getItem(key)!, storageKey),
+  );
+  expect(returned.collections).toEqual(saved.collections);
+  expect(returned.externalCards).toEqual(saved.externalCards);
+  expect(returned.readIds).toEqual(saved.readIds);
+  expect(returned.reviews).toEqual(saved.reviews);
+  expect(returned.learningEvents).toEqual(saved.learningEvents);
+  expect(
+    returned.discovery.storyPositions["pack:original-test:story:source"],
+  ).toBe("pack:original-test:card:one");
+  const learn = page.getByRole("button", {
+    name: "Mark this idea learned",
+    exact: true,
+  });
   await expect(learn).toBeVisible();
   await learn.click();
-  await expect(page.getByText("Learned. Recall is scheduled.",{exact:true})).toBeVisible();
-  const learned=parseLibrary(await page.evaluate(key=>localStorage.getItem(key)!,storageKey));
+  await expect(
+    page.getByText("Learned. Recall is scheduled.", { exact: true }),
+  ).toBeVisible();
+  const learned = parseLibrary(
+    await page.evaluate((key) => localStorage.getItem(key)!, storageKey),
+  );
   expect(learned.readIds).toEqual(["pack:original-test:card:one"]);
   expect(learned.learningEvents).toHaveLength(1);
   expect(learned.reviews).toHaveLength(1);
-  expect(learned.reviews[0]).toMatchObject({ideaId:"pack:original-test:card:one",dueAt:learned.learningEvents[0].learnedAt+86_400_000,attempts:0,lastReviewedAt:null,reflection:"",reflectionRevision:null,assessmentRevision:null});
-  const assessedAt=learned.reviews[0].dueAt+1000;
+  expect(learned.reviews[0]).toMatchObject({
+    ideaId: "pack:original-test:card:one",
+    dueAt: learned.learningEvents[0].learnedAt + 86_400_000,
+    attempts: 0,
+    lastReviewedAt: null,
+    reflection: "",
+    reflectionRevision: null,
+    assessmentRevision: null,
+  });
+  const assessedAt = learned.reviews[0].dueAt + 1000;
   await page.clock.setFixedTime(new Date(assessedAt));
   await page.goto("/review");
-  await expect(page.getByRole("heading",{name:title,exact:true})).toBeVisible();
-  await page.getByRole("textbox",{name:"Your recall answer",exact:true}).fill("I changed only the paper fold.");
-  await page.getByRole("button",{name:"Reveal idea",exact:true}).click();
-  await page.getByRole("button",{name:"Remembered it",exact:true}).click();
-  await expect.poll(()=>page.evaluate(key=>JSON.parse(localStorage.getItem(key)!).reviews[0]?.attempts,storageKey)).toBe(1);
-  const assessed=parseLibrary(await page.evaluate(key=>localStorage.getItem(key)!,storageKey));
-  const expectedRevision={revision:cardRevision.revision,digest:cardRevision.digest};
-  expect(assessed.reviews[0]).toMatchObject({attempts:1,lastReviewedAt:assessedAt,dueAt:assessedAt+86_400_000,reflection:"I changed only the paper fold.",reflectionRevision:expectedRevision,assessmentRevision:expectedRevision});
+  await expect(
+    page.getByRole("heading", { name: title, exact: true }),
+  ).toBeVisible();
+  await page
+    .getByRole("textbox", { name: "Your recall answer", exact: true })
+    .fill("I changed only the paper fold.");
+  await page.getByRole("button", { name: "Reveal idea", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Remembered it", exact: true })
+    .click();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        (key) => JSON.parse(localStorage.getItem(key)!).reviews[0]?.attempts,
+        storageKey,
+      ),
+    )
+    .toBe(1);
+  const assessed = parseLibrary(
+    await page.evaluate((key) => localStorage.getItem(key)!, storageKey),
+  );
+  const expectedRevision = {
+    revision: cardRevision.revision,
+    digest: cardRevision.digest,
+  };
+  expect(assessed.reviews[0]).toMatchObject({
+    attempts: 1,
+    lastReviewedAt: assessedAt,
+    dueAt: assessedAt + 86_400_000,
+    reflection: "I changed only the paper fold.",
+    reflectionRevision: expectedRevision,
+    assessmentRevision: expectedRevision,
+  });
   expect(assessed.learningEvents).toEqual(learned.learningEvents);
 });

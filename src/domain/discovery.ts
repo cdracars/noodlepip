@@ -4,6 +4,11 @@ import { libraryHasIdea } from "./personal-ideas.ts";
 import { findStory, stories, storyForIdea } from "./stories.ts";
 import { learningEventLimit } from "./learning-history.ts";
 import type { DynamicCatalog } from "./dynamic-catalog.ts";
+import { validDiscoverySourceKey } from "./discovery-controls.ts";
+import {
+  decodeEditorialIdentity,
+  encodeEditorialIdentity,
+} from "./editorial-revisions.ts";
 
 export interface DiscoveryState {
   onboardingDone: boolean;
@@ -100,9 +105,15 @@ export function setStoryPosition(
   id: string,
   ideaId: string,
   now: number = Date.now(),
+  catalog?: DynamicCatalog,
 ): Library {
   requireIdea(library, ideaId);
-  if (!storyId(id) || !findStory(id)?.ideaIds.includes(ideaId))
+  const story = catalog ? catalog.findStory(id) : findStory(id);
+  if (
+    !story?.ideaIds.includes(ideaId) ||
+    (ideaId.startsWith("pack:") &&
+      catalog?.resolveCard(ideaId).status !== "available")
+  )
     throw new Error("That card does not belong to this story.");
   if (library.discovery.storyPositions[id] === ideaId) return library;
   if (!Number.isSafeInteger(now) || now < 0 || now > 8_640_000_000_000_000)
@@ -224,6 +235,30 @@ function storyId(value: string): boolean {
   return /^[a-zA-Z0-9][a-zA-Z0-9-]{0,79}$/.test(value);
 }
 
+function portableStoryPosition(
+  id: string,
+  ideaId: string,
+  version: number,
+): boolean {
+  if (!id.startsWith("pack:"))
+    return storyId(id) && !ideaId.startsWith("pack:");
+  if (version < 11 || !ideaId.startsWith("pack:")) return false;
+  try {
+    const story = decodeEditorialIdentity(id, "story");
+    const card = decodeEditorialIdentity(ideaId, "card");
+    return (
+      story.kind === "story" &&
+      card.kind === "card" &&
+      story.packId !== "noodlepip-starter" &&
+      story.packId === card.packId &&
+      encodeEditorialIdentity(story) === id &&
+      encodeEditorialIdentity(card) === ideaId
+    );
+  } catch {
+    return false;
+  }
+}
+
 export function parseDiscovery(
   value: unknown,
   knownIds: ReadonlySet<string>,
@@ -251,8 +286,7 @@ export function parseDiscovery(
         value.hiddenSourceKeys.length > sourceCount + 1000 ||
         value.hiddenSourceKeys.some(
           (key: unknown) =>
-            typeof key !== "string" ||
-            !/^(?:story|idea):[a-zA-Z0-9][a-zA-Z0-9-]{0,79}$/.test(key),
+            typeof key !== "string" || !validDiscoverySourceKey(key, version),
         ) ||
         new Set(value.hiddenSourceKeys).size !==
           value.hiddenSourceKeys.length ||
@@ -280,7 +314,9 @@ export function parseDiscovery(
     positions.filter(([id]) => !findStory(id)).length > 1000 ||
     positions.some(
       ([id, ideaId]) =>
-        !storyId(id) || typeof ideaId !== "string" || !knownIds.has(ideaId),
+        typeof ideaId !== "string" ||
+        !knownIds.has(ideaId) ||
+        !portableStoryPosition(id, ideaId, version),
     )
   )
     throw new Error(

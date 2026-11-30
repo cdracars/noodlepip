@@ -42,6 +42,7 @@ async function openFixture(
     "domain/pack-download-manager.ts",
     "domain/pack-integrity.ts",
     "domain/content-pack-types.ts",
+    "domain/content-language.ts",
   ];
   const modules = new Map(
     await Promise.all(

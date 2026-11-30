@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Noodlepip — your notes stay yours</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f4f1e8;
+      color: #192c24;
+      font:
+        18px/1.6 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 950px;
+      margin: auto;
+      padding: 48px 24px;
+    }
+    h1 {
+      font-size: clamp(36px, 7vw, 64px);
+      line-height: 1.07;
+      max-width: 800px;
+      margin: 14px 0 24px;
+    }
+    h2 {
+      font-size: 26px;
+      line-height: 1.2;
+    }
+    .eyebrow {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+    .lead {
+      font-size: 23px;
+      max-width: 760px;
+    }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 18px;
+      margin: 28px 0;
+    }
+    .card,
+    .flow {
+      border: 1px solid #cbd3c7;
+      background: #fffdf7;
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .number {
+      font-size: 38px;
+      font-weight: 800;
+      color: #2c6349;
+    }
+    .flow {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .flow span {
+      flex: 1;
+      min-width: 120px;
+      text-align: center;
+    }
+    .arrow {
+      font-size: 28px;
+      color: #56735e;
+    }
+    .warning {
+      border-left: 5px solid #be8537;
+      padding: 15px 20px;
+      background: #f8e8c9;
+      border-radius: 4px;
+    }
+    a {
+      color: #245a42;
+    }
+    small {
+      color: #4d6156;
+    }
+    .tag {
+      display: inline-block;
+      padding: 5px 12px;
+      background: #dcebdc;
+      border-radius: 30px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    li {
+      margin: 0.6em 0;
+    }
+    @media print {
+      body {
+        background: white;
+      }
+      main {
+        padding: 0;
+      }
+      .card,
+      .flow,
+      .warning {
+        break-inside: avoid;
+      }
+      a {
+        color: inherit;
+      }
+    }
+  </style>
+  <main>
+    <div class="eyebrow">
+      Noodlepip · 30 November 2026 · version 0.26 engineering candidate
+    </div>
+    <h1>New lessons can change.<br />Your notes stay yours.</h1>
+    <p class="lead">
+      Think of a content pack as a small lesson book you add to the app. This
+      update lets you install, update and remove that book while keeping your
+      own writing and learning dates.
+    </p>
+    <div class="cards">
+      <section class="card">
+        <div class="number">185 / 240</div>
+        <h2>Confirmed task count</h2>
+        <p>
+          The count stays here until the remaining acceptance rule is resolved.
+          These are project outcomes, including research and tests—not 185
+          separate app features.
+        </p>
+      </section>
+      <section class="card">
+        <div class="number">15</div>
+        <h2>Outcomes prepared</h2>
+        <p>
+          Local packs, exact text versions, retained notes, safer updates,
+          backup reconnection, correction reports and content-language filters.
+        </p>
+      </section>
+      <section class="card">
+        <div class="number">166</div>
+        <h2>Cards in the app</h2>
+        <p>
+          32 stories and 130 authored checks. The goal of 200 cards is different
+          from the goal of 200 completed tasks.
+        </p>
+      </section>
+    </div>
+    <h2>What you can do</h2>
+    <ul>
+      <li>
+        <strong>Add a local lesson pack.</strong> Preview its text and license
+        label before choosing Install. The app checks its size, format and exact
+        file fingerprint.
+      </li>
+      <li>
+        <strong>Keep notes through changes.</strong> After a lesson update, see
+        the earlier text beside your note and the current text separately. Keep,
+        copy or deliberately discard the note.
+      </li>
+      <li>
+        <strong>Remove content without losing your work.</strong> Saved
+        references, reflections and recall dates remain. Reinstalling the same
+        pack reconnects them.
+      </li>
+      <li>
+        <strong>Move your library.</strong> Restore a real backup without having
+        its packs installed. Missing lessons are labelled honestly until you
+        install them.
+      </li>
+      <li>
+        <strong>Find the right content.</strong> Search installed packs, filter
+        content language and prefer your device’s language when matching packs
+        exist.
+      </li>
+      <li>
+        <strong>Prepare a correction.</strong> Preview the public card, exact
+        revision, citation and your suggested correction before choosing Copy or
+        Share. Your private notes stay out.
+      </li>
+    </ul>
+    <h2>How the safety check works</h2>
+    <div
+      class="flow"
+      role="img"
+      aria-label="Choose a file, verify its bytes and identity, then deliberately install it. Your private notes stay separate."
+    >
+      <span>📄<br />Choose file</span><b class="arrow" aria-hidden="true">→</b
+      ><span>🔎<br />Check exact bytes</span
+      ><b class="arrow" aria-hidden="true">→</b
+      ><span>📚<br />Install deliberately</span>
+    </div>
+    <p>
+      <strong>Your private notebook is separate.</strong> Removing a lesson
+      removes its text assets. It does not erase your notebook or pretend that
+      an old note was written about new text.
+    </p>
+    <h2>Problems the tests caught</h2>
+    <p>
+      An old window could save a recall answer after another window updated the
+      lesson. A successful save could also close its own confirmation too soon.
+      Both were reproduced and fixed. Tests also caught missing pack cards in
+      Library, Settings and learning reports.
+    </p>
+    <div class="warning">
+      <strong>One acceptance rule remains open.</strong> The approved policy
+      requires device lifecycle testing before completion. Browser tests and
+      iOS/Android JavaScript exports do not prove how a physical phone handles
+      files, interruptions, storage or recovery. The completed-task count has
+      not been raised to 200.
+    </div>
+    <h2>What this does not approve</h2>
+    <p>
+      No content host, public launch, publisher identity, new distribution
+      rights or actual bundled-card retirement is approved. A license label and
+      matching fingerprint do not prove ownership. Local installation currently
+      accepts text-only MIT/CC0 declarations. Installed-pack whole-story audio
+      queues, Practice and sharing remain visibly limited.
+    </p>
+    <p>
+      The frozen phone preview stays on version 0.18. Spanish navigation remains
+      an explicitly labelled AI draft; language filters do not certify
+      translation quality.
+    </p>
+    <p>
+      <a href="../validation.md">Checks and remaining limits</a> ·
+      <a href="archive26-acceptance-map.md"
+        >Evidence for each of the 15 outcomes</a
+      >
+      · <a href="../spec/archive-pack-decisions.md">Approved policy</a>
+    </p>
+    <small
+      >This is a readable engineering review, not publication or device
+      acceptance.</small
+    >
+  </main>
+</html>

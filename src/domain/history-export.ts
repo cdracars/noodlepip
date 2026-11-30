@@ -1,5 +1,6 @@
 import { ideas } from "./catalog.ts";
 import type { Library } from "./library.ts";
+import type { DynamicCatalog } from "./dynamic-catalog.ts";
 
 // A read-only learning report for people to keep or inspect. It is not a backup and has no import path.
 export const historyExportVersion = 1;
@@ -88,6 +89,7 @@ function compareIds(a: string, b: string): number {
 export function buildLearningHistoryReport(
   library: Library,
   input: HistoryExportInput,
+  catalog?: DynamicCatalog,
 ): LearningHistoryReport {
   const startKey = parseDay(input.start);
   const endKey = parseDay(input.end);
@@ -95,7 +97,11 @@ export function buildLearningHistoryReport(
   if (input.start > input.end)
     throw new Error("The start date must not be after the end date.");
   const formatter = zoneFormatter(input.timeZone);
-  const titles = new Map(ideas.map((idea) => [idea.id, idea.title]));
+  // Only verified current public cards may contribute exported labels. Portable
+  // missing-pack labels and private ideas never become exportable by storage alone.
+  const titles = new Map(
+    (catalog?.ideas ?? ideas).map((idea) => [idea.id, idea.title]),
+  );
 
   const rows: HistoryExportRow[] = library.learningEvents
     .filter((event) => {
@@ -103,10 +109,7 @@ export function buildLearningHistoryReport(
       const key = localDateKey(formatter, event.learnedAt);
       return key >= startKey && key <= endKey;
     })
-    .sort(
-      (a, b) =>
-        a.learnedAt - b.learnedAt || compareIds(a.ideaId, b.ideaId),
-    )
+    .sort((a, b) => a.learnedAt - b.learnedAt || compareIds(a.ideaId, b.ideaId))
     .map((event) => ({
       ideaId: event.ideaId,
       title: titles.get(event.ideaId)!,

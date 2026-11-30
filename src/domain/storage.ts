@@ -152,8 +152,18 @@ export class LibraryStore {
       });
     }
   }
-  update(change: (library: Library) => Library): Promise<void> {
+  /** Preparation runs inside this Store's queue immediately before the change.
+   * It may verify another store, but must not await an operation queued on this
+   * same LibraryStore. A rejection performs no mutation or storage write.
+   */
+  update(
+    change: (library: Library) => Library,
+    prepare?: () => Promise<void>,
+  ): Promise<void> {
     return this.enqueue(async () => {
+      if (this.snapshot.phase !== "ready")
+        throw new Error("Open your library before making changes.");
+      if (prepare) await prepare();
       if (this.snapshot.phase !== "ready")
         throw new Error("Open your library before making changes.");
       const previousCanonical = JSON.stringify(this.snapshot.library);

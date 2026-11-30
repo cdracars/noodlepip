@@ -333,3 +333,36 @@ test("remembering a pack card adds only bounded portable identity metadata and r
   assert.equal(original.externalCards.length, 0);
   assert.deepEqual(parseLibrary(JSON.stringify(kept)), kept);
 });
+
+test("a deliberately remembered verified update refreshes its display label while retaining earlier version proof", () => {
+  const first = rememberPackCard(
+    emptyLibrary(),
+    {
+      id: "pack:example:card:one",
+      title: "Earlier title",
+      packTitle: "Earlier pack title",
+    },
+    { packId: "example", version: "1.0.0", digest: "a".repeat(64) },
+  );
+  const second = rememberPackCard(
+    first,
+    {
+      id: "pack:example:card:one",
+      title: "Current title",
+      packTitle: "Current pack title",
+    },
+    { packId: "example", version: "2.0.0", digest: "b".repeat(64) },
+  );
+  assert.deepEqual(second.externalCards, [
+    {
+      id: "pack:example:card:one",
+      title: "Current title",
+      packTitle: "Current pack title",
+    },
+  ]);
+  assert.deepEqual(
+    second.packVersions.map((row) => row.version),
+    ["1.0.0", "2.0.0"],
+  );
+  assert.equal(first.externalCards[0].title, "Earlier title");
+});

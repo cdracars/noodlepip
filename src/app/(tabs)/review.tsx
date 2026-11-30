@@ -30,6 +30,7 @@ import { useLocale } from "../../ui/locale-context";
 import { formatLocaleDate } from "../../domain/locale-dates";
 import { sameRevisionAssociation } from "../../domain/library";
 import { usePacks } from "../../ui/pack-context";
+import { rememberPackCard } from "../../domain/pack-references";
 
 function RecallChoice({
   label,
@@ -96,10 +97,32 @@ function RecallCard({
   });
   const { formattingLocale } = useLocale();
   const [openedBaseline] = useState(baselineRevision);
-  const [openedReview] = useState(() =>
-    library.reviews.find((item) => item.ideaId === initialIdea.id),
+  const [openedReview] = useState(() => {
+    const row = library.reviews.find((item) => item.ideaId === initialIdea.id);
+    return row
+      ? Object.freeze({
+          ...row,
+          reflectionRevision: row.reflectionRevision
+            ? Object.freeze({ ...row.reflectionRevision })
+            : null,
+          assessmentRevision: row.assessmentRevision
+            ? Object.freeze({ ...row.assessmentRevision })
+            : null,
+        })
+      : undefined;
+  });
+  const [idea] = useState(() =>
+    Object.freeze(
+      isPersonalIdea(initialIdea)
+        ? {
+            ...initialIdea,
+            sourceAttachment: initialIdea.sourceAttachment
+              ? Object.freeze({ ...initialIdea.sourceAttachment })
+              : null,
+          }
+        : { ...initialIdea },
+    ),
   );
-  const [idea] = useState(() => initialIdea);
   const [answer, setAnswer] = useState("");
   const [revealed, setRevealed] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -151,12 +174,16 @@ function RecallCard({
   const latestEditorial = latestReference
     ? { revision: latestReference.revision, digest: latestReference.digest }
     : null;
+  const revisionChanged = !sameRevisionAssociation(
+    openedEditorial,
+    latestEditorial,
+  );
   const canGrade =
     eligible &&
     !changed &&
     !reviewChanged &&
     contentPhase === "ready" &&
-    sameRevisionAssociation(openedEditorial, latestEditorial);
+    !revisionChanged;
   const canPause = canGrade && !baselineChanged;
   const answerTooLong = answer.length > 4_000;
   let againDue: number | null = null;
@@ -210,7 +237,7 @@ function RecallCard({
           throw new Error(
             "Verified content is changing. Your recall draft is still here.",
           );
-        return gradeReview(
+        const graded = gradeReview(
           state,
           idea.id,
           rating,
@@ -222,7 +249,25 @@ function RecallCard({
           currentContent.catalog,
           openedEditorial,
         );
-      });
+        if (!idea.id.startsWith("pack:")) return graded;
+        const context = currentContent.catalog.cardContext(idea.id);
+        const release = currentContent.installed?.packs.find(
+          (file) => file.manifest.packId === context?.packId,
+        );
+        if (!context || !release)
+          throw new Error(
+            "This pack release could not be verified. Your recall draft is still here.",
+          );
+        return rememberPackCard(
+          graded,
+          { id: idea.id, title: idea.title, packTitle: context.packTitle },
+          {
+            packId: context.packId,
+            version: release.manifest.version,
+            digest: release.releaseDigest,
+          },
+        );
+      }, packHost.prepare);
       onSaved(rating, expectedBaseline);
     } catch (problem) {
       setAssessmentAt(Date.now());
@@ -272,7 +317,16 @@ function RecallCard({
     try {
       await store.update((state) => {
         const current = state.reviews.find((item) => item.ideaId === idea.id);
-        const currentIdea = findIdea(state, idea.id);
+        const content = packHost.getSnapshot();
+        if (content.phase !== "ready" || !content.catalog)
+          throw new Error(
+            "Public content could not be verified. Your recall draft is still here.",
+          );
+        const reference = content.catalog.cardContext(idea.id)?.reference;
+        const currentEditorial = reference
+          ? { revision: reference.revision, digest: reference.digest }
+          : null;
+        const currentIdea = findIdea(state, idea.id, content.catalog);
         if (
           store.getSnapshot().baselineRevision !== expectedBaseline ||
           !currentIdea ||
@@ -285,13 +339,22 @@ function RecallCard({
           current?.attempts !== openedReview?.attempts ||
           current?.lastReviewedAt !== openedReview?.lastReviewedAt ||
           current?.reflection !== openedReview?.reflection ||
-          current?.suspended !== openedReview?.suspended
+          current?.suspended !== openedReview?.suspended ||
+          !sameRevisionAssociation(
+            current?.reflectionRevision ?? null,
+            openedReview?.reflectionRevision ?? null,
+          ) ||
+          !sameRevisionAssociation(
+            current?.assessmentRevision ?? null,
+            openedReview?.assessmentRevision ?? null,
+          ) ||
+          !sameRevisionAssociation(currentEditorial, openedEditorial)
         )
           throw new Error(
             "Your library changed. Your recall draft is still here to copy before continuing.",
           );
         return setReviewSuspended(state, idea.id, true, Date.now());
-      });
+      }, packHost.prepare);
       if (store.getSnapshot().baselineRevision === expectedBaseline)
         onDismiss();
     } catch (problem) {
@@ -473,11 +536,15 @@ function RecallCard({
       {!canGrade && (
         <View style={ui.error}>
           <Text style={ui.body}>
-            {changed
-              ? "This idea changed or was removed. Your draft and the original text are still here to copy."
-              : reviewChanged
-                ? "This review schedule changed. Your draft and the original text are still here to copy."
-                : "This idea is no longer due. Your draft is still here to copy."}
+            {contentPhase !== "ready"
+              ? "Public content is being verified. Your draft and the original text are still here; wait for verification before assessing."
+              : revisionChanged
+                ? "This content revision changed. Your draft and the original text are still here to copy; reopen the current card before assessing."
+                : changed
+                  ? "This idea changed or was removed. Your draft and the original text are still here to copy."
+                  : reviewChanged
+                    ? "This review schedule changed. Your draft and the original text are still here to copy."
+                    : "This idea is no longer due. Your draft is still here to copy."}
           </Text>
           <Button
             label="Copy recall draft"
@@ -587,7 +654,17 @@ export default function Review() {
             ?.ideaIds.includes(item.ideaId)),
     )
     .sort((a, b) => a.dueAt - b.dueAt)[0];
-  const savedLinks = savedReflectionLinks(library);
+  const savedLinks = savedReflectionLinks(library, catalog ?? undefined);
+  const unavailableCount = catalog
+    ? library.reviews.filter(
+        (row) =>
+          (!collectionId ||
+            library.collections
+              .find((collection) => collection.id === collectionId)
+              ?.ideaIds.includes(row.ideaId)) &&
+          !findIdea(library, row.ideaId, catalog),
+      ).length
+    : 0;
   const paused = library.reviews.filter((item) => item.suspended);
   async function resumeRecall(ideaId: string) {
     if (resuming || grading || phase !== "ready") return;
@@ -626,6 +703,15 @@ export default function Review() {
           something to build on.
         </Text>
         <LibraryStatus />
+        {unavailableCount > 0 && (
+          <Text accessibilityLiveRegion="polite" style={ui.muted}>
+            {formatCount(unavailableCount, {
+              one: "{count} unavailable idea is kept out of recall. Its saved note and due date are unchanged.",
+              other:
+                "{count} unavailable ideas are kept out of recall. Their saved notes and due dates are unchanged.",
+            })}
+          </Text>
+        )}
         <Link
           href="/settings"
           style={[ui.body, { minHeight: 44, paddingVertical: 10 }]}
@@ -790,7 +876,7 @@ export default function Review() {
                 ) : (
                   <Text style={ui.body}>
                     {next
-                      ? `Next review: ${findIdea(library, next.ideaId)?.title ?? "Your next idea"} · ${formatLocaleDate(next.dueAt, formattingLocale, "due")}. Your schedule is saved.`
+                      ? `Next review: ${findIdea(library, next.ideaId, catalog ?? undefined)?.title ?? "Your next idea"} · ${formatLocaleDate(next.dueAt, formattingLocale, "due")}. Your schedule is saved.`
                       : skippedIds.length
                         ? "Start a new session to return to the ideas you skipped. Their schedules and saved reflections are unchanged."
                         : collectionId
@@ -874,7 +960,7 @@ export default function Review() {
                     : `Saved due date: ${formatLocaleDate(item.dueAt, formattingLocale, "due")}`}
                 </Text>
                 <Button
-                  label={`Resume recall: ${findIdea(library, item.ideaId)?.title ?? "Unavailable idea"}`}
+                  label={`Resume recall: ${findIdea(library, item.ideaId, catalog ?? undefined)?.title ?? "Unavailable idea"}`}
                   disabled={resuming || grading || phase !== "ready"}
                   onPress={() => void resumeRecall(item.ideaId)}
                 />

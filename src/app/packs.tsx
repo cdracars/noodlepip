@@ -3,6 +3,8 @@ import { useRef, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { PackFile } from "../domain/pack-file";
+import { recordPackRetirementsToStore } from "../domain/pack-retirement";
+import { formatCount } from "../domain/i18n-plural";
 import PackImport from "../platform/pack-import";
 import { usePacks } from "../ui/pack-context";
 import { useLibrary } from "../ui/library-context";
@@ -15,13 +17,32 @@ function webAddress(value: string): value is ExternalPathString {
 
 export default function Packs() {
   const { phase, installed, message, host } = usePacks();
-  const { library } = useLibrary();
+  const { library, store } = useLibrary();
   const [preview, setPreview] = useState<PackFile | null>(null);
   const [busy, setBusy] = useState(false);
   const changing = useRef(false);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
+  const [pendingRetirements, setPendingRetirements] = useState<
+    readonly PackFile[]
+  >([]);
+  async function recordRetirements(file: PackFile) {
+    await recordPackRetirementsToStore(
+      store,
+      file,
+      (id) => {
+        const snapshot = host.getSnapshot();
+        return snapshot.phase === "ready"
+          ? snapshot.installed?.packs.find((row) => row.manifest.packId === id)
+          : undefined;
+      },
+      host.prepare,
+    );
+    setPendingRetirements((rows) =>
+      rows.filter((row) => row.manifest.packId !== file.manifest.packId),
+    );
+  }
   async function action<T>(
     operation: () => Promise<T>,
     success: (value: T) => string,
@@ -172,7 +193,26 @@ export default function Packs() {
               disabled={!ready}
               onPress={() => {
                 void action(
-                  () => host.install(preview),
+                  async () => {
+                    const result = await host.install(preview);
+                    if (preview.tombstones.some((row) => row.kind === "card")) {
+                      try {
+                        await recordRetirements(preview);
+                      } catch (problem) {
+                        setPendingRetirements((rows) => [
+                          ...rows.filter(
+                            (row) =>
+                              row.manifest.packId !== preview.manifest.packId,
+                          ),
+                          preview,
+                        ]);
+                        throw new Error(
+                          `Pack install confirmed. Private retirement metadata recording failed. ${problem instanceof Error ? problem.message : "The private write could not be confirmed."} Retry recording below; the two stores are separate.`,
+                        );
+                      }
+                    }
+                    return result;
+                  },
                   (result) =>
                     result === "unchanged"
                       ? "This exact installed pack was verified. Nothing changed."
@@ -187,12 +227,42 @@ export default function Packs() {
               disabled={busy}
               onPress={() => {
                 setPreview(null);
-                setFeedback("Preview cancelled. No install was requested.");
+                setFeedback(
+                  "Pack preview closed. This does not undo a confirmed installation.",
+                );
                 setError(null);
               }}
             />
           </View>
         )}
+        {pendingRetirements.map((file) => (
+          <View key={file.manifest.packId} style={ui.card}>
+            <Text style={ui.body}>
+              Installation was confirmed for {file.manifest.title}{" "}
+              {file.manifest.version}. Its private retirement metadata still
+              needs recording. A failed write may already have persisted bytes;
+              retry reloads the private library first.
+            </Text>
+            <Button
+              label={`Retry retirement metadata: ${file.manifest.title}`}
+              disabled={!ready}
+              onPress={() => {
+                void action(
+                  async () => {
+                    await store.reload();
+                    if (store.getSnapshot().phase !== "ready")
+                      throw new Error(
+                        "Private library could not be reopened. The retirement candidate is still here; retry after recovery.",
+                      );
+                    await recordRetirements(file);
+                  },
+                  () =>
+                    "Private retirement metadata recorded. Saved identities and notes were kept.",
+                );
+              }}
+            />
+          </View>
+        ))}
         {installed?.packs.map((file) => {
           const count = affected(file.manifest.packId);
           return (
@@ -221,10 +291,23 @@ export default function Packs() {
               {removing === file.manifest.packId && (
                 <View style={{ gap: 10 }}>
                   <Text style={ui.body}>
-                    {count.saved} saved references, {count.notes} reflections
-                    and {count.reviews} schedules will be kept. The pack&apos;s
-                    current and archived text will be removed from this device.
-                    Unavailable cards cannot be practiced until reinstalled.
+                    {formatCount(count.saved, {
+                      one: "{count} saved reference",
+                      other: "{count} saved references",
+                    })}
+                    ,{" "}
+                    {formatCount(count.notes, {
+                      one: "{count} reflection",
+                      other: "{count} reflections",
+                    })}{" "}
+                    and{" "}
+                    {formatCount(count.reviews, {
+                      one: "{count} schedule",
+                      other: "{count} schedules",
+                    })}{" "}
+                    will be kept. The pack&apos;s current and archived text will
+                    be removed from this device. Unavailable cards cannot be
+                    practiced until reinstalled.
                   </Text>
                   <Button
                     label={`Confirm remove pack: ${file.manifest.title}`}

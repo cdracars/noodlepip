@@ -13,6 +13,7 @@ import { Button, LibraryStatus, SaveButton } from "../ui/components";
 import { ui, colors } from "../ui/theme";
 import { rememberPackCard } from "../domain/pack-references";
 import { learnIdea } from "../domain/discovery";
+import { removeIdeasFromCollection } from "../domain/bulk-collections";
 
 function webAddress(value: string): value is ExternalPathString {
   return value.startsWith("https://");
@@ -26,9 +27,48 @@ export default function PackCard() {
   const changing = useRef(false);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [removal, setRemoval] = useState<{ id: string; name: string } | null>(
+    null,
+  );
+  const [removing, setRemoving] = useState(false);
+  const [removalError, setRemovalError] = useState<string | null>(null);
+  const [removalFeedback, setRemovalFeedback] = useState<string | null>(null);
   const resolution = id ? catalog?.resolveCard(id) : undefined;
   const context = id ? catalog?.cardContext(id) : undefined;
+  const story = id ? catalog?.storyForIdea(id) : undefined;
   const label = library.externalCards.find((row) => row.id === id);
+  const retainedReflection = library.reviews.find(
+    (row) => row.ideaId === id,
+  )?.reflection;
+  const memberships = library.collections.filter(
+    (collection) => !!id && collection.ideaIds.includes(id),
+  );
+  async function removeReference() {
+    if (!id || !removal || changing.current) return;
+    changing.current = true;
+    setRemoving(true);
+    setRemovalError(null);
+    setRemovalFeedback(null);
+    try {
+      await store.update((state) => {
+        const target = state.collections.find((item) => item.id === removal.id);
+        if (!target || target.name !== removal.name)
+          throw new Error(
+            "The collection changed. Review it before removing this reference.",
+          );
+        return removeIdeasFromCollection(state, target.id, [id]);
+      });
+      setRemovalFeedback(`Removed from ${removal.name}.`);
+      setRemoval(null);
+    } catch {
+      setRemovalError(
+        "Removal could not be confirmed. Your note and recall data are kept. Retry, or reopen saved data if it changed elsewhere.",
+      );
+    } finally {
+      changing.current = false;
+      setRemoving(false);
+    }
+  }
   async function learn() {
     if (!id || !context || changing.current) return;
     changing.current = true;
@@ -64,7 +104,7 @@ export default function PackCard() {
           },
         );
         return learnIdea(prepared, id, Date.now(), current.catalog);
-      });
+      }, host.prepare);
       setFeedback("Learned. Recall is scheduled.");
     } catch (problem) {
       setError(
@@ -117,6 +157,17 @@ export default function PackCard() {
               </Text>
             </CardInteraction>
             <SaveButton idea={resolution.idea} />
+            {story && (
+              <Link
+                href={{
+                  pathname: "/story",
+                  params: { id: story.id, idea: resolution.idea.id },
+                }}
+                style={ui.body}
+              >
+                Read this pack story
+              </Link>
+            )}
             <Button
               label={
                 id && library.readIds.includes(id)
@@ -169,6 +220,11 @@ export default function PackCard() {
           </>
         ) : (
           <View style={ui.card}>
+            {resolution?.status === "not-installed" && (
+              <Text accessibilityRole="header" style={ui.eyebrow}>
+                Content not installed
+              </Text>
+            )}
             <Text accessibilityRole="header" style={ui.heading}>
               {label?.title ?? "This pack card is unavailable."}
             </Text>
@@ -188,9 +244,67 @@ export default function PackCard() {
               Saved references, private reflections and exact review dates are
               kept. No replacement card is selected for you.
             </Text>
+            {!!retainedReflection?.trim() && (
+              <View style={{ gap: 8 }}>
+                <Text accessibilityRole="header" style={ui.heading}>
+                  Your retained reflection
+                </Text>
+                <Text selectable style={ui.body}>
+                  {retainedReflection}
+                </Text>
+                <Text style={ui.muted}>
+                  This is your writing. Original source text may be unavailable.
+                </Text>
+                <Link
+                  href={{ pathname: "/reflection", params: { id } }}
+                  style={ui.body}
+                >
+                  Edit retained reflection
+                </Link>
+              </View>
+            )}
             <Link href="/packs" style={ui.body}>
               Choose a pack file to install or reinstall
             </Link>
+            {memberships.map((collection) => (
+              <Button
+                key={collection.id}
+                label={`Remove from ${collection.name}`}
+                disabled={removing || libraryPhase !== "ready"}
+                onPress={() => {
+                  setRemoval({ id: collection.id, name: collection.name });
+                  setRemovalError(null);
+                  setRemovalFeedback(null);
+                }}
+              />
+            ))}
+            {removal && (
+              <View style={{ gap: 8 }}>
+                <Text style={ui.body}>
+                  {`Remove this saved reference from ${removal.name} only? Your note, recall schedule and learning history will be kept.`}
+                </Text>
+                <Button
+                  label={`Confirm remove from ${removal.name}`}
+                  disabled={removing || libraryPhase !== "ready"}
+                  onPress={() => void removeReference()}
+                />
+                <Button
+                  label="Keep saved reference"
+                  disabled={removing}
+                  onPress={() => setRemoval(null)}
+                />
+              </View>
+            )}
+            {removalError && (
+              <Text accessibilityRole="alert" style={{ color: colors.danger }}>
+                {removalError}
+              </Text>
+            )}
+            {removalFeedback && (
+              <Text accessibilityLiveRegion="polite" style={ui.muted}>
+                {removalFeedback}
+              </Text>
+            )}
           </View>
         )}
         {phase === "blocked" && (

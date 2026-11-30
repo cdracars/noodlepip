@@ -110,49 +110,52 @@ export function SaveButton({
     try {
       let confirmation = "";
       let captured: RemovalUndo | undefined;
-      await store.update((state) => {
-        const collection = state.collections.find((item) => item.id === id);
-        if (!collection) throw new Error("Collection changed.");
-        confirmation = `${collection.ideaIds.includes(idea.id) ? "Removed from" : "Saved in"} ${collection.name}.`;
-        captured = collection.ideaIds.includes(idea.id)
-          ? captureRemovalUndo(
-              state,
-              id,
-              [idea.id],
-              store.getSnapshot().baselineRevision,
-            )
-          : undefined;
-        let prepared = state;
-        if (
-          idea.id.startsWith("pack:") &&
-          !collection.ideaIds.includes(idea.id)
-        ) {
-          const current = packHost.getSnapshot();
-          const context = current.catalog?.cardContext(idea.id);
-          const release = current.installed?.packs.find(
-            (file) => file.manifest.packId === context?.packId,
-          );
+      await store.update(
+        (state) => {
+          const collection = state.collections.find((item) => item.id === id);
+          if (!collection) throw new Error("Collection changed.");
+          confirmation = `${collection.ideaIds.includes(idea.id) ? "Removed from" : "Saved in"} ${collection.name}.`;
+          captured = collection.ideaIds.includes(idea.id)
+            ? captureRemovalUndo(
+                state,
+                id,
+                [idea.id],
+                store.getSnapshot().baselineRevision,
+              )
+            : undefined;
+          let prepared = state;
           if (
-            current.phase !== "ready" ||
-            !context ||
-            !release ||
-            context.reference.digest !== renderedReference?.digest
-          )
-            throw new Error(
-              "This content changed. Reopen the current card before saving it.",
+            idea.id.startsWith("pack:") &&
+            !collection.ideaIds.includes(idea.id)
+          ) {
+            const current = packHost.getSnapshot();
+            const context = current.catalog?.cardContext(idea.id);
+            const release = current.installed?.packs.find(
+              (file) => file.manifest.packId === context?.packId,
             );
-          prepared = rememberPackCard(
-            state,
-            { id: idea.id, title: idea.title, packTitle: context.packTitle },
-            {
-              packId: context.packId,
-              version: release.manifest.version,
-              digest: release.releaseDigest,
-            },
-          );
-        }
-        return toggleSaved(prepared, idea.id, id);
-      });
+            if (
+              current.phase !== "ready" ||
+              !context ||
+              !release ||
+              context.reference.digest !== renderedReference?.digest
+            )
+              throw new Error(
+                "This content changed. Reopen the current card before saving it.",
+              );
+            prepared = rememberPackCard(
+              state,
+              { id: idea.id, title: idea.title, packTitle: context.packTitle },
+              {
+                packId: context.packId,
+                version: release.manifest.version,
+                digest: release.releaseDigest,
+              },
+            );
+          }
+          return toggleSaved(prepared, idea.id, id);
+        },
+        idea.id.startsWith("pack:") ? packHost.prepare : undefined,
+      );
       persisted = true;
       removal = captured;
       setFeedback({ ideaId: idea.id, text: confirmation });
@@ -247,6 +250,9 @@ export function IdeaCard({
       ? catalog.storyForIdea(idea.id)
       : storyForIdea(idea.id);
   const sourceStory = story;
+  const packContext = idea.id.startsWith("pack:")
+    ? catalog?.cardContext(idea.id)
+    : undefined;
   const minutes = Math.max(
     1,
     Math.ceil(idea.body.trim().split(/\s+/).length / 200),
@@ -282,7 +288,11 @@ export function IdeaCard({
       <View style={ui.row}>
         <Text style={ui.muted}>
           {minutes} {minutes === 1 ? "minute" : "minutes"} ·{" "}
-          {personal ? "Your idea" : "Original idea"}
+          {personal
+            ? "Your idea"
+            : packContext
+              ? `${packContext.packTitle} · ${packContext.license}`
+              : "Original idea"}
         </Text>
       </View>
       <SaveButton idea={idea} onRemoved={onRemoved} />

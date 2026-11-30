@@ -262,9 +262,14 @@ export function rememberPackCard(
   const [release] = parsePackVersionReferences([version]);
   if (decodeEditorialIdentity(card.id, "card").packId !== release.packId)
     fail("owner-mismatch");
-  const externalCards = mergeExternalCardReferences(library.externalCards, [
-    card,
-  ]);
+  // A newly verified editorial label replaces its earlier display metadata.
+  // Backup-to-backup merges separately retain the current unverified label.
+  const known = parseExternalCardReferences(library.externalCards);
+  const externalCards = parseExternalCardReferences(
+    known.some((row) => row.id === card.id)
+      ? known.map((row) => (row.id === card.id ? card : row))
+      : [...known, card],
+  );
   const packVersions = mergePackVersionReferences(library.packVersions, [
     release,
   ]);

@@ -206,6 +206,7 @@ test("manifest declares the current app version as its minimum and the derived c
     assert.equal(manifest.cardCount, ideas.length);
     assert.equal(manifest.license, "MIT");
     assert.equal(manifest.packId, "noodlepip-starter");
+    assert.equal(manifest.language, "en");
   });
 });
 

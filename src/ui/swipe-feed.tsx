@@ -1,3 +1,5 @@
+import { usePacks } from "./pack-context";
+import { rememberPackCard } from "../domain/pack-references";
 import { useReducedMotion } from "./use-reduced-motion";
 // One frozen discovery session: a snapped vertical pager, one card per viewport.
 // Paging behaviour was informed by Stash's Feed.java at commit 1787c668 (MIT):
@@ -116,6 +118,7 @@ export default function SwipeFeed({
   onRefresh: () => void;
 }) {
   const { library, phase, store } = useLibrary();
+  const { catalog, host, phase: packPhase } = usePacks();
   const focused = useIsFocused();
   const { width } = useWindowDimensions();
   const [height, setHeight] = useState(0);
@@ -162,19 +165,27 @@ export default function SwipeFeed({
     null,
   );
   const unseenOnlyOn = unseenDeck !== null;
+  const sourceKey = (id: string) =>
+    discoverySourceForIdea(id, catalog ?? undefined)?.key ?? `idea:${id}`;
+  const available = (id: string) =>
+    !id.startsWith("pack:") || catalog?.resolveCard(id).status === "available";
   const dismissed = (id: string) =>
+    !available(id) ||
     library.discovery.dismissedIds.includes(id) ||
-    hiddenSources.has(discoverySourceForIdea(id)!.key);
+    hiddenSources.has(sourceKey(id));
   // Mode selection freezes eligibility. The session's own exposures must not
   // consume its navigation history or postpone the five-card recap.
   const base = (unseenDeck ?? queue).filter(
-    (item) => !hiddenSources.has(discoverySourceForIdea(item.idea.id)!.key),
+    (item) =>
+      available(item.idea.id) && !hiddenSources.has(sourceKey(item.idea.id)),
   );
   // A source kind is a view over the frozen cards: it adds none and reorders none.
-  const deck = sourceKindOnly(base, sourceKind);
+  const deck = sourceKindOnly(base, sourceKind, catalog ?? undefined);
   const kindMissing =
     sourceKind !== "all" &&
-    sourceKindOnly(queue, sourceKind).every((item) => dismissed(item.idea.id));
+    sourceKindOnly(queue, sourceKind, catalog ?? undefined).every((item) =>
+      dismissed(item.idea.id),
+    );
   const visible = deck
     .slice(0, limit)
     .filter((item) => !dismissed(item.idea.id));
@@ -190,7 +201,7 @@ export default function SwipeFeed({
       ? visible.length
       : visible.filter((item) => order(item.idea.id) < order(activeId)).length;
   const active = visible[index];
-  const ready = phase === "ready";
+  const ready = phase === "ready" && packPhase === "ready";
   const learned = !!active && library.readIds.includes(active.idea.id);
   const undoId = notice?.undoId;
   const exhausted = limit >= deck.length;
@@ -198,10 +209,46 @@ export default function SwipeFeed({
     library.preferences.hiddenTopics.includes(topic),
   );
 
+  function prepareCard(state: Library, id: string): Library {
+    if (!id.startsWith("pack:")) return state;
+    const current = host.getSnapshot();
+    const displayed = queue.find((entry) => entry.idea.id === id)?.idea;
+    const live = current.catalog?.findIdea(id);
+    const context = current.catalog?.cardContext(id);
+    const release = current.installed?.packs.find(
+      (file) => file.manifest.packId === context?.packId,
+    );
+    if (
+      current.phase !== "ready" ||
+      !current.catalog ||
+      current.catalog !== catalog ||
+      !displayed ||
+      !live ||
+      !context ||
+      !release ||
+      JSON.stringify(displayed) !== JSON.stringify(live) ||
+      current.catalog.resolveCard(id).status !== "available"
+    )
+      throw new Error("This content changed. Refresh the feed before saving.");
+    return rememberPackCard(
+      state,
+      { id, title: live.title, packTitle: context.packTitle },
+      {
+        packId: context.packId,
+        version: release.manifest.version,
+        digest: release.releaseDigest,
+      },
+    );
+  }
   /** Nothing moves or changes on screen until the library has been written. */
   async function attempt(action: Action) {
     try {
-      await store.update(action.change);
+      await store.update(
+        action.change,
+        catalog?.ideas.some((idea) => idea.id.startsWith("pack:"))
+          ? host.prepare
+          : undefined,
+      );
       setFailed(null);
       action.saved?.();
     } catch {
@@ -218,7 +265,7 @@ export default function SwipeFeed({
   }
   function savingPlace(id: string, saved: () => void): Action {
     return {
-      change: (state) => recordExposure(state, id),
+      change: (state) => recordExposure(prepareCard(state, id), id),
       saved,
       problem: `Could not save your place. You are still on ${
         active ? `card ${index + 1}` : "the recap"
@@ -245,7 +292,7 @@ export default function SwipeFeed({
     );
   }
   function showAllEligible() {
-    const first = sourceKindOnly(queue, sourceKind).find(
+    const first = sourceKindOnly(queue, sourceKind, catalog ?? undefined).find(
       (item) => !dismissed(item.idea.id),
     )?.idea.id;
     setUnseenDeck(null);
@@ -255,9 +302,11 @@ export default function SwipeFeed({
   function toggleUnseen() {
     if (unseenOnlyOn) {
       setUnseenDeck(null);
-      const position = sourceKindOnly(queue, sourceKind).findIndex(
-        (item) => item.idea.id === activeId,
-      );
+      const position = sourceKindOnly(
+        queue,
+        sourceKind,
+        catalog ?? undefined,
+      ).findIndex((item) => item.idea.id === activeId);
       setLimit(
         Math.max(
           sessionSize,
@@ -291,8 +340,9 @@ export default function SwipeFeed({
     if (kind === sourceKind) return;
     setSourceKind(kind);
     const usable = base.filter((item) => !dismissed(item.idea.id));
-    const target = kindLanding(usable, kind, activeId) ?? null;
-    const position = sourceKindOnly(base, kind).findIndex(
+    const target =
+      kindLanding(usable, kind, activeId, catalog ?? undefined) ?? null;
+    const position = sourceKindOnly(base, kind, catalog ?? undefined).findIndex(
       (item) => item.idea.id === target,
     );
     if (position >= limit)
@@ -318,7 +368,8 @@ export default function SwipeFeed({
   }
   function learn(id: string) {
     void attempt({
-      change: (state) => learnIdea(state, id, Date.now()),
+      change: (state) =>
+        learnIdea(prepareCard(state, id), id, Date.now(), catalog ?? undefined),
       problem: "Could not mark this idea learned. It is still unmarked.",
       retry: "Retry marking learned",
       saved: () =>
@@ -329,8 +380,8 @@ export default function SwipeFeed({
     const next = visible[index + 1]?.idea.id;
     void attempt({
       change: (state) => {
-        const hidden = dismissIdea(state, id);
-        return next ? recordExposure(hidden, next) : hidden;
+        const hidden = dismissIdea(prepareCard(state, id), id);
+        return next ? recordExposure(prepareCard(hidden, next), next) : hidden;
       },
       problem: "Could not hide this idea. It is still in your feed.",
       retry: "Retry hiding idea",
@@ -343,11 +394,17 @@ export default function SwipeFeed({
   function hideSource(source: DiscoverySource) {
     const next = deck.find(
       (entry) =>
-        !dismissed(entry.idea.id) &&
-        discoverySourceForIdea(entry.idea.id)!.key !== source.key,
+        !dismissed(entry.idea.id) && sourceKey(entry.idea.id) !== source.key,
     )?.idea.id;
     void attempt({
-      change: (state) => hideDiscoverySource(state, source.key),
+      change: (state) => {
+        const prepared = active ? prepareCard(state, active.idea.id) : state;
+        return hideDiscoverySource(
+          prepared,
+          source.key,
+          host.getSnapshot().catalog ?? undefined,
+        );
+      },
       problem:
         "Could not hide this source. The card and your choice are still here.",
       retry: "Retry hiding source",
@@ -362,7 +419,8 @@ export default function SwipeFeed({
   }
   function undo(id: string) {
     void attempt({
-      change: (state) => recordExposure(undoDismissIdea(state, id), id),
+      change: (state) =>
+        recordExposure(undoDismissIdea(prepareCard(state, id), id), id),
       problem: "Could not restore that idea. It is still hidden.",
       retry: "Retry undo",
       saved: () => {
@@ -376,7 +434,12 @@ export default function SwipeFeed({
     const opening = active?.idea.id;
     if (!opening) return;
     const action = savingPlace(opening, () => {});
-    store.update(action.change).catch(() => setFailed(action));
+    store
+      .update(
+        action.change,
+        opening.startsWith("pack:") ? host.prepare : undefined,
+      )
+      .catch(() => setFailed(action));
   });
   useEffect(() => {
     saveOpeningPlace();
@@ -708,7 +771,10 @@ export default function SwipeFeed({
                 disabled={!ready}
                 onPress={() =>
                   setConfirmSource(
-                    discoverySourceForIdea(active.idea.id) ?? null,
+                    discoverySourceForIdea(
+                      active.idea.id,
+                      catalog ?? undefined,
+                    ) ?? null,
                   )
                 }
               />
@@ -1032,6 +1098,7 @@ function Card({
   const { idea, source, accent } = entry;
   const direction = useLayoutDirection();
   const { library } = useLibrary();
+  const { catalog } = usePacks();
   const readingStyle = readerTextStyle(library.preferences.readerSize, {
     fontSize: 17,
     lineHeight: 26,
@@ -1042,7 +1109,7 @@ function Card({
   const [explaining, setExplaining] = useState(false);
   if (!active && explaining) setExplaining(false);
   const sourceStart = entry.storyId
-    ? firstUnlearnedInSource(library, entry.storyId)
+    ? firstUnlearnedInSource(library, entry.storyId, catalog ?? undefined)
     : undefined;
   const clips = videosForIdea(idea.id);
   const clip = clips.find((item) => item.kind === "original") ?? clips[0];
@@ -1272,7 +1339,14 @@ function Card({
             </Link>
           )}
         </View>
-        {active && <ShareIdeaButton key={`share-${idea.id}`} idea={idea} />}
+        {active && !idea.id.startsWith("pack:") && (
+          <ShareIdeaButton key={`share-${idea.id}`} idea={idea} />
+        )}
+        {active && idea.id.startsWith("pack:") && (
+          <Text style={styles.meta}>
+            Sharing installed pack content is not available here yet.
+          </Text>
+        )}
       </View>
     </ScrollView>
   );

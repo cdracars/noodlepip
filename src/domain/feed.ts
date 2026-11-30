@@ -1,9 +1,15 @@
-import { ideas, ideaTopics, type Idea } from "./catalog.ts";
+import { ideas as bundledIdeas, ideaTopics, type Idea } from "./catalog.ts";
 import type { Library } from "./library.ts";
-import { findStory, storyForIdea } from "./stories.ts";
+import { findStory, storyForIdea as bundledStoryForIdea } from "./stories.ts";
 import { activityForIdea } from "./activities.ts";
 import { videosForIdea } from "./videos.ts";
 import { discoverySourceForIdea } from "./discovery-controls.ts";
+import type { DynamicCatalog } from "./dynamic-catalog.ts";
+import {
+  contentLanguageForIdea,
+  discoveryLanguage,
+  languageBase,
+} from "./content-language.ts";
 
 export const feedFormats = ["all", "read", "watch", "try"] as const;
 export type FeedFormat = (typeof feedFormats)[number];
@@ -46,8 +52,9 @@ export const feedTopics = ideaTopics;
 export function firstUnlearnedInSource(
   library: Library,
   storyId: string,
+  catalog?: DynamicCatalog,
 ): { ideaId: string; allLearned: boolean } | undefined {
-  const story = findStory(storyId);
+  const story = catalog ? catalog.findStory(storyId) : findStory(storyId);
   if (!story) return undefined;
   const unlearned = story.ideaIds.find((id) => !library.readIds.includes(id));
   return {
@@ -59,8 +66,8 @@ export function firstUnlearnedInSource(
  * What counts as one source for the adjacency rule. A story is one source; an
  * idea with no story is its own, so two standalone cards never share a source.
  */
-function sourceIdentity(idea: Idea): string {
-  return discoverySourceForIdea(idea.id)!.key;
+function sourceIdentity(idea: Idea, catalog?: DynamicCatalog): string {
+  return discoverySourceForIdea(idea.id, catalog)!.key;
 }
 const feedAccents: Record<Idea["topic"], string> = {
   Science: "#B8E8D2",
@@ -74,8 +81,24 @@ const feedAccents: Record<Idea["topic"], string> = {
 };
 export function buildFeed(
   library: Library,
-  options: { topic?: string; seed?: number; format?: FeedFormat } = {},
+  options: {
+    topic?: string;
+    seed?: number;
+    format?: FeedFormat;
+    deviceLanguage?: string;
+  } = {},
+  catalog?: DynamicCatalog,
 ): readonly FeedEntry[] {
+  const ideas = catalog?.ideas ?? bundledIdeas;
+  const storyForIdea = catalog ? catalog.storyForIdea : bundledStoryForIdea;
+  const preferredLanguage =
+    options.deviceLanguage !== undefined
+      ? discoveryLanguage(
+          ideas.map((idea) => idea.id),
+          options.deviceLanguage,
+          catalog,
+        )
+      : undefined;
   const saved = new Set(
     library.collections.flatMap((collection) => collection.ideaIds),
   );
@@ -100,8 +123,13 @@ export function buildFeed(
       (!options.topic ||
         options.topic === "All" ||
         idea.topic === options.topic) &&
+      (preferredLanguage === undefined ||
+        languageBase(contentLanguageForIdea(idea.id, catalog)) ===
+          preferredLanguage) &&
       !library.preferences.hiddenTopics.includes(idea.topic) &&
-      !library.discovery.hiddenSourceKeys.includes(sourceIdentity(idea)) &&
+      !library.discovery.hiddenSourceKeys.includes(
+        sourceIdentity(idea, catalog),
+      ) &&
       !library.discovery.dismissedIds.includes(idea.id),
   );
   const supports = (idea: Idea, format: FeedFormat) =>
@@ -159,7 +187,10 @@ export function buildFeed(
     // Adjacent cards differ in source while the cohort offers another source.
     const previous = ordered[ordered.length - 1];
     const otherSource = previous
-      ? base.filter((idea) => sourceIdentity(idea) !== sourceIdentity(previous))
+      ? base.filter(
+          (idea) =>
+            sourceIdentity(idea, catalog) !== sourceIdentity(previous, catalog),
+        )
       : base;
     const sourceRelaxed = previous !== undefined && otherSource.length === 0;
     const sourced = sourceRelaxed ? base : otherSource;
@@ -178,8 +209,10 @@ export function buildFeed(
     const sameTopic = (idea: Idea) =>
       recent.filter((item) => item.topic === idea.topic).length;
     const sameStory = (idea: Idea) =>
-      recent.filter((item) => sourceIdentity(item) === sourceIdentity(idea))
-        .length;
+      recent.filter(
+        (item) =>
+          sourceIdentity(item, catalog) === sourceIdentity(idea, catalog),
+      ).length;
     const penalty = (idea: Idea) => sameTopic(idea) * 30 + sameStory(idea) * 10;
     const diversityScore = (idea: Idea) =>
       score(idea) - sameTopic(idea) * 30 - sameStory(idea) * 10;
@@ -280,9 +313,16 @@ export type FeedSourceKind = (typeof feedSourceKinds)[number];
 export function sourceKindOnly(
   queue: readonly FeedEntry[],
   kind: FeedSourceKind,
+  catalog?: DynamicCatalog,
 ): readonly FeedEntry[] {
   if (kind === "all") return queue;
-  return queue.filter((entry) => storyForIdea(entry.idea.id)?.kind === kind);
+  return queue.filter(
+    (entry) =>
+      (catalog
+        ? catalog.storyForIdea(entry.idea.id)
+        : bundledStoryForIdea(entry.idea.id)
+      )?.kind === kind,
+  );
 }
 
 /**
@@ -295,8 +335,9 @@ export function kindLanding(
   deck: readonly FeedEntry[],
   kind: FeedSourceKind,
   activeId: string | null,
+  catalog?: DynamicCatalog,
 ): string | undefined {
-  const matching = sourceKindOnly(deck, kind);
+  const matching = sourceKindOnly(deck, kind, catalog);
   if (activeId === null) return matching[0]?.idea.id;
   if (matching.some((entry) => entry.idea.id === activeId)) return activeId;
   const at = deck.findIndex((entry) => entry.idea.id === activeId);

@@ -192,7 +192,9 @@ test("legacy undated reads are never given an invented learning date", () => {
   const dated = ideas[3].id;
   const library: Library = {
     ...markRead(emptyLibrary(), undated),
-    learningEvents: [{ ideaId: dated, learnedAt: at("2024-03-10T10:00:00-04:00") }],
+    learningEvents: [
+      { ideaId: dated, learnedAt: at("2024-03-10T10:00:00-04:00") },
+    ],
     readIds: [undated, dated],
   };
   const report = buildLearningHistoryReport(library, {
@@ -232,7 +234,10 @@ test("serialized preview is exact JSON, names fields and exclusions, and is labe
     )}\n`,
   );
   const description = describeLearningHistoryReport(report);
-  assert.equal(description.rangeLabel, "2024-03-10 through 2024-03-10, inclusive");
+  assert.equal(
+    description.rangeLabel,
+    "2024-03-10 through 2024-03-10, inclusive",
+  );
   assert.equal(description.timeZone, newYork);
   assert.deepEqual(description.fields, [
     "version",
@@ -265,12 +270,60 @@ test("file name names the inclusive range and is stable", () => {
   );
 });
 
-
 test("a date whose local midnight is skipped excludes the previous local evening", () => {
   const library = withEvents([
     { ideaId: ideas[0].id, learnedAt: at("2019-09-08T03:30:00Z") },
     { ideaId: ideas[1].id, learnedAt: at("2019-09-08T04:30:00Z") },
   ]);
-  const report = buildLearningHistoryReport(library, { start: "2019-09-08", end: "2019-09-08", timeZone: "America/Santiago" });
-  assert.deepEqual(report.ideas.map(row => row.ideaId), [ideas[1].id]);
+  const report = buildLearningHistoryReport(library, {
+    start: "2019-09-08",
+    end: "2019-09-08",
+    timeZone: "America/Santiago",
+  });
+  assert.deepEqual(
+    report.ideas.map((row) => row.ideaId),
+    [ideas[1].id],
+  );
+});
+
+test("a verified installed public card is exported, while absent labels and private writing stay excluded", async () => {
+  const { createHash } = await import("node:crypto");
+  const { parsePackFile } = await import("./pack-file.ts");
+  const { openDynamicCatalog } = await import("./dynamic-catalog.ts");
+  const { parseLibrary } = await import("./library.ts");
+  const { raw, cardId, title } =
+    await import("../../tests/fixtures/local-content-pack.ts");
+  const sha256 = async (bytes: Uint8Array) =>
+    createHash("sha256").update(bytes).digest("hex");
+  const file = await parsePackFile(raw, "0.25.0", sha256);
+  const catalog = await openDynamicCatalog(
+    { packs: [file], history: [], retainedIndex: [] },
+    sha256,
+  );
+  const missingId = "pack:absent-pack:card:one";
+  const learnedAt = at("2026-11-30T12:00:00Z");
+  const library = emptyLibrary();
+  library.externalCards = [
+    { id: cardId, title, packTitle: file.manifest.title },
+    { id: missingId, title: "UNVERIFIED PRIVATE LABEL", packTitle: "Unknown" },
+  ];
+  library.readIds = [cardId, missingId];
+  library.reviews = [
+    { ...newReview(cardId), reflection: "PRIVATE REFLECTION" },
+  ];
+  library.learningEvents = [
+    { ideaId: cardId, learnedAt },
+    { ideaId: missingId, learnedAt },
+  ];
+  const valid = parseLibrary(JSON.stringify(library));
+  const input = { start: "2026-11-30", end: "2026-11-30", timeZone: "UTC" };
+  assert.deepEqual(buildLearningHistoryReport(valid, input, catalog).ideas, [
+    { ideaId: cardId, title, learnedAt },
+  ]);
+  assert.deepEqual(buildLearningHistoryReport(valid, input).ideas, []);
+  const text = serializeLearningHistoryReport(
+    buildLearningHistoryReport(valid, input, catalog),
+  );
+  assert.equal(text.includes("PRIVATE"), false);
+  assert.deepEqual(valid, parseLibrary(JSON.stringify(library)));
 });

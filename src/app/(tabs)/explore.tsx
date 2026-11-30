@@ -10,6 +10,10 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import {
+  contentLanguageForIdea,
+  languageBase,
+} from "../../domain/content-language";
 import { ideaTopics } from "../../domain/catalog";
 import {
   cardLengthBands,
@@ -40,7 +44,7 @@ const topics = ["All ideas", ...ideaTopics] as const;
 const shelves: readonly { kind: Story["kind"]; title: string }[] = [
   { kind: "book", title: "From books" },
   { kind: "article", title: "From articles" },
-  { kind: "original", title: "Noodlepip original series" },
+  { kind: "original", title: "Original series" },
 ];
 const readingFace = Platform.select({
   ios: "Georgia",
@@ -75,6 +79,15 @@ export default function Explore() {
     savedExploreState.groupMode,
   );
   const [controlsOpen, setControlsOpen] = useState(false);
+  const [contentLanguage, setContentLanguage] = useState("all");
+  const contentLanguages = [
+    ...new Set([
+      "en",
+      ...(installedCatalog?.ideas.map((idea) =>
+        languageBase(contentLanguageForIdea(idea.id, installedCatalog)),
+      ) ?? []),
+    ]),
+  ].sort();
   const [kind, setKind] = useState<SearchKind>("all");
   const [savedOnly, setSavedOnly] = useState(false);
   const [learning, setLearning] =
@@ -100,13 +113,14 @@ export default function Explore() {
   };
   const results = searchCatalog(
     library,
-    searchOptions,
+    { ...searchOptions, language: contentLanguage },
     installedCatalog ?? undefined,
   );
   const presets = library.preferences.searchPresets;
   const filtered = results.ideas;
   const found = results.stories;
   const hasFilters =
+    contentLanguage !== "all" ||
     query.length > 0 ||
     topic !== "All ideas" ||
     kind !== "all" ||
@@ -140,6 +154,7 @@ export default function Explore() {
     handleQueryChange("");
     setTopic("All ideas");
     setKind("all");
+    setContentLanguage("all");
     setSavedOnly(false);
     setLearning("all");
     setAvailability("all");
@@ -152,6 +167,7 @@ export default function Explore() {
 
   function applyPreset(preset: SearchPreset) {
     handleQueryChange(preset.query);
+    setContentLanguage("all");
     setTopic(preset.topic as (typeof topics)[number]);
     setKind(preset.kind);
     setSavedOnly(preset.savedOnly);
@@ -160,7 +176,9 @@ export default function Explore() {
     setLength(preset.length);
     setSort(preset.sort);
     setIncludeHidden(preset.includeHidden);
-    setPresetStatus(`Applied ${preset.name}.`);
+    setPresetStatus(
+      `Applied ${preset.name}. Content language reset to All languages.`,
+    );
   }
 
   async function changePresets(
@@ -247,7 +265,7 @@ export default function Explore() {
       rename || !existing,
     );
   }
-  const continuing = stories
+  const continuing = (installedCatalog?.stories ?? stories)
     .filter(
       (story) =>
         story.ideaIds.includes(library.discovery.storyPositions[story.id]) &&
@@ -293,7 +311,7 @@ export default function Explore() {
             Pick a thread.{"\n"}Follow it through.
           </Text>
           <Text style={ui.body}>
-            Short card stories from books, articles and our own series, each
+            Short card stories from books, articles and original series, each
             with its source.
           </Text>
         </View>
@@ -371,6 +389,10 @@ export default function Explore() {
             to 10 searches. Enter a name to save the current search or rename an
             existing one. Update replaces a saved search with your current query
             and filters.
+          </Text>
+          <Text style={ui.muted}>
+            Content language is not stored in saved searches. Applying a saved
+            search resets it to All languages.
           </Text>
           <TextInput
             accessibilityLabel="Saved search name"
@@ -451,6 +473,27 @@ export default function Explore() {
         </View>
         {controlsOpen && (
           <View style={ui.card}>
+            <ChoiceGroup
+              label="Content language"
+              value={contentLanguage}
+              onChoose={(value) => {
+                setContentLanguage(value);
+                setVisibleCount(PAGE_SIZE);
+              }}
+              choices={[
+                ["all", "All languages"],
+                ...contentLanguages.map(
+                  (language) =>
+                    [language, `Content language: ${language}`] as const,
+                ),
+              ]}
+            />
+            <Text style={ui.muted}>
+              Language tags describe the installed content. They do not
+              establish translation quality. Personal writing uses English for
+              this filter. For you matches your device language when available
+              and falls back to English.
+            </Text>
             <ChoiceGroup
               label="Source kind"
               value={kind}

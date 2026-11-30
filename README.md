@@ -1,6 +1,8 @@
 ﻿# Noodlepip
 
-Version 0.25 adds an explicit right-to-left layout audit build. Tabs, navigation links, the Stack Back control and story progress mirror through app-owned direction; vertical paging keeps its meaning. Normal English/Spanish-preview builds remain unchanged in scope. The catalog stays 166 cards in 32 stories with 130 checks, and the frozen phone preview stays version 0.18. RTL layout checks do not add Arabic/Hebrew translations or physical-device acceptance.
+Version 0.26 is a local archive/content-pack engineering candidate. It adds deliberately installed text-only pack files, exact editorial revisions, retained private notes and schedules through updates/removal, backup reconnection, content-language filtering and public correction reports. The completed-outcome count remains **185/240** while the approved device-lifecycle completion gate is unresolved. See the [plain-language illustrated summary](docs/reports/2026-11-30-local-packs-summary.html) and [acceptance map](docs/reports/archive26-acceptance-map.md). Physical-device acceptance, content rights, hosting and public release remain separate; the frozen phone preview stays on 0.18.
+
+Version 0.25 added an explicit right-to-left layout audit build. Tabs, navigation links, the Stack Back control and story progress mirror through app-owned direction; vertical paging keeps its meaning. The catalog stays 166 cards in 32 stories with 130 checks. RTL layout checks do not add Arabic/Hebrew translations or physical-device acceptance.
 
 **Tiny ideas. Good for your noodle.**
 

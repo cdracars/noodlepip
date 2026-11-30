@@ -137,3 +137,20 @@ test("an editor opened against verified content refuses saving without that veri
   assert.equal(saved.reviews[0].reflection, "Changed note.");
   assert.equal(saved.reviews[0].reflectionRevision, null);
 });
+
+test("an assessment with recorded editorial context cannot silently lose it through a context-free caller", async () => {
+  const catalog = await opened;
+  const idea = ideas[0];
+  const library = markRead(emptyLibrary(), idea.id);
+  const ref = catalog.cardContext(idea.id)!.reference;
+  library.reviews[0].assessmentRevision = {
+    revision: ref.revision,
+    digest: ref.digest,
+  };
+  const before = JSON.stringify(library);
+  assert.throws(
+    () => gradeReview(library, idea.id, "again", "", 100, idea),
+    /verified.*context|revision/i,
+  );
+  assert.equal(JSON.stringify(library), before);
+});

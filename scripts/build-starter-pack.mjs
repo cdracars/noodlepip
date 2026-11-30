@@ -66,6 +66,7 @@ const manifest = {
   license: packLicense,
   cardCount: ideas.length,
   minAppVersion: appVersion,
+  language: "en",
 };
 
 // Throws a named error before any output is created or overwritten. The payload

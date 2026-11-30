@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { createHash } from "node:crypto";
 import { ideaTopics, ideas } from "./catalog.ts";
 import {
   emptyLibrary,
   markRead,
+  newReview,
+  parseLibrary,
   type Library,
   type Review,
 } from "./library.ts";
@@ -15,8 +18,13 @@ import {
   saveReflectionEditToStore,
   savedReflectionLinks,
 } from "./reflection-edit.ts";
-import { savePersonalIdea, type PersonalIdea } from "./personal-ideas.ts";
+import {
+  savePersonalIdea,
+  removePersonalIdea,
+  type PersonalIdea,
+} from "./personal-ideas.ts";
 import { LibraryStore, storageKey, type StorageAdapter } from "./storage.ts";
+import { openDynamicCatalog, type DynamicCatalog } from "./dynamic-catalog.ts";
 
 const first = ideas[0].id;
 const second = ideas[1].id;
@@ -292,6 +300,7 @@ test("the displayed text pin survives later mutation of the source idea object",
     () => saveReflectionEdit(library, pin, "Updated thought."),
     /idea changed/,
   );
+  assert.ok(pin.idea);
   assert.equal(pin.idea.body, "Original body.");
 });
 
@@ -328,4 +337,264 @@ test("a changed saved revision association rejects an old reflection pin even wh
     /revision|reflection changed/,
   );
   assert.equal(library.reviews[0].reflection, "Kept.");
+});
+
+test("clearing a recorded reflection clears only its reflection association and preserves the assessment", () => {
+  const library = scheduled(emptyLibrary(), first, "A recorded thought.");
+  library.reviews[0].reflectionRevision = {
+    revision: 3,
+    digest: "a".repeat(64),
+  };
+  library.reviews[0].assessmentRevision = {
+    revision: 2,
+    digest: "b".repeat(64),
+  };
+  const pin = pinReflectionEdit(library, first);
+  const cleared = saveReflectionEdit(library, pin, "");
+  assert.deepEqual(cleared, {
+    ...library,
+    reviews: [
+      { ...library.reviews[0], reflection: "", reflectionRevision: null },
+    ],
+  });
+});
+
+const externalId = "pack:reflection-notes:card:walking-note";
+function unavailableLibrary() {
+  const library = emptyLibrary();
+  library.externalCards = [
+    { id: externalId, title: "Walking note", packTitle: "Walking pack" },
+  ];
+  library.readIds = [externalId];
+  library.collections[0].ideaIds = [externalId];
+  library.reviews = [
+    {
+      ...newReview(externalId),
+      reflection: "A retained private annotation.",
+      dueAt: 5000,
+      lastReviewedAt: 4000,
+      attempts: 3,
+      step: 2,
+      reflectionRevision: { revision: 1, digest: "a".repeat(64) },
+      assessmentRevision: { revision: 2, digest: "b".repeat(64) },
+    },
+  ];
+  return parseLibrary(JSON.stringify(library));
+}
+const actualCatalog = () =>
+  openDynamicCatalog(
+    { packs: [], history: [], retainedIndex: [] },
+    async (bytes) => createHash("sha256").update(bytes).digest("hex"),
+  );
+
+test("unavailable external annotations remain in saved links with explicitly unverified labels", async () => {
+  const library = unavailableLibrary();
+  const catalog = await actualCatalog();
+  assert.deepEqual(savedReflectionLinks(library, catalog), [
+    { ideaId: externalId, title: "UNVERIFIED: Walking note" },
+  ]);
+});
+
+test("an unavailable external pin retains unverified labels and annotations without inventing an idea", async () => {
+  const library = unavailableLibrary();
+  const catalog = await actualCatalog();
+  const pin = pinReflectionEdit(library, externalId, catalog);
+  assert.equal(pin.idea, null);
+  assert.equal(pin.title, "UNVERIFIED: Walking note");
+  assert.equal(pin.sourceAvailability, "not-installed");
+  assert.deepEqual(pin.externalReference, library.externalCards[0]);
+  assert.deepEqual(
+    pin.reflectionRevision,
+    library.reviews[0].reflectionRevision,
+  );
+  assert.equal(pin.displayedRevision, null);
+  assert.equal(Object.isFrozen(pin), true);
+  assert.equal(Object.isFrozen(pin.externalReference), true);
+  Reflect.set(library.externalCards[0], "title", "Changed after opening");
+  assert.equal(pin.externalReference?.title, "Walking note");
+});
+
+test("an unchanged unavailable source allows Keep, annotation edits and clearing without changing practice", async () => {
+  const library = unavailableLibrary();
+  const catalog = await actualCatalog();
+  const pin = pinReflectionEdit(library, externalId, catalog);
+  assert.equal(
+    saveReflectionEdit(library, pin, pin.reflection, catalog),
+    library,
+  );
+  const edited = saveReflectionEdit(
+    library,
+    pin,
+    "A revised private annotation.",
+    catalog,
+  );
+  assert.deepEqual(edited, {
+    ...library,
+    reviews: [
+      { ...library.reviews[0], reflection: "A revised private annotation." },
+    ],
+  });
+  const cleared = saveReflectionEdit(library, pin, "", catalog);
+  assert.deepEqual(cleared, {
+    ...library,
+    reviews: [
+      { ...library.reviews[0], reflection: "", reflectionRevision: null },
+    ],
+  });
+});
+
+test("a queued unavailable-note save reads current catalog readiness and keeps its full draft for retry", async () => {
+  const disk = fixture(unavailableLibrary());
+  const store = new LibraryStore(disk.adapter);
+  await store.load();
+  const catalog = await actualCatalog();
+  const pin = pinReflectionEdit(
+    store.getSnapshot().library,
+    externalId,
+    catalog,
+  );
+  let currentCatalog: DynamicCatalog | undefined = catalog;
+  const draft = "My complete private draft while source storage changes.";
+  const pending = saveReflectionEditToStore(
+    store,
+    pin,
+    draft,
+    () => currentCatalog,
+  );
+  currentCatalog = undefined;
+  await assert.rejects(
+    pending,
+    /source availability|verified content|source context/,
+  );
+  assert.equal(disk.activeWrites.length, 0);
+  assert.equal(
+    reviewOf(store.getSnapshot().library, externalId).reflection,
+    "A retained private annotation.",
+  );
+  currentCatalog = catalog;
+  assert.equal(
+    await saveReflectionEditToStore(store, pin, draft, () => currentCatalog),
+    "saved",
+  );
+  assert.equal(
+    reviewOf(store.getSnapshot().library, externalId).reflection,
+    draft,
+  );
+  assert.deepEqual(
+    reviewOf(store.getSnapshot().library, externalId).reflectionRevision,
+    pin.reflectionRevision,
+  );
+});
+
+test("a label changed through the same Store invalidates an old unavailable pin without another write", async () => {
+  const disk = fixture(unavailableLibrary());
+  const store = new LibraryStore(disk.adapter);
+  await store.load();
+  const catalog = await actualCatalog();
+  const pin = pinReflectionEdit(
+    store.getSnapshot().library,
+    externalId,
+    catalog,
+  );
+  await store.update((library) => ({
+    ...library,
+    externalCards: library.externalCards.map((item) => ({
+      ...item,
+      title: "A changed saved label",
+    })),
+  }));
+  const writes = disk.activeWrites.length;
+  await assert.rejects(
+    saveReflectionEditToStore(
+      store,
+      pin,
+      "A draft kept by the caller.",
+      () => catalog,
+    ),
+    /saved label changed/,
+  );
+  assert.equal(disk.activeWrites.length, writes);
+  assert.equal(
+    reviewOf(store.getSnapshot().library, externalId).reflection,
+    pin.reflection,
+  );
+});
+
+test("editing an unavailable unknown-origin annotation does not infer a revision", async () => {
+  const library = unavailableLibrary();
+  library.reviews[0].reflectionRevision = null;
+  const catalog = await actualCatalog();
+  const pin = pinReflectionEdit(library, externalId, catalog);
+  const saved = saveReflectionEdit(
+    library,
+    pin,
+    "A revised note with no recorded original.",
+    catalog,
+  );
+  assert.equal(saved.reviews[0].reflectionRevision, null);
+  assert.deepEqual(
+    saved.reviews[0].assessmentRevision,
+    library.reviews[0].assessmentRevision,
+  );
+  assert.equal(saved.reviews[0].dueAt, library.reviews[0].dueAt);
+});
+
+test("genuinely deleting a private identity still invalidates its old annotation pin", () => {
+  let library = savePersonalIdea(
+    emptyLibrary(),
+    {
+      title: "Private source",
+      body: "My private text.",
+      prompt: "What mattered?",
+      topic: "Learning",
+    },
+    "personal-gone",
+    1000,
+    null,
+  );
+  library = scheduled(library, "personal-gone", "A private annotation.");
+  const pin = pinReflectionEdit(library, "personal-gone");
+  const deleted = parseLibrary(
+    JSON.stringify(removePersonalIdea(library, "personal-gone")),
+  );
+  assert.throws(
+    () =>
+      saveReflectionEdit(deleted, pin, "My draft still exists in the caller."),
+    /idea changed/,
+  );
+  assert.deepEqual(savedReflectionLinks(deleted), []);
+});
+
+test("queued reflection persistence prepares persisted content before reading the catalog", async () => {
+  const disk = fixture(unavailableLibrary());
+  const store = new LibraryStore(disk.adapter);
+  await store.load();
+  const catalog = await actualCatalog();
+  const pin = pinReflectionEdit(
+    store.getSnapshot().library,
+    externalId,
+    catalog,
+  );
+  let fresh: DynamicCatalog | undefined = catalog;
+  let prepared = false;
+  await assert.rejects(
+    saveReflectionEditToStore(
+      store,
+      pin,
+      "A draft kept after persisted content changed.",
+      () => fresh,
+      async () => {
+        await Promise.resolve();
+        prepared = true;
+        fresh = undefined;
+      },
+    ),
+    /source availability|verified content|source context/,
+  );
+  assert.equal(prepared, true);
+  assert.equal(disk.activeWrites.length, 0);
+  assert.equal(
+    reviewOf(store.getSnapshot().library, externalId).reflection,
+    pin.reflection,
+  );
 });

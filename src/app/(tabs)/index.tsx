@@ -20,6 +20,9 @@ import {
   type FeedEntry,
   type FeedFormat,
 } from "../../domain/feed";
+import type { DynamicCatalog } from "../../domain/dynamic-catalog";
+import { usePacks } from "../../ui/pack-context";
+import { deviceLocale } from "../../platform/locale";
 import type { Library } from "../../domain/library";
 import { LibraryStatus } from "../../ui/components";
 import { useLibrary } from "../../ui/library-context";
@@ -33,14 +36,22 @@ interface Session {
   queue: readonly FeedEntry[];
   format: FeedFormat;
   baselineRevision: number;
+  catalogEpoch: number;
 }
 /** The first session after opening continues from the card last on show. */
 function openingSession(
   library: Library,
   format: FeedFormat,
   baselineRevision: number,
+  catalogEpoch: number,
+  catalog?: DynamicCatalog,
+  language?: string,
 ): Session {
-  const ranked = buildFeed(library, { format });
+  const ranked = buildFeed(
+    library,
+    { format, deviceLanguage: language },
+    catalog,
+  );
   const resume = ranked.find(
     (entry) => entry.idea.id === library.discovery.resumeId,
   );
@@ -48,6 +59,7 @@ function openingSession(
     number: 0,
     format,
     baselineRevision,
+    catalogEpoch,
     queue: resume
       ? [resume, ...ranked.filter((entry) => entry !== resume)]
       : ranked,
@@ -63,6 +75,8 @@ export default function Home() {
     : params.format;
   const format = feedFormats.find((value) => value === requested) ?? "all";
   const { library, phase, store, baselineRevision } = useLibrary();
+  const { catalog, phase: packPhase, epoch: catalogEpoch, host } = usePacks();
+  const [language] = useState(() => deviceLocale() ?? "en");
   const focused = useIsFocused();
   const [opened, setOpened] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
@@ -79,12 +93,22 @@ export default function Home() {
   if (
     phase === "ready" &&
     onboarded &&
+    packPhase === "ready" &&
+    catalog &&
     (!session ||
       session.format !== format ||
-      session.baselineRevision !== baselineRevision)
+      session.baselineRevision !== baselineRevision ||
+      session.catalogEpoch !== catalogEpoch)
   )
     setSession({
-      ...openingSession(library, format, baselineRevision),
+      ...openingSession(
+        library,
+        format,
+        baselineRevision,
+        catalogEpoch,
+        catalog,
+        language,
+      ),
       number: (session?.number ?? -1) + 1,
     });
 
@@ -92,11 +116,18 @@ export default function Home() {
     setSession((previous) => {
       const number = (previous?.number ?? 0) + 1;
       const current = store.getSnapshot();
+      const packs = host.getSnapshot();
+      if (packs.phase !== "ready" || !packs.catalog) return previous;
       return {
         number,
         format,
         baselineRevision: current.baselineRevision,
-        queue: buildFeed(current.library, { seed: number, format }),
+        catalogEpoch: packs.epoch,
+        queue: buildFeed(
+          current.library,
+          { seed: number, format, deviceLanguage: language },
+          packs.catalog,
+        ),
       };
     });
   }

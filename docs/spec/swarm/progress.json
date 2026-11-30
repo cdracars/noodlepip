@@ -1950,7 +1950,7 @@
   "claimed": {
     "S088": {
       "owner": "Codex root coordinates approved archive and pack integration",
-      "scope": "Root coordinates schema11, Store/backup, app consumers and acceptance. Handed-back modules provide complete editorial snapshots, local pack file parsing, portable metadata, DynamicCatalog and lifecycle/native storage. Public correction-report work remains separate and uncredited. No completion credit until actual integrated journeys pass."
+      "scope": "Integrated engineering candidate and evidence complete or under final verification. Root retains coordination while the approved device-lifecycle completion gate is unresolved. Count remains 185; no other dependent completion is inferred."
     }
   },
   "latestMilestone": {
@@ -1986,17 +1986,79 @@
       "remaining": "Choose and specify authenticated enrollment/membership, canonical origin/signature framing, nonce/epoch/replay rules, bounded receipt expiry/deleted-scope retries, snapshot recovery and client commit/sequence handling. No service/client code or crypto protocol is implemented."
     },
     "S089": {
-      "summary": "328 exact bundled editorial snapshots and a checked release index; schema11 stores nullable reflection/assessment revision references with frozen older caps. Pure models and initial app integration exist; no completion credit.",
-      "remaining": "Finish current/historical private annotation and stale-content journeys, explicit Copy/Discard, qualified external context, failure/retry, full regressions and backed-up acceptance."
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
     },
     "S088": {
-      "summary": "Unfinished schema11 and local-file lifecycle integration on work/local-pack-archive; completion count remains185. Portable labels, retirement metadata and version proof remain unverified backup context until actual content resolves.",
-      "evidence": [
-        "src/domain/revision-library.test.ts",
-        "src/domain/pack-lifecycle.test.ts",
-        "tests/pack-install.spec.ts"
-      ],
-      "remaining": "Complete real update/removal/restore/reinstall and unavailable-note journeys, all dynamic consumers, full regressions and platform exports before outcome credit."
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
+    },
+    "S090": {
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
+    },
+    "S150": {
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
+    },
+    "S183": {
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
+    },
+    "S191": {
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
+    },
+    "S192": {
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
+    },
+    "S193": {
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
+    },
+    "S194": {
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
+    },
+    "S195": {
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
+    },
+    "S196": {
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
+    },
+    "S197": {
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
+    },
+    "S198": {
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
+    },
+    "S199": {
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
+    },
+    "S229": {
+      "summary": "Version 0.26 local archive/pack implementation is prepared for acceptance; no completion credit awarded.",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "limits": "Approved archive-pack-decisions.md section 5 requires device lifecycle acceptance before completion. Native device acceptance and the completion-scope decision remain open. Local files only; no hosting, rights, publisher, actual bundled retirement or publication approval."
     }
   },
   "milestones": [
@@ -2148,7 +2210,9 @@
     "baselineCompleted": 157,
     "plan": "docs/spec/road-to-200.md",
     "provider": "Codex approved by Cody for this campaign on2026-11-30",
-    "pendingDecisions": [],
+    "pendingDecisions": [
+      "Reconcile whether the 15 demonstrated domain/browser outcomes may be recorded separately while physical device lifecycle acceptance remains an explicit release gate; current approved policy requires device lifecycle acceptance before completion."
+    ],
     "limits": "Proposals do not complete tasks; device/signing/rights/hosting and public-release gates remain.",
     "approvedPolicies": {
       "date": "2026-11-30",
@@ -2158,6 +2222,30 @@
       "archivePacks": "All defaults in docs/spec/archive-pack-decisions.md; noactualretirement/hosting/publication",
       "releaseD": "Five-work mix and revised James attention sample approved by Cody on 2026-11-30; remaining four stories may be drafted. Independent factual review and publication remain separate.",
       "interimTarget": "Atleast200cards40stories8topics15books; one25-cardbatchatimewithweeklyreviewcheckpoint"
+    },
+    "engineeringCandidate": {
+      "version": "0.26.0",
+      "tasks": [
+        "S088",
+        "S089",
+        "S090",
+        "S150",
+        "S183",
+        "S191",
+        "S192",
+        "S193",
+        "S194",
+        "S195",
+        "S196",
+        "S197",
+        "S198",
+        "S199",
+        "S229"
+      ],
+      "baseline": "3d1aabe",
+      "summary": "docs/reports/2026-11-30-local-packs-summary.html",
+      "evidence": "docs/reports/archive26-acceptance-map.md",
+      "status": "Awaiting integrated checks, pushed backup and explicit completion-scope decision; no task-count increase."
     }
   }
 }

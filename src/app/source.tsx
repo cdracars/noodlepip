@@ -7,9 +7,12 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { activities } from "../domain/activities";
-import { ideas } from "../domain/catalog";
-import { findStory, type Story } from "../domain/stories";
-import { saveStoryToPocket, sourceProgress } from "../domain/source-progress";
+import { type Story } from "../domain/stories";
+import {
+  saveStoryToPocket,
+  sourceProgress,
+  rememberStoryReferences,
+} from "../domain/source-progress";
 import { videos } from "../domain/videos";
 import { Button, LibraryStatus } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
@@ -17,7 +20,7 @@ import { ShareSourceButton } from "../ui/share-idea-button";
 import { StoryArt } from "../ui/story-art";
 import { colors, ui } from "../ui/theme";
 import { shareableSourceUrl } from "../domain/idea-sharing";
-import { checksForStory } from "../domain/checks";
+import { usePacks } from "../ui/pack-context";
 
 function sourceLink(value: string): ExternalPathString | null {
   try {
@@ -31,10 +34,11 @@ function sourceLink(value: string): ExternalPathString | null {
 export default function SourceRoute() {
   const { id } = useLocalSearchParams<{ id?: string | string[] }>();
   const { phase } = useLibrary();
+  const { catalog } = usePacks();
   const [opened, setOpened] = useState(false);
   if (!opened && phase !== "loading") setOpened(true);
   const selected = Array.isArray(id) ? id[0] : id;
-  const story = selected ? findStory(selected) : undefined;
+  const story = selected ? catalog?.findStory(selected) : undefined;
   return (
     <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
       <ScrollView
@@ -71,11 +75,14 @@ export default function SourceRoute() {
 
 function SourceDetails({ story }: { story: Story }) {
   const { library, phase, store } = useLibrary();
+  const { catalog, host } = usePacks();
+  const packContext = catalog?.cardContext(story.ideaIds[0]);
+  const externalPack = story.id.startsWith("pack:");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const progress = sourceProgress(story, library);
+  const progress = sourceProgress(story, library, catalog ?? undefined);
   const cards = story.ideaIds.flatMap((id) => {
-    const card = ideas.find((idea) => idea.id === id);
+    const card = catalog?.findIdea(id);
     return card ? [card] : [];
   });
   const pocket = library.collections.find((item) => item.id === "pocket");
@@ -101,7 +108,31 @@ function SourceDetails({ story }: { story: Story }) {
     setBusy(true);
     setError(null);
     try {
-      await store.update((state) => saveStoryToPocket(state, story));
+      await store.update(
+        (state) => {
+          const current = host.getSnapshot();
+          if (
+            current.phase !== "ready" ||
+            !current.catalog ||
+            current.catalog !== catalog
+          )
+            throw new Error(
+              "This content changed. Reopen the current source before saving.",
+            );
+          const prepared = rememberStoryReferences(
+            state,
+            story,
+            current.catalog,
+            current.installed?.packs.map((file) => ({
+              packId: file.manifest.packId,
+              version: file.manifest.version,
+              digest: file.releaseDigest,
+            })) ?? [],
+          );
+          return saveStoryToPocket(prepared, story, current.catalog);
+        },
+        story.id.startsWith("pack:") ? host.prepare : undefined,
+      );
     } catch (problem) {
       setError(
         problem instanceof Error
@@ -187,14 +218,17 @@ function SourceDetails({ story }: { story: Story }) {
           disabled={busy || phase !== "ready" || allSaved}
           onPress={() => void save()}
         />
-        {checksForStory(story.id).length > 0 && (
-          <Link
-            href={{ pathname: "/practice", params: { id: story.id } }}
-            style={[ui.body, styles.link]}
-          >
-            Practice with checks
-          </Link>
-        )}
+        {!story.id.startsWith("pack:") &&
+          catalog?.checks.some((check) =>
+            story.ideaIds.includes(check.ideaId),
+          ) && (
+            <Link
+              href={{ pathname: "/practice", params: { id: story.id } }}
+              style={[ui.body, styles.link]}
+            >
+              Practice with checks
+            </Link>
+          )}
         {error && (
           <View style={ui.error}>
             <Text accessibilityRole="alert" style={ui.body}>
@@ -248,7 +282,13 @@ function SourceDetails({ story }: { story: Story }) {
           Preview one attributed summary of this source and its card titles
           instead of sharing a single card.
         </Text>
-        <ShareSourceButton story={story} />
+        {externalPack ? (
+          <Text style={ui.muted}>
+            Sharing installed pack content is not available here yet.
+          </Text>
+        ) : (
+          <ShareSourceButton story={story} />
+        )}
       </View>
       {(relatedVideos.length > 0 || relatedActivities.length > 0) && (
         <View style={[ui.card, styles.card]}>
@@ -286,9 +326,11 @@ function SourceDetails({ story }: { story: Story }) {
           About the source
         </Text>
         <Text style={ui.body}>
-          {story.kind === "original"
-            ? "This is an original, AI-assisted Noodlepip editorial series. Its text and our illustration are available under MIT."
-            : "These are original, AI-assisted Noodlepip learning cards about the linked source, not excerpts or the complete work. Our editorial text and illustration are MIT licensed; that does not relicense the source, its translations or publisher videos."}
+          {externalPack
+            ? `${packContext?.packTitle ?? story.title} declares ${packContext?.license ?? "its license"}. ${packContext?.attribution.label ?? ""} Integrity checking does not establish publisher authority or reuse rights.`
+            : story.kind === "original"
+              ? "This is an original, AI-assisted Noodlepip editorial series. Its text and our illustration are available under MIT."
+              : "These are original, AI-assisted Noodlepip learning cards about the linked source, not excerpts or the complete work. Our editorial text and illustration are MIT licensed; that does not relicense the source, its translations or publisher videos."}
         </Text>
         {external ? (
           <>

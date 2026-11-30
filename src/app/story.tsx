@@ -24,10 +24,13 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { ideas, type Idea } from "../domain/catalog";
+import { type Idea } from "../domain/catalog";
 import { learnIdea, setStoryPosition } from "../domain/discovery";
-import { saveStoryToPocket } from "../domain/source-progress";
-import { findStory, stories, type Story } from "../domain/stories";
+import {
+  saveStoryToPocket,
+  rememberStoryReferences,
+} from "../domain/source-progress";
+import { type Story } from "../domain/stories";
 import { Button, LibraryStatus, SaveButton } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
 import { useStoryAudio } from "../ui/audio-queue-context";
@@ -55,7 +58,8 @@ import { ReaderWakeControl } from "../ui/reader-wake-control";
 import { CardInteraction } from "../ui/card-interaction";
 import { videosForIdea } from "../domain/videos";
 import { activityForIdea } from "../domain/activities";
-import { checkForIdea, checksForStory } from "../domain/checks";
+import { usePacks } from "../ui/pack-context";
+import { ContentFeedback } from "../ui/content-feedback";
 import { shareableSourceUrl } from "../domain/idea-sharing";
 import { useLayoutDirection } from "../ui/layout-direction";
 
@@ -108,6 +112,7 @@ function StoryRoute() {
     }
   }, [router]);
   const { phase } = useLibrary();
+  const { catalog } = usePacks();
   // Once opened, the reader stays on screen through failed reads or reloads.
   const [opened, setOpened] = useState(false);
   if (!opened && phase !== "loading") setOpened(true);
@@ -121,10 +126,10 @@ function StoryRoute() {
       </SafeAreaView>
     );
   const selectedId = Array.isArray(id) ? id[0] : id;
-  const story = selectedId ? findStory(selectedId) : undefined;
+  const story = selectedId ? catalog?.findStory(selectedId) : undefined;
   const cards = story
     ? story.ideaIds.flatMap((ideaId) => {
-        const idea = ideas.find((item) => item.id === ideaId);
+        const idea = catalog?.findIdea(ideaId);
         return idea ? [idea] : [];
       })
     : [];
@@ -195,6 +200,8 @@ function Reader({
   }, [router]);
   const { library, phase, store } = useLibrary();
   const audio = useStoryAudio();
+  const { catalog, host } = usePacks();
+  const stories = catalog?.stories ?? [];
   const scroll = useRef<ScrollViewInstance>(null);
   const ruler = useReadingRuler();
   const prose = useRef<ComponentRef<typeof View>>(null);
@@ -447,10 +454,10 @@ function Reader({
       ) / 200,
     ),
   );
-  const check = checkForIdea(card.id);
+  const check = catalog?.checkForIdea(card.id);
   const citationLabel =
     check?.sourceLabel ??
-    (story.kind === "original"
+    (story.kind === "original" && !story.id.startsWith("pack:")
       ? "Original essay by Noodlepip Editorial"
       : `${story.title} by ${story.author}`);
   const rawCitationUrl = check?.sourceUrl ?? story.sourceUrl;
@@ -539,6 +546,31 @@ function Reader({
       setBusy(false);
     }
   }, []);
+  const prepareMutation = useCallback(
+    (state: typeof library, ideaId?: string) => {
+      const current = host.getSnapshot();
+      if (
+        current.phase !== "ready" ||
+        !current.catalog ||
+        current.catalog !== catalog
+      )
+        throw new Error(
+          "This content changed. Reopen the current story before saving.",
+        );
+      return rememberStoryReferences(
+        state,
+        story,
+        current.catalog,
+        current.installed?.packs.map((file) => ({
+          packId: file.manifest.packId,
+          version: file.manifest.version,
+          digest: file.releaseDigest,
+        })) ?? [],
+        ideaId ? [ideaId] : story.ideaIds,
+      );
+    },
+    [host, catalog, story],
+  );
   const moveTo = useCallback(
     (targetId: string) => {
       if (audio.session?.storyId === story.id && targetId !== liveAudioId)
@@ -551,8 +583,16 @@ function Reader({
         }
         setBlockedId(null);
         try {
-          await store.update((state) =>
-            setStoryPosition(state, story.id, targetId),
+          await store.update(
+            (state) =>
+              setStoryPosition(
+                prepareMutation(state, targetId),
+                story.id,
+                targetId,
+                Date.now(),
+                catalog ?? undefined,
+              ),
+            story.id.startsWith("pack:") ? host.prepare : undefined,
           );
           show(targetId);
         } catch {
@@ -560,7 +600,17 @@ function Reader({
         }
       });
     },
-    [exclusively, store, story.id, show, audio, liveAudioId],
+    [
+      exclusively,
+      store,
+      story.id,
+      show,
+      audio,
+      liveAudioId,
+      prepareMutation,
+      catalog,
+      host,
+    ],
   );
   useEffect(() => {
     // A new explicit link may target this already-mounted story. Defer it while
@@ -577,7 +627,16 @@ function Reader({
     void exclusively(async () => {
       setLearnError(null);
       try {
-        await store.update((state) => learnIdea(state, ideaId, Date.now()));
+        await store.update(
+          (state) =>
+            learnIdea(
+              prepareMutation(state, ideaId),
+              ideaId,
+              Date.now(),
+              catalog ?? undefined,
+            ),
+          story.id.startsWith("pack:") ? host.prepare : undefined,
+        );
       } catch {
         setLearnError(ideaId);
       }
@@ -587,7 +646,15 @@ function Reader({
     void exclusively(async () => {
       setStorySaveError(false);
       try {
-        await store.update((state) => saveStoryToPocket(state, story));
+        await store.update(
+          (state) =>
+            saveStoryToPocket(
+              prepareMutation(state),
+              story,
+              catalog ?? undefined,
+            ),
+          story.id.startsWith("pack:") ? host.prepare : undefined,
+        );
       } catch {
         setStorySaveError(true);
       }
@@ -678,7 +745,10 @@ function Reader({
               style={[styles.band, { backgroundColor: story.accent }]}
             />
             <Text style={ui.eyebrow}>
-              {kindLabels[story.kind]} / {story.topic}
+              {story.id.startsWith("pack:") && story.kind === "original"
+                ? "Original series"
+                : kindLabels[story.kind]}{" "}
+              / {story.topic}
             </Text>
             <Text accessibilityRole="header" style={[ui.title, styles.serif]}>
               {story.title}
@@ -807,7 +877,7 @@ function Reader({
             {!checking && card.id === "discovery-nasa-webb-redshift" && (
               <WebbDiagram />
             )}
-            {!checking && (
+            {!checking && !story.id.startsWith("pack:") && (
               <Button
                 label="Listen to story"
                 disabled={
@@ -856,15 +926,25 @@ function Reader({
                   Try this idea
                 </Link>
               )}
-              {checksForStory(story.id).length > 0 && (
-                <Link
-                  href={{ pathname: "/practice", params: { id: story.id } }}
-                  style={[ui.body, styles.sourceLink]}
-                >
-                  Practice with checks
-                </Link>
-              )}
+              {!story.id.startsWith("pack:") &&
+                catalog?.checks.some((check) =>
+                  story.ideaIds.includes(check.ideaId),
+                ) && (
+                  <Link
+                    href={{ pathname: "/practice", params: { id: story.id } }}
+                    style={[ui.body, styles.sourceLink]}
+                  >
+                    Practice with checks
+                  </Link>
+                )}
             </View>
+            <ContentFeedback idea={card} />
+            {story.id.startsWith("pack:") && (
+              <Text style={ui.muted}>
+                Listen reads this card. Whole-story audio and practice checks
+                are not available for installed packs yet.
+              </Text>
+            )}
             <View style={styles.citationBox}>
               <Text style={ui.eyebrow}>Card source</Text>
               <Text selectable style={ui.body}>
@@ -906,7 +986,14 @@ function Reader({
               </Text>
             </View>
             <SaveButton key={card.id} idea={card} />
-            <ShareIdeaButton key={`share-${card.id}`} idea={card} />
+            {!story.id.startsWith("pack:") && (
+              <ShareIdeaButton key={`share-${card.id}`} idea={card} />
+            )}
+            {story.id.startsWith("pack:") && (
+              <Text style={ui.muted}>
+                Sharing installed pack content is not available here yet.
+              </Text>
+            )}
             <Button
               label={learned ? "Learned ✓" : "Mark learned"}
               disabled={learned || phase !== "ready"}

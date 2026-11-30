@@ -4,6 +4,7 @@ import { allIdeas, isPersonalIdea } from "./personal-ideas.ts";
 import { stories, storyForIdea, type Story } from "./stories.ts";
 import { videosForIdea } from "./videos.ts";
 import { activityForIdea } from "./activities.ts";
+import { contentLanguageForIdea, languageBase } from "./content-language.ts";
 import type { DynamicCatalog } from "./dynamic-catalog.ts";
 
 export type MatchField = "title" | "source" | "author" | "topic" | "body";
@@ -467,8 +468,9 @@ export function suggestCatalogSpelling(query: string): string[] {
 
 export function searchCatalog(
   library: Library,
-  options: CatalogSearchOptions = {},
-  content?: Pick<DynamicCatalog, "ideas" | "stories" | "storyForIdea">,
+  options: CatalogSearchOptions & { language?: string } = {},
+  content?: Pick<DynamicCatalog, "ideas" | "stories" | "storyForIdea"> &
+    Partial<Pick<DynamicCatalog, "cardContext">>,
 ): CatalogSearchResult {
   const query = normalizeSearch(options.query ?? "");
   const parsed = parseSearchQuery(query);
@@ -498,6 +500,13 @@ export function searchCatalog(
     if (
       !options.includeHidden &&
       library.preferences.hiddenTopics.includes(idea.topic)
+    )
+      return [];
+    if (
+      options.language &&
+      options.language !== "all" &&
+      languageBase(contentLanguageForIdea(idea.id, content)) !==
+        languageBase(options.language)
     )
       return [];
     const personal = isPersonalIdea(idea);

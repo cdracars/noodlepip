@@ -31,6 +31,7 @@ import { useLocale } from "../ui/locale-context";
 import { selectionState } from "../ui/selection-state";
 import { TopicVisibility } from "../ui/topic-visibility";
 import { colors, ui } from "../ui/theme";
+import { usePacks } from "../ui/pack-context";
 
 const pageSize = 6;
 const destinations: readonly { href: Href; label: string }[] = [
@@ -51,6 +52,7 @@ interface Feedback {
 
 export default function Settings() {
   const { library, phase, store, baselineRevision } = useLibrary();
+  const { catalog } = usePacks();
   const [preferencesOpened, setPreferencesOpened] = useState(false);
   if (!preferencesOpened && phase === "ready") setPreferencesOpened(true);
   const writing = useRef(false);
@@ -359,7 +361,11 @@ export default function Settings() {
                     recommendations.
                   </Text>
                   {dismissed.slice(0, dismissedLimit).map((id) => {
-                    const title = findIdea(library, id)?.title ?? id;
+                    const title =
+                      findIdea(library, id, catalog ?? undefined)?.title ??
+                      library.externalCards.find((item) => item.id === id)
+                        ?.title ??
+                      id;
                     return (
                       <IdeaEntry key={id} library={library} id={id}>
                         <Pressable
@@ -470,23 +476,46 @@ function IdeaEntry({
   note?: string;
   children?: ReactNode;
 }) {
-  const idea = findIdea(library, id);
+  const { catalog } = usePacks();
+  const idea = findIdea(library, id, catalog ?? undefined);
+  const external = library.externalCards.find((item) => item.id === id);
   if (!idea)
     return (
       <View style={styles.entry}>
-        <Text style={ui.muted}>An idea that is not in this version.</Text>
+        {external ? (
+          <>
+            <Text style={ui.muted}>
+              Content unavailable. Unverified saved label.
+            </Text>
+            <Link
+              href={{ pathname: "/pack-card", params: { id } }}
+              accessibilityLabel={`Open unavailable saved idea: ${external.title}`}
+              style={styles.entryTitle}
+            >
+              {external.title}
+            </Link>
+          </>
+        ) : (
+          <Text style={ui.muted}>An idea that is not in this version.</Text>
+        )}
         {children}
       </View>
     );
   const personal = isPersonalIdea(idea);
-  const story = personal ? undefined : storyForIdea(id);
+  const story = personal
+    ? undefined
+    : catalog
+      ? catalog.storyForIdea(id)
+      : storyForIdea(id);
   // Book and article cards open in their story, where the source is credited.
   const sourced = story;
   const href: Href = personal
     ? { pathname: "/personal", params: { id } }
-    : sourced
-      ? { pathname: "/story", params: { id: sourced.id, idea: id } }
-      : { pathname: "/idea/[id]", params: { id } };
+    : id.startsWith("pack:")
+      ? { pathname: "/pack-card", params: { id } }
+      : sourced
+        ? { pathname: "/story", params: { id: sourced.id, idea: id } }
+        : { pathname: "/idea/[id]", params: { id } };
   return (
     <View style={styles.entry}>
       <Text style={ui.muted}>
@@ -497,7 +526,9 @@ function IdeaEntry({
       <Link
         href={href}
         accessibilityLabel={
-          sourced ? `Open story for ${idea.title}` : `Read ${idea.title}`
+          sourced && !id.startsWith("pack:")
+            ? `Open story for ${idea.title}`
+            : `Read ${idea.title}`
         }
         style={styles.entryTitle}
       >

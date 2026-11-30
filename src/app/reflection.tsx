@@ -104,6 +104,19 @@ function confirmDiscard(message: string, proceed: () => void) {
   }
 }
 
+function confirmReflectionDiscard(proceed: () => void) {
+  const message =
+    "Discard your saved reflection and any unsaved draft? Only the reflection and its recorded source association are removed. Your schedule and learning history stay as they are.";
+  if (Platform.OS === "web") {
+    if (window.confirm(message)) proceed();
+  } else {
+    Alert.alert("Discard saved reflection?", message, [
+      { text: "Keep reflection", style: "cancel" },
+      { text: "Discard reflection", style: "destructive", onPress: proceed },
+    ]);
+  }
+}
+
 function Editor({
   pin: initialPin,
   onReopen,
@@ -163,23 +176,46 @@ function Editor({
     else router.replace("/review");
   }
 
-  async function save(action: "save" | "keep" = "save") {
-    if (working || overLimit || !ready || (action === "keep" && dirty)) return;
-    const text = action === "keep" ? base.reflection : draft;
+  async function save(action: "save" | "keep" | "discard" = "save") {
+    if (
+      working ||
+      !ready ||
+      (action === "save" && overLimit) ||
+      (action === "keep" && dirty)
+    )
+      return;
+    const text =
+      action === "discard" ? "" : action === "keep" ? base.reflection : draft;
     setBusy(true);
     setError(null);
     setNotice(null);
     setCopyNotice(null);
     try {
-      const result = await saveReflectionEditToStore(store, base, text, () => {
-        const snapshot = packHost.getSnapshot();
-        return snapshot.phase === "ready"
-          ? (snapshot.catalog ?? undefined)
-          : undefined;
-      });
+      const result = await saveReflectionEditToStore(
+        store,
+        base,
+        text,
+        () => {
+          const snapshot = packHost.getSnapshot();
+          return snapshot.phase === "ready"
+            ? (snapshot.catalog ?? undefined)
+            : undefined;
+        },
+        packHost.prepare,
+      );
       if (action === "keep") setNotice("Reflection kept.");
-      else {
-        setBase({ ...base, reflection: text.trim() });
+      else if (action === "discard") {
+        setBase({ ...base, reflection: "", reflectionRevision: null });
+        setDraft("");
+        setNotice(
+          "Reflection discarded. Your schedule and learning history are unchanged.",
+        );
+      } else {
+        setBase({
+          ...base,
+          reflection: text.trim(),
+          reflectionRevision: text.trim() ? base.reflectionRevision : null,
+        });
         setDraft(text.trim());
         setNotice(
           result === "saved"
@@ -214,6 +250,27 @@ function Editor({
     } catch {
       setCopyNotice(
         "Could not copy. Select your draft above to copy it manually. Your draft is still here.",
+      );
+    } finally {
+      setCopying(false);
+    }
+  }
+
+  async function copyReflection() {
+    if (copying || working || !base.reflection.length) return;
+    const text = base.reflection;
+    setCopying(true);
+    setCopyNotice(null);
+    try {
+      const result = await copyText(text);
+      setCopyNotice(
+        result === "copied"
+          ? "Reflection copied."
+          : "Could not copy the saved reflection. Nothing was discarded.",
+      );
+    } catch {
+      setCopyNotice(
+        "Could not copy the saved reflection. Nothing was discarded.",
       );
     } finally {
       setCopying(false);
@@ -258,10 +315,26 @@ function Editor({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={ui.content}
       >
-        <Text style={ui.eyebrow}>{base.idea.topic} / Your reflection</Text>
+        <Text style={ui.eyebrow}>
+          {base.idea
+            ? `${base.idea.topic} / Your reflection`
+            : "Your saved reflection"}
+        </Text>
         <Text accessibilityRole="header" style={ui.title}>
           Edit your reflection
         </Text>
+        {!base.idea && (
+          <>
+            <Text accessibilityRole="header" style={ui.heading}>
+              {base.title}
+            </Text>
+            <Text style={ui.muted}>
+              UNVERIFIED saved labels: {base.externalReference?.packTitle} /{" "}
+              {base.externalReference?.title}. These labels do not verify the
+              original content.
+            </Text>
+          </>
+        )}
         <View
           {...(Platform.OS === "web"
             ? {
@@ -389,15 +462,28 @@ function Editor({
         />
         <Button
           label="Keep this reflection"
-          disabled={working || !ready || dirty || !!overLimit}
+          disabled={
+            working || !ready || dirty || !!overLimit || !base.reflection.trim()
+          }
           onPress={() => void save("keep")}
         />
         {dirty && (
           <Text style={ui.muted}>
             Save your changes or discard draft changes before keeping the saved
-            reflection.
+            reflection. Copy reflection uses the saved note; Copy draft uses
+            your unsaved text.
           </Text>
         )}
+        <Button
+          label="Copy reflection"
+          disabled={copying || working || !base.reflection.length}
+          onPress={() => void copyReflection()}
+        />
+        <Button
+          label="Discard reflection"
+          disabled={working || copying || !ready || !base.reflection.trim()}
+          onPress={() => confirmReflectionDiscard(() => void save("discard"))}
+        />
         <Button
           label="Copy draft"
           disabled={copying || !draft.length}

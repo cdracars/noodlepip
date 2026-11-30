@@ -42,10 +42,12 @@ import { useClock } from "../ui/use-clock";
 import { useLocale } from "../ui/locale-context";
 import { formatLocaleDate, formatRelativeDate } from "../domain/locale-dates";
 import { buildReadingPlan } from "../domain/reading-plan";
+import { usePacks } from "../ui/pack-context";
 
 const goals = [3, 5, 10] as const;
 
 function ideaHref(library: Library, id: string): Href {
+  if (id.startsWith("pack:")) return { pathname: "/pack-card", params: { id } };
   const idea = findIdea(library, id);
   if (idea && isPersonalIdea(idea))
     return { pathname: "/personal", params: { id } };
@@ -97,6 +99,7 @@ const dueIdeaForms = {
 
 export default function Today() {
   const { library, phase, store } = useLibrary();
+  const { catalog } = usePacks();
   const { formattingLocale } = useLocale();
   const { now } = useClock();
   const timeZone = deviceTimeZone();
@@ -140,11 +143,11 @@ export default function Today() {
       return;
     }
     try {
-      const report = buildLearningHistoryReport(library, {
-        start: exportStart,
-        end: exportEnd,
-        timeZone,
-      });
+      const report = buildLearningHistoryReport(
+        library,
+        { start: exportStart, end: exportEnd, timeZone },
+        catalog ?? undefined,
+      );
       setExportError(null);
       setExportPreview({
         report,
@@ -205,7 +208,7 @@ export default function Today() {
     historyDays.find((item) => item.day === days[0].day) ??
     historyDays[0];
   const dayIdeas = (day?.ideaIds ?? []).flatMap((id) => {
-    const idea = findIdea(library, id);
+    const idea = findIdea(library, id, catalog ?? undefined);
     return idea ? [idea] : [];
   });
   const dayMatches = dayIdeas.filter((idea) =>
@@ -244,11 +247,13 @@ export default function Today() {
   const saved = new Set(
     library.collections.flatMap((collection) => collection.ideaIds),
   ).size;
-  const due = dueReviews(library, now);
+  const due = dueReviews(library, now, undefined, [], catalog ?? undefined);
   const next = library.reviews
     .filter((review) => !review.suspended && review.dueAt > now)
     .sort((a, b) => a.dueAt - b.dueAt || a.ideaId.localeCompare(b.ideaId))[0];
-  const nextIdea = next ? findIdea(library, next.ideaId) : undefined;
+  const nextIdea = next
+    ? findIdea(library, next.ideaId, catalog ?? undefined)
+    : undefined;
   const allContinuing = continuingStories(library);
   const stalePlaces = stories.filter((story) => {
     const id = library.discovery.storyPositions[story.id];

@@ -51,6 +51,7 @@ import {
   type RemovalUndo,
 } from "../../domain/collection-undo";
 import { stories, storyForIdea } from "../../domain/stories";
+import { usePacks } from "../../ui/pack-context";
 
 const savedIdeaForms = {
   one: "{count} saved idea",
@@ -66,6 +67,10 @@ const restoredIdeaForms = {
 };
 export default function Pocket() {
   const { library, phase, store, baselineRevision } = useLibrary();
+  const { catalog } = usePacks();
+  const currentStories = catalog?.stories ?? stories;
+  const currentStoryForIdea = (id: string) =>
+    catalog ? catalog.storyForIdea(id) : storyForIdea(id);
   const [selected, setSelected] = useState("pocket");
   const [name, setName] = useState("");
   const [query, setQuery] = useState("");
@@ -174,7 +179,7 @@ export default function Pocket() {
   const collection =
     library.collections.find((item) => item.id === selected) ??
     library.collections[0];
-  const readingStories = stories.flatMap((story) => {
+  const readingStories = currentStories.flatMap((story) => {
     const position = story.ideaIds.indexOf(
       library.discovery.storyPositions[story.id],
     );
@@ -186,13 +191,18 @@ export default function Pocket() {
   const pocketName =
     library.collections.find((item) => item.id === "pocket")?.name ??
     "My pocket";
-  const knownIdeas = new Map(allIdeas(library).map((idea) => [idea.id, idea]));
+  const knownIdeas = new Map(
+    allIdeas(library, catalog?.ideas).map((idea) => [idea.id, idea]),
+  );
+  const unavailableSaved = library.externalCards.filter(
+    (row) => collection.ideaIds.includes(row.id) && !knownIdeas.has(row.id),
+  );
   const savedIdeas = collection.ideaIds.flatMap((id) => {
     const idea = knownIdeas.get(id);
     return idea ? [idea] : [];
   });
   function sourceOf(idea: (typeof savedIdeas)[number]) {
-    const story = storyForIdea(idea.id);
+    const story = currentStoryForIdea(idea.id);
     return story
       ? { id: story.id, title: story.title }
       : {
@@ -222,14 +232,14 @@ export default function Pocket() {
   const nextSaved = nextUnlearnedSaved ?? savedIdeas[0];
   const nextSavedStory =
     nextSaved && !isPersonalIdea(nextSaved)
-      ? storyForIdea(nextSaved.id)
+      ? currentStoryForIdea(nextSaved.id)
       : undefined;
   const matchingIdeas = savedIdeas.filter((idea) => {
     if (effectiveSource !== "all" && sourceOf(idea).id !== effectiveSource)
       return false;
     if (learningView === "learned" && !learnedIds.has(idea.id)) return false;
     if (learningView === "unlearned" && learnedIds.has(idea.id)) return false;
-    const story = storyForIdea(idea.id);
+    const story = currentStoryForIdea(idea.id);
     return `${idea.title} ${idea.body} ${idea.topic} ${story?.title ?? ""} ${story?.author ?? ""}`
       .toLocaleLowerCase()
       .includes(needle);
@@ -1475,6 +1485,28 @@ export default function Pocket() {
                 );
               })}
             </View>
+            {unavailableSaved.length > 0 && (
+              <View style={ui.card}>
+                <Text accessibilityRole="header" style={ui.heading}>
+                  Unavailable saved content
+                </Text>
+                <Text style={ui.muted}>
+                  These references and private notes are kept. Choose a
+                  reference to reinstall its content or remove it from this
+                  collection. Backup labels are unverified.
+                </Text>
+                {unavailableSaved.map((row) => (
+                  <Link
+                    key={row.id}
+                    href={{ pathname: "/pack-card", params: { id: row.id } }}
+                    accessibilityLabel={`Open unavailable saved idea: ${row.title}`}
+                    style={ui.body}
+                  >
+                    {row.title} · {row.packTitle}
+                  </Link>
+                ))}
+              </View>
+            )}
             {savedIdeas.length > 0 && matchingIdeas.length === 0 && (
               <View style={[ui.card, styles.story]}>
                 <Text style={ui.heading}>No saved ideas match.</Text>

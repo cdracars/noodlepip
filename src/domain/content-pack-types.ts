@@ -1,6 +1,7 @@
 import type { Idea } from "./catalog.ts";
 import type { Story } from "./stories.ts";
 import type { ComprehensionCheck } from "./checks.ts";
+import { canonicalContentLanguage } from "./content-language.ts";
 
 /** Initial editorial payload allowlist; this is not a determination of source rights. */
 export type ContentPackLicense = "MIT" | "CC0-1.0";
@@ -24,6 +25,8 @@ export interface ContentPackManifest {
   readonly license: ContentPackLicense;
   readonly cardCount: number;
   readonly minAppVersion: string;
+  /** Missing only on legacy manifests; parsing never inserts a default. */
+  readonly language?: string;
 }
 /** A media asset retains its own license and references independently verified evidence. */
 export interface ContentPackMediaAsset {
@@ -72,6 +75,7 @@ const fields = [
   "license",
   "cardCount",
   "minAppVersion",
+  "language",
 ] as const;
 /** The precedence-bearing parts of a version; build metadata has no precedence. */
 export interface SemanticVersion {
@@ -199,12 +203,20 @@ function inspect(input: unknown): {
   }
   for (const field of fields) {
     const value = values[field];
+    if (field === "language" && !Object.hasOwn(values, field)) continue;
     if (!Object.hasOwn(values, field)) {
       issues.push({
         field,
         code: "required",
         message: "This field is required.",
       });
+    } else if (field === "language") {
+      if (!canonicalContentLanguage(value))
+        issues.push({
+          field,
+          code: "invalid",
+          message: "Use a bounded BCP 47 language tag.",
+        });
     } else if (field === "license") {
       if (value !== "MIT" && value !== "CC0-1.0")
         issues.push({
@@ -290,6 +302,9 @@ function inspect(input: unknown): {
       license: values.license === "CC0-1.0" ? "CC0-1.0" : "MIT",
       cardCount: typeof values.cardCount === "number" ? values.cardCount : 0,
       minAppVersion: text("minAppVersion"),
+      ...(Object.hasOwn(values, "language")
+        ? { language: canonicalContentLanguage(values.language)! }
+        : {}),
     },
   };
 }

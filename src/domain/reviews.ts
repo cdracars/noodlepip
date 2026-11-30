@@ -139,6 +139,13 @@ export function gradeReview(
     ? { revision: reference.revision, digest: reference.digest }
     : null;
   if (
+    !currentEditorial &&
+    (current.assessmentRevision || current.reflectionRevision)
+  )
+    throw new Error(
+      "Verify the current editorial context before assessing this recorded revision. Your draft is still here.",
+    );
+  if (
     expectedEditorial !== undefined &&
     !sameRevisionAssociation(expectedEditorial, currentEditorial)
   )
