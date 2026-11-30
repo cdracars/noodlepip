@@ -801,7 +801,7 @@ test("media identities, paths and evidence references do not repeat", () => {
   ]);
 });
 
-test("the bundled 116-card, 22-story, 80-check catalog parses unchanged and detached", () => {
+test("the bundled 141-card, 27-story, 105-check catalog parses unchanged and detached", () => {
   const input = {
     formatVersion: 1,
     cards: ideas,
@@ -811,9 +811,9 @@ test("the bundled 116-card, 22-story, 80-check catalog parses unchanged and deta
   };
   const before = JSON.stringify(input);
   const parsed = parseContentPackPayload(input);
-  assert.equal(parsed.cards.length, 116);
-  assert.equal(parsed.stories.length, 22);
-  assert.equal(parsed.checks.length, 80);
+  assert.equal(parsed.cards.length, 141);
+  assert.equal(parsed.stories.length, 27);
+  assert.equal(parsed.checks.length, 105);
   assert.deepEqual(parsed, input);
   assert.equal(JSON.stringify(input), before);
   assert.notEqual(parsed.cards[0], ideas[0]);

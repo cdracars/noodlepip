@@ -2,6 +2,7 @@ import { ideas, type Idea } from "./catalog.ts";
 import { discoveryStories } from "./discovery-content.ts";
 import { releaseAStories } from "./release-a.ts";
 import { releaseBStories } from "./release-b.ts";
+import { releaseCStories } from "./release-c.ts";
 
 export interface Story {
   id: string;
@@ -40,6 +41,7 @@ export const stories: readonly Story[] = [
   ...discoveryStories,
   ...releaseAStories,
   ...releaseBStories,
+  ...releaseCStories,
   ...originals.flatMap(({ topic, titles, accent }) =>
     titles.map((title, part) => ({
       id: `story-original-${topic.toLowerCase()}-${part + 1}`,

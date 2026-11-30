@@ -1655,15 +1655,40 @@
       "limits": [
         "No fullbook/fullEmersonessay reading, bodyimagecollation, French/Latincomparison, empiricalefficacy, legalexpert or namedsubjectexpert review. Publication and appactivation remain separate."
       ]
+    },
+    "S098": {
+      "summary": "Release C joins the development catalog with 25 cards, five stories and 25 checks; every earlier ID, story card order and check reference is preserved.",
+      "checks": [
+        "release-integration.test.ts: observed RED116 versus141, then2/2 GREEN; totals derive from captured baseline plus Release C arrays; S082 validates141/27/105 with no issues.",
+        "corrections.test.ts: observed empty-seed RED then18/18 GREEN; the dated James wording entry creates no review flags.",
+        "Original216-review near-cap v6 migration passes without writes; schema7 remains unchanged and its existing catalog-dependent allowance grows450 characters.",
+        "npm run check:563/563 Node tests, typecheck, zero-warning lint and content/backlog checks pass; fresh web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Development integration is allowed before S097 expert sign-off; no expert, learner-effectiveness, worldwide-rights or public-release approval.",
+        "The immutable v0.18 phone preview remains unchanged."
+      ]
+    },
+    "S099": {
+      "summary": "Release C reader journeys verify five-card reading, explained checks, explicit learning, retained Explore query/results and exact-card resume after reload.",
+      "checks": [
+        "Root observed initial missing-James-heading browser RED before runtime wiring; initial journey passed after fresh export.",
+        "17/17 focused release journeys pass, including all five new book source overviews in the existing releases suite and the two James reader journeys.",
+        "Full Playwright suite361/361 passes:344 app journeys,7 browser API cases and10 pure Webb cases. The added Explore/resume journey is characterization, not an independently observed RED."
+      ],
+      "limits": [
+        "Phone-sized Chromium evidence; no physical iPhone/Android, screen-reader or learner study.",
+        "Expert review and publication are separate from reader verification."
+      ]
     }
   },
   "claimed": {},
   "latestMilestone": {
-    "version": "0.19.0",
-    "baseline": "f2dc4fa",
-    "tasks": ["S094", "S095", "S096"],
-    "evidence": "docs/release-c-provenance.md",
-    "limits": "Five-work staged draft25cards25checks; AI-assisted sourcepass complete with onewordingcorrection. Runtimecatalog116/22/80 unchanged. Namedexpert/publicationstepsopen; Poincareundatedimpressionidentityassumption explicit."
+    "version": "0.20.0",
+    "baseline": "be6f335",
+    "tasks": ["S098", "S099"],
+    "evidence": "docs/validation.md",
+    "limits": "Development catalog141/27/105; schema7/dependencies unchanged, existing catalog-based cap grows450. Expert/publication and physical-device steps remain open. Frozen phone preview staysv0.18/e90113d."
   },
   "partial": {
     "S213": {

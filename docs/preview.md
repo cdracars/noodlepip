@@ -1,5 +1,7 @@
 # Try the learning preview
 
+The phone walkthrough below describes the frozen version 0.18 preview. Development version 0.20 adds the five Release C books (141 cards / 27 stories / 105 checks); it has not replaced that phone preview. See the [current parity ledger](spec/parity-ledger.md) for development status.
+
 ## New in 0.18
 
 For You prefers a different source from the preceding generated card whenever its current priority cohort permits. If the cohort has only the preceding source, Why this card explains the repeat. View filters can hide intervening cards; this is a generation rule, not a guarantee of visible alternation in every filtered view.

@@ -1,10 +1,9 @@
-// Unpublished S093 sample for owner review. No runtime catalog integration.
+// Approved Release C sample and development catalog assembly. Publication remains gated.
 // See docs/release-c-provenance.md for exact-edition evidence and review limits.
 import type { Idea } from "./catalog.ts";
 import type { ProvenanceRecord } from "./content-provenance.ts";
 import type { Story } from "./stories.ts";
 import type { ComprehensionCheck } from "./checks.ts";
-import type { CorrectionEntry } from "./corrections.ts";
 import {
   releaseCBaconIdeas,
   releaseCBaconStory,
@@ -272,8 +271,8 @@ export const releaseCSampleProvenance: readonly ProvenanceRecord[] = [
     "United States only first-release review scope. Exact title and copyright images inspected; basis is pre-1931 US publication under Copyright Office Circular 15A p. 2. This draft is unpublished and has owner sample-quality approval dated 2026-11-30; source checks, independent review and publication remain separate; no worldwide or other-work clearance is implied.",
 }));
 
-// This assembly remains outside catalog.ts / stories.ts / checks.ts. Drafting
-// approval does not activate the content or satisfy the publication gates.
+// Development integration under S098. Expert review and publication sign-off
+// remain separate from sample-quality approval and catalog wiring.
 export const releaseCIdeas: readonly Idea[] = [
   ...releaseCBaconIdeas,
   ...releaseCSampleIdeas,
@@ -311,16 +310,4 @@ export const releaseCProvenance: readonly ProvenanceRecord[] = [
   ...releaseCEmersonProvenance,
 ];
 
-// Draft-only register: staged IDs are not in the shipped catalog's seed yet.
-// Validated through the same S087 rules with the staged catalog in tests.
-export const releaseCCorrections: readonly CorrectionEntry[] = [
-  {
-    id: "corr-release-c-james-method-option",
-    date: "2026-11-30",
-    cardIds: ["discovery-c-james-method-before-verdict"],
-    checkIds: ["check-c-james-method-before-verdict"],
-    changeType: "wording",
-    reviewerRole: "editor",
-    invalidatesReview: false,
-  },
-];
+export { releaseCCorrections } from "./release-c-corrections.ts";

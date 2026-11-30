@@ -325,7 +325,7 @@ test("a length band combines with topic, its visible ranges do not overlap, and 
   );
   assert.deepEqual(
     cardLengthBands.map((range) => range.label),
-    ["Short · 1–81 words", "Medium · 82–93 words", "Long · 94+ words"],
+    ["Short · 1–87 words", "Medium · 88–93 words", "Long · 94+ words"],
   );
   for (let index = 1; index < cardLengthBands.length; index += 1)
     assert.equal(

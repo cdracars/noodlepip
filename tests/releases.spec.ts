@@ -1,10 +1,15 @@
 import { expect, test } from "@playwright/test";
 import { releaseAStories } from "../src/domain/release-a";
 import { releaseBStories } from "../src/domain/release-b";
+import { releaseCStories } from "../src/domain/release-c";
 import { ideas } from "../src/domain/catalog";
 import { checksForStory } from "../src/domain/checks";
 
-for (const story of [...releaseAStories, ...releaseBStories]) {
+for (const story of [
+  ...releaseAStories,
+  ...releaseBStories,
+  ...releaseCStories,
+]) {
   test(`${story.id} opens its five cards and explained checks without auto-learning`, async ({
     page,
     context,

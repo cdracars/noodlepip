@@ -3,6 +3,7 @@ import { discoveryStories } from "./discovery-content.ts";
 import { stories } from "./stories.ts";
 import { releaseAChecks } from "./release-a.ts";
 import { releaseBChecks } from "./release-b.ts";
+import { releaseCChecks } from "./release-c.ts";
 const sourceWorks: Record<string, string> = {
   "story-darwin-origin-of-species":
     "Charles Darwin, On the Origin of Species (1859 first edition)",
@@ -491,6 +492,7 @@ export const checks: readonly ComprehensionCheck[] = [
   ...starterChecks,
   ...releaseAChecks,
   ...releaseBChecks,
+  ...releaseCChecks,
 ];
 
 export function checkForIdea(ideaId: string): ComprehensionCheck | undefined {

@@ -1,8 +1,8 @@
 # Correction register
 
-Status: **rules implemented; shipped-catalog register unpopulated; one staged Release C wording entry.** `seedCorrections` in `src/domain/corrections.ts` remains empty because the shipped-catalog candidates below did not establish the required evidence. The separately scoped draft entry below has exact IDs, date and role and is validated with the staged catalog through the same S087 rules.
+Status: **rules implemented; one recorded Release C wording entry in the development catalog.** `seedCorrections` includes the exact-ID, dated editorial record below. The earlier candidate records still lack sufficient evidence. No correction-history UI or human-review claim is added.
 
-Implementation: `src/domain/corrections.ts`, tested by `src/domain/corrections.test.ts` (17 public-rule tests, run with `node --test src/domain/corrections.test.ts`).
+Implementation: `src/domain/corrections.ts`, tested by 18 public-rule tests (`node --test src/domain/corrections.test.ts`).
 
 ## Entry shape
 
@@ -67,11 +67,11 @@ Each candidate was checked against the repository's own records. None met all th
 
 To populate the register, a future correction needs: the exact card and check IDs as they appear in source, the date the change was made, the reviewer's role as recorded by whoever reviewed it, and a change type decided against the rules above. A record that only describes an edit in prose does not qualify.
 
-## Staged release correction history
+## Recorded Release C correction history
 
-### Staged Release C wording correction, 2026-11-30
+### Release C wording correction, 2026-11-30
 
-`releaseCCorrections` in `src/domain/release-c.ts` records:
+`releaseCCorrections` in `src/domain/release-c-corrections.ts` (re-exported by `release-c.ts`) records:
 
 ```json
 {
@@ -93,12 +93,7 @@ inquiry does not settle the schedule or priorities. Key a, the approved card
 body and James's source claim are unchanged. Role `editor` identifies root's
 AI-assisted editorial function; no human or expert credential is asserted.
 
-`src/domain/release-c.test.ts` validates this entry using
-`buildCorrectionRegister` with the isolated 25-card/25-check draft snapshot and
-confirms that a wording entry creates no review flags. Draft IDs are absent
-from the shipped catalog, so inserting them into the shipped `seedCorrections`
-would be invalid today. Future catalog integration must reconcile this entry
-explicitly; this draft record does not create a runtime history interface.
+The entry is included in `seedCorrections` when its card and check join the development catalog under S098. Tests validate it through both the isolated Release C snapshot and the public catalog register, and confirm it creates no review flags. The data module avoids coupling the correction rules to the full editorial assembly. An empty supplied register still returns `unpopulated`.
 
 ## Limits
 
@@ -110,6 +105,6 @@ explicitly; this draft record does not create a runtime history interface.
 
 ## Integration notes for the owning root
 
-- `seedCorrections` is the shipped-catalog entry point. Staged release entries use an explicit draft catalog until integration. Rules do not read the store or any file.
+- `seedCorrections` is the current catalog entry point. Unintegrated future releases must use an explicit draft catalog until their IDs are available. Rules do not read the store or any file.
 - A future correction-history UI can call `correctionReport` and render `status` as shown. S088 is the separate, decision-gated retired-card/tombstone task; this module does not implement it.
 - Review flags are for editorial and reader notices. Wiring them into the check or reflection UI is a separate integration step.

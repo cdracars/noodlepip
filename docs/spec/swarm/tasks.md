@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":155,"gated:decision":32,"dependency":28,"ready":3,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":157,"gated:decision":32,"dependency":27,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":2,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -103,8 +103,8 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S095](content.md#s095) | editorial-release-c | Release C creativity stories | complete | S094, S082 | rel-c-content |
 | [S096](content.md#s096) | editorial-release-c | Release C factual second pass | complete | S094, S095 | rel-c-review |
 | [S097](content.md#s097) | editorial-release-c | Release C subject-expert review | gated:decision | S096, S086 | rel-c-review |
-| [S098](content.md#s098) | editorial-release-c | Release C integration into the catalog | ready | S096, S082 | rel-c-integration |
-| [S099](content.md#s099) | editorial-release-c | Release C reader journey | dependency | S098 | rel-c-integration |
+| [S098](content.md#s098) | editorial-release-c | Release C integration into the catalog | complete | S096, S082 | rel-c-integration |
+| [S099](content.md#s099) | editorial-release-c | Release C reader journey | complete | S098 | rel-c-integration |
 | [S100](content.md#s100) | editorial-release-d | Research: technology, learning and attention source candidates | complete | S084 | rel-d-sources |
 | [S101](content.md#s101) | editorial-release-d | Decision: approve the Release D source mix | gated:decision | S100 | rel-d-sources |
 | [S102](content.md#s102) | editorial-release-d | Release D sample story with a fact map | dependency | S101 | rel-d-content |

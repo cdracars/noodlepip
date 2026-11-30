@@ -1,8 +1,8 @@
-# Release C: James sample draft (S093)
+# Release C: approved sample and development integration
 
 Cody approved this finished five-card sample on 2026-11-30 as the model for drafting the rest of the already selected five-work mix. That is owner sample-quality approval, not independent expert review or publication approval.
 
-This is one non-runtime five-card Decisions story, prepared with AI assistance
+This began as one isolated five-card Decisions sample, prepared with AI assistance
 on 2026-11-30. The initial source-mix approval allowed the sample draft; the
 subsequent sample-quality approval allows drafting the remaining selected works.
 Neither clears other editions or authorizes publication. No independent human,
@@ -10,8 +10,7 @@ subject-expert or real-reader review is recorded.
 
 The sample lives in `src/domain/release-c.ts`. It exports draft data, a per-card
 claim map and six complete S081 provenance records (one story, five cards).
-It is not imported into runtime catalog, story or check assembly. It adds no
-scheduled comprehension checks. No source passage or image is bundled.
+Under S098 the five-work assembly now joins the development catalog, story and check exports. It adds 25 cards, five stories and 25 scheduled checks. Expert/publication sign-off remains open. No source passage or image is bundled.
 
 ## Exact source and retrieval
 
@@ -181,4 +180,12 @@ The fresh [25-card/check source comparison](release-c-second-pass.md) supported 
 
 A separate [US term assessment](release-c-us-term-review.md) corrects the earlier assumption that a US imprint is necessary for these published foreign works. Official Copyright Office restoration/term sources support an expiration rationale for the verified 1858 Bacon translation and 1926 Wallas prose. Poincare's matching Maitland translation is independently documented by January 1915, but linking this undated impression to that historical textual layer remains an explicit assumption. These are bounded research conclusions, not owner publication approval, a worldwide rights claim or clearance of modern additions. The earlier author notes preserve what was known at their writing time.
 
-S096 is therefore a completed AI-assisted source pass with its one wording finding resolved by root. Named subject-expert review and publication remain open. No draft has entered the app catalog. Whole checking and a fresh web export are recorded in docs/validation.md; structural and format tests do not prove educational effectiveness.
+S096 is therefore a completed AI-assisted source pass with its one wording finding resolved by root. Named subject-expert review and publication remain open. At that drafting checkpoint no draft had entered the app catalog; S098 development integration below supersedes that status. Whole checking and a fresh web export are recorded in docs/validation.md; structural and format tests do not prove educational effectiveness.
+
+## Development integration (S098/S099, 2026-11-30)
+
+Release C is appended to the shared catalog, stories and checks in version 0.20.0. The fixed pre-integration fixture preserves all 116 prior card IDs, 22 story IDs with ordered card lists, and 80 check IDs with card references. Current totals are derived as that baseline plus the reviewed 25 cards, five stories and 25 checks: 141 / 27 / 105. S082 structural validation reports no duplicate, dangling or orphan records.
+
+The wording correction joins the public correction seed without invalidating reviews. Library schema 7 is unchanged; its existing catalog-dependent headroom formula grows by 450 characters. The original 216-review near-cap v6 migration fixture still passes without writing or changing its data. Older schema bounds remain enforced.
+
+Browser checks cover all five new source overviews and authored explanations without auto-learning, plus the James five-card reader, explicit learning, Explore query/results on Back and exact-card resume after reload. See [validation](validation.md) for final verification evidence. Integration is explicitly allowed before S097 expert sign-off. No expert, learner-effectiveness, worldwide-rights, installation or public-release approval is recorded. The immutable v0.18 phone preview is unchanged.

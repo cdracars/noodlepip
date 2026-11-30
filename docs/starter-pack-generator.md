@@ -6,7 +6,7 @@ Run with Node 24 from the repository:
 node scripts/build-starter-pack.mjs
 ```
 
-The default output is ignored `.expo/starter-pack/manifest.json` and `payload.json`. `--out <directory>` selects a generated-output directory; blank values are rejected. Valid builds overwrite those two files. Keys are sorted; array order and bundled text are preserved. The payload carries `formatVersion: 1`, with all 116 cards, 22 stories, 80 checks and an empty media list. There are no generated timestamps or media bytes.
+The default output is ignored `.expo/starter-pack/manifest.json` and `payload.json`. `--out <directory>` selects a generated-output directory; blank values are rejected. Valid builds overwrite those two files. Keys are sorted; array order and bundled text are preserved. The payload carries `formatVersion: 1`, with all 141 cards, 27 stories, 105 checks and an empty media list. There are no generated timestamps or media bytes.
 
 The manifest records exact UTF-8 payload size and SHA-256. Before creating or overwriting output, the generator validates the manifest, running app compatibility and the payload decoded from the exact serialized bytes. Invalid catalog fields or links and invalid versions leave existing output unchanged. An I/O failure during the two writes can still leave a partial pair: this development generator is not an atomic pack installer. Consumers must never trust matching filenames alone.
 

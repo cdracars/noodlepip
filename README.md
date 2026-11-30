@@ -1,10 +1,10 @@
 ﻿# Noodlepip
 
-Version 0.19 adds private collection descriptions, three pinned collections and explicit pause/resume for recall. Existing libraries migrate locally; back up before moving data to an older app, which cannot read schema 7.
+Version 0.20 connects five approved book stories to the development catalog: Bacon, James, Poincare, Wallas and Emerson. That adds 25 cards and 25 explained checks. Named expert review and public release remain separate; the frozen phone preview stays on version 0.18. Collection descriptions, three pinned collections and recall pause/resume remain available in schema 7.
 
 **Tiny ideas. Good for your noodle.**
 
-**Read. Watch. Try.** Trade a few minutes of scrolling for an idea worth keeping. Version 0.18 adds source variety in discovery, a literal plain-text draft import and a Sun-Moon tides lab. The optional reading ruler and hardened narration interruption/text following remain available. Library removal undo, independent reflection editing, session-only recall limits, public history reports, optional UTM omission and Read/Watch/Try discovery remain available. The pilot has **116 cards, 22 stories and 80 authored checks**, with four original clips, three publisher-video entries and five labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
+**Read. Watch. Try.** Trade a few minutes of scrolling for an idea worth keeping. Version 0.18 adds source variety in discovery, a literal plain-text draft import and a Sun-Moon tides lab. The optional reading ruler and hardened narration interruption/text following remain available. Library removal undo, independent reflection editing, session-only recall limits, public history reports, optional UTM omission and Read/Watch/Try discovery remain available. The pilot has **141 cards, 27 stories and 105 authored checks**, with four original clips, three publisher-video entries and five labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 
@@ -18,7 +18,7 @@ Remaining product work is decomposed in the [swarm backlog](docs/spec/swarm/READ
 - Read, Watch and Try discovery modes, with video and interactive entries in mixed sessions.
 - Four original 20-second video explainers with captions/transcripts and three explicitly loaded publisher videos.
 - Five hands-on prediction-and-experiment lessons: natural selection, wavelength stretching, text contrast, seasons and idealized Sun-Moon tidal alignment.
-- Eighty source-backed cards in sixteen book/article stories, plus 36 practical reads in six original series.
+- 105 source-backed cards in 21 book/article stories, plus 36 practical reads in six original series.
 - Ordered source stories with author links, exact-card links, saved reading position and optional self-assessed practice.
 - Original Snow water-supply and Webb wavelength diagrams on their matching story cards, with visible data, source citations and interpretation limits.
 - Foreground listening in the feed and story reader, with voice previews, 0.75×–1.5× speed choices and automatic stopping when you move to another card or screen. Single-card Story listening highlights engine-reported spoken spans; engines without boundary events keep plain text. Explicit story queues can continue across app screens while foregrounded, without this highlighting yet.

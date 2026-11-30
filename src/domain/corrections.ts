@@ -1,3 +1,5 @@
+import { releaseCCorrections } from "./release-c-corrections.ts";
+
 // Public correction register rules. Pure and read-only: nothing here mutates
 // reflections, grades, learned state or schedules. Editorial record: docs/corrections.md.
 
@@ -67,11 +69,8 @@ export interface CorrectionCatalog {
   readonly checks: readonly { readonly id: string; readonly ideaId: string }[];
 }
 
-/**
- * Unpopulated on purpose. The three audited candidate records do not establish a verified exact
- * affected-ID set, change date and reviewer role; see docs/corrections.md before adding one.
- */
-export const seedCorrections: readonly unknown[] = [];
+/** Verified editorial records for catalog content; not a claim of human review. */
+export const seedCorrections: readonly unknown[] = releaseCCorrections;
 
 export type ReviewFlag = {
   readonly kind: "check" | "reflection";

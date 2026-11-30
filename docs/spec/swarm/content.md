@@ -349,7 +349,7 @@ Wire the Release C stories, cards and checks into the shared catalog, story list
 - IDs are unique across the whole catalog according to the S082 validator.
 - The integration test asserts the new totals from the data, not from hand-typed numbers.
 
-State: ready. Seam: rules. Effort: medium. Batch: rel-c-integration.
+State: complete. Seam: rules. Effort: medium. Batch: rel-c-integration.
 
 Dependencies: [S096](content.md#s096), [S082](content.md#s082).
 
@@ -369,7 +369,7 @@ Browser journey: a reader finds a Release C story in Explore, opens it at its fi
 - Back from the story restores the same Explore query and results.
 - After reload, resume opens the exact card in the story.
 
-State: dependency. Seam: journey. Effort: small. Batch: rel-c-integration.
+State: complete. Seam: journey. Effort: small. Batch: rel-c-integration.
 
 Dependencies: [S098](content.md#s098).
 

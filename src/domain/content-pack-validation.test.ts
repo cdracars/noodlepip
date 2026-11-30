@@ -14,10 +14,10 @@ const valid = {
   checks: [{ id: "check-a", ideaId: "card-a" }],
 };
 
-test("the current 116-card, 22-story, 80-check catalog validates without changing any records", () => {
-  assert.equal(ideas.length, 116);
-  assert.equal(stories.length, 22);
-  assert.equal(checks.length, 80);
+test("the current 141-card, 27-story, 105-check catalog validates without changing any records", () => {
+  assert.equal(ideas.length, 141);
+  assert.equal(stories.length, 27);
+  assert.equal(checks.length, 105);
   const pack = { cards: ideas, stories, checks };
   const before = JSON.stringify(pack);
   assert.deepEqual(validateContentPack(pack), []);
@@ -108,20 +108,20 @@ test("an orphan card is reported without mutating frozen input", () => {
 test("content report measures the bundled preview and exact proposed-launch shortfalls", () => {
   const report = buildContentReport({ cards: ideas, stories, checks });
   assert.deepEqual(report.counts, {
-    cards: 116,
-    stories: 22,
-    checks: 80,
+    cards: 141,
+    stories: 27,
+    checks: 105,
     topics: 8,
-    sourceKinds: { book: 4, article: 12, original: 6 },
-    sourcedCards: 80,
+    sourceKinds: { book: 9, article: 12, original: 6 },
+    sourcedCards: 105,
     originalCards: 36,
     unassignedCards: 0,
     topicsByCardCount: {
       Attention: 12,
       Creativity: 10,
-      Decisions: 17,
+      Decisions: 27,
       History: 15,
-      Learning: 17,
+      Learning: 32,
       Philosophy: 5,
       Science: 30,
       Technology: 10,
@@ -137,16 +137,16 @@ test("content report measures the bundled preview and exact proposed-launch shor
       ]),
     ),
     {
-      cards: 184,
-      stories: 28,
+      cards: 159,
+      stories: 23,
       topics: 0,
-      sourcedStories: 14,
-      bookStories: 11,
+      sourcedStories: 9,
+      bookStories: 6,
       "topic:Attention": 8,
       "topic:Creativity": 10,
-      "topic:Decisions": 3,
+      "topic:Decisions": 0,
       "topic:History": 5,
-      "topic:Learning": 3,
+      "topic:Learning": 0,
       "topic:Philosophy": 15,
       "topic:Science": 0,
       "topic:Technology": 10,

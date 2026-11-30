@@ -18,11 +18,12 @@ import {
 import { validateContentPack } from "./content-pack-validation.ts";
 import { auditCheckFormats } from "./check-format-audit.ts";
 import { ideas } from "./catalog.ts";
+import { releaseCBaseline } from "./fixtures/release-c-baseline.ts";
 import { stories } from "./stories.ts";
 import { checks } from "./checks.ts";
 import { buildCorrectionRegister, reviewFlagsFor } from "./corrections.ts";
 
-test("the staged wording correction uses the public register rules without invalidating reviews", () => {
+test("the recorded wording correction uses the public register rules without invalidating reviews", () => {
   const register = buildCorrectionRegister(releaseCCorrections, {
     cards: releaseCIdeas,
     checks: releaseCChecks,
@@ -40,15 +41,15 @@ test("the staged wording correction uses the public register rules without inval
   );
 });
 
-test("approved five-work draft assembles 25 original ordered cards and checks without entering the runtime catalog", () => {
+test("approved five-work mix supplies 25 original ordered cards and checks in the development catalog", () => {
   assert.equal(releaseCIdeas.length, 25);
   assert.equal(releaseCStories.length, 5);
   assert.equal(releaseCChecks.length, 25);
   assert.deepEqual(
     validateContentPack({
-      cards: [...ideas, ...releaseCIdeas],
-      stories: [...stories, ...releaseCStories],
-      checks: [...checks, ...releaseCChecks],
+      cards: ideas,
+      stories,
+      checks,
     }),
     [],
   );
@@ -58,7 +59,7 @@ test("approved five-work draft assembles 25 original ordered cards and checks wi
       releaseCChecks.filter((check) => check.ideaId === card.id).length,
       1,
     );
-    assert.ok(!ideas.some((item) => item.id === card.id));
+    assert.ok(ideas.some((item) => item.id === card.id));
     assert.ok(
       card.body.trim().split(/\s+/).length >= 70 &&
         card.body.trim().split(/\s+/).length <= 100,
@@ -105,7 +106,11 @@ test("approved five-work draft assembles 25 original ordered cards and checks wi
 test("draft card sentences do not duplicate existing catalog sentences or one another", () => {
   const sentences = (text: string) =>
     text.split(/(?<=[.!?])\s+/).map((sentence) => sentence.trim());
-  const existing = new Set(ideas.flatMap((idea) => sentences(idea.body)));
+  const existing = new Set(
+    ideas
+      .filter((idea) => releaseCBaseline.cardIds.some((id) => id === idea.id))
+      .flatMap((idea) => sentences(idea.body)),
+  );
   const added = new Set<string>();
   for (const card of releaseCIdeas)
     for (const sentence of sentences(card.body)) {
@@ -142,7 +147,7 @@ test("each approved James card has one located explained check with two wrong-ch
   }
 });
 
-test("Approved James sample remains outside release assembly and contains one ordered five-card Decisions story", () => {
+test("Approved James sample keeps its ordered five-card Decisions story", () => {
   assert.equal(releaseCSampleStatus, "sample-approved-awaiting-release-review");
   assert.equal(releaseCSampleIdeas.length, 5);
   assert.equal(new Set(releaseCSampleIdeas.map((idea) => idea.id)).size, 5);

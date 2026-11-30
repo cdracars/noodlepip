@@ -8,6 +8,7 @@ import {
   maxLibraryCharacters,
 } from "./library.ts";
 import { ideas } from "./catalog.ts";
+import { releaseCBaseline } from "./fixtures/release-c-baseline.ts";
 import { dueReviews, gradeReview, setReviewSuspended } from "./reviews.ts";
 import { mergeLibraries, exportBackup, importBackup } from "./backup.ts";
 import { LibraryStore, storageKey } from "./storage.ts";
@@ -71,7 +72,7 @@ test("v6 at its canonical cap migrates all 100 collections and 216 reviews witho
     ideaIds: [],
   }));
   old.readIds = [
-    ...ideas.map((idea) => idea.id),
+    ...releaseCBaseline.cardIds,
     ...old.personalIdeas.map((idea: { id: string }) => idea.id),
   ];
   old.reviews = old.readIds.map((ideaId: string) => ({
@@ -109,7 +110,7 @@ test("v6 at its canonical cap migrates all 100 collections and 216 reviews witho
   assert.equal(store.getSnapshot().phase, "ready");
   const migrated = store.getSnapshot().library;
   assert.equal(JSON.stringify(migrated).length, 546_349);
-  assert.equal(maxLibraryCharacters, 546_349);
+  assert.equal(maxLibraryCharacters, 546_799);
   assert.deepEqual(
     migrated.reviews.map(({ suspended, ...row }) => row),
     old.reviews,
@@ -134,7 +135,7 @@ test("v6 at its canonical cap migrates all 100 collections and 216 reviews witho
         JSON.stringify({
           ...migrated,
           collections: migrated.collections.map((item, i) =>
-            i === 0 ? { ...item, description: "x" } : item,
+            i === 0 ? { ...item, description: "x".repeat(451) } : item,
           ),
         }),
       ),

@@ -2,11 +2,67 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { ideas } from "./catalog.ts";
 import { stories } from "./stories.ts";
-import { checksForStory, evaluateCheck } from "./checks.ts";
+import { checks, checksForStory, evaluateCheck } from "./checks.ts";
+import { releaseCBaseline } from "./fixtures/release-c-baseline.ts";
+import { releaseCIdeas, releaseCStories, releaseCChecks } from "./release-c.ts";
+import { validateContentPack } from "./content-pack-validation.ts";
+
+test("Release C joins the catalog while every earlier identity and story order stays intact", () => {
+  assert.equal(
+    ideas.length,
+    releaseCBaseline.cardIds.length + releaseCIdeas.length,
+  );
+  assert.equal(
+    stories.length,
+    releaseCBaseline.stories.length + releaseCStories.length,
+  );
+  assert.equal(
+    checks.length,
+    releaseCBaseline.checks.length + releaseCChecks.length,
+  );
+  assert.deepEqual(
+    ideas
+      .filter((card) => releaseCBaseline.cardIds.some((id) => id === card.id))
+      .map((card) => card.id),
+    releaseCBaseline.cardIds,
+  );
+  assert.deepEqual(
+    stories
+      .filter((story) =>
+        releaseCBaseline.stories.some(({ id }) => id === story.id),
+      )
+      .map(({ id, ideaIds }) => ({ id, ideaIds })),
+    releaseCBaseline.stories,
+  );
+  assert.deepEqual(
+    checks
+      .filter((check) =>
+        releaseCBaseline.checks.some(({ id }) => id === check.id),
+      )
+      .map(({ id, ideaId }) => ({ id, ideaId })),
+    releaseCBaseline.checks,
+  );
+  assert.deepEqual(validateContentPack({ cards: ideas, stories, checks }), []);
+  for (const story of releaseCStories) {
+    assert.deepEqual(
+      stories.find(({ id }) => id === story.id),
+      story,
+    );
+    assert.deepEqual(
+      checksForStory(story.id).map(({ ideaId }) => ideaId),
+      story.ideaIds,
+    );
+    for (const check of checksForStory(story.id)) {
+      const result = evaluateCheck(check, check.correctOptionId);
+      assert.equal(result.correct, true);
+      assert.equal(result.explanation, check.explanation);
+    }
+  }
+});
 
 test("the hundred-item release exposes ten complete source decks and their fifty checks", () => {
   const released = stories.filter((story) =>
-    story.id.startsWith("story-release-"),
+    /^story-release-[ab]-/.test(story.id),
   );
   assert.equal(released.length, 10);
   const ids = released.flatMap((story) => story.ideaIds);

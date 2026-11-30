@@ -247,11 +247,29 @@ test("review flags never mutate reflections or the register inputs", () => {
 });
 
 test("the report is explicitly unpopulated until a register has entries", () => {
-  const register = buildCorrectionRegister(seedCorrections, catalog);
+  const register = buildCorrectionRegister([], catalog);
   assert.deepEqual(correctionReport(register, catalog, {}), {
     status: "unpopulated",
     entries: [],
   });
+});
+
+test("the catalog correction seed records the Release C wording fix without invalidating private reviews", () => {
+  const register = buildCorrectionRegister(seedCorrections, catalog);
+  assert.deepEqual(
+    register.map((entry) => entry.id),
+    ["corr-release-c-james-method-option"],
+  );
+  assert.equal(correctionReport(register, catalog, {}).status, "recorded");
+  assert.deepEqual(
+    reviewFlagsFor(register, [
+      {
+        ideaId: "discovery-c-james-method-before-verdict",
+        reflection: "My private interpretation",
+      },
+    ]),
+    [],
+  );
 });
 
 test("the report lists entries newest first and filters by card, change type and date range", () => {

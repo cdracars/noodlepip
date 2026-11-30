@@ -1,5 +1,21 @@
 # Validation - 2026-11-30
 
+## Version 0.20: Release C development integration
+
+S098 and S099 bring the record to **157/240 outcomes**, including research, design and verification rather than 157 features. The approved Bacon, James, Poincare, Wallas and Emerson mix now joins the development app: **141 cards / 27 stories / 105 authored checks**. This is the integration explicitly allowed before S097 expert sign-off, not a public release or a change to the frozen phone preview.
+
+Root observed the public integration test fail at 116 versus141 cards, then pass after appending the Release C exports. A fixture captured from `be6f335` preserves all earlier116 card IDs,22 story IDs and ordered card lists, and80 check IDs/card references. Whole-catalog S082 validation reports no duplicate, dangling or orphan records. The public correction seed test failed while empty, then passed with the dated James wording entry; it creates no review flags. No earlier card body or source claim was edited.
+
+The original v6 near-cap fixture remains fixed at216 reviews and100 collections, migrates without writing and retains its exact values. Schema7 and dependencies are unchanged. Its existing catalog-dependent headroom formula grows450 characters to546,799; older raw/canonical limits remain enforced. Pack-format counts, content-report shortfalls and the catalog-derived search length-band expectation were reconciled. The first whole check caught that obsolete label expectation; the final run is green.
+
+Root observed the missing James heading in the initial browser RED before wiring. After a fresh production export, **17/17 focused release journeys** pass: source overviews/check feedback for Releases A/B/C and two James reader journeys. They cover all five card bodies, no automatic learning/saving, five explicit learned actions, a final explained check, retained Explore query/results on Back and card5 resume after reload. The second journey passed on its first run and is characterization.
+
+Final `npm run check` passes **563 Node tests**, strict TypeScript, zero-warning ESLint, content and backlog checks. The complete Chromium suite passes **361/361**:344 app journeys,7 browser API cases and10 pure Webb cases. Fresh web/iOS/Android JavaScript exports pass. Web cache is `b299e87736c736401be9`,221 static files. Local receipts: `.expo/release-c-check-final.log`, `release-c-reader.log`, `release-c-browser-full.log`, `release-c-web-export.log`, `release-c-ios.log` and `release-c-android.log` (all under `.expo/`).
+
+The development starter generator was regenerated:271,919 bytes, SHA-256 `3fb364f156cb0e45ce227243d2f75a9ce0fbc58ea8e82cbc12265de23e3a9df5`, minimum app0.20.0. It remains ignored, reproducible development output under the unpublished1.0.0 pack candidate, without installation or rights approval.
+
+The frozen phone process still serves `.expo/verified-previews/v0.18-e90113d`; its index SHA-256 remains `e1814d7a850c4f2b55f805514df997729e646329a3ffadfa615e9f70f7f95f51`. No native binary/device, human expert, learner-effectiveness or public-distribution proof is supplied. The Poincare undated-impression identity assumption remains explicit in the source review.
+
 ## Approved Release C drafting checkpoint
 
 Cody separately approved the finished James sample and chose Codex for all remaining books on 2026-11-30. The staged assembly now holds five stories, 25 cards, 25 checks, 25 claim maps and 55 full provenance records. S094 covers Bacon, James and Emerson (15 cards/checks); S095 covers Poincare and Wallas (10). The fresh S096 primary-text pass covered every card/check pair, supported all 25 source arguments and found one ambiguous James distractor. Root applied its recommended wording/rationale change and recorded it through S087 against the staged catalog; key a and the approved card body are unchanged. The backlog records **155/240 outcomes**, including research and drafts rather than 155 features.
