@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Noodlepip | November 29 executive summary</title>
+    <style>
+      :root {
+        --report-ink: var(--foreground, #213b33);
+        --report-muted: var(--muted-foreground, #53665f);
+        --report-card: var(--card, #f3f6f2);
+        --report-line: var(--border, #d9e3db);
+        --report-green: var(--primary, #24644f);
+        --report-gold: var(--chart-2, #bc8031);
+        --report-soft: var(--secondary, #eaf0e8);
+        --report-radius: var(--radius, 14px);
+        font-family: var(--font-sans, Arial, sans-serif);
+        color: var(--report-ink);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        line-height: 1.5;
+        font-size: 15px;
+      }
+      main {
+        max-width: 960px;
+        margin: 0 auto;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      .eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--report-green);
+      }
+      h1 {
+        font-size: clamp(31px, 6vw, 46px);
+        line-height: 1.08;
+        letter-spacing: -0.035em;
+        margin: 10px 0 15px;
+        max-width: 770px;
+      }
+      .lead {
+        max-width: 760px;
+        font-size: 18px;
+        line-height: 1.5;
+      }
+      .meta,
+      .note {
+        font-size: 12px;
+        color: var(--report-muted);
+      }
+      .meta {
+        margin-top: 12px;
+      }
+      header {
+        padding: 18px 0 24px;
+      }
+      section {
+        margin: 0 0 25px;
+      }
+      h2 {
+        font-size: 22px;
+        letter-spacing: -0.02em;
+        margin-bottom: 12px;
+      }
+      h3 {
+        font-size: 16px;
+        line-height: 1.3;
+        margin: 0 0 6px;
+      }
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+      }
+      .metric,
+      .panel {
+        background: var(--report-card);
+        padding: 16px;
+        border-radius: var(--report-radius);
+      }
+      .metric strong {
+        display: block;
+        font-size: 33px;
+        line-height: 1.12;
+        letter-spacing: -0.04em;
+      }
+      .metric span {
+        display: block;
+        font-size: 13px;
+        margin-top: 6px;
+      }
+      .status {
+        display: grid;
+        grid-template-columns: 1.25fr 1fr;
+        gap: 20px;
+        align-items: center;
+        margin-top: 13px;
+      }
+      .bar {
+        height: 12px;
+        display: flex;
+        overflow: hidden;
+        border-radius: 20px;
+        background: var(--report-line);
+        margin: 7px 0;
+      }
+      .bar span {
+        width: 59.166667%;
+        background: var(--report-green);
+      }
+      .small {
+        font-size: 13px;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 13px;
+      }
+      .feature {
+        border-top: 2px solid var(--report-line);
+        padding-top: 12px;
+      }
+      .feature p {
+        font-size: 14px;
+      }
+      .visuals {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 13px;
+        margin-bottom: 14px;
+      }
+      figure {
+        margin: 0;
+        background: var(--report-soft);
+        border-radius: var(--report-radius);
+        padding: 16px;
+      }
+      figure svg {
+        display: block;
+        width: 100%;
+        height: 145px;
+      }
+      figcaption {
+        font-size: 12px;
+        margin-top: 6px;
+        color: var(--report-muted);
+      }
+      svg text {
+        fill: currentColor;
+        font-family: Arial, sans-serif;
+      }
+      .ink-stroke {
+        stroke: var(--report-green);
+      }
+      .ink-fill {
+        fill: var(--report-green);
+      }
+      .sun-fill {
+        fill: var(--report-gold);
+      }
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+      }
+      .checkline {
+        display: flex;
+        gap: 9px;
+        margin-bottom: 9px;
+        align-items: flex-start;
+      }
+      .check {
+        color: var(--report-green);
+        font-weight: 700;
+      }
+      .tag {
+        display: inline-block;
+        padding: 3px 8px;
+        margin-bottom: 9px;
+        border: 1px solid var(--report-line);
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+      .flow {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        margin: 12px 0;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      .flow span {
+        flex: 1;
+        padding: 9px 3px;
+        text-align: center;
+        border: 1px solid var(--report-line);
+        border-radius: 8px;
+      }
+      .open {
+        border-left: 3px solid var(--report-gold);
+        padding-left: 15px;
+      }
+      .open p + p {
+        margin-top: 9px;
+      }
+      .next {
+        padding-top: 15px;
+        border-top: 1px solid var(--report-line);
+      }
+      a {
+        color: var(--report-green);
+        text-underline-offset: 3px;
+      }
+      footer {
+        border-top: 1px solid var(--report-line);
+        padding: 14px 0 20px;
+        font-size: 11px;
+        color: var(--report-muted);
+      }
+      footer p + p {
+        margin-top: 6px;
+      }
+      @media (max-width: 540px) {
+        .grid,
+        .visuals,
+        .two,
+        .status {
+          grid-template-columns: 1fr;
+        }
+        .metrics {
+          gap: 7px;
+        }
+        .metric {
+          padding: 12px;
+        }
+        .metric strong {
+          font-size: 27px;
+        }
+        .metric span {
+          font-size: 11px;
+        }
+        h2 {
+          font-size: 20px;
+        }
+      }
+      @media print {
+        @page {
+          size: A4;
+          margin: 15mm;
+        }
+        body {
+          font-size: 10pt;
+          color: #213b33;
+        }
+        header {
+          padding-top: 0;
+        }
+        h1 {
+          font-size: 28pt;
+        }
+        .lead {
+          font-size: 12pt;
+        }
+        section {
+          margin-bottom: 16px;
+        }
+        .feature p {
+          font-size: 10pt;
+        }
+        .panel,
+        .metric,
+        figure {
+          break-inside: avoid;
+          print-color-adjust: exact;
+        }
+        .page-two {
+          break-before: page;
+        }
+        a {
+          color: inherit;
+        }
+        footer {
+          font-size: 8pt;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <p class="eyebrow">Noodlepip / Executive summary / November 29, 2026</p>
+        <h1>More ways to learn.<br />Better control of saved work.</h1>
+        <p class="lead">
+          Today's work expanded the learning preview and improved reading,
+          recall and private writing. It also added tested download code for
+          future content packs. The app remains a preview. Full product parity
+          is still open.
+        </p>
+        <p class="meta">
+          Scope: November 29 in America/Chicago. Code checked through commit
+          17b9368. Written in simplified technical English.
+        </p>
+      </header>
+
+      <section aria-label="Current position">
+        <div class="metrics">
+          <div class="metric">
+            <strong>116</strong><span>learning cards in 22 stories</span>
+          </div>
+          <div class="metric">
+            <strong>80</strong><span>authored recall checks</span>
+          </div>
+          <div class="metric">
+            <strong>5</strong><span>interactive learning labs</span>
+          </div>
+        </div>
+        <div class="status">
+          <div>
+            <p class="small">
+              <strong
+                >142 of 240 planned outcomes are recorded complete.</strong
+              >
+            </p>
+            <div
+              class="bar"
+              role="img"
+              aria-label="142 complete, 98 not complete, out of 240 planned outcomes"
+            >
+              <span></span>
+            </div>
+            <p class="note">
+              This count includes research and design. It is not a count of
+              features or proof of full parity.
+            </p>
+          </div>
+          <p class="small">
+            The current preview also has
+            <strong>four original clips</strong> and
+            <strong>three online publisher-video entries</strong>. Publisher
+            videos load only after a user chooses to load them.
+          </p>
+        </div>
+      </section>
+
+      <section>
+        <h2>What people can do now</h2>
+        <div class="visuals">
+          <figure>
+            <svg
+              viewBox="0 0 300 145"
+              role="img"
+              aria-label="Three learning choices: read, watch and try"
+            >
+              <g fill="none" class="ink-stroke" stroke-width="2.5">
+                <rect x="12" y="17" width="76" height="90" rx="10" />
+                <path d="M27 38h43M27 50h34M27 62h39M27 74h30" />
+                <rect x="112" y="17" width="76" height="90" rx="10" />
+                <path d="m140 44 24 16-24 16Z" />
+                <rect x="212" y="17" width="76" height="90" rx="10" />
+                <path d="M228 47h44M228 73h44" />
+                <circle cx="242" cy="47" r="5" class="ink-fill" />
+                <circle cx="261" cy="73" r="5" class="ink-fill" />
+              </g>
+              <g text-anchor="middle" font-size="13" font-weight="700">
+                <text x="50" y="132">Read</text>
+                <text x="150" y="132">Watch</text>
+                <text x="250" y="132">Try</text>
+              </g>
+            </svg>
+            <figcaption>
+              People can choose a learning format. Looking at a card does not
+              mark it learned.
+            </figcaption>
+          </figure>
+          <figure>
+            <svg
+              viewBox="0 0 300 145"
+              role="img"
+              aria-label="Illustration of Sun, Moon and Earth alignment for the new tides lab"
+            >
+              <path
+                d="M54 64h203"
+                fill="none"
+                class="ink-stroke"
+                stroke-width="1.5"
+                stroke-dasharray="4 5"
+              />
+              <circle cx="54" cy="64" r="27" class="sun-fill" />
+              <circle cx="159" cy="64" r="9" fill="currentColor" opacity=".5" />
+              <circle cx="249" cy="64" r="20" class="ink-fill" />
+              <g font-size="12" text-anchor="middle">
+                <text x="54" y="113">Sun</text>
+                <text x="159" y="113">Moon</text>
+                <text x="249" y="113">Earth</text>
+                <text x="150" y="138" font-size="10">
+                  Schematic positions. Not to scale.
+                </text>
+              </g>
+            </svg>
+            <figcaption>
+              The new tides lab lets people compare alignment and lunar
+              distance. It does not predict local tide heights.
+            </figcaption>
+          </figure>
+        </div>
+        <div class="grid">
+          <article class="feature">
+            <h3>Find useful ideas</h3>
+            <p>
+              Read, Watch and Try modes offer different formats. Search has more
+              filters and text matches. Discovery avoids adjacent cards from one
+              source when the current priorities allow another source.
+            </p>
+          </article>
+          <article class="feature">
+            <h3>Read and listen with more control</h3>
+            <p>
+              A reading ruler, larger text and spoken-word highlighting support
+              reading. Text can follow the spoken word on the web. Manual
+              scrolling takes priority. Foreground audio has speed and queue
+              controls.
+            </p>
+          </article>
+          <article class="feature">
+            <h3>Keep and recover saved work</h3>
+            <p>
+              Library tools support ordered collections and bulk actions. Undo
+              can restore the last Library removal. People can edit a saved
+              reflection without changing its recall schedule.
+            </p>
+          </article>
+          <article class="feature">
+            <h3>Practice in smaller sessions</h3>
+            <p>
+              Recall offers limits of 5 ideas, 10 ideas or all due ideas. Skips
+              and failed saves do not use the limit. Today shows learning
+              history and can export a report that excludes private writing and
+              reflections.
+            </p>
+          </article>
+          <article class="feature">
+            <h3>Create and share deliberately</h3>
+            <p>
+              Pasted plain text enters a private draft preview. Saving remains a
+              separate action. Sharing has a text preview and source
+              attribution. Private writing requires explicit sharing consent.
+            </p>
+          </article>
+          <article class="feature">
+            <h3>Explore more lessons</h3>
+            <p>
+              The day added original media, explained questions and source
+              diagrams. The selected tides lab joins lessons on natural
+              selection, wavelength, contrast and seasons. Exploring a lab does
+              not record learning progress.
+            </p>
+          </article>
+        </div>
+        <p class="note" style="margin-top: 12px">
+          The pictures above explain the changes. They are illustrations, not
+          app screenshots.
+        </p>
+      </section>
+
+      <section class="page-two">
+        <h2>Engineering delivered</h2>
+        <div class="two">
+          <article class="panel">
+            <span class="tag">Implemented foundation</span>
+            <h3>Content packs can be checked and staged</h3>
+            <p class="small">
+              The code builds a repeatable starter pack, checks its structure
+              and app compatibility, and checks exact file size and hash.
+            </p>
+            <div class="flow" aria-label="Download, isolate and verify">
+              <span>Download</span><b aria-hidden="true">→</b
+              ><span>Isolate</span><b aria-hidden="true">→</b
+              ><span>Verify</span>
+            </div>
+            <p class="small">
+              New transfers stay separate from active content. The code reports
+              progress and cleanup failures. Native files and browser memory use
+              separate adapters. There is no user-facing pack installer yet.
+            </p>
+          </article>
+          <article class="panel">
+            <span class="tag">Latest verification passed</span>
+            <h3>Checks cover code and browser behavior</h3>
+            <div class="checkline">
+              <span class="check" aria-hidden="true">✓</span>
+              <p class="small"><strong>501 Node tests</strong> pass.</p>
+            </div>
+            <div class="checkline">
+              <span class="check" aria-hidden="true">✓</span>
+              <p class="small">
+                <strong>342 Playwright cases</strong> pass: 330 app journeys, 2
+                browser API cases and 10 pure rule checks.
+              </p>
+            </div>
+            <div class="checkline">
+              <span class="check" aria-hidden="true">✓</span>
+              <p class="small">
+                Type checks, lint and web, iOS and Android JavaScript exports
+                pass.
+              </p>
+            </div>
+            <p class="small">
+              <a
+                href="https://github.com/cdracars/noodlepip/actions/runs/46345696974"
+                >Clean-install CI passed for commit 17b9368.</a
+              >
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2>What is still open</h2>
+        <div class="open small">
+          <p>
+            <strong>Device and release checks.</strong> Physical iPhone and
+            Android behavior still needs testing. JavaScript exports do not
+            prove native operation or App Store readiness.
+          </p>
+          <p>
+            <strong>Download completion.</strong> Installed-pack registration,
+            activation and a live download host remain open. Native memory use
+            and cache behavior are not measured.
+          </p>
+          <p>
+            <strong>Sync and community services.</strong> Today's documents
+            define proposals and blockers. They do not add working accounts,
+            device sync, remote deletion or a community backend.
+          </p>
+          <p>
+            <strong>Content approval.</strong> Source surveys corrected
+            unsupported claims and citations. They did not clear new reuse
+            rights or approve new source releases. AI review is not human expert
+            review.
+          </p>
+        </div>
+      </section>
+
+      <section class="next">
+        <h2>Next priorities</h2>
+        <p class="small">
+          Build pack registration and installation on the verified staging code.
+          Test the current app on physical devices. Resolve source-rights and
+          sync-design decisions before publication or service work.
+        </p>
+      </section>
+      <footer>
+        <p>
+          <strong>Delivery status.</strong> Today's app code is committed and
+          pushed. The phone preview remains on verified version 0.18. Later pack
+          work adds engineering code without changing that preview.
+        </p>
+        <p>
+          <strong>Evidence.</strong>
+          <a
+            href="https://github.com/cdracars/noodlepip/blob/17b93688449948e167e9836712bfe8d58de566cc/docs/validation.md"
+            >Validation record</a
+          >
+          ·
+          <a
+            href="https://github.com/cdracars/noodlepip/blob/17b93688449948e167e9836712bfe8d58de566cc/docs/spec/swarm/progress.json"
+            >Outcome register</a
+          >
+          ·
+          <a
+            href="https://github.com/cdracars/noodlepip/compare/a2628ba...17b9368"
+            >Day's code changes</a
+          >
+        </p>
+        <p>
+          STE approach: short sentences, plain words and explicit limits. This
+          report does not claim formal ASD-STE100 compliance.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
