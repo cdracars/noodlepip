@@ -1,6 +1,6 @@
 # Pack download contract (S187)
 
-**Status:** the domain boundary, `src/domain/pack-download.ts`, is implemented and tested under Node 24 with real Web streams, an owned temporary filesystem and the S182 web verifier (40 tests). The web Blob adapter is collected; native work is in progress. No app integration or device run exists. It stages and verifies only: no activation, installation, catalog, library or payload parsing.
+**Status:** the domain boundary, `src/domain/pack-download.ts`, is implemented and tested under Node 24 with real Web streams, an owned temporary filesystem and the S182 web verifier (40 tests). Both platform adapters are implemented; native behavior is source-checked and exercised through SDK stand-ins, not a device. No app integration or device run exists. It stages and verifies only: no activation, installation, catalog, library or payload parsing.
 
 ## API
 
@@ -69,10 +69,16 @@ Not memory or disk guarantees. expo 58.1.0, expo-file-system 58.0.15, under `nod
 
 - Use `expo/fetch`, not `DownloadTask`: iOS background by default, no byte cap (`expo-file-system/src/NetworkTasks.types.ts:155-194`), Android progress after write.
 - **Memory unbounded:** native queues and JS ignore backpressure (`expo/src/winter/fetch/FetchResponse.ts:239-252`). Reader cancel alone does not stop iOS; abort (`fetch.ts:86-91`).
-- **HTTP cache:** Android's default client keeps a 10 MiB disk cache (`react-native/.../OkHttpClientProvider.kt:61-77`), outside staging. A `no-store` fix is untested.
+- **HTTP cache:** Android's default client keeps a 10 MiB disk cache (`react-native/.../OkHttpClientProvider.kt:61-77`), outside staging. The adapter supplies a `Cache-Control: no-store` hint; its actual effect is untested.
 - iOS `timeoutInterval = 0`; Android defaults are zero. `file:` URLs are accepted natively.
 - Use `File.open(WriteOnly)`, `writeBytes`, `close` on a fresh file; verify with `verifyPackFile`. `writableStream()` left its sink unclosed after a rejected write in a Node probe.
 - Layout: S186 `staging/<packId>/<attemptId>/`, ID from expo `uuid.v4()`.
+
+`createNativePackDownloader({ approvedOrigins })` returns a verified staged file URI under `Paths.document/noodlepip-packs/staging/<packId>/<uuid>/payload`. Origins are copied. Each attempt exclusively creates its directory, writes through a FileHandle, closes before hashing, and removes only its owned directory. Setup failure attempts cleanup and conservatively reports unknown. No registry or active files are changed.
+
+Eight Node tests use the actual adapter, engine and verifier with a real temporary filesystem and SHA-256; Expo filesystem/fetch/UUID are stand-ins. Root observed two further failures before fixing them: a close that marks itself closed before throwing could falsely succeed on retry, and `exists === false` could falsely imply deletion when permission was missing. Close failure is now sticky, and only successful deletion establishes removal. A repeated close cannot prove descriptor release; this remains a reported cleanup failure even after bytes are removed. A missing directory may therefore conservatively fail cleanup. No orphan sweep, native timeout or device proof exists.
+
+Both platform modules also export `createPackDownloader({ approvedOrigins })`. Its staged result is typed `unknown`; platform-neutral callers must treat it as opaque. The named factories retain URI/Blob types.
 
 ## Web adapter (implemented)
 
@@ -86,6 +92,6 @@ The child reported eight stub-RED tests as one batch rather than per-behavior cy
 
 ## Remaining
 
-Native adapter collection, full integration checks, live-host CORS/cache and device runs remain. S188 owns `cancelDownload(packId)` and previous-pack preservation.
+Live-host CORS/cache and device runs remain. S188 owns `cancelDownload(packId)` and previous-pack preservation.
 
 Root follow-up also rejects empty userinfo before URL normalization erases it. Cleanup outcomes are snapshots: a later successful retry does not mutate an older `failed` object. Raw adapter errors must not be displayed or exported. Typed app-built adapters must return a valid S182 outcome; malformed JavaScript ports are not sandboxed.

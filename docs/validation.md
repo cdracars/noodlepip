@@ -1,5 +1,15 @@
 # Validation — 2026-11-29
 
+## S187 integrated staging checkpoint
+
+The isolated native adapter and session-only web adapter are integrated behind the shared opaque `createPackDownloader` factory, retaining typed platform factories. The staged-download boundary is complete at its rules seam: **142/240** outcomes recorded. It does not install, register or activate packs, and no approved live origin is configured.
+
+Fresh coordinated validation passes **501 Node tests**, strict typecheck, zero-warning lint, content/backlog checks, all three web/iOS/Android JavaScript exports, and **342 Playwright cases** (330 app journeys, 2 routed browser API cases and 10 pure Webb checks). Receipts: `.expo/swarm14-native-{check,web,ios,android,browser}.log`. Native adapter evidence is eight Node cases with external Expo stand-ins and real filesystem/hash, not native execution. Root observed two cleanup REDs before fixes: a logically closed handle could conceal a failed OS close on retry, and unreadable directory existence could be mistaken for removal. Both now preserve uncertainty rather than report false cleanup success.
+
+The prior web checkpoint's CI run failed one modal-motion tracer (341/342). The tracer read the intermediate modal render before an effect applied CSS animation styles; it now polls for the persistent styles. The full fresh run passes. No animation runtime change was made. The independent domain review remains unavailable because Antigravity exhausted quota; no review approval is implied.
+
+Live-host CORS/cache, native memory/backpressure, native lifecycle/interruption and hardware runs remain unverified. No timeout, orphan sweep or automatic retry is supplied. The frozen v0.18 phone preview is unchanged; exported app cache remains `d0110351b4722f5d214b`.
+
 ## S187 web adapter checkpoint (partial)
 
 The session-only Blob adapter passes **10 Node tests** using real Web streams/Blob/WebCrypto and **two Chromium API cases** using the actual adapter with routed HTTP. Root added overlapping failure/success isolation and exact-8-MiB acceptance as characterization. Selected files pass typecheck with project settings and zero-warning lint. Receipts: `.expo/swarm14-web-reviewed.log` and `.expo/swarm14-web-browser.log`. Native files remain in a separate active assignment and are not included in this checkpoint.

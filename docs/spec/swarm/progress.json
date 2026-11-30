@@ -1493,14 +1493,22 @@
         "Development-only generator, no installer or catalog activation. No media bytes, provenance or publisher rights verified; publication remains S200. Two artifact writes are not an atomic installation.",
         "Byte integrity is separate from schema/compatibility; installers must verify and parse the same immutable bytes. Proxy traps/key enumeration are not an execution/allocation sandbox."
       ]
-    }
-  },
-  "claimed": {
+    },
     "S187": {
-      "owner": "Claude native adapter; root web/domain integration",
-      "note": "Web adapter and routed-browser API cases collected; native source/tests remain exclusively child-owned. Antigravity review failed on quota with no findings; no replacement was launched."
+      "summary": "Stages bounded, progress-reported transfers in isolated native attempt directories or session web Blobs, then verifies exact bytes without activation.",
+      "checks": [
+        "40 domain tests, 10 web-adapter tests and 8 native-adapter tests. Native tests use SDK stand-ins with real temporary filesystem and SHA-256; two routed Chromium API cases exercise the web adapter.",
+        "Root observed and fixed partial-creation cleanup reporting, reader release, URL userinfo validation, sticky native close uncertainty and ambiguous directory-existence cleanup.",
+        "Coordinated npm run check passes 501 Node tests, strict typecheck, zero-warning lint and content/backlog checks. Fresh web/iOS/Android JavaScript exports pass. Full Playwright: 342 cases (330 app journeys, 2 browser API cases, 10 pure Webb checks)."
+      ],
+      "limits": [
+        "No approved live origin, installer, registry or app integration. No physical native execution; SDK behavior, native memory/backpressure, HTTP caching, background interruptions and close failures need device evidence.",
+        "No automatic retry, timeout or orphan sweep. Cleanup failures remain explicit; native files are mutable. App must discard an unwanted success after a late cancellation.",
+        "Independent domain review could not run because Antigravity quota was exhausted. Root review and automated checks are the available evidence; routed browser fixtures do not prove live CORS/cache behavior."
+      ]
     }
   },
+  "claimed": {},
   "latestMilestone": {
     "version": "0.18.0",
     "baseline": "ec81cb92b5455a81fd916b7b2b15d94e0ae15a0a",
@@ -1542,24 +1550,6 @@
         "Root directly checked OpenAPI security semantics, HTTP conditional/deletion behavior and SQLite WAL limits. These checks are not full OpenAPI conformance or protocol acceptance."
       ],
       "remaining": "Choose and specify authenticated enrollment/membership, canonical origin/signature framing, nonce/epoch/replay rules, bounded receipt expiry/deleted-scope retries, snapshot recovery and client commit/sequence handling. No service/client code or crypto protocol is implemented."
-    },
-    "S187": {
-      "summary": "The generic staged-download domain boundary is implemented, with snapshotted manifest/origin preflight, pre-write byte limits, exact staged-byte verification, abort handling and explicit cleanup outcomes.",
-      "files": [
-        "src/domain/pack-download.ts",
-        "src/domain/pack-download.test.ts",
-        "docs/spec/pack-download-contract.md",
-        "src/platform/pack-downloader.web.ts",
-        "src/platform/pack-downloader.web.test.ts",
-        "tests/pack-downloader-browser.spec.ts"
-      ],
-      "checks": [
-        "40 domain tests use real Node Web streams, owned temporary files and S182 integrity. Child reports 31 observed RED/GREEN cycles plus characterization cases.",
-        "Root observed and fixed false not-needed cleanup after partial creation, a retained reader lock on creation failure, and empty userinfo erased by URL normalization.",
-        "Coordinated check passes 483 Node tests, strict typecheck, lint/content/backlog checks and web/iOS/Android JavaScript exports.",
-        "Web adapter: 10 Node cases and two routed Chromium API cases pass; selected project-settings typecheck and lint pass. Routing does not verify host CORS/cache."
-      ],
-      "remaining": "Native adapter assignment still active; fresh independent domain review failed before analysis on Antigravity quota, so no review evidence exists. Root reviewed and fixed the domain. No live origin, installed registry, app integration or device acceptance. Native cache/memory limits remain source-only."
     }
   },
   "milestones": [

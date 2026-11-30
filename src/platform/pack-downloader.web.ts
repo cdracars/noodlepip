@@ -106,3 +106,10 @@ export function createWebPackDownloader(
   };
   return (request) => stagePackDownload(request, io);
 }
+
+/** Platform-neutral entry point. Consumers must treat staged handles as opaque. */
+export function createPackDownloader(options: {
+  readonly approvedOrigins: readonly string[];
+}): (request: PackDownloadRequest) => Promise<PackDownloadOutcome<unknown>> {
+  return createWebPackDownloader(options);
+}

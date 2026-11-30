@@ -157,28 +157,37 @@ for (const motion of motions) {
     // react-native-web gives the sheet's container a CSS animation-name and duration
     // while the Modal is shown. Read the computed style on the label's ancestors
     // instead of racing a 250 ms animation.
-    const slide = await page.evaluate(() => {
-      const label = [...document.querySelectorAll("*")].find(
-        (element) =>
-          element.childElementCount === 0 &&
-          element.textContent === "A place for this idea",
-      );
-      if (!label) return { found: false, animated: null };
-      for (let node: Element | null = label; node; node = node.parentElement) {
-        const style = getComputedStyle(node);
-        if (
-          style.animationName !== "none" &&
-          parseFloat(style.animationDuration) > 0
-        )
-          return { found: true, animated: style.animationName };
-      }
-      return { found: true, animated: null };
-    });
-    expect(slide.found).toBe(true);
+    const readSlide = () =>
+      page.evaluate(() => {
+        const label = [...document.querySelectorAll("*")].find(
+          (element) =>
+            element.childElementCount === 0 &&
+            element.textContent === "A place for this idea",
+        );
+        if (!label) return { found: false, animated: null };
+        for (
+          let node: Element | null = label;
+          node;
+          node = node.parentElement
+        ) {
+          const style = getComputedStyle(node);
+          if (
+            style.animationName !== "none" &&
+            parseFloat(style.animationDuration) > 0
+          )
+            return { found: true, animated: style.animationName };
+        }
+        return { found: true, animated: null };
+      });
+    await expect.poll(async () => (await readSlide()).found).toBe(true);
     if (motion === "reduce") {
-      expect(slide.animated).toBeNull();
+      expect((await readSlide()).animated).toBeNull();
     } else {
-      expect(slide.animated).not.toBeNull();
+      // Modal first renders its container, then applies animation styles in an
+      // effect. A one-shot read can catch that intermediate render on CI.
+      await expect
+        .poll(async () => (await readSlide()).animated)
+        .not.toBeNull();
     }
   });
 }

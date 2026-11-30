@@ -2,11 +2,11 @@ import { expect, test, type Page } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import ts from "typescript";
-import type { createWebPackDownloader } from "../src/platform/pack-downloader.web";
+import type { createPackDownloader } from "../src/platform/pack-downloader.web";
 
 declare global {
   interface Window {
-    createPackFixtureDownloader: typeof createWebPackDownloader;
+    createPackFixtureDownloader: typeof createPackDownloader;
   }
 }
 
@@ -74,7 +74,7 @@ async function openFixture(
     if (url.origin === pageOrigin && url.pathname === prefix) {
       return route.fulfill({
         contentType: "text/html",
-        body: `<script type="module">import { createWebPackDownloader } from "${prefix}modules/platform/pack-downloader.web.ts"; window.createPackFixtureDownloader = createWebPackDownloader;</script>`,
+        body: `<script type="module">import { createPackDownloader } from "${prefix}modules/platform/pack-downloader.web.ts"; window.createPackFixtureDownloader = createPackDownloader;</script>`,
       });
     }
     const js = modules.get(url.pathname.slice(`${prefix}modules/`.length));
@@ -110,6 +110,8 @@ test("web pack staging in Chromium verifies a routed response with real Blob and
         url: `${sourceOrigin}/payload.bin`,
       });
       if (!outcome.ok) return { ok: false, reason: outcome.reason };
+      if (!(outcome.staged instanceof Blob))
+        throw new Error("Expected a Blob stage");
       const bytes = await outcome.staged.text();
       const size = outcome.staged.size;
       await outcome.discard();
