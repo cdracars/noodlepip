@@ -11,6 +11,7 @@ Noodlepip is a working learning preview. Full Deepstash parity remains the targe
 - Four original video clips and three explicitly loaded online publisher-video entries.
 - Version 0.25 passes 677 Node checks and 414 full Chromium journeys, with fresh web/iOS/Android JavaScript exports. See [validation](../validation.md) for evidence and limits.
 - The verified phone preview remains on version 0.18 at `e90113d`. Version 0.26 has actual text-only local-file installation, update, removal and backup reconnection in browser journeys. Native lifecycle/device acceptance is still open; no remote host or public distribution is approved. See the [15-outcome acceptance map](../reports/archive26-acceptance-map.md).
+- The 0.26 candidate passes 841 Node checks, 443 full normal Chromium journeys and six RTL journeys, with fresh web/iOS/Android JavaScript exports. These are engineering results; the policy's physical-device completion gate keeps the recorded total at 185.
 
 Six additional dedicated RTL layout cases pass in an explicit preview build; they do not add Arabic/Hebrew translations. Reader-only paper/white/dark surfaces remain available. Selected private deck files, ordered private collection reading and attributed card-image export now have actual browser journeys; native device acceptance remains separate.
 

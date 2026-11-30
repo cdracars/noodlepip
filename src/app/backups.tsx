@@ -87,8 +87,16 @@ export default function Backups() {
     setPreview(null);
     try {
       const backup = importBackup(text);
-      setPreview({ backup, raw: text, baseline: library });
-      setMode(phase === "ready" ? "merge" : "replace");
+      // A selected file may finish reading after a reload replaced the object
+      // captured by its onData callback. Pin the Store state at preview time;
+      // confirmation still checks that exact state before writing.
+      const current = store.getSnapshot();
+      if (current.phase === "loading")
+        throw new Error(
+          "Wait for your library to finish opening, then preview the backup again.",
+        );
+      setPreview({ backup, raw: text, baseline: current.library });
+      setMode(current.phase === "ready" ? "merge" : "replace");
     } catch (problem) {
       setError(
         problem instanceof Error

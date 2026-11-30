@@ -4,7 +4,11 @@ Reviewed 2026-11-30 against `3d1aabe8c71638d56fbd2967372bd4b4984e0720`, includin
 
 I read the Home learning guidance, application AGENTS.md and code-review skill. The parent's explicit no-subagent instruction overrides the skill's normal two-agent process; I assessed standards and specification directly. Only this report was written during review. No browser, exports, full suite, Git mutations or device work ran.
 
-## Findings
+## Root reconciliation after the review
+
+The two P2 findings below were reproduced and repaired. The history report has a real-catalog RED→GREEN regression; Settings/Library installed/missing navigation and existing history export passed a five-case browser check. Root also corrected the auxiliary Review lookups from P3. The complete check subsequently passed 841 Node cases. The review findings remain below as the original audit record, not unresolved current defects. Later backup-preview timing repair is recorded in [validation](../validation.md).
+
+## Original findings
 
 1. **P2 — Installed public pack learning disappears from the learning report.** `src/domain/history-export.ts:98–102` builds its public-title allowlist only from the bundled `ideas`. The Today preview has no DynamicCatalog argument. A public probe parsed the real local fixture with `parsePackFile`, opened it using `openDynamicCatalog`, and parsed a schema-11 Library containing one dated event for that available card. Result: `resolved: "available"`, one learning event, but report `ideas: []` for the exact UTC date. Include verified current catalog cards in the allowlist while continuing to exclude private ideas, absent-pack backup labels and reflections. The default bundle-only API can remain compatible.
 

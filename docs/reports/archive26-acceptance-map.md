@@ -6,7 +6,7 @@ Prepared 2026-11-30 from the current `work/local-pack-archive` working tree. Thi
 
 I ran both actual Chromium journeys in [pack-portability.spec.ts](../../tests/pack-portability.spec.ts). Both passed on an isolated fresh export. Receipt: `.expo/pack-portability-fourth.log`. They use real selected pack files, IndexedDB, an actual downloaded backup, a second empty browser context and actual backup file import. I inspected the other tests and receipts cited below; I did not rerun them for this audit.
 
-Root reported 831/831 checks passing before the latest retirement integration. The first normal browser run in `.expo/archive26-full-browser.log` ended with 430 passing and 10 failing cases. Failures included older browser fixtures, a portability case and the retirement case against that run's build. There is no whole-suite success claim here. `.expo/` receipts are ignored working evidence; maintained test sources provide the reproducible record. Root owns final checks, exports, a fixed release commit and pushed backup.
+Root subsequently completed the fixed-candidate verification: **841/841 Node checks, 443/443 normal Chromium journeys and 6/6 dedicated RTL journeys**, plus fresh web/iOS/Android JavaScript exports. See [validation](../validation.md#version-026-archive-and-local-pack-engineering-candidate). The first run's 430/440 and later 440/441 results remain recorded; their failures exposed fixture and backup-preview timing problems that were repaired. `.expo/` receipts are ignored working evidence; maintained test sources provide the reproducible record. Whole-suite success does not close the device gate below.
 
 ### Device gate remains open
 

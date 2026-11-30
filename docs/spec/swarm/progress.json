@@ -2245,7 +2245,15 @@
       "baseline": "3d1aabe",
       "summary": "docs/reports/2026-11-30-local-packs-summary.html",
       "evidence": "docs/reports/archive26-acceptance-map.md",
-      "status": "Awaiting integrated checks, pushed backup and explicit completion-scope decision; no task-count increase."
+      "status": "Locally verified engineering candidate; no completion credit while the approved device-lifecycle completion gate is unresolved.",
+      "checks": [
+        "npm run check: 841/841 Node tests plus strict types/lint/content/backlog/swarm checks",
+        "Complete normal Chromium:443/443, four workers",
+        "Dedicated RTL:6/6, normal web export restored",
+        "Fresh web/iOS/Android JavaScript exports pass; no physical-device run"
+      ],
+      "backupBranch": "work/local-pack-archive",
+      "deviceWorksheet": "docs/spec/local-pack-device-acceptance.md"
     }
   }
 }
