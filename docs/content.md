@@ -1,5 +1,17 @@
 # Content provenance
 
+## First-release rights-review scope
+
+**Owner decision, 2026-11-29:** Cody selected **United States only for the first release** in response to the S108/D4 territory question. Apply United States rules when researching public-domain claims for that release. This is a review/distribution scope decision, not a work-level clearance or a legal conclusion about any candidate.
+
+The existing inclusion rule remains conservative: bundle Noodlepip's original expression or material with a separately verified compatible license/United States public-domain basis for the exact work and edition. An unverified external work remains link-only; a link does not grant copying rights. Record translations, introductions, illustrations and other edition layers separately. Repository MIT licensing does not relicense those layers.
+
+For pack publication, the builder/release process must reject unverified external material rather than infer rights from a title, source URL, checksum or a declared license field. The current development generator validates structure and byte integrity; it does **not** implement a rights-clearance gate. S200 publication and per-source approval remain open. This decision adds no third-party text or assets and clears no Release C/D candidate.
+
+The decision covers neither the UK/EU nor worldwide public-domain claims. It adds no geofencing, store-region restriction or proof that downloads are inaccessible elsewhere. A broader release needs a new rights review and an explicit distribution decision. Publication itself remains separately gated.
+
+## Bundled editorial provenance
+
 Version 0.8 bundles **116 cards in 22 stories**: 36 practical original essays, the earlier 30 source-backed cards and 50 new source-backed cards. The sixteen sourced stories have **80 authored comprehension checks**; the six practical original series retain reflection prompts. Counts describe the bundled catalog, not measured learning outcomes.
 
 The new fifty cards and fifty checks are original, AI-assisted editorial writing. [Release A provenance](release-a-provenance.md) covers five decks on seasons, tides, groundwater, plate tectonics, and weather/climate. [Release B provenance](release-b-provenance.md) covers the Wright Flyer, Federalist No. 51, Dewey, Poe and web architecture. Those records identify primary sources, dates, rights boundaries, corrections and review limits. The MIT grant covers Noodlepip's original expression; linked sources and translations retain their own rights. No source images or passages are bundled in these releases. Automated coverage and answer checks do not establish factual accuracy or instructional effectiveness; independent review was selective, and subject-expert and real-reader review remain open.

@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":144,"gated:decision":38,"dependency":33,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":3,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":146,"gated:decision":37,"dependency":33,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":2,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -113,7 +113,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S105](content.md#s105) | editorial-release-d | Release D integration and provenance record | dependency | S104, S098 | rel-d-integration |
 | [S106](content.md#s106) | launch-bar | Decision: interim editorial target and cadence | gated:decision | S085 | launch-bar |
 | [S107](content.md#s107) | launch-bar | Research: book-based story candidates | dependency | S106 | launch-bar |
-| [S108](content.md#s108) | launch-bar | Decision: jurisdiction for public-domain claims | gated:decision | S107 | launch-bar |
+| [S108](content.md#s108) | launch-bar | Decision: jurisdiction for public-domain claims | complete | — | launch-bar |
 | [S109](content.md#s109) | visuals | Distinct art for the practical-essay topics | complete | — | visuals-art |
 | [S110](content.md#s110) | visuals | Text equivalents and contrast for story art | complete | S109 | visuals-art |
 | [S111](content.md#s111) | visuals | Prepare a subject illustration design brief | complete | S109 | visuals-review |
@@ -194,7 +194,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S186](platform.md#s186) | offline-packs | Design filesystem storage layout for downloaded packs across platforms | complete | — | platform-pack-storage |
 | [S187](platform.md#s187) | offline-packs | Implement atomic pack downloader with progress reporting | complete | S186, S182 | platform-pack-storage |
 | [S188](platform.md#s188) | offline-packs | Implement cancellation and rollback for interrupted pack downloads | complete | S187 | platform-pack-storage |
-| [S189](platform.md#s189) | offline-packs | Report pack storage estimates and handle unknown quota | ready | S186, S187, S185 | platform-pack-storage |
+| [S189](platform.md#s189) | offline-packs | Report pack storage estimates and handle unknown quota | complete | S186, S187, S185 | platform-pack-storage |
 | [S190](platform.md#s190) | offline-packs | Test physical airplane-mode pack verification and execution | gated:device | S187 | platform-pack-storage |
 | [S191](platform.md#s191) | offline-packs | Implement safe pack removal rules protecting user collections and notes | dependency | S185, S183, S196 | platform-pack-lifecycle |
 | [S192](platform.md#s192) | offline-packs | Implement 'Content not installed' placeholder reader for uninstalled cards | dependency | S191 | platform-pack-lifecycle |

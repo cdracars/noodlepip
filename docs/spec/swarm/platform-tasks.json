@@ -685,8 +685,13 @@
     "gate": null,
     "gateReason": "",
     "files": [
+      "src/domain/pack-storage-estimate.ts",
+      "src/domain/pack-storage-estimate.test.ts",
       "src/platform/storage-quota.ts",
-      "src/platform/storage-quota.test.ts"
+      "src/platform/storage-quota.web.ts",
+      "src/platform/storage-quota.web.test.ts",
+      "src/platform/pack-downloader.test.ts",
+      "docs/spec/pack-storage-estimates.md"
     ],
     "seam": "rules",
     "effort": "small",

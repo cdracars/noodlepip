@@ -37,6 +37,7 @@ type Fault =
   | "file.create"
   | "file.open"
   | "handle.write"
+  | "handle.no-space"
   | "handle.close"
   | "handle.close-lost"
   | "directory.exists-hidden"
@@ -47,6 +48,8 @@ interface Init {
 
 const sdk = {
   documentRoot: "",
+  availableDiskSpace: 123456 as number | null,
+  quotaUnavailable: false,
   pointerTextReads: 0,
   payloadDigests: 0,
   declaredPayloadSize: null as number | null,
@@ -63,6 +66,11 @@ function failIfAsked(fault: Fault) {
   const remaining = sdk.faults.get(fault) ?? 0;
   if (remaining === 0) return;
   sdk.faults.set(fault, remaining - 1);
+  if (fault === "handle.no-space") {
+    throw Object.assign(new Error("No space left on device"), {
+      code: "ENOSPC",
+    });
+  }
   throw new Error(`Injected ${fault} failure.`);
 }
 
@@ -134,6 +142,7 @@ class File {
     return {
       writeBytes: async (bytes: Uint8Array) => {
         assert.ok(sdk.openHandles.has(descriptor), "write after close");
+        failIfAsked("handle.no-space");
         failIfAsked("handle.write");
         let written = 0;
         while (written < bytes.byteLength)
@@ -191,6 +200,10 @@ Reflect.set(globalThis, "packDownloaderTestSdk", {
   File,
   FileMode: { ReadWrite: "rw", ReadOnly: "r", WriteOnly: "w" },
   Paths: {
+    get availableDiskSpace() {
+      if (sdk.quotaUnavailable) throw new Error("Space estimate unavailable");
+      return sdk.availableDiskSpace;
+    },
     get document() {
       return new Directory(pathToFileURL(sdk.documentRoot).href);
     },
@@ -792,6 +805,86 @@ test("cancelling a native managed transfer preserves the existing verified regis
     });
     const result = await pending;
     assert.ok(!result.ok && result.reason === "cancelled");
+    assert.deepEqual(await registry.getPack(published.packId), published);
+    assert.deepEqual(await filesUnder(root), before);
+  });
+});
+
+test("native quota snapshots report available bytes with device scope and a timestamp", async () => {
+  const { readStorageQuota } = await import("./storage-quota.ts");
+  sdk.availableDiskSpace = 123456;
+  const snapshot = await readStorageQuota();
+  assert.equal(snapshot.availableBytes, 123456);
+  assert.equal(snapshot.scope, "device");
+  assert.ok(
+    Number.isSafeInteger(snapshot.checkedAtMs) && snapshot.checkedAtMs > 0,
+  );
+});
+
+test("native quota failure or invalid values remain unknown rather than free space", async () => {
+  const { readStorageQuota } = await import("./storage-quota.ts");
+  sdk.quotaUnavailable = true;
+  try {
+    assert.equal((await readStorageQuota()).availableBytes, null);
+  } finally {
+    sdk.quotaUnavailable = false;
+  }
+  for (const available of [null, -1, NaN, Infinity]) {
+    sdk.availableDiskSpace = available;
+    assert.equal((await readStorageQuota()).availableBytes, null);
+  }
+  sdk.availableDiskSpace = 0;
+  assert.equal((await readStorageQuota()).availableBytes, 0);
+});
+
+test("an out-of-space write after a fitting estimate preserves the verified pack and can retry", async () => {
+  await withDocumentRoot(async (root) => {
+    const payload = join(
+      root,
+      "noodlepip-packs",
+      "packs",
+      published.packId,
+      published.sha256,
+      "payload",
+    );
+    await mkdir(dirname(payload), { recursive: true });
+    await writeFile(payload, "abc");
+    const { createNativePackRegistry } = await import("./pack-registry.ts");
+    const registry = createNativePackRegistry();
+    await registry.registerPack(published);
+    const before = await filesUnder(root);
+    sdk.availableDiskSpace = 1048576;
+    const { readStorageQuota } = await import("./storage-quota.ts");
+    const { estimatePackStorage } =
+      await import("../domain/pack-storage-estimate.ts");
+    const quota = await readStorageQuota();
+    assert.equal(
+      estimatePackStorage({
+        manifest: published,
+        expandedBytes: 0,
+        safetyMarginBytes: 0,
+        quota,
+        nowMs: quota.checkedAtMs,
+        maxAgeMs: 1000,
+      }).status,
+      "estimate-fits",
+    );
+    sdk.fetch = async () => response(["abc"]);
+    sdk.faults.set("handle.no-space", 1);
+    const { createManagedPackDownloader } =
+      await import("./pack-downloader.ts");
+    const manager = createManagedPackDownloader({ approvedOrigins: [origin] });
+    const failed = await manager.startDownload({ manifest: published, url });
+    assert.deepEqual(failed, {
+      ok: false,
+      reason: "staging-failed",
+      cleanup: { state: "removed" },
+    });
+    assert.deepEqual(await registry.getPack(published.packId), published);
+    assert.deepEqual(await filesUnder(root), before);
+    const retried = await manager.startDownload({ manifest: published, url });
+    assert.ok(retried.ok);
+    await retried.discard();
     assert.deepEqual(await registry.getPack(published.packId), published);
     assert.deepEqual(await filesUnder(root), before);
   });

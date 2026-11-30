@@ -3,10 +3,14 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import ts from "typescript";
 import type * as Registry from "../src/platform/pack-registry.web";
+import type * as Quota from "../src/platform/storage-quota.web";
+import type * as Estimate from "../src/domain/pack-storage-estimate";
 
 declare global {
   interface Window {
     packRegistryFixture: typeof Registry;
+    storageQuotaFixture: typeof Quota;
+    packStorageEstimateFixture: typeof Estimate;
   }
 }
 
@@ -26,6 +30,8 @@ async function openFixture(page: Page) {
   const prefix = "/__registry_fixture/";
   const files = [
     "platform/pack-registry.web.ts",
+    "platform/storage-quota.web.ts",
+    "domain/pack-storage-estimate.ts",
     "platform/pack-integrity.web.ts",
     "domain/pack-registry.ts",
     "domain/pack-integrity.ts",
@@ -52,7 +58,7 @@ async function openFixture(page: Page) {
     if (path === prefix)
       return route.fulfill({
         contentType: "text/html",
-        body: `<script type="module">import * as fixture from '${prefix}platform/pack-registry.web.ts'; window.packRegistryFixture = fixture;</script>`,
+        body: `<script type="module">import * as fixture from '${prefix}platform/pack-registry.web.ts'; import * as quota from '${prefix}platform/storage-quota.web.ts'; import * as estimate from '${prefix}domain/pack-storage-estimate.ts'; window.packRegistryFixture = fixture; window.storageQuotaFixture = quota; window.packStorageEstimateFixture = estimate;</script>`,
       });
     const source = modules.get(path.slice(prefix.length));
     if (path.startsWith(prefix) && source)
@@ -279,4 +285,39 @@ test("two web tabs keep both concurrently registered packs", async ({
   } finally {
     await peer.close();
   }
+});
+
+test("Chromium reports origin quota without inventing an expanded pack size", async ({
+  page,
+}) => {
+  await openFixture(page);
+  const result = await page.evaluate(async (manifest) => {
+    const quota = await window.storageQuotaFixture.readStorageQuota();
+    const report = window.packStorageEstimateFixture.estimatePackStorage({
+      manifest,
+      expandedBytes: null,
+      safetyMarginBytes: 0,
+      quota,
+      nowMs: quota.checkedAtMs,
+      maxAgeMs: 1000,
+    });
+    return {
+      scope: quota.scope,
+      measured: Number.isSafeInteger(quota.checkedAtMs),
+      knownBytes:
+        typeof quota.availableBytes === "number" &&
+        Number.isSafeInteger(quota.availableBytes) &&
+        quota.availableBytes >= 0,
+      status: report.status,
+      peak: report.estimatedPeakAdditionalBytes,
+      description: report.description,
+    };
+  }, manifest);
+  expect(result.scope).toBe("origin");
+  expect(result.measured).toBe(true);
+  expect(result.knownBytes).toBe(true);
+  expect(result.status).toBe("unknown");
+  expect(result.peak).toBeNull();
+  expect(result.description).toContain("Expanded copy: unknown");
+  expect(result.description).toContain("not a guarantee");
 });

@@ -573,9 +573,9 @@
       "docs/content.md states the rule the pack builder will enforce.",
       "The decision is dated."
     ],
-    "dependsOn": ["S107"],
-    "gate": "decision",
-    "gateReason": "D4: public-domain status varies by jurisdiction. This is a licensing policy choice, and legal advice may be warranted before the starter pack is distributed.",
+    "dependsOn": [],
+    "gate": null,
+    "gateReason": "Owner territory decision recorded 2026-11-29: United States only for first release. Existing verified-compatible/link-only inclusion rule remains; source clearance and publication stay separate.",
     "files": ["docs/content.md", "docs/product-spec.md"],
     "seam": "research",
     "effort": "small",

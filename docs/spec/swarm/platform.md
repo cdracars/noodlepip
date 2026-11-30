@@ -572,13 +572,13 @@ Preflight available storage when the platform supplies an estimate, while preser
 - Unknown or stale quota is reported as unknown, rather than free space or a guarantee of successful installation.
 - An out-of-space write retains the previously valid pack and produces a recoverable error.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-pack-storage.
+State: complete. Seam: rules. Effort: small. Batch: platform-pack-storage.
 
 Dependencies: [S186](platform.md#s186), [S187](platform.md#s187), [S185](platform.md#s185).
 
 Gate: none recorded.
 
-Candidate ownership: `src/platform/storage-quota.ts`, `src/platform/storage-quota.test.ts`.
+Candidate ownership: `src/domain/pack-storage-estimate.ts`, `src/domain/pack-storage-estimate.test.ts`, `src/platform/storage-quota.ts`, `src/platform/storage-quota.web.ts`, `src/platform/storage-quota.web.test.ts`, `src/platform/pack-downloader.test.ts`, `docs/spec/pack-storage-estimates.md`.
 
 Specification references: O02, D04.
 

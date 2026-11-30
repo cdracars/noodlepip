@@ -1,5 +1,7 @@
 # Release C Candidate Source Works: Philosophy and Creativity (S091)
 
+**Later owner scope decision, 2026-11-29:** first-release rights checks now cover the United States only. See [provenance policy](content.md#first-release-rights-review-scope). Earlier statements below that S108 territory was open describe the survey at retrieval time. No candidate or edition is cleared by the later scope choice; source/sample and publication approvals remain open.
+
 Root review boundary (2026-11-29): this is a candidate survey, not rights clearance, source-mix approval, or permission to copy. No candidate is cleared for reuse. No work-level clearance, worldwide public-domain status, creator consent, or human/expert review is established here. Root reviews research completion. Gates stay open: **S092** (source selection, topic/kind mix, representative sample approval) and **S108** (governing territory and public-launch decision). No card, check, or story was drafted from this survey.
 
 Status totals for the 15 candidates (C01–C15): **15 candidates; 13 with at least one cited passage located in fetched text; 2 unknown (no cited passage located: C11, C12); 0 rights cleared.**
@@ -144,3 +146,19 @@ and [CDPA section 12](https://www.legislation.gov.uk/ukpga/1988/48/section/12).
 The rules do not resolve unverified contributor dates or later editorial layers.
 S092 selection/sample approval and S108 territorial/public-launch decisions remain
 open; no material was added to the app from this survey.
+
+## Proposed next source mix for owner review
+
+Proposal prepared 2026-11-29 after the United States-only first-release scope decision. **Not accepted yet.** This selects works for source/edition verification and original editorial writing; it grants no reuse rights and does not approve publication. Unknown evidence in the survey remains unknown.
+
+| Candidate                           | Proposed story focus                             | Topic     | Edition to verify before drafting                                                                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| C03, Bacon, _Novum Organum_         | Recognize sources of error in reasoning          | Learning  | Spedding et al., _Works_ IV, Longman 1858. Confirm exact primary text and its US status; prior translation metadata alone is insufficient.                                                                        |
+| C08, James, _Pragmatism_            | Ask what practical difference a claim makes      | Decisions | Longmans, Green & Co., New York 1907. Read the actual title/imprint pages, not only archive metadata, and re-check Lecture II passages.                                                                           |
+| C09, Poincare, _Science and Method_ | Distinguish deliberate work and reported insight | Learning  | Maitland translation, Thomas Nelson 1914, London/New York imprint. Check the exact publication/edition layers under the selected US scope. Do not generalize the author's account into a proven universal method. |
+| C10, Wallas, _The Art of Thought_   | Explore a historical model of creative work      | Learning  | Jonathan Cape, London 1926. Verify this edition's US basis separately; the UK imprint alone does not establish it. Treat stages as the author's model, not a measured law of cognition.                           |
+| C13, Emerson, _Self-Reliance_       | Examine independent judgment and its limits      | Decisions | _Essays: First Series_, James Munroe & Co., Boston 1841. Confirm title-page and primary-text locations instead of relying on the prior report.                                                                    |
+
+The proposed mix is three Learning and two Decisions stories, all book-based. Begin with **one five-card James sample**, with a claim-to-passage map and explicit separation of source arguments from modern editorial applications. Verify its exact source/edition evidence before writing. The sample then needs a separate owner quality decision before broader drafting. No 25-card release, expert sign-off or publication date is promised by approving the initial source mix.
+
+If only James is selected, keep the other four works proposed and do not draft them. S092 records the accepted initial scope; S094 still protects broader production. S101 Release D and S106 launch quantity/cadence remain separate decisions.

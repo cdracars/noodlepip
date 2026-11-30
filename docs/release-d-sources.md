@@ -1,5 +1,7 @@
 # Release D Candidate Source Works: Technology, Learning, and Attention (S100)
 
+**Later owner scope decision, 2026-11-29:** first-release rights checks now cover the United States only. See [provenance policy](content.md#first-release-rights-review-scope). Earlier statements below that S108 territory was open describe the survey at retrieval time. No candidate or edition is cleared by the later scope choice; source/sample and publication approvals remain open.
+
 **Reconciliation date:** 2026-11-29, against baseline `479c780` (root-confirmed). Candidate survey only. This is not rights clearance, not source selection, not permission to copy, and not approval of any mix. Gate S101 (owner approval of the mix) and gate S108 (governing public-domain jurisdiction) remain root-owned and open. No card, check, story, or rights grant follows from this file. Current Noodlepip content is unchanged.
 
 ## 1. Evidence markers and method

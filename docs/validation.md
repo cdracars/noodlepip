@@ -1,5 +1,17 @@
 # Validation — 2026-11-29
 
+## Storage estimates and first-release rights scope
+
+The S189 reporting/rules module and platform quota readers are locally verified, and Cody explicitly selected United States only for first-release rights checks under S108/D4. The record is now **146/240**, including that owner decision, not 146 user-facing features. The proposed Release C mix is still awaiting a separate choice; no source or edition is cleared and no new card is drafted. `docs/content.md` records the existing verified-compatible/link-only inclusion rule, review territory limits and the absence of geographic enforcement. S107 research no longer artificially blocks the owner's earlier territory choice; candidate and publication gates remain.
+
+Fresh coordinated verification passes **545 Node tests**, strict typecheck, zero-warning lint, content/backlog checks, fresh web/iOS/Android JavaScript exports and **347 Playwright cases**: 330 app journeys, seven browser API cases and ten pure Webb checks. Logs: `.expo/swarm16-check.log`, `.expo/swarm16-{web,ios,android}.log`, `.expo/swarm16-full-browser.log`. Five focused registry/quota Chromium API cases pass in `.expo/swarm16-quota-browser.log`. App version0.18, Library schema6, dependency set and catalog/media counts are unchanged from the preceding registry checkpoint. The exported web cache and frozen phone preview remain unchanged.
+
+Quota reports retain exact bytes plus rounded MiB, declare their coexistence/copy assumption, require explicit margin and freshness inputs, and never call a fit a guarantee. Invalid/stale/future quota becomes unknown; unknown expansion is not zero. Native reads SDK58 availableDiskSpace; web uses origin quota minus usage. A fitting-estimate/ENOSPC integration fixture preserved a verified prior pack/registry and retried. These tests inject external SDK failures and do not establish real device quota behavior. The report has no visible installer screen or storage reservation.
+
+Root's quota test sequence had an error: a trailing PowerShell Get-Content masked the failing native test exit status. After two completed rule cycles, more cases were added while stale raw bytes were still exposed in one result field. Root fixed that field, ran the complete rule suite directly to seven passes and then the full 545-test check. The intermediate log names are not GREEN evidence. Later reader cycles used direct native test status. The [quota contract](spec/pack-storage-estimates.md) preserves this accounting and platform limits.
+
+The preceding registry/cancellation commit [c145aaa passed clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46355371701), including the full 346-case browser inventory and all exports. Clean-install CI for this quota/scope checkpoint is pending its push. No native device, signed build, content-rights clearance or source/sample approval is implied.
+
 ## Pack registry and cancellation checkpoint
 
 S185 and S188 add verified metadata storage and pack-scoped cancellation, bringing the record to **144/240**. These are engineering capabilities, not a visible pack installer or a completed offline-pack experience. The source baseline was `332892e`. Claude and Antigravity assignments failed on provider quotas before writing files; Cody explicitly selected Codex for the two implementation tasks. Root collected both, integrated adapters and fixed review findings.
@@ -12,7 +24,7 @@ The manager has 11 public tests. A fresh read-only Codex review reproduced an ab
 
 `expo-crypto`58.0.9 is added for native pointer SHA256. Expo's matching SDK installer selected it but its nested npm launcher failed to locate npm-cli.js; ordinary npm install completed that selection, with zero audit vulnerabilities. The [SDK58 Crypto reference](https://docs.expo.dev/versions/v58.0.0/sdk/crypto/) and installed package are recorded in the registry contract. No encryption protocol is selected. JavaScript exports do not prove signed native operation.
 
-The [registry contract](spec/pack-registry-contract.md) and [cancellation contract](spec/pack-cancellation-contract.md) retain limits: no DynamicCatalog activation, installer/recovery UI, approved origin, timeout or orphan sweep. Web Locks coordinate cooperating tabs only; native cross-process writes and power-loss durability are unproven. No physical device acceptance or source-rights clearance is added. S188 criteria now distinguish successful cleanup from explicit failed/unknown cleanup rather than making an impossible unconditional orphan-free claim. Clean-install CI for this checkpoint is pending the push.
+The [registry contract](spec/pack-registry-contract.md) and [cancellation contract](spec/pack-cancellation-contract.md) retain limits: no DynamicCatalog activation, installer/recovery UI, approved origin, timeout or orphan sweep. Web Locks coordinate cooperating tabs only; native cross-process writes and power-loss durability are unproven. No physical device acceptance or source-rights clearance is added. S188 criteria now distinguish successful cleanup from explicit failed/unknown cleanup rather than making an impossible unconditional orphan-free claim. [Clean-install CI for c145aaa passed](https://github.com/cdracars/noodlepip/actions/runs/46355371701).
 
 ## S187 integrated staging checkpoint
 

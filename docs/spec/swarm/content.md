@@ -548,11 +548,11 @@ Cody chooses which jurisdiction's public-domain rules govern the starter pack, a
 - docs/content.md states the rule the pack builder will enforce.
 - The decision is dated.
 
-State: gated:decision. Seam: research. Effort: small. Batch: launch-bar.
+State: complete. Seam: research. Effort: small. Batch: launch-bar.
 
-Dependencies: [S107](content.md#s107).
+Dependencies: none.
 
-Gate: D4: public-domain status varies by jurisdiction. This is a licensing policy choice, and legal advice may be warranted before the starter pack is distributed..
+Gate: Owner territory decision recorded 2026-11-29: United States only for first release. Existing verified-compatible/link-only inclusion rule remains; source clearance and publication stay separate..
 
 Candidate ownership: `docs/content.md`, `docs/product-spec.md`.
 

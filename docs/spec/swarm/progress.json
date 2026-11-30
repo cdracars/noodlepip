@@ -1531,6 +1531,30 @@
         "No visible installer, background download, automatic retry, timeout or orphan sweep. Failed/unknown cleanup does not claim removal; hung native storage can keep cancellation pending.",
         "Native runtime is not device-tested. Successful cleanup tests do not prove crash or hardware resource release; unknown cleanup requires host recovery."
       ]
+    },
+    "S108": {
+      "summary": "Cody selected United States only for the first-release rights-review scope; provenance rules retain original/verified-compatible inclusion and link-only treatment of unverified external material.",
+      "checks": [
+        "Explicit owner answer in this conversation on 2026-11-29; docs/content.md records jurisdiction, coverage limits and the publication rule. Product decision D4 links that policy.",
+        "Removed S107 as an artificial prerequisite to choosing territory: candidate research does not need to precede this policy decision. S107 source/cadence prerequisites remain unchanged."
+      ],
+      "limits": [
+        "No candidate or edition is cleared and no external text is imported. UK/EU and worldwide claims are outside this decision. No geofencing or public launch is authorized.",
+        "Development generator checks structure, compatibility and integrity, not rights clearance. S200 and per-source review remain separate publication controls."
+      ]
+    },
+    "S189": {
+      "summary": "Pure pack storage reports expose exact declared bytes, unknown expansion, explicit configurable margins and stale/unknown quota, with native/device and browser/origin estimate readers.",
+      "checks": [
+        "Seven rule tests and native/web reader tests pass; missing quota, stale/future observations, overflow budgets and invalid values are handled without claiming capacity. Root corrected a raw-value exposure after a classification change.",
+        "An integration fixture supplies a fitting estimate, injects ENOSPC, preserves the existing verified registry and all earlier bytes, then retries successfully. Native SDK surfaces are stand-ins with real filesystem/hash.",
+        "Fresh coordinated check passes 545 Node tests, strict typecheck, zero-warning lint, content/backlog checks and web/iOS/Android JavaScript exports. All 347 Playwright cases pass, including an actual Chromium quota API case."
+      ],
+      "limits": [
+        "Engineering/reporting only; there is no visible installer/quota UI, capacity reservation or guaranteed allocation. Unknown expanded size remains unknown. Configurable margin and freshness policy are not universal product budgets.",
+        "Native free-space and ENOSPC tests use SDK stand-ins, not physical device measurements. Browser estimates are origin budgets, not device free space. Failed cleanup/crash orphan handling remain separate.",
+        "TDD accounting deviation: after two complete rule cycles, subsequent cases were added while an earlier raw-byte regression remained red. Final complete rule suite is green; intervening changes are not claimed as independent RED/GREEN cycles."
+      ]
     }
   },
   "claimed": {},
