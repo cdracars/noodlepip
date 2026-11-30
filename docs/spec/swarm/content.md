@@ -210,7 +210,7 @@ Compile 12 to 15 candidate primary works in philosophy and creativity with editi
 - Modern translations and anthologies are excluded or flagged as not usable.
 - No candidate is recorded as verified from search snippets alone.
 
-State: ready. Seam: research. Effort: medium. Batch: rel-c-sources.
+State: complete. Seam: research. Effort: medium. Batch: rel-c-sources.
 
 Dependencies: [S084](content.md#s084).
 

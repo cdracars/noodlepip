@@ -66,3 +66,17 @@ catalog IDs, current titles and recorded first-learning timestamps. Private idea
 reflections and undated legacy reads are excluded. This JSON report has no import
 path and cannot restore your library. A requested download or a closed native
 share sheet does not prove that the report was saved.
+
+## Independent reflection edits and Library undo
+
+The reflection editor updates the current annotation only. It checks the displayed
+idea and prior reflection, preserves the latest schedule/history and skips writes
+when the trimmed text is unchanged. Backups contain the current saved annotation,
+not an archive of each edit. A failed adapter write publishes no candidate but may
+require a reload to reconcile physical bytes; the editor keeps the draft.
+
+Library undo is a one-level in-memory offer for removals made there, including its
+card collection dialog. It restores memberships, not deleted personal writing,
+reviews or learning history. It is not exported in backups. Baseline replacement
+or a changed reload invalidates it. Saved ideas added afterward are not duplicated;
+restored IDs use surviving neighbour anchors, otherwise append.

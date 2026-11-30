@@ -50,6 +50,10 @@ export default function RootLayout() {
             <Stack.Screen name="personal" options={{ title: "Your ideas" }} />
             <Stack.Screen name="write" options={{ title: "Write an idea" }} />
             <Stack.Screen
+              name="reflection"
+              options={{ title: "Edit reflection" }}
+            />
+            <Stack.Screen
               name="idea/[id]"
               options={{ title: "A little food for thought" }}
             />

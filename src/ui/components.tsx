@@ -11,6 +11,10 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Idea } from "../domain/catalog";
+import {
+  captureRemovalUndo,
+  type RemovalUndo,
+} from "../domain/collection-undo";
 import { toggleSaved } from "../domain/library";
 import { isPersonalIdea } from "../domain/personal-ideas";
 import { storyForIdea } from "../domain/stories";
@@ -66,7 +70,14 @@ export function LibraryStatus() {
     </View>
   );
 }
-export function SaveButton({ idea }: { idea: Idea }) {
+export function SaveButton({
+  idea,
+  onRemoved,
+}: {
+  idea: Idea;
+  // Supplied only by Pocket. Called after a removal is persisted, never on failure.
+  onRemoved?: (removal: RemovalUndo) => void;
+}) {
   const { library, phase, store } = useLibrary();
   const reduceMotion = useReducedMotion();
   const [open, setOpen] = useState(false);
@@ -86,14 +97,27 @@ export function SaveButton({ idea }: { idea: Idea }) {
     setBusy(true);
     setError(null);
     setFeedback(null);
+    let persisted = false;
+    let removal: RemovalUndo | undefined;
     try {
       let confirmation = "";
+      let captured: RemovalUndo | undefined;
       await store.update((state) => {
         const collection = state.collections.find((item) => item.id === id);
         if (!collection) throw new Error("Collection changed.");
         confirmation = `${collection.ideaIds.includes(idea.id) ? "Removed from" : "Saved in"} ${collection.name}.`;
+        captured = collection.ideaIds.includes(idea.id)
+          ? captureRemovalUndo(
+              state,
+              id,
+              [idea.id],
+              store.getSnapshot().baselineRevision,
+            )
+          : undefined;
         return toggleSaved(state, idea.id, id);
       });
+      persisted = true;
+      removal = captured;
       setFeedback({ ideaId: idea.id, text: confirmation });
       if (Platform.OS === "ios")
         AccessibilityInfo.announceForAccessibility(confirmation);
@@ -103,6 +127,7 @@ export function SaveButton({ idea }: { idea: Idea }) {
       changing.current = false;
       setBusy(false);
     }
+    if (persisted && removal) onRemoved?.(removal);
   }
   return (
     <>
@@ -167,7 +192,15 @@ export function SaveButton({ idea }: { idea: Idea }) {
     </>
   );
 }
-export function IdeaCard({ idea, index }: { idea: Idea; index?: number }) {
+export function IdeaCard({
+  idea,
+  index,
+  onRemoved,
+}: {
+  idea: Idea;
+  index?: number;
+  onRemoved?: (removal: RemovalUndo) => void;
+}) {
   const { library } = useLibrary();
   const personal = isPersonalIdea(idea);
   const story = personal ? undefined : storyForIdea(idea.id);
@@ -208,7 +241,7 @@ export function IdeaCard({ idea, index }: { idea: Idea; index?: number }) {
           {personal ? "Your idea" : "Original idea"}
         </Text>
       </View>
-      <SaveButton idea={idea} />
+      <SaveButton idea={idea} onRemoved={onRemoved} />
     </View>
   );
 }

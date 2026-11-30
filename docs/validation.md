@@ -1,5 +1,25 @@
 # Validation — 2026-11-29
 
+## Version 0.16 swarm checkpoint
+
+Three more reviewed outcomes bring the recorded total to **130 of 240**: S048 Library removal undo, S078 independent reflection editing and S091 source-evidence reconciliation. Two are user-facing features; the research outcome adds no catalog material. Baseline `8886b71` has [successful clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46324113076).
+
+Coordinated verification passes **393 Node tests**, strict typecheck, zero-warning lint, content/backlog checks, a fresh web export, **328 Playwright cases** (318 browser journeys and ten pure Webb checks), and iOS/Android JavaScript exports. The final focused collection/editor batch passes 12/12. Receipts: `.expo/swarm10-final-check.log`, `.expo/swarm10-final-web.log`, `.expo/swarm10-final-playwright.log`, `.expo/swarm10-final-focused.log`, `.expo/swarm10-final-ios.log` and `.expo/swarm10-final-android.log`. Phone-size visual inspection checked the Undo offer and editor. The counter's final wording uses characters; developer notes retain its exact UTF-16 limit.
+
+### State and persistence evidence
+
+Ten public tests exercise undo through the real LibraryStore: successful removal/restore, adjacent placement, later saves, write failure/retry, identity deletion and changed baselines. Eight browser journeys pass. Root observed missing Undo after selected removal. The modal tracer initially expected feedback after the removed card had unmounted; the confirmed collection count is the correct precondition. Root then observed missing card-dialog Undo before its optional post-persistence callback. A cross-collection journey verifies the offer names the actual target while the visible collection stays unchanged. Other reader screens do not create Library undo offers. Tokens remain session-only; deleted identities are not restored.
+
+Eleven reflection rules/Store tests and four editor journeys pass. Root observed a mutable-object pin bypass and corrected the pin to copy displayed idea fields. Another observed RED showed Reopen latest using stale memory after an external write; it now awaits an actual reload and preserves the draft if reload fails. A further RED reproduced an unfinished recall answer disappearing when Back to Review replaced the original screen. Returning to that existing screen preserves the answer. Cancelled exit, over-limit drafts, failed writes and retry are covered. Reflection-only edits preserve the latest schedule/history; no revision archive is implemented. Adapter failure does not guarantee unchanged physical bytes.
+
+The new route initially hit stale ignored local typed-route declarations. A web export did not refresh them. Root inspected the installed SDK58 CLI and ran its serverless `setupTypedRoutes` generator, then strict local typecheck passed. No type assertion or hand-edited generated route union hides the route.
+
+### Source research and limits
+
+The reconciled fifteen-work survey locates passages for thirteen and marks two unverified. It corrects prior quotations, editions and a chapter title; direct, prior-report and search-only evidence are distinguished. Root checked official rule text, three archive metadata records and the Poincare co-imprint OCR. There are **zero reuse clearances**. Contributor/edition uncertainties and S092/S108 choices stay open. This is research completion, not source-selection approval, new cards or a claim of human/expert review.
+
+Package/app version is 0.16.0. Portable schema 6, dependencies and quantities remain unchanged: 116 cards, 22 stories, 80 checks, four original clips, three publisher entries and four labs. No physical device, signing, hosting or new-lab approval is inferred. The current verified phone preview is kept frozen while further work proceeds.
+
 ## Version 0.15 swarm checkpoint
 
 Four more outcomes bring the verified local total to **127 of 240**: S016 public history reports, S070 optional outgoing UTM omission, S072 session-only recall limits and S204 sheet motion preferences. These are routine preview defaults under the standing swarm authorization: public-only report fields, opt-in cleaning of nine exact keys, and five/ten/all recall choices with All due as the reload default. No public-launch, rights, account, hosting or background-audio approval is inferred.

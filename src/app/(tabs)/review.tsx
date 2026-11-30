@@ -5,6 +5,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { Idea } from "../../domain/catalog";
 import { formatCount } from "../../domain/i18n-plural";
 import { findIdea, isPersonalIdea } from "../../domain/personal-ideas";
+import { savedReflectionLinks } from "../../domain/reflection-edit";
 import {
   dueReviews,
   gradeReview,
@@ -439,6 +440,7 @@ export default function Review() {
             ?.ideaIds.includes(item.ideaId)),
     )
     .sort((a, b) => a.dueAt - b.dueAt)[0];
+  const savedLinks = savedReflectionLinks(library);
   return (
     <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
       <ScrollView
@@ -672,6 +674,20 @@ export default function Review() {
               practicing starts again tomorrow. Early rereading does not move a
               review forward.
             </Text>
+          </>
+        )}
+        {savedLinks.length > 0 && (
+          <>
+            <Text style={ui.eyebrow}>Saved reflections</Text>
+            {savedLinks.map((item) => (
+              <Link
+                key={item.ideaId}
+                href={{ pathname: "/reflection", params: { id: item.ideaId } }}
+                style={[ui.body, { minHeight: 44, paddingVertical: 10 }]}
+              >
+                {`Edit reflection: ${item.title}`}
+              </Link>
+            ))}
           </>
         )}
         <Link href="/pocket" style={ui.body}>

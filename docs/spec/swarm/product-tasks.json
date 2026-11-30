@@ -1024,18 +1024,20 @@
     "id": "S048",
     "area": "collections",
     "title": "Undo the last successful saved-card removal",
-    "outcome": "A reader can reverse one completed single or bulk removal from a collection.",
+    "outcome": "Library-only, session-only one-level undo for successful selected or card-dialog collection removals. Restore missing IDs near surviving original neighbours, preserve later saves/order without duplicates, and invalidate on baseline replacement or conflicting reload.",
     "acceptance": [
       "Undo restores affected IDs at documented original positions without duplicating saves made since removal.",
       "The recovery action is scoped to the same baseline and is invalidated by restore or conflicting reload."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve whether undo is session-only and how concurrent changes affect original positions.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/app/(tabs)/pocket.tsx",
-      "src/domain/collections.ts",
-      "tests/collections.spec.ts"
+      "src/domain/collection-undo.ts",
+      "src/domain/collection-undo.test.ts",
+      "tests/collection-undo.spec.ts",
+      "src/ui/components.tsx"
     ],
     "seam": "store",
     "effort": "medium",
@@ -1696,18 +1698,21 @@
     "id": "S078",
     "area": "recall",
     "title": "Edit a saved reflection without changing its schedule",
-    "outcome": "A reader can correct the last private reflection independently of grading.",
+    "outcome": "Edit a saved private reflection through a dedicated local reader route reached from Review. Explicit save checks the pinned idea text and prior reflection, updates only the reflection, and preserves the current schedule/history.",
     "acceptance": [
       "An explicit save updates only the intended reflection under a stale-content check.",
       "dueAt, interval step, attempts and first-learning history remain unchanged after successful edit or retry."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve independent reflection-edit conflict semantics and entry point.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/app/(tabs)/review.tsx",
-      "src/domain/reviews.ts",
-      "tests/learning.spec.ts"
+      "src/app/reflection.tsx",
+      "src/domain/reflection-edit.ts",
+      "src/domain/reflection-edit.test.ts",
+      "tests/reflection-edit.spec.ts",
+      "src/app/_layout.tsx"
     ],
     "seam": "store",
     "effort": "medium",

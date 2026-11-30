@@ -37,6 +37,12 @@ import LearningStatus from "../../ui/learning-status";
 import { Link } from "expo-router";
 import { selectionState } from "../../ui/selection-state";
 import { normalizeSearch } from "../../domain/catalog-search";
+import {
+  captureRemovalUndo,
+  restoreRemovalUndo,
+  RemovalUndoUnavailable,
+  type RemovalUndo,
+} from "../../domain/collection-undo";
 import { stories, storyForIdea } from "../../domain/stories";
 
 const savedIdeaForms = {
@@ -46,6 +52,10 @@ const savedIdeaForms = {
 const selectedIdeaForms = {
   one: "{count} selected idea",
   other: "{count} selected ideas",
+};
+const restoredIdeaForms = {
+  one: "{count} idea",
+  other: "{count} ideas",
 };
 export default function Pocket() {
   const { library, phase, store, baselineRevision } = useLibrary();
@@ -81,10 +91,16 @@ export default function Pocket() {
   const [confirmBulkRemove, setConfirmBulkRemove] = useState(false);
   const [bulkError, setBulkError] = useState<string | null>(null);
   const [bulkNotice, setBulkNotice] = useState("");
+  const [undo, setUndo] = useState<RemovalUndo | null>(null);
+  const [undoNotice, setUndoNotice] = useState("");
+  const [undoError, setUndoError] = useState<string | null>(null);
   const [seenBaseline, setSeenBaseline] = useState(baselineRevision);
 
   if (seenBaseline !== baselineRevision) {
     setSeenBaseline(baselineRevision);
+    setUndo(null);
+    setUndoNotice("");
+    setUndoError(null);
     setBulkMode(false);
     setBulkSelectedIds([]);
     setBulkTargetId(null);
@@ -266,6 +282,51 @@ export default function Pocket() {
         problem instanceof Error
           ? problem.message
           : "Could not save that change. Please try again.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
+  // The token is kept across collection-view changes; it names its own target.
+  const undoCollection = undo
+    ? (library.collections.find((item) => item.id === undo.collectionId) ??
+      null)
+    : null;
+  function rememberRemoval(removal: RemovalUndo) {
+    setUndo(removal);
+    setUndoNotice("");
+    setUndoError(null);
+  }
+  async function undoRemoval() {
+    const pending = undo;
+    const target = undoCollection;
+    if (!pending || !target) return;
+    setBusy(true);
+    setUndoError(null);
+    setUndoNotice("");
+    const outcome: { restored: string[] } = { restored: [] };
+    try {
+      await store.update((state) => {
+        const result = restoreRemovalUndo(
+          state,
+          pending,
+          store.getSnapshot().baselineRevision,
+        );
+        outcome.restored = result.restoredIds;
+        return result.library;
+      });
+      setUndo(null);
+      setUndoNotice(
+        outcome.restored.length === 0
+          ? `Those ideas are already saved in ${target.name}.`
+          : `Restored ${formatCount(outcome.restored.length, restoredIdeaForms)} to ${target.name}.`,
+      );
+    } catch (problem) {
+      if (problem instanceof RemovalUndoUnavailable) setUndo(null);
+      setUndoError(
+        problem instanceof Error
+          ? problem.message
+          : "Could not undo that removal. Please try again.",
       );
     } finally {
       setBusy(false);
@@ -743,6 +804,37 @@ export default function Pocket() {
             <Text accessibilityLiveRegion="polite" style={ui.muted}>
               {matchingIdeas.length} of {savedIdeas.length} saved ideas
             </Text>
+            <View style={styles.management}>
+              {undoError && (
+                <Text
+                  accessibilityRole="alert"
+                  style={{ color: colors.danger }}
+                >
+                  {undoError}
+                </Text>
+              )}
+              <Text accessibilityLiveRegion="polite" style={ui.muted}>
+                {undoNotice}
+              </Text>
+              {undo && undoCollection && (
+                <>
+                  <Text style={ui.muted}>
+                    Last Library removal:{" "}
+                    {formatCount(undo.ideas.length, restoredIdeaForms)} from{" "}
+                    {undoCollection.name}. Undo puts it back there.
+                  </Text>
+                  <View style={ui.row}>
+                    <Button
+                      label="Undo removal"
+                      disabled={busy}
+                      onPress={() => {
+                        void undoRemoval();
+                      }}
+                    />
+                  </View>
+                </>
+              )}
+            </View>
             {!bulkMode ? (
               <View style={ui.row}>
                 <Button
@@ -1014,16 +1106,27 @@ export default function Pocket() {
                       onPress={() => {
                         const chosen = selection.selectedIds;
                         if (chosen.length === 0) return;
+                        let captured: RemovalUndo | undefined;
                         void runBulk(
-                          (state) =>
-                            removeIdeasFromCollection(
+                          (state) => {
+                            captured = captureRemovalUndo(
                               state,
                               collection.id,
                               chosen,
-                            ),
+                              store.getSnapshot().baselineRevision,
+                            );
+                            return removeIdeasFromCollection(
+                              state,
+                              collection.id,
+                              chosen,
+                            );
+                          },
                           () => {
                             setBulkSelectedIds([]);
                             setConfirmBulkRemove(false);
+                            setUndo(captured ?? null);
+                            setUndoNotice("");
+                            setUndoError(null);
                           },
                           `Removed ${formatCount(chosen.length, selectedIdeaForms)} from ${collection.name}.`,
                         );
@@ -1085,7 +1188,7 @@ export default function Pocket() {
                         </Text>
                       </Pressable>
                     )}
-                    <IdeaCard idea={idea} />
+                    <IdeaCard idea={idea} onRemoved={rememberRemoval} />
                     <Button
                       label={`Other collections: ${idea.title}`}
                       onPress={() =>

@@ -152,3 +152,23 @@ Today can show all saved story positions, identify its local timezone, and list 
 - With system reduced motion enabled, sheets open without a slide. Unknown motion preference also starts without animation. Feed paging and Story spoken-text following retain their reduced-motion behavior.
 
 These controls use the existing local library schema. No account or remote sync is created. The text-only starter-pack generation command is a development tool, not an installed-pack management screen.
+
+## Version 0.16 controls
+
+In Library, remove selected ideas or use a saved card's Edit collections dialog.
+The Undo removal offer names the target collection and restores that last Library
+removal. Later saves keep their order and are not duplicated. Original neighbours
+guide placement; if neither remains, the idea is appended. The offer can target a
+different collection from the one on screen. A newer successful Library removal
+replaces it. Reloading or replacing the library ends the offer. Removals made in
+other readers do not create it.
+
+Review lists saved, non-empty reflections by idea title. Choose Edit reflection to
+open the independent editor. Save changes only that reflection; it does not grade
+the idea or change its review dates. Saving blank text explicitly clears the
+reflection. Over-limit text stays in the box. Copy draft and discard/reopen actions
+are explicit; failed writes preserve the draft. Reopen latest reflection reloads
+the stored library before displaying a fresh snapshot. Back to Review preserves
+an unfinished recall answer on the screen that opened the editor.
+
+These actions add no accounts, sync service or archived reflection history.

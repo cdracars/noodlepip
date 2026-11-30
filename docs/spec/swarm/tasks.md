@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":127,"gated:decision":44,"dependency":34,"ready":13,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":130,"gated:decision":42,"dependency":34,"ready":12,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -53,7 +53,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S045](product.md#s045) | collections | Show explicit learning progress per collection | complete | — | collections |
 | [S046](product.md#s046) | collections | Read the next unlearned saved idea | complete | S045 | collections |
 | [S047](product.md#s047) | collections | Filter saved cards by learned state | complete | S045 | collections |
-| [S048](product.md#s048) | collections | Undo the last successful saved-card removal | gated:decision | — | collections |
+| [S048](product.md#s048) | collections | Undo the last successful saved-card removal | complete | — | collections |
 | [S049](product.md#s049) | collections | Inspect other collection memberships | complete | — | collections |
 | [S050](product.md#s050) | collections | Create a collection from the current selection | complete | — | collections |
 | [S051](product.md#s051) | private | Delete personal writing with an explicit consequence preview | complete | — | private |
@@ -83,7 +83,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S075](product.md#s075) | recall | Skip a due item for this session | complete | — | recall |
 | [S076](product.md#s076) | recall | Copy a stale recall draft before reload | complete | S066 | recall |
 | [S077](product.md#s077) | recall | Review an explicit session recap | complete | S075 | recall |
-| [S078](product.md#s078) | recall | Edit a saved reflection without changing its schedule | gated:decision | — | recall |
+| [S078](product.md#s078) | recall | Edit a saved reflection without changing its schedule | complete | — | recall |
 | [S079](product.md#s079) | recall | Pause an idea from future recall | gated:decision | — | recall |
 | [S080](product.md#s080) | recall | Resume a suspended recall item | dependency | S079 | recall |
 | [S081](content.md#s081) | provenance-pipeline | Typed provenance record and validator | complete | — | pipe-validation |
@@ -96,7 +96,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S088](content.md#s088) | corrections | Retired-card tombstones in the library | gated:decision | S087 | corrections-store |
 | [S089](content.md#s089) | corrections | Revision IDs for bundled cards | gated:decision | S088, S146 | corrections-store |
 | [S090](content.md#s090) | corrections | Stale-revision reflection journey | dependency | S089 | corrections-ui |
-| [S091](content.md#s091) | editorial-release-c | Research: philosophy and creativity source candidates | ready | S084 | rel-c-sources |
+| [S091](content.md#s091) | editorial-release-c | Research: philosophy and creativity source candidates | complete | S084 | rel-c-sources |
 | [S092](content.md#s092) | editorial-release-c | Decision: approve the Release C source mix | gated:decision | S091 | rel-c-sources |
 | [S093](content.md#s093) | editorial-release-c | Release C sample story with a fact map | dependency | S092 | rel-c-content |
 | [S094](content.md#s094) | editorial-release-c | Release C philosophy stories | gated:decision | S093, S082 | rel-c-content |

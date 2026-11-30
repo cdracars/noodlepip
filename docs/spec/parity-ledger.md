@@ -1,5 +1,7 @@
 # Product parity ledger
 
+Version 0.16 adds one-level Library-removal undo and independent reflection editing. Undo preserves later saves and names its target collection; the editor preserves schedules/history, keeps failed drafts, reloads actual stored data on request, and returns to the existing Review screen. A reconciled source survey adds no catalog cards or reuse clearance. Schema 6 and catalog/media quantities are unchanged.
+
 Version 0.15 adds session-only recall limits, exact-preview public history reports, optional UTM omission for outgoing citation links, and system reduced-motion handling across sheets. Reports exclude private ideas and reflections. The starter-pack generator and integrity adapters remain development foundations: there is no downloadable-pack installer, sync runtime, translation rollout or catalog expansion in this wave.
 
 Version 0.14 adds measured single-card Story text following with manual-scroll suppression and motion preferences. A real 100-card browser baseline, count formatter and unpopulated correction-register rules support further work. These do not add continuous-story following, native performance acceptance, a translated UI or correction history.

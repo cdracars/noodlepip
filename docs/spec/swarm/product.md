@@ -899,18 +899,18 @@ Specification references: F05.
 
 **Undo the last successful saved-card removal**
 
-A reader can reverse one completed single or bulk removal from a collection.
+Library-only, session-only one-level undo for successful selected or card-dialog collection removals. Restore missing IDs near surviving original neighbours, preserve later saves/order without duplicates, and invalidate on baseline replacement or conflicting reload.
 
 - Undo restores affected IDs at documented original positions without duplicating saves made since removal.
 - The recovery action is scoped to the same baseline and is invalidated by restore or conflicting reload.
 
-State: gated:decision. Seam: store. Effort: medium. Batch: collections.
+State: complete. Seam: store. Effort: medium. Batch: collections.
 
 Dependencies: none.
 
-Gate: Approve whether undo is session-only and how concurrent changes affect original positions..
+Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/pocket.tsx`, `src/domain/collections.ts`, `tests/collections.spec.ts`.
+Candidate ownership: `src/app/(tabs)/pocket.tsx`, `src/domain/collection-undo.ts`, `src/domain/collection-undo.test.ts`, `tests/collection-undo.spec.ts`, `src/ui/components.tsx`.
 
 Specification references: F05.
 
@@ -1469,18 +1469,18 @@ Specification references: L03.
 
 **Edit a saved reflection without changing its schedule**
 
-A reader can correct the last private reflection independently of grading.
+Edit a saved private reflection through a dedicated local reader route reached from Review. Explicit save checks the pinned idea text and prior reflection, updates only the reflection, and preserves the current schedule/history.
 
 - An explicit save updates only the intended reflection under a stale-content check.
 - dueAt, interval step, attempts and first-learning history remain unchanged after successful edit or retry.
 
-State: gated:decision. Seam: store. Effort: medium. Batch: recall.
+State: complete. Seam: store. Effort: medium. Batch: recall.
 
 Dependencies: none.
 
-Gate: Approve independent reflection-edit conflict semantics and entry point..
+Gate: none recorded.
 
-Candidate ownership: `src/app/(tabs)/review.tsx`, `src/domain/reviews.ts`, `tests/learning.spec.ts`.
+Candidate ownership: `src/app/(tabs)/review.tsx`, `src/app/reflection.tsx`, `src/domain/reflection-edit.ts`, `src/domain/reflection-edit.test.ts`, `tests/reflection-edit.spec.ts`, `src/app/_layout.tsx`.
 
 Specification references: L03.
 

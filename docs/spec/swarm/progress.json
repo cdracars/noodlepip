@@ -1345,22 +1345,51 @@
       "limits": [
         "This report cannot restore a library; titles come from the current bundled catalog. Missing timezone blocks preview. Native share completion and browser download requests do not prove a file was saved. No physical device run."
       ]
+    },
+    "S048": {
+      "summary": "Library provides session-only one-level Undo for its selected removals and card Edit collections removals, including another target collection. Confirmed tokens preserve later saves and original-neighbour placement.",
+      "checks": [
+        "Root observed missing Undo after a successful one-selected removal, then six bulk/failure/baseline journeys passed.",
+        "The card-modal tracer originally expected feedback after the removed card had unmounted; root corrected the precondition to confirmed collection count, then observed missing Undo RED before the post-persistence callback.",
+        "Ten real LibraryStore rule tests and eight browser journeys pass, including adjacent restores, failed Undo retry, baseline replacement and another collection target."
+      ],
+      "limits": [
+        "Only removals made in Library create this offer; other reader screens do not. Tokens are not backed up and vanish on unmount/reload. Missing identities are never resurrected. Anchorless restores append; already re-saved IDs keep their current position. Native device interaction remains untested."
+      ]
+    },
+    "S078": {
+      "summary": "A local reflection editor updates only the intended saved annotation, preserves the latest schedule/history, keeps stale or failed drafts, and returns to the existing Review screen.",
+      "checks": [
+        "Root observed missing editor link browser RED; initial editor journey then passed.",
+        "Eleven public rules/real Store tests pass; root observed source-object mutation bypass RED and fixed the displayed-text pin to copy the idea.",
+        "Root observed Reopen latest returning stale text after a rejected external write; awaiting actual reload fixes it.",
+        "Root observed Back to Review replacing the existing screen and losing its recall draft; back navigation now preserves that draft. All four editor journeys pass, including cancelled exit and failed-write retry."
+      ],
+      "limits": [
+        "Explicit blank save clears the annotation. Unchanged trimmed text skips writes. This is not revision history or archived source text. Failed adapter writes do not imply physical bytes are unchanged. Native file/clipboard/navigation behavior is not device-verified."
+      ]
+    },
+    "S091": {
+      "summary": "Reconciled fifteen philosophy/creativity candidates with direct/prior/search evidence markers, corrected editions and passage locations, bounded excerpts and conditional territorial evidence.",
+      "checks": [
+        "Thirteen candidates have a located passage; two remain explicitly unverified. Several initial quotation/edition claims were corrected rather than repeated.",
+        "Root read official US Circular15A and UK section12, retrieved three archive metadata records and checked the Poincare co-imprint OCR.",
+        "US-publication rules remain conditional on the actual edition and contributors; the document separates the authoring-agent pass from root spot checks."
+      ],
+      "limits": [
+        "Zero candidates cleared for reuse. Unknown contributor dates and edition layers stay unknown. S092 selection/sample and S108 territorial/public-launch gates remain open; no new cards or sources were activated."
+      ]
     }
   },
   "claimed": {},
   "latestMilestone": {
-    "version": "0.15.0",
-    "baseline": "6e4535d8afe8a41363bc6fd2e83767cf8d1c5d60",
-    "tasks": ["S070", "S204", "S072", "S016"],
+    "version": "0.16.0",
+    "baseline": "8886b71a411be78b0950596a5e9ce619b893d1a8",
+    "tasks": ["S048", "S078", "S091"],
     "evidence": "docs/validation.md",
-    "limits": "Schema6/dependencies/catalog/media unchanged. Generator and cache audit remain partial foundations, not installed-pack or eviction delivery. Native/signing/rights/hosting gates remain."
+    "limits": "Two user-facing features plus one research outcome. Schema6/dependencies/catalog/media unchanged. Source reuse, new-lab selection, native/signing/hosting gates remain."
   },
   "partial": {
-    "S091": {
-      "summary": "Candidate survey and reported passage checks exist; root removed unsupported universal copyright and CERN-document clearance claims.",
-      "files": ["docs/release-c-sources.md"],
-      "remaining": "Exact-edition/contributor/territorial rights bases need further verification; source mix and representative samples remain unapproved."
-    },
     "S100": {
       "summary": "Candidate survey and reported passage checks exist; root removed unsupported universal copyright and CERN-document clearance claims.",
       "files": ["docs/release-d-sources.md"],
@@ -1479,6 +1508,13 @@
       "tasks": ["S087", "S174", "S226", "S211"],
       "evidence": "docs/validation.md",
       "limits": "No schema/dependency/catalog/media expansion. Native/signing/rights/hosting gates remain."
+    },
+    {
+      "version": "0.15.0",
+      "baseline": "6e4535d8afe8a41363bc6fd2e83767cf8d1c5d60",
+      "tasks": ["S070", "S204", "S072", "S016"],
+      "evidence": "docs/validation.md",
+      "limits": "Schema6/dependencies/catalog/media unchanged. Generator and cache audit remain partial foundations, not installed-pack or eviction delivery. Native/signing/rights/hosting gates remain."
     }
   ]
 }
