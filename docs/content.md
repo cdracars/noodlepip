@@ -12,7 +12,9 @@ The decision covers neither the UK/EU nor worldwide public-domain claims. It add
 
 ## Bundled editorial provenance
 
-Version 0.20 contains **141 cards in 27 stories** in the development catalog: 36 practical original essays and 105 source-backed cards. The 21 sourced stories have **105 authored comprehension checks**; the six practical original series retain reflection prompts. Counts describe content, not measured learning outcomes. The frozen version 0.18 phone preview retains its prior catalog.
+Version 0.22 contains **166 cards in 32 stories** in the development catalog: 36 practical original essays and 130 source-backed cards. The 26 sourced stories have **130 authored comprehension checks**; the six practical original series retain reflection prompts. Counts describe content, not measured learning outcomes. The frozen version 0.18 phone preview retains its prior catalog.
+
+[Release D provenance](release-d-provenance.md) links the approved revised James sample, [technology evidence](release-d-technology-evidence.md), [learning evidence](release-d-learning-evidence.md) and a fresh [25-pair primary-source pass](release-d-second-pass.md). Original everyday examples are distinguished from historical arguments. The source pass is AI-assisted, not expert sign-off or an effectiveness study. Bush and Berners-Lee source copyrights are retained; no source passages, scans, images, OCR files or publisher notices are bundled. The MIT grant covers only Noodlepip original expression. This development integration neither clears distribution nor changes THIRD_PARTY_NOTICES.md.
 
 [Release C provenance](release-c-provenance.md) records the approved five-work mix, exact editions, 25 original cards/checks, claim maps and independent AI-assisted source pass. S098 permits development integration before expert sign-off; it does not approve public distribution. The Poincare undated-impression identity assumption and named expert/publication steps remain explicit. The dated James wording correction is included in the catalog correction seed and invalidates no reviews. No source passages or assets were added.
 

@@ -34,10 +34,7 @@ test("the James attention sample is one ordered five-card story with an explaine
 });
 
 test("the unpublished sample has bounded cards, located claims and complete author self-check provenance", () => {
-  assert.equal(
-    releaseDSampleStatus,
-    "sample-approved-awaiting-independent-review",
-  );
+  assert.equal(releaseDSampleStatus, "sample-approved-source-checked");
   for (const card of releaseDSampleIdeas) {
     const words = card.body.trim().split(/\s+/).length;
     assert.ok(words >= 70 && words <= 100, `${card.id}: ${words} words`);

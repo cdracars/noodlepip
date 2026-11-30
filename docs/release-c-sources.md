@@ -170,3 +170,7 @@ If only James is selected, keep the other four works proposed and do not draft t
 Archive metadata reports 1907 and NOT_IN_COPYRIGHT. The latter is an archive assertion, not clearance. OCR at the title/imprint near lines 100-128 instead identifies a new impression dated 1922, a New York street address, original copyright 1907 and a reprint list ending in September 1922. The proposed edition is corrected to this 1922 impression. No title-page image was inspected in this follow-up and no source is activated.
 
 The official [Copyright Office Circular 15a](https://www.copyright.gov/circs/circ15a.pdf), page 2, was re-read directly and retains the pre-1931 US-publication rule discussed in section 5. That rule does not establish a candidate's edition facts by itself. The scope stays United States only; no fresh UK or worldwide assessment is made. Source choice, representative sample and publication remain separate approvals.
+
+## Later book-candidate research — 2026-11-30
+
+The S107 [additional exact-edition candidate ledger](release-d-sources.md#7-s107-additional-book-candidates--2026-11-30) records six unselected books, located primary passages, retrieval limits and conditional United States term routes. It is research, not authoring or reuse approval. At its research snapshot the development app contained nine book stories; Release D subsequently adds three, bringing the current development count to twelve. Candidate selection and publication remain separate decisions.

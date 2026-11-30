@@ -23,6 +23,12 @@ import {
 import { stories, type Story } from "../../domain/stories";
 import { videos } from "../../domain/videos";
 import { activities } from "../../domain/activities";
+import {
+  removeSearchPreset,
+  saveSearchPreset,
+  searchPresetLimit,
+  type SearchPreset,
+} from "../../domain/search-presets";
 import { Button, IdeaCard, LibraryStatus } from "../../ui/components";
 import LearningStatus from "../../ui/learning-status";
 import { useLibrary } from "../../ui/library-context";
@@ -47,9 +53,17 @@ const savedExploreState = {
   visibleCount: PAGE_SIZE,
   groupMode: "flat" as "flat" | "source",
 };
+// This module-owned cache retains the Explore screen across route unmounts.
+function rememberExploreState(change: Partial<typeof savedExploreState>) {
+  Object.assign(savedExploreState, change);
+}
 
 export default function Explore() {
-  const { library, phase } = useLibrary();
+  const { library, phase, store } = useLibrary();
+  const [presetName, setPresetName] = useState("");
+  const [presetBusy, setPresetBusy] = useState(false);
+  const [presetError, setPresetError] = useState<string | null>(null);
+  const [presetStatus, setPresetStatus] = useState<string | null>(null);
   const [topic, setTopic] = useState<(typeof topics)[number]>("All ideas");
   const [query, setQuery] = useState(savedExploreState.query);
   const [visibleCount, setVisibleCount] = useState(
@@ -71,7 +85,7 @@ export default function Explore() {
     useState<NonNullable<CatalogSearchOptions["sort"]>>("relevance");
   const [includeHidden, setIncludeHidden] = useState(false);
   const needle = normalizeSearch(query);
-  const results = searchCatalog(library, {
+  const searchOptions = {
     query,
     topic,
     kind,
@@ -81,7 +95,9 @@ export default function Explore() {
     length,
     sort,
     includeHidden,
-  });
+  };
+  const results = searchCatalog(library, searchOptions);
+  const presets = library.preferences.searchPresets;
   const filtered = results.ideas;
   const found = results.stories;
   const hasFilters =
@@ -98,21 +114,20 @@ export default function Explore() {
   function handleQueryChange(text: string) {
     setQuery(text);
     setVisibleCount(PAGE_SIZE);
-    savedExploreState.query = text;
-    savedExploreState.visibleCount = PAGE_SIZE;
+    rememberExploreState({ query: text, visibleCount: PAGE_SIZE });
   }
 
   function handleShowMore() {
     setVisibleCount((prev) => {
       const next = prev + PAGE_SIZE;
-      savedExploreState.visibleCount = next;
+      rememberExploreState({ visibleCount: next });
       return next;
     });
   }
 
   function handleGroupModeChange(mode: "flat" | "source") {
     setGroupMode(mode);
-    savedExploreState.groupMode = mode;
+    rememberExploreState({ groupMode: mode });
   }
 
   function clearFilters() {
@@ -126,7 +141,105 @@ export default function Explore() {
     setSort("relevance");
     setIncludeHidden(false);
     setVisibleCount(PAGE_SIZE);
-    savedExploreState.visibleCount = PAGE_SIZE;
+    rememberExploreState({ visibleCount: PAGE_SIZE });
+  }
+
+  function applyPreset(preset: SearchPreset) {
+    handleQueryChange(preset.query);
+    setTopic(preset.topic as (typeof topics)[number]);
+    setKind(preset.kind);
+    setSavedOnly(preset.savedOnly);
+    setLearning(preset.learning);
+    setAvailability(preset.availability);
+    setLength(preset.length);
+    setSort(preset.sort);
+    setIncludeHidden(preset.includeHidden);
+    setPresetStatus(`Applied ${preset.name}.`);
+  }
+
+  async function changePresets(
+    change: (current: SearchPreset[]) => SearchPreset[],
+    success: string,
+    clearName = false,
+  ) {
+    if (presetBusy || phase !== "ready") return;
+    setPresetError(null);
+    setPresetStatus(null);
+    setPresetBusy(true);
+    try {
+      await store.update((current) => {
+        const next = change(current.preferences.searchPresets);
+        return next === current.preferences.searchPresets
+          ? current
+          : {
+              ...current,
+              preferences: { ...current.preferences, searchPresets: next },
+            };
+      });
+      if (clearName) setPresetName("");
+      setPresetStatus(success);
+    } catch (error) {
+      setPresetError(
+        `${error instanceof Error ? error.message : "Could not save the search."} The change is unconfirmed. Your name draft is still here; retry, or reload if your library needs reconnecting.`,
+      );
+    } finally {
+      setPresetBusy(false);
+    }
+  }
+
+  function savePreset(existing?: SearchPreset, rename = false) {
+    const name = rename || !existing ? presetName.trim() : existing.name;
+    if (!name || name.length > 40) {
+      setPresetError("Enter a saved search name from 1 to 40 characters.");
+      return;
+    }
+    if (!rename && (query.length > 500 || results.syntaxError)) {
+      setPresetError(
+        "Use a valid search query of at most 500 characters before saving.",
+      );
+      return;
+    }
+    void changePresets(
+      (current) => {
+        let suffix = 1;
+        while (current.some((item) => item.id === `search-${suffix}`))
+          suffix += 1;
+        const id = existing?.id ?? `search-${suffix}`;
+        if (existing && !current.some((item) => item.id === existing.id))
+          throw new Error(
+            "This saved search is no longer available. Reload before editing it.",
+          );
+        if (!existing && current.length >= searchPresetLimit)
+          throw new Error(
+            "You can keep up to 10 saved searches. Delete one before saving another.",
+          );
+        if (
+          current.some(
+            (item) =>
+              item.id !== id && item.name.toLowerCase() === name.toLowerCase(),
+          )
+        )
+          throw new Error("Choose a different saved search name.");
+        const original = current.find((item) => item.id === id);
+        const options =
+          rename && original
+            ? {
+                query: original.query,
+                topic: original.topic,
+                kind: original.kind,
+                savedOnly: original.savedOnly,
+                learning: original.learning,
+                availability: original.availability,
+                length: original.length,
+                sort: original.sort,
+                includeHidden: original.includeHidden,
+              }
+            : searchOptions;
+        return saveSearchPreset(current, { id, name, options });
+      },
+      `${rename ? "Renamed" : existing ? "Updated" : "Saved"} ${name}.`,
+      rename || !existing,
+    );
   }
   const continuing = stories
     .filter(
@@ -243,6 +356,82 @@ export default function Explore() {
             {results.syntaxError.message}
           </Text>
         )}
+        <View style={ui.card}>
+          <Text accessibilityRole="header" style={ui.heading}>
+            Saved searches
+          </Text>
+          <Text style={ui.muted}>
+            Private on this device and included in your library backup. Keep up
+            to 10 searches. Enter a name to save the current search or rename an
+            existing one. Update replaces a saved search with your current query
+            and filters.
+          </Text>
+          <TextInput
+            accessibilityLabel="Saved search name"
+            placeholder="Name this search"
+            placeholderTextColor={colors.muted}
+            value={presetName}
+            onChangeText={setPresetName}
+            editable={!presetBusy}
+            style={ui.input}
+          />
+          <Button
+            label="Save current search"
+            onPress={() => savePreset()}
+            disabled={
+              phase !== "ready" ||
+              presetBusy ||
+              presets.length >= searchPresetLimit
+            }
+          />
+          {presets.length >= searchPresetLimit && (
+            <Text style={ui.muted}>
+              You have 10 saved searches. Delete one before saving another.
+            </Text>
+          )}
+          {presetError && (
+            <Text accessibilityRole="alert" style={ui.body}>
+              {presetError}
+            </Text>
+          )}
+          {presetStatus && (
+            <Text accessibilityLiveRegion="polite" style={ui.muted}>
+              {presetStatus}
+            </Text>
+          )}
+          {presets.map((preset) => (
+            <View key={preset.id} style={styles.result}>
+              <Text style={ui.body}>{preset.name}</Text>
+              <View style={ui.row}>
+                <Button
+                  label={`Apply saved search: ${preset.name}`}
+                  onPress={() => applyPreset(preset)}
+                  disabled={phase !== "ready"}
+                />
+                <Button
+                  label={`Rename saved search: ${preset.name}`}
+                  onPress={() => savePreset(preset, true)}
+                  disabled={phase !== "ready" || presetBusy}
+                />
+                <Button
+                  label={`Update saved search: ${preset.name}`}
+                  onPress={() => savePreset(preset)}
+                  disabled={phase !== "ready" || presetBusy}
+                />
+                <Button
+                  label={`Delete saved search: ${preset.name}`}
+                  onPress={() => {
+                    void changePresets(
+                      (current) => removeSearchPreset(current, preset.id),
+                      `Deleted ${preset.name}.`,
+                    );
+                  }}
+                  disabled={phase !== "ready" || presetBusy}
+                />
+              </View>
+            </View>
+          ))}
+        </View>
         <View style={ui.row}>
           <Button
             label={

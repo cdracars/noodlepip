@@ -14,23 +14,24 @@ function legacyV7() {
   const old = JSON.parse(JSON.stringify(markRead(emptyLibrary(), ideas[0].id)));
   old.version = 7;
   delete old.preferences.language;
+  delete old.preferences.searchPresets;
   old.reviews[0].reflection = "Keep my private thought.";
   old.reviews[0].suspended = true;
   old.collections[0].description = "Private description";
   return old;
 }
 
-test("a v7 library acquires only the system language default without a storage write", async () => {
+test("a v7 library acquires the system language and later preset defaults without a storage write", async () => {
   const old = legacyV7();
   const raw = JSON.stringify(old);
   const migrated = parseLibrary(raw);
-  assert.equal(migrated.version, 8);
+  assert.equal(migrated.version, 9);
   assert.deepEqual(migrated, {
     ...old,
-    version: 8,
-    preferences: { ...old.preferences, language: "system" },
+    version: 9,
+    preferences: { ...old.preferences, language: "system", searchPresets: [] },
   });
-  assert.equal(JSON.stringify(migrated).length - raw.length, 20);
+  assert.equal(JSON.stringify(migrated).length - raw.length, 39);
   let writes = 0;
   const store = new LibraryStore({
     async getItem(key) {
@@ -90,7 +91,7 @@ test("only current-schema supported language choices are accepted", () => {
   }
 });
 
-test("a full v7 canonical library gets exactly twenty units of language headroom while its raw cap stays fixed", () => {
+test("a full v7 canonical library gets language and later preset-default headroom while its raw cap stays fixed", () => {
   const old = legacyV7();
   old.personalIdeas = Array.from({ length: 100 }, (_, index) => ({
     id: `personal-lang-${index}`,
@@ -116,8 +117,8 @@ test("a full v7 canonical library gets exactly twenty units of language headroom
   const raw = JSON.stringify(old);
   assert.equal(raw.length, 546_799);
   const migrated = parseLibrary(raw);
-  assert.equal(JSON.stringify(migrated).length, 546_819);
-  assert.equal(maxLibraryCharacters, 546_819);
+  assert.equal(JSON.stringify(migrated).length, 546_838);
+  assert.equal(maxLibraryCharacters, 547_288);
   assert.throws(() => parseLibrary(raw + " "), /large/);
 });
 

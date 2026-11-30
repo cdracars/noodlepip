@@ -1,10 +1,10 @@
 ﻿# Noodlepip
 
-Version 0.21 adds a saved language choice with a clearly labeled Spanish AI-draft navigation preview, locale-aware dates, documented source-year sorting and an optional session-only reader wake request. Schema 8 preserves earlier library data. The revised James attention sample is approved for the next development batch; its other four stories are being drafted outside the live catalog. Named expert review and public release remain separate; the frozen phone preview stays on version 0.18.
+Version 0.22 adds private saved searches and the approved Release D development batch: James on attention, Bush and Berners-Lee on information, and Ebbinghaus and Thorndike on historical learning research. The five stories add 25 cards and explained checks after an independent AI source pass. Schema 9 preserves earlier data. Language choice, Spanish AI-draft navigation, locale dates, source-year sorting and optional reader wake remain available. Expert review and publication stay separate; the frozen phone preview remains version 0.18.
 
 **Tiny ideas. Good for your noodle.**
 
-**Read. Watch. Try.** Trade a few minutes of scrolling for an idea worth keeping. Version 0.18 adds source variety in discovery, a literal plain-text draft import and a Sun-Moon tides lab. The optional reading ruler and hardened narration interruption/text following remain available. Library removal undo, independent reflection editing, session-only recall limits, public history reports, optional UTM omission and Read/Watch/Try discovery remain available. The pilot has **141 cards, 27 stories and 105 authored checks**, with four original clips, three publisher-video entries and five labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
+**Read. Watch. Try.** Trade a few minutes of scrolling for an idea worth keeping. Version 0.18 adds source variety in discovery, a literal plain-text draft import and a Sun-Moon tides lab. The optional reading ruler and hardened narration interruption/text following remain available. Library removal undo, independent reflection editing, session-only recall limits, public history reports, optional UTM omission and Read/Watch/Try discovery remain available. The pilot has **166 cards, 32 stories and 130 authored checks**, with four original clips, three publisher-video entries and five labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 
@@ -18,7 +18,7 @@ Remaining product work is decomposed in the [swarm backlog](docs/spec/swarm/READ
 - Read, Watch and Try discovery modes, with video and interactive entries in mixed sessions.
 - Four original 20-second video explainers with captions/transcripts and three explicitly loaded publisher videos.
 - Five hands-on prediction-and-experiment lessons: natural selection, wavelength stretching, text contrast, seasons and idealized Sun-Moon tidal alignment.
-- 105 source-backed cards in 21 book/article stories, plus 36 practical reads in six original series.
+- 130 source-backed cards in 26 book/article stories, plus 36 practical reads in six original series.
 - Ordered source stories with author links, exact-card links, saved reading position and optional self-assessed practice.
 - Original Snow water-supply and Webb wavelength diagrams on their matching story cards, with visible data, source citations and interpretation limits.
 - Foreground listening in the feed and story reader, with voice previews, 0.75×–1.5× speed choices and automatic stopping when you move to another card or screen. Single-card Story listening highlights engine-reported spoken spans; engines without boundary events keep plain text. Explicit story queues can continue across app screens while foregrounded, without this highlighting yet.

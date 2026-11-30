@@ -3,6 +3,7 @@ import { discoveryStories } from "./discovery-content.ts";
 import { releaseAStories } from "./release-a.ts";
 import { releaseBStories } from "./release-b.ts";
 import { releaseCStories } from "./release-c.ts";
+import { releaseDStories } from "./release-d.ts";
 import {
   sourcePublicationYears,
   type SourcePublication,
@@ -68,6 +69,7 @@ export const stories: readonly Story[] = [
         "Six original perspectives with everyday examples and a question to make each one useful.",
     })),
   ),
+  ...releaseDStories,
 ];
 export function findStory(id: string): Story | undefined {
   return stories.find((story) => story.id === id);

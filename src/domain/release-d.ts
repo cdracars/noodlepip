@@ -1,11 +1,25 @@
-// Owner review sample only. No runtime catalog integration or publication approval.
+// Approved development batch. Independent AI source pass: docs/release-d-second-pass.md.
+// No expert sign-off or publication approval.
 import type { Idea } from "./catalog.ts";
 import type { Story } from "./stories.ts";
 import type { ComprehensionCheck } from "./checks.ts";
 import type { ProvenanceRecord } from "./content-provenance.ts";
+import {
+  releaseDLearningIdeas,
+  releaseDLearningStories,
+  releaseDLearningChecks,
+  releaseDLearningClaimMap,
+  releaseDLearningProvenance,
+} from "./release-d-learning.ts";
+import {
+  releaseDTechnologyIdeas,
+  releaseDTechnologyStories,
+  releaseDTechnologyChecks,
+  releaseDTechnologyClaimMap,
+  releaseDTechnologyProvenance,
+} from "./release-d-technology.ts";
 
-export const releaseDSampleStatus =
-  "sample-approved-awaiting-independent-review" as const;
+export const releaseDSampleStatus = "sample-approved-source-checked" as const;
 const sourceUrl = "https://archive.org/details/principlesofpsyc001jame";
 
 export const releaseDSampleIdeas: readonly Idea[] = [
@@ -395,9 +409,35 @@ export const releaseDSampleProvenance: readonly ProvenanceRecord[] = [
   changes:
     "Original paraphrase of selected historical arguments; invented school, homework, phone, party-budget and rainforest-project examples, optional actions, reflections and explained checks. Revised after the owner's 2026-11-30 request for clearer language and everyday examples. Claim map separates source argument, editorial application and limit. No verbatim passage or third-party asset included.",
   jurisdictionNote:
-    "United States only first-release review basis: observed New York 1890 title and copyright pages; Copyright Office Circular 15A p. 2 supplies the pre-1931 US publication term rule. AI research inference, not legal or named expert sign-off. Unpublished owner sample-quality review draft; source/sample approval, integration and publication are separate decisions. No other territory or work cleared.",
+    "United States only first-release review basis: observed New York 1890 title and copyright pages; Copyright Office Circular 15A p. 2 supplies the pre-1931 US publication term rule. AI research inference, not legal or named expert sign-off. Owner approved the mix and revised sample; independent AI source comparison is recorded separately. Development integration does not approve publication. No other territory or work cleared.",
   reviewerRole: "ai-reviewer",
   reviewDate: "2026-11-30",
   reviewScope:
     "Codex author self-check only: compared these five cards, five checks and story claims with inspected 1890 title/copyright images and chapter XI pp. 402-404, 416-417, 420-424; checked historical/editorial limits and source locators. Not an independent factual pass, human review, modern empirical validation or publication approval.",
 }));
+
+export const releaseDIdeas = [
+  ...releaseDSampleIdeas,
+  ...releaseDTechnologyIdeas,
+  ...releaseDLearningIdeas,
+];
+export const releaseDStories = [
+  releaseDSampleStory,
+  ...releaseDTechnologyStories,
+  ...releaseDLearningStories,
+];
+export const releaseDChecks = [
+  ...releaseDSampleChecks,
+  ...releaseDTechnologyChecks,
+  ...releaseDLearningChecks,
+];
+export const releaseDClaimMap = [
+  ...releaseDSampleClaimMap,
+  ...releaseDTechnologyClaimMap,
+  ...releaseDLearningClaimMap,
+];
+export const releaseDProvenance = [
+  ...releaseDSampleProvenance,
+  ...releaseDTechnologyProvenance,
+  ...releaseDLearningProvenance,
+];

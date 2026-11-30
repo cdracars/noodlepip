@@ -1,6 +1,6 @@
 # Correction register
 
-Status: **rules implemented; one recorded Release C wording entry in the development catalog.** `seedCorrections` includes the exact-ID, dated editorial record below. The earlier candidate records still lack sufficient evidence. No correction-history UI or human-review claim is added.
+Status: **rules implemented; two recorded wording entries (Release C and Release D) in the development catalog.** `seedCorrections` includes the exact-ID, dated editorial record below. The earlier candidate records still lack sufficient evidence. No correction-history UI or human-review claim is added.
 
 Implementation: `src/domain/corrections.ts`, tested by 18 public-rule tests (`node --test src/domain/corrections.test.ts`).
 
@@ -108,3 +108,7 @@ The entry is included in `seedCorrections` when its card and check join the deve
 - `seedCorrections` is the current catalog entry point. Unintegrated future releases must use an explicit draft catalog until their IDs are available. Rules do not read the store or any file.
 - A future correction-history UI can call `correctionReport` and render `status` as shown. S088 is the separate, decision-gated retired-card/tombstone task; this module does not implement it.
 - Review flags are for editorial and reader notices. Wiring them into the check or reflection UI is a separate integration step.
+
+## Release D locator clarification — 2026-11-30
+
+`corr-release-d-bush-link-locator` affects card `discovery-d-bush-connect-notes` and check `check-d-bush-connect-notes`. Change type: `wording`; reviewer role: `source-checker` (a fresh Codex AI comparison, not a human appointment); `invalidatesReview: false`. The same Bush work and URL remain. The citation and claim-map wording now names sections 6–7: association and the proposed memex in section 6, explicit item linking at the opening of section 7. No historical claim, card body, option, key or explanation changed. The seed register includes this exact-ID entry for the development catalog.

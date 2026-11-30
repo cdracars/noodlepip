@@ -1,6 +1,7 @@
 import { parseLibrary, type Library } from "./library.ts";
 import { mergePersonalIdeas } from "./personal-ideas.ts";
 import { mergeDiscovery } from "./discovery.ts";
+import { mergeSearchPresets } from "./search-presets.ts";
 
 export type RestoreMode = "merge" | "replace";
 export interface Backup {
@@ -156,7 +157,7 @@ export function mergeLibraries(current: Library, incoming: Library): Library {
   }
   return parseLibrary(
     JSON.stringify({
-      version: 8,
+      version: 9,
       collections,
       readIds: [...new Set([...current.readIds, ...remappedIncoming.readIds])],
       reviews,
@@ -164,6 +165,10 @@ export function mergeLibraries(current: Library, incoming: Library): Library {
       learningEvents: [...learningEvents.values()],
       preferences: {
         ...current.preferences,
+        searchPresets: mergeSearchPresets(
+          current.preferences.searchPresets,
+          incoming.preferences.searchPresets,
+        ),
         hiddenTopics: [
           ...new Set([
             ...current.preferences.hiddenTopics,

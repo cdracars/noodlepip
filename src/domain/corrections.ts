@@ -70,7 +70,18 @@ export interface CorrectionCatalog {
 }
 
 /** Verified editorial records for catalog content; not a claim of human review. */
-export const seedCorrections: readonly unknown[] = releaseCCorrections;
+export const seedCorrections: readonly unknown[] = [
+  ...releaseCCorrections,
+  {
+    id: "corr-release-d-bush-link-locator",
+    date: "2026-11-30",
+    cardIds: ["discovery-d-bush-connect-notes"],
+    checkIds: ["check-d-bush-connect-notes"],
+    changeType: "wording",
+    reviewerRole: "source-checker",
+    invalidatesReview: false,
+  },
+];
 
 export type ReviewFlag = {
   readonly kind: "check" | "reflection";

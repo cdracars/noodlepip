@@ -162,7 +162,7 @@ export const releaseDTechnologyChecks: readonly ComprehensionCheck[] = [
     explanation:
       "The page references connect related notes. The pupil still needs evidence to answer the garden question; a connection is not itself an answer.",
     sourceLabel:
-      "Vannevar Bush, As We May Think (July 1945), section 6, association and proposed memex; W3C transcription",
+      "Vannevar Bush, As We May Think (July 1945), sections 6-7, association, proposed memex and item linking; W3C transcription",
     sourceUrl: bushUrl,
   },
   {
@@ -445,21 +445,21 @@ export const releaseDTechnologyClaimMap: readonly {
         claim:
           "Bush proposes using association to connect stored material in the memex.",
         sourceLocation:
-          "Section 6, indexing critique, association discussion and introduction of the proposed memex.",
+          "Sections 6-7: indexing critique, association and proposed memex in section 6; explicit item linking at the opening of section 7.",
       },
       {
         kind: "editorial-application",
         claim:
           "The school notebooks and page references are invented analogies, not a description of a built memex.",
         sourceLocation:
-          "Editorial analogy to section 6; lunch waste and garden notebooks are original examples.",
+          "Editorial analogy to sections 6-7; lunch waste and garden notebooks are original examples.",
       },
       {
         kind: "limit",
         claim:
           "An association does not establish that peelings belong in a garden.",
         sourceLocation:
-          "Editorial boundary of section 6; a connection is not evidence for the garden decision.",
+          "Editorial boundary of sections 6-7; a connection is not evidence for the garden decision.",
       },
     ],
   },

@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":167,"ready":15,"dependency":25,"gated:decision":11,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":172,"ready":12,"dependency":23,"gated:decision":11,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
 
 | ID                       | Area                | Outcome                                                                     | State          | Depends on                   | Batch                         |
 | ------------------------ | ------------------- | --------------------------------------------------------------------------- | -------------- | ---------------------------- | ----------------------------- |
@@ -43,7 +43,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S035](product.md#s035)  | search              | Group idea results by source                                                | complete       | —                            | search                        |
 | [S036](product.md#s036)  | search              | Sort sources by verified publication year                                   | complete       | —                            | search                        |
 | [S037](product.md#s037)  | search              | Filter by measured card length                                              | complete       | —                            | search                        |
-| [S038](product.md#s038)  | search              | Save a local search preset                                                  | ready          | —                            | search                        |
+| [S038](product.md#s038)  | search              | Save a local search preset                                                  | complete       | —                            | search                        |
 | [S039](product.md#s039)  | search              | Page large idea-result lists                                                | complete       | —                            | search                        |
 | [S040](product.md#s040)  | search              | Suggest a nearby catalog spelling for no results                            | complete       | —                            | search                        |
 | [S041](product.md#s041)  | collections         | Add a private collection description                                        | complete       | —                            | collections                   |
@@ -108,11 +108,11 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S100](content.md#s100)  | editorial-release-d | Research: technology, learning and attention source candidates              | complete       | S084                         | rel-d-sources                 |
 | [S101](content.md#s101)  | editorial-release-d | Decision: approve the Release D source mix                                  | complete       | S100                         | rel-d-sources                 |
 | [S102](content.md#s102)  | editorial-release-d | Release D sample story with a fact map                                      | complete       | S101                         | rel-d-content                 |
-| [S103](content.md#s103)  | editorial-release-d | Remaining approved Release D stories                                        | ready          | S102, S082                   | rel-d-content                 |
-| [S104](content.md#s104)  | editorial-release-d | Release D factual second pass                                               | dependency     | S103                         | rel-d-review                  |
-| [S105](content.md#s105)  | editorial-release-d | Release D integration and provenance record                                 | dependency     | S104, S098                   | rel-d-integration             |
+| [S103](content.md#s103)  | editorial-release-d | Remaining approved Release D stories                                        | complete       | S102, S082                   | rel-d-content                 |
+| [S104](content.md#s104)  | editorial-release-d | Release D factual second pass                                               | complete       | S103                         | rel-d-review                  |
+| [S105](content.md#s105)  | editorial-release-d | Release D integration and provenance record                                 | complete       | S104, S098                   | rel-d-integration             |
 | [S106](content.md#s106)  | launch-bar          | Decision: interim editorial target and cadence                              | complete       | S085                         | launch-bar                    |
-| [S107](content.md#s107)  | launch-bar          | Research: book-based story candidates                                       | ready          | S106                         | launch-bar                    |
+| [S107](content.md#s107)  | launch-bar          | Research: book-based story candidates                                       | complete       | S106                         | launch-bar                    |
 | [S108](content.md#s108)  | launch-bar          | Decision: jurisdiction for public-domain claims                             | complete       | —                            | launch-bar                    |
 | [S109](content.md#s109)  | visuals             | Distinct art for the practical-essay topics                                 | complete       | —                            | visuals-art                   |
 | [S110](content.md#s110)  | visuals             | Text equivalents and contrast for story art                                 | complete       | S109                         | visuals-art                   |

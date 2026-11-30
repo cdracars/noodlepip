@@ -1764,25 +1764,65 @@
       "limits": [
         "Native Intl/device behavior unverified; other text remains English."
       ]
+    },
+    "S038": {
+      "summary": "Private saved searches retain complete query/filter snapshots with create, apply, rename, update and delete.",
+      "checks": [
+        "Pure preset rules 10/10 and persistence rules 7/7 pass, including no-write migration, frozen caps, queued no-op, failure/retry, conflict Merge and Replace/recovery.",
+        "Browser tracer observed missing-name-control RED then GREEN. Capacity/rename/update/no-op characterization passes. Independent review found a stale-no-op UI shortcut; root reproduced browser RED and removed it, then 21 relevant browser cases passed."
+      ],
+      "limits": [
+        "No cloud service; names/queries remain private backup content. Physical device acceptance remains open."
+      ]
+    },
+    "S103": {
+      "summary": "The other four approved Release D stories complete the 25-card draft batch in the revised James style.",
+      "checks": [
+        "Two author slices each pass 3 mechanical/content/provenance/check-audit tests. Root aggregate test observed missing-exports RED then complete-batch GREEN.",
+        "25 original cards, 5 ordered stories, 25 explained checks, 25 located claim maps and 55 complete author-self-check provenance records."
+      ],
+      "limits": [
+        "Historical arguments and original applications are distinguished; no expert or effectiveness claim."
+      ]
+    },
+    "S104": {
+      "summary": "Fresh independent Codex primary-source pass compared all 25 Release D card/check pairs and both distractor rationales.",
+      "checks": [
+        "docs/release-d-second-pass.md records exact snapshot hashes, one row per card and fetched scan/OCR/transcription methods.",
+        "No substantive factual/key defect found. Bush sections 6–7 locator clarification adopted and recorded in docs/corrections.md and seed register."
+      ],
+      "limits": [
+        "AI comparison is not human subject-expert sign-off or work-level/public-distribution clearance."
+      ]
+    },
+    "S105": {
+      "summary": "Release D appends 25 cards/checks and 5 stories to the development catalog while preserving all earlier identities and story order.",
+      "checks": [
+        "Captured literal pre-integration 141/27/105 baseline; observed 141-versus-166 RED then integration GREEN. Catalog reports 166 cards / 32 stories / 130 checks with zero structural issues.",
+        "Five reader/check journeys pass with exact bodies, feedback and no automatic learning; full 378-case suite passed before final stale-no-op guard, followed by 21 focused cases."
+      ],
+      "limits": [
+        "Frozen phone preview unchanged; no third-party passages/assets/notices bundled, no publication approval."
+      ]
+    },
+    "S107": {
+      "summary": "Six additional exact-edition book candidates researched toward the approved interim book-story target.",
+      "checks": [
+        "Release D survey section 7 records exact titles/contributors, primary OCR/passages, checked URLs, failures and US-only conditional term routes; Release C survey links the ledger.",
+        "Research snapshot nine integrated books precedes Release D; current development count is twelve."
+      ],
+      "limits": [
+        "Title-image verification, selection, authoring and reuse/publication approval remain separate; no new candidate is approved."
+      ]
     }
   },
   "claimed": {},
   "latestMilestone": {
-    "version": "0.21.0",
-    "baseline": "37153cf",
-    "tasks": [
-      "S026",
-      "S036",
-      "S101",
-      "S102",
-      "S106",
-      "S223",
-      "S224",
-      "S225",
-      "S228"
-    ],
+    "version": "0.22.0",
+    "baseline": "40c1a22",
+    "tasks": ["S038", "S103", "S104", "S105", "S107"],
     "evidence": "docs/validation.md",
-    "limits": "No device, signing, expert, hosting, actual retirement or publication approval. Release D sample outside runtime catalog."
+    "limits": "Development integration and private local feature only; device, expert, signing, hosting, actual retirement and publication gates remain."
   },
   "partial": {
     "S213": {
@@ -1818,10 +1858,6 @@
         "Root directly checked OpenAPI security semantics, HTTP conditional/deletion behavior and SQLite WAL limits. These checks are not full OpenAPI conformance or protocol acceptance."
       ],
       "remaining": "Choose and specify authenticated enrollment/membership, canonical origin/signature framing, nonce/epoch/replay rules, bounded receipt expiry/deleted-scope retries, snapshot recovery and client commit/sequence handling. No service/client code or crypto protocol is implemented."
-    },
-    "S038": {
-      "summary": "Pure bounded search-preset rules implemented; ten public tests pass.",
-      "remaining": "Library/backup persistence and actual search UI absent; no completion credit."
     },
     "S089": {
       "summary": "Pure exact editorial identity/revision/archive foundation; thirteen public tests pass.",

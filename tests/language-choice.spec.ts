@@ -85,7 +85,11 @@ async function expectKeptLibrary(page: Page, language: "system" | "en" | "es") {
   );
   expect(raw).not.toBeNull();
   const library = parseLibrary(raw!);
-  expect(library.preferences).toEqual({ ...legacy.preferences, language });
+  expect(library.preferences).toEqual({
+    ...legacy.preferences,
+    language,
+    searchPresets: [],
+  });
   for (const field of [
     "collections",
     "readIds",
@@ -179,7 +183,7 @@ test("language choice updates live main navigation and survives reload while kee
   expect(savedRaw).not.toBeNull();
   const saved = parseLibrary(savedRaw!);
   expect(saved).toMatchObject({
-    version: 8,
+    version: 9,
     preferences: { ...legacy.preferences, language: "es" },
   });
   for (const field of [

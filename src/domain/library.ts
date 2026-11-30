@@ -20,7 +20,7 @@ import {
 
 // Preserve every valid v6 canonical library while adding default fields.
 export const maxLibraryCharacters =
-  540_736 + 17 * 100 + 18 * (ideaIds.size + personalIdeaLimit) + 25 + 20;
+  540_736 + 17 * 100 + 18 * (ideaIds.size + personalIdeaLimit) + 25 + 20 + 19;
 export interface Collection {
   id: string;
   name: string;
@@ -28,7 +28,7 @@ export interface Collection {
   ideaIds: string[];
 }
 export interface Library {
-  version: 8;
+  version: 9;
   collections: Collection[];
   readIds: string[];
   reviews: Review[];
@@ -56,7 +56,7 @@ export const newReview = (ideaId: string): Review => ({
   suspended: false,
 });
 export const emptyLibrary = (): Library => ({
-  version: 8,
+  version: 9,
   collections: [
     { id: "pocket", name: "My pocket", description: "", ideaIds: [] },
   ],
@@ -102,6 +102,8 @@ export function parseLibrary(raw: string): Library {
     throw new Error("This legacy library is too large to open safely.");
   if (record(value) && value.version === 7 && raw.length > 546_799)
     throw new Error("This legacy library is too large to open safely.");
+  if (record(value) && value.version === 8 && raw.length > 546_819)
+    throw new Error("This legacy library is too large to open safely.");
   if (
     !record(value) ||
     (value.version !== 1 &&
@@ -111,7 +113,8 @@ export function parseLibrary(raw: string): Library {
       value.version !== 5 &&
       value.version !== 6 &&
       value.version !== 7 &&
-      value.version !== 8) ||
+      value.version !== 8 &&
+      value.version !== 9) ||
     !Array.isArray(value.collections) ||
     value.collections.length < 1 ||
     value.collections.length > 100
@@ -162,7 +165,9 @@ export function parseLibrary(raw: string): Library {
               ? 6
               : value.version === 7
                 ? 7
-                : 8,
+                : value.version === 8
+                  ? 8
+                  : 9,
         )
       : defaultLearningPreferences();
   const collections: Collection[] = [];
@@ -248,7 +253,7 @@ export function parseLibrary(raw: string): Library {
       throw new Error("This library has duplicate review entries.");
   }
   const library: Library = {
-    version: 8,
+    version: 9,
     collections,
     readIds: [...value.readIds],
     reviews,
@@ -297,6 +302,22 @@ export function parseLibrary(raw: string): Library {
         pinnedCollectionIds: preferences.pinnedCollectionIds,
       },
     }).length > 546_799
+  )
+    throw new Error("This legacy library is too large to open safely.");
+  if (
+    value.version === 8 &&
+    JSON.stringify({
+      ...library,
+      version: 8,
+      preferences: {
+        hiddenTopics: preferences.hiddenTopics,
+        dailyGoal: preferences.dailyGoal,
+        readerSize: preferences.readerSize,
+        followAlongHighlight: preferences.followAlongHighlight,
+        pinnedCollectionIds: preferences.pinnedCollectionIds,
+        language: preferences.language,
+      },
+    }).length > 546_819
   )
     throw new Error("This legacy library is too large to open safely.");
   if (JSON.stringify(library).length > maxLibraryCharacters)

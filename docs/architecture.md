@@ -1,5 +1,13 @@
 # Architecture
 
+## Version 0.22 saved searches and Release D
+
+Schema 9 adds `preferences.searchPresets: []`. Ten bounded private query/filter snapshots use the pure preset rules; Store serialization validates them, Merge rejects conflicting names and Replace restores incoming snapshots. Applying a preset is a session action. The cap is 547,288 units with 166 catalog cards: 19 default-field units plus 450 catalog-reference units over version 0.21. Earlier raw and reconstructed canonical ceilings remain frozen, including schema 8 at 546,819.
+
+`LibraryStore.update` compares the validated canonical candidate with the pre-transform canonical snapshot only after checking persisted active bytes. An identical candidate skips all writes and leaves recovery untouched; a stale no-op still rejects. This covers queued duplicate preset updates without persisting an otherwise unchanged migration.
+
+Release D appends 25 original cards and checks after the earlier 141, and five stories after the earlier 27. A captured literal baseline tests all earlier IDs and story order. Source claims, applications and limits have separate maps; the independent AI source pass is not expert sign-off. Source assets and protected text are not bundled.
+
 ## Version 0.21 language and reading controls
 
 The portable library is schema 8. Versions 1–7 migrate in memory with `preferences.language: "system"` and no load write. Explicit `en` and `es` override device language. The current canonical cap is 546,819 UTF-16 units, adding 20 to the frozen v7 raw/canonical cap of 546,799. Earlier raw and reconstructed canonical checks remain version-specific. Merge retains the current language; Replace restores the incoming choice. Store success precedes accepted UI changes.

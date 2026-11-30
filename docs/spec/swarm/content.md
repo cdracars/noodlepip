@@ -448,7 +448,7 @@ Add the remaining approved technology, learning and attention stories with their
 - Each check explanation cites its card's source or declares itself editorial.
 - The Release D provenance file has one claim-map row for every new card.
 
-State: ready. Seam: rules. Effort: medium. Batch: rel-d-content.
+State: complete. Seam: rules. Effort: medium. Batch: rel-d-content.
 
 Dependencies: [S102](content.md#s102), [S082](content.md#s082).
 
@@ -468,7 +468,7 @@ Check every Release D claim against its primary-source text on the retrieval dat
 - Each correction has a register entry in docs/corrections.md.
 - The pass states that it is not expert sign-off.
 
-State: dependency. Seam: research. Effort: medium. Batch: rel-d-review.
+State: complete. Seam: research. Effort: medium. Batch: rel-d-review.
 
 Dependencies: [S103](content.md#s103).
 
@@ -488,7 +488,7 @@ Wire Release D into the catalog without changing existing IDs. Update the counts
 - The content report from S085 shows the new totals.
 - docs/content.md links each Release D provenance file and states what was not verified.
 
-State: dependency. Seam: rules. Effort: medium. Batch: rel-d-integration.
+State: complete. Seam: rules. Effort: medium. Batch: rel-d-integration.
 
 Dependencies: [S104](content.md#s104), [S098](content.md#s098).
 
@@ -528,7 +528,7 @@ Identify book-based story candidates that would move the catalog toward the 15 b
 - Candidates that need a jurisdiction-specific decision are flagged, not decided.
 - The list is kept in the source files for Releases C and D.
 
-State: ready. Seam: research. Effort: medium. Batch: launch-bar.
+State: complete. Seam: research. Effort: medium. Batch: launch-bar.
 
 Dependencies: [S106](content.md#s106).
 

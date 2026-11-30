@@ -867,7 +867,7 @@ test("publication fields reject invalid years, labels, URLs and getters", () => 
   assert.equal(reads, 0);
 });
 
-test("the bundled 141-card, 27-story, 105-check catalog parses unchanged and detached", () => {
+test("the bundled 166-card, 32-story, 130-check catalog parses unchanged and detached", () => {
   const input = {
     formatVersion: 1,
     cards: ideas,
@@ -877,9 +877,9 @@ test("the bundled 141-card, 27-story, 105-check catalog parses unchanged and det
   };
   const before = JSON.stringify(input);
   const parsed = parseContentPackPayload(input);
-  assert.equal(parsed.cards.length, 141);
-  assert.equal(parsed.stories.length, 27);
-  assert.equal(parsed.checks.length, 105);
+  assert.equal(parsed.cards.length, 166);
+  assert.equal(parsed.stories.length, 32);
+  assert.equal(parsed.checks.length, 130);
   assert.deepEqual(parsed, input);
   assert.equal(JSON.stringify(input), before);
   assert.notEqual(parsed.cards[0], ideas[0]);

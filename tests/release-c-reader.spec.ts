@@ -100,7 +100,7 @@ test("Release C James keeps Explore results on Back and resumes its exact card a
   const query = 'author:"William James"';
   await search.fill(query);
   const resultCards = page.getByRole("link", { name: /^Read / });
-  await expect(resultCards).toHaveCount(5);
+  await expect(resultCards).toHaveCount(10);
   for (const card of releaseCSampleIdeas) {
     await expect(
       page.getByRole("link", { name: `Read ${card.title}`, exact: true }),

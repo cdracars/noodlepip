@@ -715,7 +715,7 @@ A reader can keep a named set of search filters for later reuse.
 - Preset round-trips query and all supported filters under a bounded count and name length.
 - Failed persistence keeps the draft; older libraries migrate without inventing presets.
 
-State: ready. Seam: store. Effort: medium. Batch: search.
+State: complete. Seam: store. Effort: medium. Batch: search.
 
 Dependencies: none.
 

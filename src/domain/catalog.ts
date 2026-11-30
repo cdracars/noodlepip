@@ -2,6 +2,7 @@ import { discoveryIdeas } from "./discovery-content.ts";
 import { releaseAIdeas } from "./release-a.ts";
 import { releaseBIdeas } from "./release-b.ts";
 import { releaseCIdeas } from "./release-c.ts";
+import { releaseDIdeas } from "./release-d.ts";
 
 export const ideaTopics = [
   "Science",
@@ -305,5 +306,6 @@ export const ideas: readonly Idea[] = [
   ...releaseAIdeas,
   ...releaseBIdeas,
   ...releaseCIdeas,
+  ...releaseDIdeas,
 ];
 export const ideaIds = new Set(ideas.map((idea) => idea.id));

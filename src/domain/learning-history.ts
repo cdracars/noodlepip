@@ -1,6 +1,7 @@
 import { ideaTopics } from "./catalog.ts";
 import type { Library } from "./library.ts";
 import { formatLocaleDate } from "./locale-dates.ts";
+import { parseSearchPresets, type SearchPreset } from "./search-presets.ts";
 
 export interface LearningEvent {
   ideaId: string;
@@ -13,6 +14,7 @@ export interface LearningPreferences {
   followAlongHighlight: boolean;
   pinnedCollectionIds: string[];
   language: "system" | "en" | "es";
+  searchPresets: SearchPreset[];
 }
 export const learningEventLimit = 1000;
 export const defaultLearningPreferences = (): LearningPreferences => ({
@@ -22,6 +24,7 @@ export const defaultLearningPreferences = (): LearningPreferences => ({
   followAlongHighlight: true,
   pinnedCollectionIds: [],
   language: "system",
+  searchPresets: [],
 });
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -29,8 +32,12 @@ function record(value: unknown): value is Record<string, unknown> {
 }
 export function parseLearningPreferences(
   value: unknown,
-  version: 5 | 6 | 7 | 8 = 8,
+  version: 5 | 6 | 7 | 8 | 9 = 9,
 ): LearningPreferences {
+  if (version < 9 && record(value) && "searchPresets" in value)
+    throw new Error(
+      "Saved search presets require library version 9. Your stored data was kept.",
+    );
   if (version < 8 && record(value) && "language" in value)
     throw new Error(
       "Navigation language requires library version 8. Your stored data was kept.",
@@ -92,6 +99,7 @@ export function parseLearningPreferences(
         : version >= 8 && value.language === "es"
           ? "es"
           : "system",
+    searchPresets: version >= 9 ? parseSearchPresets(value.searchPresets) : [],
   };
 }
 export function parseLearningEvents(

@@ -156,6 +156,7 @@ export class LibraryStore {
     return this.enqueue(async () => {
       if (this.snapshot.phase !== "ready")
         throw new Error("Open your library before making changes.");
+      const previousCanonical = JSON.stringify(this.snapshot.library);
       const candidate = change(this.snapshot.library);
       // Validate before writing, and publish only once the write succeeds.
       const serialized = JSON.stringify(candidate);
@@ -166,6 +167,7 @@ export class LibraryStore {
         this.publish({ ...this.snapshot, phase: "error", message });
         throw new Error(message);
       }
+      if (JSON.stringify(library) === previousCanonical) return;
       const journal = await this.readRecoveryJournal();
       if (journal.pending)
         await this.adapter.setItem(

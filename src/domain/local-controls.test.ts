@@ -85,6 +85,7 @@ test("v6 at its canonical cap migrates all 100 collections and 216 reviews witho
   }));
   delete old.preferences.pinnedCollectionIds;
   delete old.preferences.language;
+  delete old.preferences.searchPresets;
   // Escaped Unicode makes serialization large while each reflection stays below 4000.
   for (const row of old.reviews) {
     const remaining = 540_736 - JSON.stringify(old).length;
@@ -110,8 +111,8 @@ test("v6 at its canonical cap migrates all 100 collections and 216 reviews witho
   await store.load();
   assert.equal(store.getSnapshot().phase, "ready");
   const migrated = store.getSnapshot().library;
-  assert.equal(JSON.stringify(migrated).length, 546_369);
-  assert.equal(maxLibraryCharacters, 546_819);
+  assert.equal(JSON.stringify(migrated).length, 546_388);
+  assert.equal(maxLibraryCharacters, 547_288);
   assert.deepEqual(
     migrated.reviews.map(({ suspended, ...row }) => row),
     old.reviews,
@@ -130,18 +131,16 @@ test("v6 at its canonical cap migrates all 100 collections and 216 reviews witho
   const compactLegacy = JSON.stringify(old).replace('"dueAt":0', '"dueAt":1e7');
   assert.equal(compactLegacy.length, 540_736);
   assert.throws(() => parseLibrary(compactLegacy), /large|limit/);
-  assert.throws(
-    () =>
-      parseLibrary(
-        JSON.stringify({
-          ...migrated,
-          collections: migrated.collections.map((item, i) =>
-            i === 0 ? { ...item, description: "x".repeat(451) } : item,
-          ),
-        }),
-      ),
-    /large|limit/,
-  );
+  const full = structuredClone(migrated);
+  for (const collection of full.collections) {
+    const remaining = maxLibraryCharacters - JSON.stringify(full).length;
+    collection.description = "x".repeat(Math.min(500, remaining));
+    if (remaining <= 500) break;
+  }
+  assert.equal(JSON.stringify(full).length, maxLibraryCharacters);
+  parseLibrary(JSON.stringify(full));
+  full.collections[2].description += "x";
+  assert.throws(() => parseLibrary(JSON.stringify(full)), /large|limit/);
 });
 
 test("Store failure preserves published controls, retry persists and Replace/recovery round trip", async () => {
@@ -346,9 +345,10 @@ test("v6 migration defaults preserve existing private text, schedule and learnin
   old.reviews.forEach((item: Record<string, unknown>) => delete item.suspended);
   delete old.preferences.pinnedCollectionIds;
   delete old.preferences.language;
+  delete old.preferences.searchPresets;
   old.reviews[0].reflection = "Private 🌱 reflection";
   const migrated = parseLibrary(JSON.stringify(old));
-  assert.equal(migrated.version, 8);
+  assert.equal(migrated.version, 9);
   assert.equal(migrated.collections[0].description, "");
   assert.equal(migrated.reviews[0].suspended, false);
   assert.deepEqual(migrated.preferences.pinnedCollectionIds, []);

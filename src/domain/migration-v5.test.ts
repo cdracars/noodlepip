@@ -43,7 +43,7 @@ test("supported libraries migrate in memory without inventing learned dates or r
     await store.load();
     const current = store.getSnapshot().library;
     assert.equal(store.getSnapshot().phase, "ready");
-    assert.equal(current.version, 8);
+    assert.equal(current.version, 9);
     assert.deepEqual(current.learningEvents, []);
     assert.deepEqual(current.preferences, {
       hiddenTopics: [],
@@ -52,6 +52,7 @@ test("supported libraries migrate in memory without inventing learned dates or r
       followAlongHighlight: true,
       pinnedCollectionIds: [],
       language: "system",
+      searchPresets: [],
     });
     assert.deepEqual(current.readIds, [ideas[0].id]);
     assert.equal(values.get(storageKey), raw);
@@ -95,7 +96,7 @@ test("a near-cap version4 library has migration headroom without losing reflecti
     migrated.reviews,
     legacy.reviews.map((review) => ({ ...review, suspended: false })),
   );
-  assert.equal(migrated.version, 8);
+  assert.equal(migrated.version, 9);
   assert.deepEqual(migrated.learningEvents, []);
   assert.ok(JSON.stringify(migrated).length > 524_288);
 });

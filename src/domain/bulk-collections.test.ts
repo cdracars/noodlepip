@@ -46,6 +46,7 @@ function libraryWithCollections(): Library {
       followAlongHighlight: false,
       pinnedCollectionIds: [],
       language: "system",
+      searchPresets: [],
     },
   };
   return library;

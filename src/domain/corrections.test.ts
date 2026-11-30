@@ -258,7 +258,7 @@ test("the catalog correction seed records the Release C wording fix without inva
   const register = buildCorrectionRegister(seedCorrections, catalog);
   assert.deepEqual(
     register.map((entry) => entry.id),
-    ["corr-release-c-james-method-option"],
+    ["corr-release-c-james-method-option", "corr-release-d-bush-link-locator"],
   );
   assert.equal(correctionReport(register, catalog, {}).status, "recorded");
   assert.deepEqual(

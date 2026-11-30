@@ -5,20 +5,27 @@ import { stories } from "./stories.ts";
 import { checks, checksForStory, evaluateCheck } from "./checks.ts";
 import { releaseCBaseline } from "./fixtures/release-c-baseline.ts";
 import { releaseCIdeas, releaseCStories, releaseCChecks } from "./release-c.ts";
+import { releaseDIdeas, releaseDStories, releaseDChecks } from "./release-d.ts";
 import { validateContentPack } from "./content-pack-validation.ts";
 
 test("Release C joins the catalog while every earlier identity and story order stays intact", () => {
   assert.equal(
     ideas.length,
-    releaseCBaseline.cardIds.length + releaseCIdeas.length,
+    releaseCBaseline.cardIds.length +
+      releaseCIdeas.length +
+      releaseDIdeas.length,
   );
   assert.equal(
     stories.length,
-    releaseCBaseline.stories.length + releaseCStories.length,
+    releaseCBaseline.stories.length +
+      releaseCStories.length +
+      releaseDStories.length,
   );
   assert.equal(
     checks.length,
-    releaseCBaseline.checks.length + releaseCChecks.length,
+    releaseCBaseline.checks.length +
+      releaseCChecks.length +
+      releaseDChecks.length,
   );
   assert.deepEqual(
     ideas
