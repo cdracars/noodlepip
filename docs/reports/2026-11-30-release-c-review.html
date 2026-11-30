@@ -1,0 +1,1515 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Release C draft review pack</title>
+    <style>
+      :root {
+        font-family: var(--font-sans, system-ui, sans-serif);
+        color: var(--foreground, #223b34);
+        line-height: 1.6;
+        color-scheme: light dark;
+      }
+      body {
+        margin: 0;
+      }
+      main {
+        max-width: 780px;
+        margin-inline: auto;
+      }
+      h1 {
+        font-size: clamp(1.8rem, 5vw, 2.4rem);
+        line-height: 1.2;
+      }
+      h2 {
+        font-size: 1.4rem;
+      }
+      h3 {
+        font-size: 1.2rem;
+        line-height: 1.3;
+      }
+      .meta,
+      small {
+        color: var(--muted-foreground, #53675f);
+        font-size: 0.85rem;
+      }
+      .deck {
+        border: 1px solid var(--border, #d1ded6);
+        border-radius: var(--radius, 12px);
+        padding: 16px;
+        margin-block: 14px;
+        background: var(--card, #f3f6f2);
+      }
+      summary {
+        cursor: pointer;
+        min-height: 32px;
+        font-weight: 650;
+        overflow-wrap: anywhere;
+      }
+      summary small {
+        display: block;
+        font-weight: 400;
+        margin-top: 4px;
+      }
+      article {
+        border-top: 1px solid var(--border, #d1ded6);
+        padding-top: 14px;
+        margin-top: 20px;
+      }
+      .reflection {
+        padding-left: 12px;
+        border-left: 3px solid var(--primary, #24684f);
+      }
+      .question {
+        font-size: 0.95rem;
+        background: var(--secondary, #e7eee8);
+        border-radius: var(--radius, 12px);
+        padding: 12px;
+      }
+      a {
+        color: var(--primary, #24684f);
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        margin: 16px 0;
+      }
+      th,
+      td {
+        text-align: left;
+        border-bottom: 1px solid var(--border, #d1ded6);
+        padding: 8px;
+      }
+      .flow {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .flow span {
+        background: var(--secondary, #e7eee8);
+        padding: 6px 10px;
+        border-radius: var(--radius, 10px);
+      }
+      @media print {
+        details:not([open]) > *:not(summary) {
+          display: block;
+        }
+        article {
+          break-inside: avoid;
+        }
+        summary {
+          list-style: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="meta">NOODLEPIP / NOVEMBER 30, 2026 / REVIEW DRAFT</p>
+      <h1>Five books. Five short stories.</h1>
+      <p>
+        You approved the James sample. We used that model to draft the rest of
+        the selected mix. Each story has five cards, a question for reflection
+        and a short check after each card.
+      </p>
+      <table>
+        <tr>
+          <th>Draft stories</th>
+          <th>Cards</th>
+          <th>Explained checks</th>
+        </tr>
+        <tr>
+          <td>5</td>
+          <td>25</td>
+          <td>25</td>
+        </tr>
+      </table>
+      <p>
+        These drafts stay outside the app catalog while expert review and
+        publication steps are open. Open a book below to read its cards. Answers
+        stay folded until you choose to see them.
+      </p>
+      <div class="flow" aria-label="Editorial steps">
+        <span>Draft written</span><span>Source review</span
+        ><span>Expert review</span><span>Publication decision</span>
+      </div>
+      <details class="deck">
+        <summary>
+          <span>1. Bacon</span
+          ><small>What could be shaping this explanation? / 5 cards</small>
+        </summary>
+        <p>
+          An invented garden inquiry explores Bacon's four idols and the limits
+          of merely naming reasoning errors. A selective philosophical
+          reflection, with no measured learning benefit claimed.
+        </p>
+        <article>
+          <p class="meta">CARD 1 OF 5 / Learning</p>
+          <h3>Look beyond the cases that fit</h3>
+          <p>
+            A community garden tests two ways of starting seeds. After noticing
+            several thriving trays near a window, the volunteers favor that
+            position and remember its successes. This invented scene introduces
+            Bacon's Idols of the Tribe: errors he associates with human
+            understanding generally. He warns that an accepted opinion can draw
+            supporting cases toward itself while contrary cases are dismissed.
+            Our editorial exercise is to ask which trays were overlooked,
+            including failures in the favored position. Counting those cases
+            would begin an inquiry; it would not establish what caused any
+            difference.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> Which missing case could challenge
+            an explanation you currently favor?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >The group has listed window-side successes. Which next step
+                addresses the concern in the first card?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>Compare failures and successes in both positions.</li>
+              <li>Describe the strongest window-side seedlings in detail.</li>
+              <li>Ask supporters which window-side success convinced them.</li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer A.</strong> Aphorism 46 warns about discounting
+                contrary instances. Comparing both kinds of case is our
+                editorial application; it does not by itself identify a cause.
+              </p>
+              <p class="meta">
+                Bacon, Novum Organum, Book I, aphorisms 41 and 46; Works IV,
+                London, 1858, pp. 54, 56
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 2 OF 5 / Learning</p>
+          <h3>Notice the explanation you brought along</h3>
+          <p>
+            The volunteers compare their notes. A member who has spent years
+            adjusting watering schedules explains every weak tray through
+            watering; another notices only the seed varieties. Bacon's Idols of
+            the Cave concern individual habits, education and attachments,
+            including attachment to a favorite field. In our invented
+            continuation, each volunteer names what their experience makes easy
+            to notice and what it might leave out. This invites questions about
+            the trays without treating expertise as a fault. A familiar
+            explanation may be correct; its familiarity alone cannot settle this
+            particular case.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> What does your experience help you
+            notice, and what might it leave outside the frame?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >How could the watering specialist examine the possibility
+                raised by the Cave card?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>Give the least experienced volunteer the deciding vote.</li>
+              <li>List factors outside the specialist's usual explanation.</li>
+              <li>
+                Choose the familiar account drawn from the longest experience.
+              </li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer B.</strong> Aphorisms 42 and 53–54 connect
+                individual attachments with inquiry. Asking what the familiar
+                account leaves out is our editorial exercise, without deciding
+                whether watering is the cause.
+              </p>
+              <p class="meta">
+                Bacon, Novum Organum, Book I, aphorisms 42, 53–54; Works IV,
+                London, 1858, pp. 54, 59
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 3 OF 5 / Learning</p>
+          <h3>Bring a shared word back to examples</h3>
+          <p>
+            Now the volunteers discover that healthy meant different things in
+            their notes: tall seedlings for one person, sturdy stems for
+            another. Bacon's Idols of the Market-place concern words that
+            obstruct inquiry; he says definitions themselves do not remove the
+            need to return to particular instances. Our editorial application is
+            to compare actual descriptions of the trays and agree what each
+            recorded observation means. A tidier vocabulary can help them state
+            their question, but it supplies no finding about the plants. They
+            still have to examine the cases behind their labels.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> Which shared word in a discussion
+            needs a concrete example before you continue?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >The group defines healthy in one sentence. What further step
+                fits the Market-place card?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>
+                Keep each observer's existing ratings under the new heading.
+              </li>
+              <li>Replace the heading with a more technical gardening term.</li>
+              <li>Compare the tray observations covered by that definition.</li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer C.</strong> Aphorism 59 says definitions still
+                require recourse to particular instances. Comparing tray
+                observations is our editorial application, not evidence of a
+                plant-growth result.
+              </p>
+              <p class="meta">
+                Bacon, Novum Organum, Book I, aphorisms 43, 59–60; Works IV,
+                London, 1858, pp. 54–55, 60–62
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 4 OF 5 / Learning</p>
+          <h3>Ask what supports the whole account</h3>
+          <p>
+            With clearer notes, the group turns to a gardening handbook whose
+            system seems to explain every tray. Bacon's Idols of the Theatre
+            concern received philosophical systems and faulty demonstrations. He
+            criticizes accounts built on too narrow an experimental foundation.
+            Our invented handbook extends that concern into an everyday setting:
+            the volunteers ask what observations support its account and which
+            cases would strain it. This is an editorial analogy, not Bacon's
+            judgment of gardening manuals. A polished system deserves
+            examination; its elegance does not establish its truth, and
+            borrowing it does not establish its falsity.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> What observation would put pressure
+            on a complete explanation you have borrowed?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >The handbook offers a neat explanation of every tray. Which
+                question fits the Theatre card?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>
+                What range of observations supports its underlying account?
+              </li>
+              <li>How many volunteers already find its account convincing?</li>
+              <li>
+                How neatly can the tray notes be arranged within its account?
+              </li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer A.</strong> Aphorisms 44 and 61–64 criticize
+                received systems and narrow experimental foundations. Our
+                handbook analogy asks about support without declaring the
+                account false.
+              </p>
+              <p class="meta">
+                Bacon, Novum Organum, Book I, aphorisms 44, 61–64; Works IV,
+                London, 1858, pp. 55, 62–65
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 5 OF 5 / Learning</p>
+          <h3>Keep the inquiry open and supported</h3>
+          <p>
+            The volunteers have named overlooked cases, personal habits,
+            slippery words and an inherited system. They still do not know why
+            the trays differed. Bacon warns against both dogmatic decisions and
+            the claim that nothing can be known; he calls for assistance to the
+            senses and understanding. Our editorial ending asks the group to
+            record what remains uncertain and specify what further comparison
+            could address it. Recognizing four possible sources of error is not
+            a certificate of sound reasoning. This historical framework offers
+            questions for reflection, with no measured benefit claimed for the
+            group's exercise.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> What remains uncertain, and what
+            further observation could bear on it?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >The volunteers have discussed all four idols. Which ending
+                follows the final card?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>Adopt the explanation least affected by their discussion.</li>
+              <li>Name a remaining uncertainty and a relevant comparison.</li>
+              <li>Leave the cause aside because observation is fallible.</li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer B.</strong> Aphorism 67 opposes both dogmatism
+                and despair about knowledge. Specifying a further comparison is
+                our editorial ending; the four labels do not certify a
+                conclusion.
+              </p>
+              <p class="meta">
+                Bacon, Novum Organum, Book I, aphorisms 38–40 and 67–68; Works
+                IV, London, 1858, pp. 53–54, 68–69
+              </p>
+            </details>
+          </details>
+        </article>
+        <p>
+          <a href="https://archive.org/details/worksfrancisbac05heatgoog"
+            >Primary source</a
+          >
+        </p>
+      </details>
+      <details class="deck">
+        <summary>
+          <span>2. James</span
+          ><small>What would this idea change? / 5 cards</small>
+        </summary>
+        <p>
+          An original five-card draft uses an invented reading group to explore
+          distinctions, consequences, working concepts, open conclusions and
+          revision in Lecture II of Pragmatism. These are editorial reflections
+          on a philosophical argument, with no claim of measured decision-making
+          benefits.
+        </p>
+        <article>
+          <p class="meta">CARD 1 OF 5 / Decisions</p>
+          <h3>Find the difference hidden inside a word</h3>
+          <p>
+            Two friends want a reliable reading group. One means starting on
+            time; the other means never cancelling. They may agree on the aim
+            while imagining different promises. This is our invented example of
+            James's opening move in Lecture II: his squirrel puzzle receives
+            different answers under different meanings of going around. Before
+            defending a label, describe what would count as satisfying it. A
+            distinction can clarify the disagreement; it cannot decide which
+            promise the group should make. That choice still needs discussion of
+            the people and circumstances involved.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> Which word in a decision you face
+            could name two different expectations?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >Two friends call different meeting promises reliable. What is
+                the first move in the card's application?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>Ask what each person means by reliable</li>
+              <li>Choose the schedule with familiar wording</li>
+              <li>Vote on which friend explained it first</li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer A.</strong> James distinguishes meanings in the
+                squirrel dispute. The reading-group application is editorial:
+                first specify what reliable requires. That clarification does
+                not itself choose the group's promise.
+              </p>
+              <p class="meta">
+                William James, Pragmatism, New Impression (Longmans, New York,
+                1922); Lecture II, pp. 43-45
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 2 OF 5 / Decisions</p>
+          <h3>Ask what each alternative would change</h3>
+          <p>
+            With the promises clearer, the reading group considers a fixed
+            weekly meeting and a meeting arranged each month. Our editorial
+            exercise is to ask what each plan would change: who could attend,
+            when invitations would go out, and what happens if the host is away.
+            James proposes interpreting rival philosophical notions through the
+            practical consequences of each being true. This is a way to explain
+            the stakes of an alternative. Listing imagined consequences does not
+            establish that they will happen; the group still needs information
+            about its members.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> What concrete difference would
+            follow if one of your competing explanations were right?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >Which question follows the card's application of James's
+                pragmatic method?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>Ask which plan uses the clearer category name</li>
+              <li>Ask what each rival plan changes in practice</li>
+              <li>Ask which host backs the proposed schedule</li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer B.</strong> James proposes interpreting rival
+                notions through their practical consequences. Our meeting
+                example is editorial. Its imagined consequences still need
+                evidence about the members.
+              </p>
+              <p class="meta">
+                William James, Pragmatism, New Impression (Longmans, New York,
+                1922); Lecture II, pp. 45-46
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 3 OF 5 / Decisions</p>
+          <h3>Turn an attractive label into further work</h3>
+          <p>
+            Calling the reading group flexible leaves a question open: what can
+            actually change? In our invented example, members could specify a
+            backup host and a deadline for moving a meeting. James argues that a
+            philosophical name should lead into experience and further inquiry
+            rather than end the search. He treats theories as instruments for
+            moving forward. Our application is to follow a reassuring label with
+            an explicit next question or action. A detailed plan can still fail,
+            and James's argument supplies no evidence that these particular
+            arrangements will succeed.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> What next question would put a
+            reassuring label in your current plan to work?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >The group calls its plan flexible. Which response puts the
+                label to work?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>Choose a date and let flexible explain the rest</li>
+              <li>Repeat the label before choosing a different phrase</li>
+              <li>Name the next task that gives flexibility meaning</li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer C.</strong> James treats theories as instruments
+                and philosophical names as starting points for further inquiry.
+                Specifying a backup host or change deadline is our editorial
+                application, not a tested recipe from the book.
+              </p>
+              <p class="meta">
+                William James, Pragmatism, New Impression (Longmans, New York,
+                1922); Lecture II, pp. 52-53
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 4 OF 5 / Decisions</p>
+          <h3>A shared method leaves the verdict open</h3>
+          <p>
+            The group has clarified its words and compared possible
+            consequences, yet members may still prefer different schedules.
+            James says the pragmatic method does not begin by prescribing
+            particular conclusions. Our editorial application is to keep the
+            inquiry open long enough to hear why different members favor
+            different plans. One member's convenience may be another's
+            exclusion. Comparing consequences makes those stakes discussable; it
+            does not supply an agreed way to rank them. The group must still
+            choose its priorities, and using this method cannot guarantee
+            agreement or a fair outcome.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> Where have you mistaken agreement
+            on a way to decide for agreement on the answer?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >The group uses one method but still prefers different
+                schedules. What remains to be decided?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>Agree on priorities as well as the method</li>
+              <li>Choose the plan that the host explains best</li>
+              <li>Take agreement on the method as agreement on a schedule</li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer A.</strong> James presents a method without
+                prescribing particular conclusions. The point about a group's
+                competing priorities is editorial; the source does not guarantee
+                agreement or fairness.
+              </p>
+              <p class="meta">
+                William James, Pragmatism, New Impression (Longmans, New York,
+                1922); Lecture II, pp. 51, 54-55
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 5 OF 5 / Decisions</p>
+          <h3>Let new experience challenge the familiar plan</h3>
+          <p>
+            Suppose the group tries weekly meetings, then discovers that several
+            members work changing shifts. Our invented continuation asks what to
+            revise while preserving the group's purpose. In Lecture II, James
+            describes new opinions forming as people reconcile unfamiliar
+            experience with an existing stock of beliefs, often preserving much
+            of that stock. This is his philosophical account, not a tested
+            recipe for better decisions. Our reflection is to name both the new
+            difficulty and the assumption it challenges. Familiarity alone does
+            not justify keeping the old schedule or making only a small change.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> What new experience challenges a
+            familiar assumption, and what would you reconsider?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >Members' changing work shifts challenge the weekly plan. Which
+                reflection follows the card?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>Protect the original purpose by keeping the timetable</li>
+              <li>Identify the new difficulty and revisit an assumption</li>
+              <li>Replace the entire plan when one assumption fails</li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer B.</strong> James describes people reconciling
+                new experience with their existing beliefs. Our scheduling
+                reflection is editorial. His account is not evidence that either
+                minimal revision or a complete restart is best.
+              </p>
+              <p class="meta">
+                William James, Pragmatism, New Impression (Longmans, New York,
+                1922); Lecture II, pp. 59-63
+              </p>
+            </details>
+          </details>
+        </article>
+        <p>
+          <a href="https://archive.org/details/pragmatismnewnam00jame"
+            >Primary source</a
+          >
+        </p>
+      </details>
+      <details class="deck">
+        <summary>
+          <span>3. Poincare</span
+          ><small>Before and after the sudden idea / 5 cards</small>
+        </summary>
+        <p>
+          An invented geometry study group explores argument structure, fruitful
+          connections, deliberate effort, verification and the limits of
+          explanations of insight. Poincare's recollections and philosophical
+          hypotheses are distinguished from our editorial exercises; no learning
+          benefit is claimed.
+        </p>
+        <article>
+          <p class="meta">CARD 1 OF 5 / Learning</p>
+          <h3>Find the shape of the argument</h3>
+          <p>
+            A learner in our invented geometry study group remembers individual
+            steps but loses the proof's direction. Poincare describes something
+            similar: understanding each small inference does not ensure that its
+            meaning survives a long chain. He says that grasping the argument's
+            order guides his own memory. Our editorial exercise is to explain
+            why each step is needed before repeating the proof. This may expose
+            a missing connection; it does not establish a memory benefit. His
+            account also includes judgments about mathematical ability that
+            these cards do not adopt as teaching guidance.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> Where in an argument can you
+            explain a step but not why it belongs there?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >A learner can repeat each step but cannot explain the proof's
+                direction. Which question fits the card's exercise?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>Which step could be memorized first for easier recall?</li>
+              <li>
+                Which mathematical symbols recur most often across the whole
+                written proof?
+              </li>
+              <li>What role does each step play in reaching the conclusion?</li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer C.</strong> Book I, chapter III, pp. 48-50
+                distinguishes individual inferences from the order that guides
+                Poincare's memory. Asking each step's purpose is our editorial
+                exercise, without a tested memory claim.
+              </p>
+              <p class="meta">
+                Poincare, Science and Method, Maitland translation; Book I,
+                chapter III, pp. 48-50
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 2 OF 5 / Learning</p>
+          <h3>Ask what a connection reveals</h3>
+          <p>
+            The study group starts collecting connections between topics.
+            Poincare argues that mathematical discovery involves discerning
+            fruitful combinations, especially relations that reveal something
+            previously missed. He also warns that joining distant subjects
+            merely because they are different produces many barren combinations.
+            Our invented learners therefore ask what a proposed connection helps
+            them understand: does it explain a shared structure or suggest a
+            question they can investigate? That question is our application, not
+            a classroom method tested by Poincare. An unusual pairing can be
+            interesting without yet providing a useful mathematical relation.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> What does a connection you recently
+            noticed help you explain or ask?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >Why does the invented group ask what a connection
+                reveals?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>
+                To rank pairings by how surprising their subjects initially
+                seem.
+              </li>
+              <li>
+                To distinguish an illuminating relation from an unusual pairing.
+              </li>
+              <li>
+                To favor familiar pairings over connections between distant
+                subjects.
+              </li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer B.</strong> Book I, chapter III, pp. 50-52
+                presents discovery as discernment and warns against treating
+                incongruity as sufficient. The group's question is an editorial
+                application of that distinction.
+              </p>
+              <p class="meta">
+                Poincare, Science and Method, Maitland translation; Book I,
+                chapter III, pp. 50-52
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 3 OF 5 / Learning</p>
+          <h3>Put the sudden idea in its longer story</h3>
+          <p>
+            One learner leaves a difficult problem unfinished and later thinks
+            of a new approach on the way home. This is our invented scene.
+            Poincare reports his own sudden insights during travel and a seaside
+            walk after earlier mathematical efforts. He interprets them as
+            evidence of unconscious work, with deliberate work before and after
+            the interruption. Our reflection is to record the attempts
+            surrounding an apparent breakthrough, including what remains
+            unresolved. His recollections and interpretation do not establish
+            that taking a break causes insight, or that another learner can
+            reproduce his sequence.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> What earlier attempts and later
+            work surround an idea that seemed to arrive suddenly?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >Which note best preserves the card's distinction between a
+                reported episode and a causal claim?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>
+                The idea followed earlier attempts; the walk's causal role
+                remains open.
+              </li>
+              <li>
+                The walk itself supplied the mental change that was responsible
+                for the solution.
+              </li>
+              <li>
+                The lack of immediate progress showed the earlier work was
+                misplaced.
+              </li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer A.</strong> The recollections at pp. 53-55 and
+                interpretation at pp. 55-56 connect conscious efforts and
+                interruptions. Our note preserves the sequence without treating
+                the account as causal evidence for a break technique.
+              </p>
+              <p class="meta">
+                Poincare, Science and Method, Maitland translation; Book I,
+                chapter III, pp. 53-56; editorial causal limit
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 4 OF 5 / Learning</p>
+          <h3>Give a convincing idea a demonstration</h3>
+          <p>
+            The learner returns convinced that the new approach works. Poincare
+            remembers feeling immediate certainty at Coutances, then verifying
+            the result after returning to Caen. He also warns that an equally
+            distinct feeling can accompany an idea that fails when a
+            demonstration is attempted. Our group's next move is an editorial
+            application: write the argument and examine the uncertain step.
+            Enthusiasm can motivate that work, but it supplies no missing
+            inference. This distinction concerns the evidence for a particular
+            claim; it does not require the learner to dismiss every promising
+            intuition.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> What would you need to demonstrate
+            before treating a convincing idea as established?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >A proposed solution feels as convincing as one that worked
+                before. What follows from Poincare's warning?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>
+                Set the approach aside until a less intuitive solution appears.
+              </li>
+              <li>Attempt a demonstration to assess this proposed solution.</li>
+              <li>
+                Use the earlier success as evidence for this solution's missing
+                step.
+              </li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer B.</strong> At p. 53 Poincare describes later
+                verification of his Coutances insight. At p. 56 he warns that a
+                distinct feeling of certainty can mislead and that demonstrating
+                the claim can reveal the error.
+              </p>
+              <p class="meta">
+                Poincare, Science and Method, Maitland translation; Book I,
+                chapter III, pp. 53 and 56
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 5 OF 5 / Learning</p>
+          <h3>Separate an experience from its explanation</h3>
+          <p>
+            After discussing the episode, the group wants to explain how the
+            idea appeared. Poincare proposes that mathematical beauty helps
+            certain combinations reach consciousness, then acknowledges
+            difficulties and calls his account largely hypothetical. Our
+            invented learners distinguish their report of a sudden idea from an
+            explanation of the mental process behind it. They can describe what
+            they remember while leaving that explanation open. This is an
+            editorial reading exercise, not a new psychological theory.
+            Poincare's conjecture about a selective aesthetic feeling does not
+            make an attractive solution sufficient evidence of mathematical
+            correctness.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> Which part of your explanation
+            describes what you noticed, and which part proposes why it happened?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >Which distinction should the group retain when discussing
+                Poincare's proposed aesthetic selection?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>
+                An elegant candidate's appeal supplies evidence equivalent to
+                its demonstration.
+              </li>
+              <li>
+                Elegant ideas belong to discovery, while verification belongs to
+                the routine work of learning.
+              </li>
+              <li>
+                The reported insight is an experience; the proposed selection
+                process is a hypothesis.
+              </li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer C.</strong> Poincare proposes aesthetic selection
+                at pp. 58-60, calls it a hypothesis at p. 60, and emphasizes the
+                account's hypothetical character at p. 63. The
+                experience/explanation distinction is our editorial reading
+                exercise.
+              </p>
+              <p class="meta">
+                Poincare, Science and Method, Maitland translation; Book I,
+                chapter III, pp. 58-63
+              </p>
+            </details>
+          </details>
+        </article>
+        <p>
+          <a href="https://archive.org/details/sciencemethod00poinuoft"
+            >Primary source</a
+          >
+        </p>
+      </details>
+      <details class="deck">
+        <summary>
+          <span>4. Wallas</span
+          ><small>Making room for an idea, then checking it / 5 cards</small>
+        </summary>
+        <p>
+          An invented museum-label project explores preparation, incubation,
+          illumination and verification in Chapter IV of The Art of Thought,
+          including intimation and overlapping stages. Original editorial
+          reflections, without a claim of measured creative benefits.
+        </p>
+        <article>
+          <p class="meta">CARD 1 OF 5 / Learning</p>
+          <h3>Give the search a question</h3>
+          <p>
+            A volunteer is writing a museum label for an old suitcase. Before
+            searching for a memorable opening, she checks its date, ownership
+            and place in the exhibition. This is our invented example of
+            preparation in Wallas's historical model: deliberate investigation
+            gives thinking material and direction. He connects preparation with
+            systematic methods and a clearly posed question. Our application is
+            to ask what this label should help visitors notice. Collecting facts
+            does not itself select a compelling story, and the model supplies no
+            measured promise that this exercise will improve the label.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> What question would give your next
+            search a clearer direction?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >Which action best illustrates preparation in the suitcase-label
+                example?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>
+                Set the unfinished label aside while attending to another
+                exhibition task.
+              </li>
+              <li>
+                Examine whether a finished opening is supported by the record.
+              </li>
+              <li>
+                Check the ownership record and define what visitors should
+                learn.
+              </li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer C.</strong> Chapter IV, pp. 80 and 83–84,
+                connects preparation with investigation, systematic methods and
+                a clear question. Checking records to frame the museum task is
+                our illustration, not Wallas's own example.
+              </p>
+              <p class="meta">
+                Graham Wallas, The Art of Thought (Jonathan Cape, 1926), Chapter
+                IV, pp. 80, 83–84; museum example is editorial
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 2 OF 5 / Learning</p>
+          <h3>Leave a question unfinished for a while</h3>
+          <p>
+            The volunteer has gathered her material but keeps rewriting the same
+            opening. In our imagined continuation, she sets the suitcase label
+            aside and handles another task. Wallas calls an interval without
+            conscious work on a particular problem incubation; he distinguishes
+            working on something else from wider mental relaxation. Our
+            editorial suggestion is to leave room for an interval after
+            preparation, rather than demanding an immediate answer. This is an
+            invitation to observe your own work, not evidence that a break
+            triggers hidden problem solving or that a useful idea will arrive on
+            schedule.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> What prepared question could you
+            set aside, and when would you return to it?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >The volunteer puts the label aside to handle another task. How
+                does this fit Wallas's account?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>
+                The label is set aside while conscious work continues on another
+                task.
+              </li>
+              <li>
+                It illustrates illumination because the original question
+                remains unfinished.
+              </li>
+              <li>
+                It illustrates verification because attention has moved to a
+                different task.
+              </li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer A.</strong> Chapter IV, p. 86, distinguishes
+                working on other problems from wider relaxation during
+                incubation. This supports the classification of our example, not
+                a prediction that the interval produces a solution.
+              </p>
+              <p class="meta">
+                Graham Wallas, The Art of Thought (Jonathan Cape, 1926), Chapter
+                IV, p. 86; task example is editorial
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 3 OF 5 / Learning</p>
+          <h3>An emerging idea is still an idea to examine</h3>
+          <p>
+            Later, the volunteer imagines opening the label with the suitcase's
+            worn handle: an invitation to consider who carried it. This invented
+            moment illustrates illumination, Wallas's name for an idea's
+            appearance and its accompanying processes. His account also includes
+            intimation, a sometimes dim awareness that an idea is approaching;
+            illumination is richer than a flash in isolation. Our application is
+            to make room to notice a possible connection. The handle's meaning
+            still needs evidence. Neither vividness nor a feeling of approaching
+            insight establishes that this interpretation belongs in the finished
+            exhibition.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> What promising connection have you
+            noticed, and what remains uncertain about it?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >Which distinction best preserves the card's treatment of an
+                emerging connection?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>
+                Its emotional vividness supplies the historical support that the
+                label needs.
+              </li>
+              <li>
+                Intimation concerns its approach; historical support still needs
+                checking.
+              </li>
+              <li>
+                Its arrival belongs to verification; checking the record belongs
+                to illumination.
+              </li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer B.</strong> Wallas defines intimation within
+                illumination on p. 97, after discussing processes around an
+                idea's appearance on pp. 93–96. Our caution about historical
+                support applies that distinction to the invented museum; p. 81
+                separately describes testing validity.
+              </p>
+              <p class="meta">
+                Graham Wallas, The Art of Thought (Jonathan Cape, 1926), Chapter
+                IV, pp. 81, 93–98; evidence caution is editorial
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 4 OF 5 / Learning</p>
+          <h3>Give the promising idea another kind of work</h3>
+          <p>
+            The volunteer now checks whether the ownership record supports her
+            proposed story about the suitcase. She drafts the label and
+            separates documented details from what she merely imagined. Our
+            example applies verification, the conscious work Wallas describes as
+            testing an idea's validity and giving it exact form. In his account,
+            an inspiration can offer a starting point while leaving substantial
+            work undone. Our museum application is editorial: decide which
+            claims can be supported before presenting them. A graceful opening
+            may need revision or rejection, and checking these claims does not
+            settle every question about the exhibition.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> Which claim in a promising idea
+            needs checking before you share it?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >The opening sounds good but the ownership record conflicts with
+                it. What fits the card's application of verification?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>
+                Preserve the historical claim because the wording expresses the
+                idea vividly.
+              </li>
+              <li>
+                Classify the conflicting record as a new illumination and leave
+                its implications unexplored.
+              </li>
+              <li>
+                Investigate the conflict and revise or reject the unsupported
+                part of the opening.
+              </li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer C.</strong> Chapter IV, p. 81, describes
+                verification as testing validity and reducing an idea to exact
+                form; pp. 85–86 connect it with conscious methods. Revising the
+                museum label in response to a conflicting record is our
+                editorial application.
+              </p>
+              <p class="meta">
+                Graham Wallas, The Art of Thought (Jonathan Cape, 1926), Chapter
+                IV, pp. 81, 85–86; record conflict is editorial
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 5 OF 5 / Learning</p>
+          <h3>Use the stages without forcing the order</h3>
+          <p>
+            Checking the label reveals a gap in the suitcase's history, so the
+            volunteer returns to research while trying another opening. Our
+            invented ending resists turning Wallas's four stages into a rigid
+            timetable. He says stages overlap across problems and even within
+            one problem, and acknowledges that some thinking fits a
+            problem-and-solution scheme poorly. Our application is to ask what
+            kind of work the label needs now: preparation, an interval,
+            attention to an emerging idea, or verification. This historical
+            model offers a vocabulary for reflection; it does not establish a
+            universal sequence or a guarantee of creative success.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> Where does your current work resist
+            a neat sequence, and what does it need next?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >Verification sends the volunteer back to research. Which
+                reading best fits the source and card?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>
+                Overlapping kinds of work let the research gap guide her next
+                action.
+              </li>
+              <li>
+                Reclassify the earlier idea as preparation when research
+                resumes.
+              </li>
+              <li>
+                Complete the current label before starting preparation on the
+                same project.
+              </li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer A.</strong> Chapter IV, pp. 81–82, explicitly
+                allows overlap across and within problems and discusses thinking
+                that fits a problem-and-solution scheme poorly. Asking what this
+                label needs next is our reflective application, without a
+                universal sequence claim.
+              </p>
+              <p class="meta">
+                Graham Wallas, The Art of Thought (Jonathan Cape, 1926), Chapter
+                IV, pp. 81–82; next-action suggestion is editorial
+              </p>
+            </details>
+          </details>
+        </article>
+        <p>
+          <a href="https://archive.org/details/theartofthought"
+            >Primary source</a
+          >
+        </p>
+      </details>
+      <details class="deck">
+        <summary>
+          <span>5. Emerson</span
+          ><small>Thinking for yourself, with limits / 5 cards</small>
+        </summary>
+        <p>
+          An invented art club explores self-trust, work, revision,
+          philosophical assumptions and commitments. The draft separates a
+          selective reading of Emerson from its own applications and does not
+          endorse every claim in the essay.
+        </p>
+        <article>
+          <p class="meta">CARD 1 OF 5 / Decisions</p>
+          <h3>Give your own observation a hearing</h3>
+          <p>
+            A member of an art club notices that its familiar poster is hard to
+            read, but hesitates to suggest a change. This is our invented
+            setting for Emerson's opening concern: people dismiss their own
+            thoughts, then admire similar thoughts expressed by somebody else.
+            His essay urges self-trust rather than imitation. Our application is
+            to state the observation before borrowing the group's verdict. An
+            observation deserves examination, not automatic acceptance. The club
+            still needs to examine the proposed design and hear from the people
+            who will read it.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> What observation have you dismissed
+            before giving it a fair examination?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >What follows from the first card's application to the poster
+                discussion?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>Back the familiar format with its past popularity</li>
+              <li>Give one's own observation a fair examination</li>
+              <li>Choose the design the club has approved before</li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer B.</strong> Emerson urges attention to thoughts
+                that people dismiss because they are their own. The poster
+                discussion and the requirement to examine its legibility are our
+                editorial application, not an experiment from the essay.
+              </p>
+              <p class="meta">
+                Ralph Waldo Emerson, Essays (James Munroe and Company, Boston,
+                1841), Essay II, Self-Reliance; pp. 37-39
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 2 OF 5 / Decisions</p>
+          <h3>Put a proposal beside its reputation</h3>
+          <p>
+            The club member brings a revised poster instead of relying on the
+            reputation of a favorite designer. In Self-Reliance, Emerson
+            criticizes conformity that lets an affiliation predict a person's
+            argument, and asks to encounter the person's own work. Our editorial
+            application is to make a proposal concrete enough to discuss. The
+            poster is an invented example, not an experiment reported by
+            Emerson. Examining the work does not make reputation irrelevant or
+            establish that the new design is better; those are further judgments
+            for the club.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> Where could showing your work add
+            something that a name or affiliation cannot?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >How does the revised poster illustrate the second card?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>Borrow the standing of a respected design group</li>
+              <li>Replace the proposal with an established opinion</li>
+              <li>Present the proposal for others to examine</li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer C.</strong> The application draws on Emerson's
+                contrast between affiliation-driven argument and a person's own
+                work. Letting the club inspect a poster is editorial; Emerson
+                does not test its design or show that reputation is useless.
+              </p>
+              <p class="meta">
+                Ralph Waldo Emerson, Essays (James Munroe and Company, Boston,
+                1841), Essay II, Self-Reliance; pp. 44-45
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 3 OF 5 / Decisions</p>
+          <h3>A past opinion need not finish the conversation</h3>
+          <p>
+            Last week, the member defended the old poster. Now a trial print
+            reveals that the small lettering disappears at a distance. Our
+            invented continuation applies Emerson's attack on clinging to past
+            words merely to avoid contradiction. The member can explain a
+            changed position without treating the earlier statement as a
+            permanent command. Emerson's argument is broader and more forceful
+            than a modern rule for testing posters. Our evidence-based example
+            is an editorial choice: changing one's mind is not itself proof that
+            the new opinion is correct.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> Which past position would you
+            examine again if you were deciding from today's information?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >Which response follows the card after the trial print reveals a
+                problem?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>Reconsider present reasons for the past position</li>
+              <li>Treat last week's statement as the deciding reason</li>
+              <li>Choose the new view because it differs from the old</li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer A.</strong> Emerson attacks attachment to past
+                words for the sake of consistency. The trial-print evidence is
+                our editorial example; his broader call to present conviction is
+                not being rewritten as an empirical test procedure.
+              </p>
+              <p class="meta">
+                Ralph Waldo Emerson, Essays (James Munroe and Company, Boston,
+                1841), Essay II, Self-Reliance; pp. 46-48
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 4 OF 5 / Decisions</p>
+          <h3>Know what kind of claim you are reading</h3>
+          <p>
+            The club finds Emerson's confidence in individual judgment
+            appealing. Reading further matters: his account connects intuition
+            with a divine source shared by people and nature. This is a
+            religious and philosophical argument, not a controlled comparison of
+            decisions. Our editorial question is which parts of the argument a
+            reader accepts, and on what grounds. Calling it philosophy does not
+            settle its value or refute it. It does prevent us from presenting
+            Emerson's self-trust as a scientifically demonstrated method for
+            designing a poster or making every decision.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> Which belief supports a piece of
+            advice you like, and do you accept that belief?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >What kind of support for self-trust does the fourth card locate
+                in Emerson?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>
+                A modern comparison of creative decisions across several groups
+              </li>
+              <li>
+                A historical comparison of institutions and their decisions
+              </li>
+              <li>
+                A religious and philosophical account of individual intuition
+              </li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer C.</strong> The passage links intuition, nature
+                and a shared divine source. Identifying those commitments helps
+                locate the kind of argument being made; it neither demonstrates
+                its scientific efficacy nor settles its philosophical worth.
+              </p>
+              <p class="meta">
+                Ralph Waldo Emerson, Essays (James Munroe and Company, Boston,
+                1841), Essay II, Self-Reliance; pp. 52-55
+              </p>
+            </details>
+          </details>
+        </article>
+        <article>
+          <p class="meta">CARD 5 OF 5 / Decisions</p>
+          <h3>Consider independence alongside commitments</h3>
+          <p>
+            The member wants an original poster and has promised the club clear
+            event information. Near the essay's discussion of personal
+            relations, Emerson says he will support his family while fulfilling
+            those relations in his own way. Elsewhere his rejection of social
+            demands is much harsher. Our selective application is to distinguish
+            choosing an approach from abandoning a commitment. That distinction
+            is our editorial reflection, not a complete statement of his ethics.
+            The essay does not decide which promises our club member should keep
+            or how competing duties should be resolved.
+          </p>
+          <p class="reflection">
+            <strong>Think about it:</strong> Where can you choose your own
+            approach while taking a commitment seriously?
+          </p>
+          <details class="question">
+            <summary>Review the check</summary>
+            <p>
+              <strong
+                >Which distinction does the final card ask the club member to
+                consider?</strong
+              >
+            </p>
+            <ol type="a">
+              <li>Keep familiar customs to show loyalty to the club</li>
+              <li>Keep a commitment while choosing how to fulfil it</li>
+              <li>Let the club's approval decide which duties matter</li>
+            </ol>
+            <details>
+              <summary>Answer and explanation</summary>
+              <p>
+                <strong>Answer B.</strong> Emerson describes fulfilling family
+                relations in his own way, amid passages that reject social
+                claims more harshly. The distinction about the club's promise is
+                editorial and selective; it does not turn the essay into a
+                complete, consistent rulebook for duties.
+              </p>
+              <p class="meta">
+                Ralph Waldo Emerson, Essays (James Munroe and Company, Boston,
+                1841), Essay II, Self-Reliance; pp. 59-61; compare pp. 41-43
+              </p>
+            </details>
+          </details>
+        </article>
+        <p>
+          <a href="https://archive.org/details/emersonralessays00emerrich"
+            >Primary source</a
+          >
+        </p>
+      </details>
+      <h2>What the checks establish</h2>
+      <p>
+        The data has no broken links between stories, cards and questions. No
+        card sentence exactly repeats a sentence in the existing catalog or
+        another draft card. Correct answers are spread across positions A, B and
+        C: 8, 9 and 8.
+      </p>
+      <p>
+        The format audit found no flagged length, qualifier or punctuation
+        shortcuts. It cannot prove the questions are unambiguous, the philosophy
+        is accurately represented or the lessons help readers learn. A fresh
+        AI-assisted source review compared all 25 card/check pairs with primary
+        passages. One ambiguous wrong answer was clarified and logged.
+      </p>
+      <h2>Sources and review limits</h2>
+      <p>
+        Authors inspected source editions and read the passages used. Edition
+        and US-term research remain separate from owner sample approval.
+        Publication has not been approved. No source images or passages are
+        included in these draft cards.
+      </p>
+      <p>
+        <a href="../release-c-provenance.md"
+          >Read the full evidence and review record</a
+        >
+      </p>
+      <p class="meta">
+        AI-assisted original Noodlepip prose. The invented gardens, groups,
+        museum task and art club are editorial examples. No named subject-expert
+        or learner sign-off is implied.
+      </p>
+    </main>
+  </body>
+</html>

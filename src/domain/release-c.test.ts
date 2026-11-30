@@ -1,16 +1,149 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { validateProvenance } from "./content-provenance.ts";
+import { releaseCJamesChecks } from "./release-c-james-checks.ts";
 import {
+  releaseCIdeas,
+  releaseCStories,
+  releaseCChecks,
+  releaseCProvenance,
+  releaseCClaimMap,
+  releaseCCorrections,
   releaseCSampleClaimMap,
   releaseCSampleIdeas,
   releaseCSampleProvenance,
   releaseCSampleStatus,
   releaseCSampleStory,
 } from "./release-c.ts";
+import { validateContentPack } from "./content-pack-validation.ts";
+import { auditCheckFormats } from "./check-format-audit.ts";
+import { ideas } from "./catalog.ts";
+import { stories } from "./stories.ts";
+import { checks } from "./checks.ts";
+import { buildCorrectionRegister, reviewFlagsFor } from "./corrections.ts";
 
-test("James sample remains a draft containing one ordered five-card Decisions story", () => {
-  assert.equal(releaseCSampleStatus, "draft-awaiting-owner-review");
+test("the staged wording correction uses the public register rules without invalidating reviews", () => {
+  const register = buildCorrectionRegister(releaseCCorrections, {
+    cards: releaseCIdeas,
+    checks: releaseCChecks,
+  });
+  assert.equal(register.length, 1);
+  assert.equal(register[0].id, "corr-release-c-james-method-option");
+  assert.deepEqual(
+    reviewFlagsFor(register, [
+      {
+        ideaId: "discovery-c-james-method-before-verdict",
+        reflection: "Private draft reflection",
+      },
+    ]),
+    [],
+  );
+});
+
+test("approved five-work draft assembles 25 original ordered cards and checks without entering the runtime catalog", () => {
+  assert.equal(releaseCIdeas.length, 25);
+  assert.equal(releaseCStories.length, 5);
+  assert.equal(releaseCChecks.length, 25);
+  assert.deepEqual(
+    validateContentPack({
+      cards: [...ideas, ...releaseCIdeas],
+      stories: [...stories, ...releaseCStories],
+      checks: [...checks, ...releaseCChecks],
+    }),
+    [],
+  );
+  for (const story of releaseCStories) assert.equal(story.ideaIds.length, 5);
+  for (const card of releaseCIdeas) {
+    assert.equal(
+      releaseCChecks.filter((check) => check.ideaId === card.id).length,
+      1,
+    );
+    assert.ok(!ideas.some((item) => item.id === card.id));
+    assert.ok(
+      card.body.trim().split(/\s+/).length >= 70 &&
+        card.body.trim().split(/\s+/).length <= 100,
+    );
+  }
+  assert.deepEqual(
+    releaseCClaimMap.map((entry) => entry.ideaId),
+    releaseCIdeas.map((card) => card.id),
+  );
+  assert.equal(releaseCProvenance.length, 55);
+  assert.deepEqual(
+    new Set(releaseCProvenance.map((entry) => entry.id)),
+    new Set(
+      [...releaseCIdeas, ...releaseCStories, ...releaseCChecks].map(
+        (entry) => entry.id,
+      ),
+    ),
+  );
+  for (const record of releaseCProvenance)
+    assert.deepEqual(validateProvenance(record), []);
+  for (const check of releaseCChecks) {
+    assert.equal(new Set(check.options.map((option) => option.id)).size, 3);
+    assert.equal(
+      check.options.filter((option) => option.id === check.correctOptionId)
+        .length,
+      1,
+    );
+    assert.deepEqual(
+      Object.keys(check.distractorRationales ?? {}).sort(),
+      check.options
+        .filter((option) => option.id !== check.correctOptionId)
+        .map((option) => option.id)
+        .sort(),
+    );
+  }
+  assert.deepEqual(auditCheckFormats(releaseCChecks).warnings, []);
+  const keyCounts = ["a", "b", "c"].map(
+    (id) =>
+      releaseCChecks.filter((check) => check.correctOptionId === id).length,
+  );
+  assert.ok(Math.max(...keyCounts) - Math.min(...keyCounts) <= 1);
+});
+
+test("draft card sentences do not duplicate existing catalog sentences or one another", () => {
+  const sentences = (text: string) =>
+    text.split(/(?<=[.!?])\s+/).map((sentence) => sentence.trim());
+  const existing = new Set(ideas.flatMap((idea) => sentences(idea.body)));
+  const added = new Set<string>();
+  for (const card of releaseCIdeas)
+    for (const sentence of sentences(card.body)) {
+      assert.ok(
+        !existing.has(sentence),
+        `${card.id}: sentence already in catalog`,
+      );
+      assert.ok(!added.has(sentence), `${card.id}: sentence repeated in draft`);
+      added.add(sentence);
+    }
+});
+
+test("each approved James card has one located explained check with two wrong-choice rationales", () => {
+  assert.deepEqual(
+    releaseCJamesChecks.map((check) => check.ideaId),
+    releaseCSampleStory.ideaIds,
+  );
+  for (const check of releaseCJamesChecks) {
+    assert.equal(check.options.length, 3);
+    assert.equal(
+      check.options.filter((option) => option.id === check.correctOptionId)
+        .length,
+      1,
+    );
+    assert.deepEqual(
+      Object.keys(check.distractorRationales ?? {}).sort(),
+      check.options
+        .filter((option) => option.id !== check.correctOptionId)
+        .map((option) => option.id)
+        .sort(),
+    );
+    assert.match(check.sourceLabel, /Lecture II, pp\./);
+    assert.match(check.explanation, /James|editorial/i);
+  }
+});
+
+test("Approved James sample remains outside release assembly and contains one ordered five-card Decisions story", () => {
+  assert.equal(releaseCSampleStatus, "sample-approved-awaiting-release-review");
   assert.equal(releaseCSampleIdeas.length, 5);
   assert.equal(new Set(releaseCSampleIdeas.map((idea) => idea.id)).size, 5);
   assert.equal(releaseCSampleStory.kind, "book");

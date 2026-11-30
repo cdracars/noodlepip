@@ -3,8 +3,43 @@
 import type { Idea } from "./catalog.ts";
 import type { ProvenanceRecord } from "./content-provenance.ts";
 import type { Story } from "./stories.ts";
+import type { ComprehensionCheck } from "./checks.ts";
+import type { CorrectionEntry } from "./corrections.ts";
+import {
+  releaseCBaconIdeas,
+  releaseCBaconStory,
+  releaseCBaconChecks,
+  releaseCBaconClaimMap,
+  releaseCBaconProvenance,
+} from "./release-c-bacon.ts";
+import {
+  releaseCPoincareIdeas,
+  releaseCPoincareStory,
+  releaseCPoincareChecks,
+  releaseCPoincareClaimMap,
+  releaseCPoincareProvenance,
+} from "./release-c-poincare.ts";
+import {
+  releaseCWallasIdeas,
+  releaseCWallasStory,
+  releaseCWallasChecks,
+  releaseCWallasClaimMap,
+  releaseCWallasProvenance,
+} from "./release-c-wallas.ts";
+import {
+  releaseCEmersonIdeas,
+  releaseCEmersonStory,
+  releaseCEmersonChecks,
+  releaseCEmersonClaimMap,
+  releaseCEmersonProvenance,
+} from "./release-c-emerson.ts";
+import {
+  releaseCJamesChecks,
+  releaseCJamesCheckProvenance,
+} from "./release-c-james-checks.ts";
 
-export const releaseCSampleStatus = "draft-awaiting-owner-review" as const;
+export const releaseCSampleStatus =
+  "sample-approved-awaiting-release-review" as const;
 
 const sourceUrl = "https://archive.org/details/pragmatismnewnam00jame";
 
@@ -234,5 +269,58 @@ export const releaseCSampleProvenance: readonly ProvenanceRecord[] = [
   changes:
     "Original paraphrase and condensation of selected philosophical arguments; invented reading-group examples, reflection prompts and explicit editorial limits. No quoted passages, source assets or comprehension checks.",
   jurisdictionNote:
-    "United States only first-release review scope. Exact title and copyright images inspected; basis is pre-1931 US publication under Copyright Office Circular 15A p. 2. This draft is unpublished and awaits sample-quality and publication decisions; no worldwide or other-work clearance is implied.",
+    "United States only first-release review scope. Exact title and copyright images inspected; basis is pre-1931 US publication under Copyright Office Circular 15A p. 2. This draft is unpublished and has owner sample-quality approval dated 2026-11-30; source checks, independent review and publication remain separate; no worldwide or other-work clearance is implied.",
 }));
+
+// This assembly remains outside catalog.ts / stories.ts / checks.ts. Drafting
+// approval does not activate the content or satisfy the publication gates.
+export const releaseCIdeas: readonly Idea[] = [
+  ...releaseCBaconIdeas,
+  ...releaseCSampleIdeas,
+  ...releaseCPoincareIdeas,
+  ...releaseCWallasIdeas,
+  ...releaseCEmersonIdeas,
+];
+export const releaseCStories: readonly Story[] = [
+  releaseCBaconStory,
+  releaseCSampleStory,
+  releaseCPoincareStory,
+  releaseCWallasStory,
+  releaseCEmersonStory,
+];
+export const releaseCChecks: readonly ComprehensionCheck[] = [
+  ...releaseCBaconChecks,
+  ...releaseCJamesChecks,
+  ...releaseCPoincareChecks,
+  ...releaseCWallasChecks,
+  ...releaseCEmersonChecks,
+];
+export const releaseCClaimMap = [
+  ...releaseCBaconClaimMap,
+  ...releaseCSampleClaimMap,
+  ...releaseCPoincareClaimMap,
+  ...releaseCWallasClaimMap,
+  ...releaseCEmersonClaimMap,
+];
+export const releaseCProvenance: readonly ProvenanceRecord[] = [
+  ...releaseCBaconProvenance,
+  ...releaseCSampleProvenance,
+  ...releaseCJamesCheckProvenance,
+  ...releaseCPoincareProvenance,
+  ...releaseCWallasProvenance,
+  ...releaseCEmersonProvenance,
+];
+
+// Draft-only register: staged IDs are not in the shipped catalog's seed yet.
+// Validated through the same S087 rules with the staged catalog in tests.
+export const releaseCCorrections: readonly CorrectionEntry[] = [
+  {
+    id: "corr-release-c-james-method-option",
+    date: "2026-11-30",
+    cardIds: ["discovery-c-james-method-before-verdict"],
+    checkIds: ["check-c-james-method-before-verdict"],
+    changeType: "wording",
+    reviewerRole: "editor",
+    invalidatesReview: false,
+  },
+];

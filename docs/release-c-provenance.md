@@ -1,11 +1,12 @@
 # Release C: James sample draft (S093)
 
-This is one unpublished five-card Decisions story, prepared with AI assistance
-on 2026-11-30 for owner review. The owner approved the Bacon / James / Poincare /
-Wallas / Emerson source mix and drafting this James sample. That approval does
-not establish finished-sample quality, authorize the remaining decks, clear other
-editions, or authorize publication. No independent human, subject-expert or
-real-reader review of this draft is recorded.
+Cody approved this finished five-card sample on 2026-11-30 as the model for drafting the rest of the already selected five-work mix. That is owner sample-quality approval, not independent expert review or publication approval.
+
+This is one non-runtime five-card Decisions story, prepared with AI assistance
+on 2026-11-30. The initial source-mix approval allowed the sample draft; the
+subsequent sample-quality approval allows drafting the remaining selected works.
+Neither clears other editions or authorizes publication. No independent human,
+subject-expert or real-reader review is recorded.
 
 The sample lives in `src/domain/release-c.ts`. It exports draft data, a per-card
 claim map and six complete S081 provenance records (one story, five cards).
@@ -127,3 +128,57 @@ No behavioral RED is claimed: this is a new isolated editorial draft with
 structural contract tests. The root owner retains integration, final review,
 repository backup and publication decisions. No Git operation was performed by
 this sample author.
+
+## Five-work draft assembly (2026-11-30)
+
+After the separate sample-quality approval, Cody explicitly chose Codex for all
+remaining books. Antigravity remained quota-blocked; a fresh Claude attempt
+reported a 10:40 a.m. Chicago reset and produced no research file. Three isolated
+Codex authors drafted Bacon, Poincare and Wallas; root prepared Emerson and the
+five James checks. The approved James card bodies and prompts are unchanged.
+
+The non-runtime assembly now exports **25 cards, five ordered book stories,
+25 checks, 25 claim-map rows and 55 full provenance records**. S094 covers Bacon,
+James and the explicitly approved Emerson essay (15 cards/checks); S095 covers
+Poincare and Wallas (10 cards/checks). This reconciles the older two-plus-two
+brief with the actual five-work owner choice without inventing another task.
+
+| Work     | Draft module                                | Primary evidence and current limits                                                                                                                                                        |
+| -------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Bacon    | `release-c-bacon.ts`                        | [1858 London scan and Book I aphorisms](release-c-bacon-evidence.md). Exact translation read; US publication basis unknown.                                                                |
+| James    | `release-c.ts`, `release-c-james-checks.ts` | Exact 1922 New York impression and Lecture II, recorded above. Owner approved the five card samples; checks and release review remain separate.                                            |
+| Poincare | `release-c-poincare.ts`                     | [1914 metadata and undated London/New York title](release-c-poincare-evidence.md). Primary chapter read; printed-year/US-distribution uncertainty retained. No Russell-preface adaptation. |
+| Wallas   | `release-c-wallas.ts`                       | [London 1926 title/verso and complete Chapter IV](release-c-wallas-evidence.md). US publication basis unknown. Historical model, not a demonstrated universal process.                     |
+| Emerson  | `release-c-emerson.ts`                      | [1841 Boston title/copyright and selected Essay II passages](release-c-emerson-evidence.md). US research basis recorded; critical, selective reading, not full scholarly or expert review. |
+
+Every card distinguishes a located author argument, an original application and
+a limit. Every check has a takeaway, a cited explanation and both wrong-choice
+rationales. No quotations or third-party assets are bundled. Root's exact
+sentence comparison found no draft card sentence repeated in the current
+116-card catalog or another draft card; that is not a semantic originality test.
+
+### Check-format review
+
+Root ran `scripts/report-check-cues.mjs --fixture` against the exact staged
+arrays. The report covers five full stories, 25 checks and no orphan checks.
+Correct slots are **a:8 / b:9 / c:8**. Unique-shortest answers:10, tied-shortest:2,
+middle:12, tied-longest:1; no all-equal case. The three lexical/formatting
+heuristics flag zero checks. Earlier author drafts had longest/qualifier cues;
+root revised option wording without changing the intended answer and rotated
+Poincare/Wallas option positions to balance the aggregate. The authors' scoped
+observations in their evidence files describe their pre-tuning versions.
+
+Zero flags do not establish unambiguous answers, factual fidelity or learning
+value. Source-based factual second pass S096 is a separate fresh assignment;
+named expert review S097 and publication are still open. The assembly is not
+imported by `catalog.ts`, `stories.ts` or the scheduled `checks.ts` export.
+Unknown source rights are not converted into clearance by original prose,
+structural checks or owner sample approval.
+
+## Root completion of the bounded second pass
+
+The fresh [25-card/check source comparison](release-c-second-pass.md) supported all 25 located author arguments and found one assessment ambiguity. Root clarified the James option and feedback, retaining key a and the approved card text. The wording entry is recorded through S087 in [corrections](corrections.md#staged-release-c-wording-correction-2026-11-30); its staged-catalog validation passes and it invalidates no reviews. No historical source claim was changed by this wording edit.
+
+A separate [US term assessment](release-c-us-term-review.md) corrects the earlier assumption that a US imprint is necessary for these published foreign works. Official Copyright Office restoration/term sources support an expiration rationale for the verified 1858 Bacon translation and 1926 Wallas prose. Poincare's matching Maitland translation is independently documented by January 1915, but linking this undated impression to that historical textual layer remains an explicit assumption. These are bounded research conclusions, not owner publication approval, a worldwide rights claim or clearance of modern additions. The earlier author notes preserve what was known at their writing time.
+
+S096 is therefore a completed AI-assisted source pass with its one wording finding resolved by root. Named subject-expert review and publication remain open. No draft has entered the app catalog. Whole checking and a fresh web export are recorded in docs/validation.md; structural and format tests do not prove educational effectiveness.

@@ -1620,17 +1620,50 @@
         "docs/reports/2026-11-30-james-sample.html: reviewed at 390px with no console errors; sample remains outside runtime catalog/story/check assembly"
       ],
       "limits": [
-        "S094 finished-sample quality approval remains open. No bulk drafting/publication, independent human expert review, learner efficacy or other-work rights clearance."
+        "Owner approved sample quality on 2026-11-30. Broader primary-source verification, independent review and publication remain separate; no efficacy/expert claim."
+      ]
+    },
+    "S094": {
+      "summary": "Approved Bacon, James and Emerson philosophy/essay group staged as 15 cards and15checks with claim maps and full provenance, outside runtime assembly.",
+      "checks": [
+        "src/domain/release-c.test.ts: S082 combined-catalog validation, stable order, one explained check per card and complete provenance pass",
+        "Exact-sentence comparison against current catalog and other staged cards passes; all bodies70-100words",
+        "Primary source authors read and recorded selected exact editions; original James card text remains unchanged"
+      ],
+      "limits": [
+        "Drafting is not runtime activation, expert review or publication. Edition/US-term review and S096 factual second pass remain separate."
+      ]
+    },
+    "S095": {
+      "summary": "Approved Poincare and Wallas creativity group staged as ten Learning cards and ten checks with claim maps and provenance, outside runtime assembly.",
+      "checks": [
+        "src/domain/release-c.test.ts: combined S082 validation, no exact duplicate sentences and full check/provenance coverage pass",
+        "Fresh BookIChIII Poincare and completeChIV Wallas readings recorded; philosophical/self-report/model limits explicit",
+        "Aggregate25check format audit: zero lexicalflags, correct slotsa8/b9/c8"
+      ],
+      "limits": [
+        "No claim of universal creativity process, causal efficacy, independent expert sign-off or publication. US-term assessment remains separate."
+      ]
+    },
+    "S096": {
+      "summary": "Fresh AI-assisted primary-text pass compared all25cards/checks, located support for all25sourcearguments and recorded/resolved one James assessment-wording ambiguity through S087.",
+      "checks": [
+        "docs/release-c-second-pass.md: 25exactID rows, retrievedprimaryURLs/locations, supportresults andactualboundedreadingrecord",
+        "corr-release-c-james-method-option parsed through S087 against stagedcatalog; no reviewinvalidation, keya/cardbodyunchanged",
+        "Root reread replacement choices and reran structural/format validation; no namedexpert sign-off claimed"
+      ],
+      "limits": [
+        "No fullbook/fullEmersonessay reading, bodyimagecollation, French/Latincomparison, empiricalefficacy, legalexpert or namedsubjectexpert review. Publication and appactivation remain separate."
       ]
     }
   },
   "claimed": {},
   "latestMilestone": {
     "version": "0.19.0",
-    "baseline": "63c168c",
-    "tasks": ["S041", "S042", "S079", "S080", "S092", "S093"],
-    "evidence": "docs/validation.md",
-    "limits": "Four local controls and two content decision/draft outcomes; not six unrelated features. Schema7; catalog116/22/80 and five labs unchanged. No phone preview switch, signed/device proof or content publication. S094 remains owner-gated."
+    "baseline": "f2dc4fa",
+    "tasks": ["S094", "S095", "S096"],
+    "evidence": "docs/release-c-provenance.md",
+    "limits": "Five-work staged draft25cards25checks; AI-assisted sourcepass complete with onewordingcorrection. Runtimecatalog116/22/80 unchanged. Namedexpert/publicationstepsopen; Poincareundatedimpressionidentityassumption explicit."
   },
   "partial": {
     "S213": {

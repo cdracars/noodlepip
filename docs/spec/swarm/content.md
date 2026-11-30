@@ -233,7 +233,7 @@ State: complete. Seam: research. Effort: small. Batch: rel-c-sources.
 
 Dependencies: [S091](content.md#s091).
 
-Gate: Cody approved Bacon, James, Poincare, Wallas and Emerson and one James sample draft on 2026-11-30. Source/edition verification, finished-sample quality and publication remain separate..
+Gate: Cody approved the five-work mix and James sample drafting on 2026-11-30, then separately approved the finished James sample as the model for broader drafting. Publication remains separate..
 
 Candidate ownership: `docs/release-c-sources.md`.
 
@@ -261,19 +261,19 @@ Specification references: C01, C02, C04.
 
 ## S094
 
-**Release C philosophy stories**
+**Release C philosophy and essay stories**
 
-Add the two approved philosophy stories (ten cards, ten checks) to src/domain/release-c.ts with claim-map entries, topic tags, story order, takeaways and one original reflection prompt per card.
+Draft the approved Bacon, James and Emerson stories (fifteen cards, fifteen checks) as non-runtime Release C data with claim maps, topic tags, story order, takeaways and one original reflection prompt per card. This includes the already approved five James cards.
 
-- The ten cards and ten checks pass S082 with no order or dangling-reference issues.
+- The fifteen cards and fifteen checks pass S082 with no order or dangling-reference issues.
 - Each check explanation cites the card's primary source or declares itself editorial.
 - Card bodies are compared against the existing catalog for duplicate sentences, and any match is fixed.
 
-State: gated:decision. Seam: rules. Effort: medium. Batch: rel-c-content.
+State: complete. Seam: rules. Effort: medium. Batch: rel-c-content.
 
 Dependencies: [S093](content.md#s093), [S082](content.md#s082).
 
-Gate: Approve the representative sample produced by the prerequisite task before broader drafting; source-list approval alone does not approve sample quality..
+Gate: Cody approved the finished James sample on 2026-11-30 as the model for drafting the approved five-work mix. Per-edition source review, expert review and publication remain separate..
 
 Candidate ownership: `src/domain/release-c.ts`, `docs/release-c-provenance.md`.
 
@@ -289,7 +289,7 @@ Add the two approved creativity stories (ten cards, ten checks) to src/domain/re
 - Each check explanation cites the card's primary source or declares itself editorial.
 - The Release C provenance file lists every new card with its claim-map row.
 
-State: dependency. Seam: rules. Effort: medium. Batch: rel-c-content.
+State: complete. Seam: rules. Effort: medium. Batch: rel-c-content.
 
 Dependencies: [S094](content.md#s094), [S082](content.md#s082).
 
@@ -309,7 +309,7 @@ Check every Release C claim against its primary-source text on the retrieval dat
 - Each correction has a register entry from docs/corrections.md.
 - The pass lists unread sources and states that it is not expert sign-off.
 
-State: dependency. Seam: research. Effort: medium. Batch: rel-c-review.
+State: complete. Seam: research. Effort: medium. Batch: rel-c-review.
 
 Dependencies: [S094](content.md#s094), [S095](content.md#s095).
 
@@ -349,7 +349,7 @@ Wire the Release C stories, cards and checks into the shared catalog, story list
 - IDs are unique across the whole catalog according to the S082 validator.
 - The integration test asserts the new totals from the data, not from hand-typed numbers.
 
-State: dependency. Seam: rules. Effort: medium. Batch: rel-c-integration.
+State: ready. Seam: rules. Effort: medium. Batch: rel-c-integration.
 
 Dependencies: [S096](content.md#s096), [S082](content.md#s082).
 
