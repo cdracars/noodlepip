@@ -1681,7 +1681,7 @@
       "Describe proposed persistence and connectivity adapters with their trade-offs; no library/API is assumed available.",
       "Deploy nothing and change no local user library while producing the proposal."
     ],
-    "dependsOn": ["S235"],
+    "dependsOn": ["S235", "S236"],
     "gate": null,
     "gateReason": "",
     "files": ["docs/spec/offline-sync-queue.md"],

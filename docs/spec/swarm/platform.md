@@ -1532,9 +1532,9 @@ Specify an offline mutation/retry protocol for the future approved sync model, u
 - Describe proposed persistence and connectivity adapters with their trade-offs; no library/API is assumed available.
 - Deploy nothing and change no local user library while producing the proposal.
 
-State: ready. Seam: research. Effort: small. Batch: platform-sync-protocol.
+State: dependency. Seam: research. Effort: small. Batch: platform-sync-protocol.
 
-Dependencies: [S235](platform.md#s235).
+Dependencies: [S235](platform.md#s235), [S236](platform.md#s236).
 
 Gate: none recorded.
 

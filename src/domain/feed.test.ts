@@ -10,6 +10,7 @@ import { findStory, stories, storyForIdea } from "./stories.ts";
 import { ideas, ideaTopics } from "./catalog.ts";
 import {
   buildFeed,
+  type FeedEntry,
   firstUnlearnedInSource,
   kindLanding,
   sourceKindOnly,
@@ -204,6 +205,53 @@ test("a tie-break signal appears when session order decided between equally rank
   const first = buildFeed(emptyLibrary(), { seed: 7 })[0];
   assert.ok(first.signals.some((signal) => signal.kind === "tie-break"));
   assert.equal(storyForIdea(first.idea.id)?.id, first.storyId);
+});
+
+test("a source repeats next to another card only when that card says the rule was relaxed", () => {
+  // Source repeats are allowed only when the step had no other source to offer.
+  const source = (entry: FeedEntry) => entry.storyId ?? entry.idea.id;
+  const relaxed = (entry: FeedEntry) =>
+    entry.signals.some((signal) => signal.kind === "source-relaxed");
+  for (let seed = 0; seed < 20; seed++) {
+    const queue = buildFeed(emptyLibrary(), { seed });
+    for (let index = 1; index < queue.length; index++) {
+      const repeats = source(queue[index]) === source(queue[index - 1]);
+      assert.equal(
+        relaxed(queue[index]),
+        repeats,
+        `seed ${seed}, card ${index + 1}: relaxed reason must match a repeat`,
+      );
+    }
+  }
+});
+
+test("when one source is all a step offers, its cards stay and say the source repeats", () => {
+  const darwin = findStory("story-darwin-origin-of-species")!;
+  const others = ideas.filter((idea) => !darwin.ideaIds.includes(idea.id));
+  const library = others.reduce(
+    (state, idea) => markRead(state, idea.id),
+    emptyLibrary(),
+  );
+  const queue = buildFeed(library, { seed: 3 });
+  const run = queue.slice(0, darwin.ideaIds.length);
+  assert.deepEqual(
+    run.map((entry) => entry.idea.id).sort(),
+    [...darwin.ideaIds].sort(),
+  );
+  run.forEach((entry, index) =>
+    assert.equal(
+      entry.signals.some((signal) => signal.kind === "source-relaxed"),
+      index > 0,
+      `card ${index + 1} relaxed-rule reason`,
+    ),
+  );
+  // Once the reader's unlearned cards from that source are gone, another source is open again.
+  assert.notEqual(queue[run.length].storyId, darwin.id);
+  assert.ok(
+    !queue[run.length].signals.some(
+      (signal) => signal.kind === "source-relaxed",
+    ),
+  );
 });
 
 /** Book-backed ideas, read from the story data rather than from the rule under test. */

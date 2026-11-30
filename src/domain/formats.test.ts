@@ -61,7 +61,13 @@ test("exposure and reranking retain a mixed card's presentation for resume", () 
 test("Try discovery offers activities without changing progress and can be exhausted", () => {
   const library = emptyLibrary();
   const entries = buildFeed(library, { format: "try" });
-  assert.equal(entries.length, 4);
+  assert.deepEqual(entries.map((entry) => entry.idea.id).sort(), [
+    "discovery-a-seasons-distance",
+    "discovery-a-tides-spring-neap",
+    "discovery-darwin-natural-selection",
+    "discovery-nasa-webb-redshift",
+    "discovery-w3c-perceivable",
+  ]);
   assert.ok(entries.every((entry) => entry.presentation === "try"));
   assert.deepEqual(library.readIds, []);
   library.discovery.dismissedIds = entries.map((entry) => entry.idea.id);

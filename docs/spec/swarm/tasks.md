@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":134,"gated:decision":41,"dependency":35,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":8,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":139,"gated:decision":37,"dependency":35,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":7,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -13,7 +13,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S005](product.md#s005) | feed | Hide an entire source | gated:decision | — | discovery |
 | [S006](product.md#s006) | feed | Restore a hidden source | dependency | S005 | discovery |
 | [S007](product.md#s007) | feed | Choose unseen-only discovery | complete | — | discovery |
-| [S008](product.md#s008) | feed | Bound adjacent cards from one source | gated:decision | — | discovery |
+| [S008](product.md#s008) | feed | Bound adjacent cards from one source | complete | — | discovery |
 | [S009](product.md#s009) | feed | Preview the next session mix | complete | — | discovery |
 | [S010](product.md#s010) | feed | Continue source from discovery at first unlearned card | complete | — | discovery |
 | [S011](product.md#s011) | home | Show every in-progress story | complete | — | today |
@@ -63,7 +63,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S055](product.md#s055) | private | Duplicate a personal idea as new writing | complete | — | private |
 | [S056](product.md#s056) | private | Export a selected personal deck | gated:decision | — | private |
 | [S057](product.md#s057) | private | Attach a source URL to personal writing | gated:decision | — | private |
-| [S058](product.md#s058) | private | Preview plain-text import as one personal idea | gated:decision | — | private |
+| [S058](product.md#s058) | private | Preview plain-text import as one personal idea | complete | — | private |
 | [S059](product.md#s059) | private | Show live authoring word and size counts | complete | — | private |
 | [S060](product.md#s060) | private | Read a local authored collection as an ordered deck | gated:decision | — | private |
 | [S061](product.md#s061) | sharing | Share a stable public source-reading link | gated:decision | S234 | sharing |
@@ -144,9 +144,9 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S136](content.md#s136) | labs | Invariants for every registered lab | complete | S135 | labs-registry |
 | [S137](content.md#s137) | labs | Seasons model: tilt, latitude and day | complete | S136 | labs-seasons |
 | [S138](content.md#s138) | labs | Seasons lab screen and authored check | complete | S137, S136 | labs-seasons |
-| [S139](content.md#s139) | labs | Decision: which lab comes next and how it is reviewed | gated:decision | S138 | labs-decision |
-| [S140](content.md#s140) | labs | Tide model: Sun and Moon alignment | gated:decision | S139 | labs-tides |
-| [S141](content.md#s141) | labs | Tide lab screen and journey | dependency | S140, S136 | labs-tides |
+| [S139](content.md#s139) | labs | Decision: which lab comes next and how it is reviewed | complete | S138 | labs-decision |
+| [S140](content.md#s140) | labs | Tide model: Sun and Moon alignment | complete | S139 | labs-tides |
+| [S141](content.md#s141) | labs | Tide lab screen and journey | complete | S140, S136 | labs-tides |
 | [S142](content.md#s142) | labs | Groundwater pumping-cone model | gated:decision | S139, S135 | labs-groundwater |
 | [S143](content.md#s143) | labs | Large-text option in the contrast lab | complete | — | labs-contrast |
 | [S144](content.md#s144) | comprehension | Answer-leak audit rule for checks | complete | — | comprehension-rules |
@@ -242,7 +242,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S234](platform.md#s234) | sync-prerequisites | Propose a privacy-preserving public-deck link format | complete | — | platform-sync-crypto |
 | [S235](platform.md#s235) | sync-prerequisites | Specify multi-device conflict resolution model for collections and history | complete | S231 | platform-sync-protocol |
 | [S236](platform.md#s236) | sync-prerequisites | Define OpenAPI specification for self-hostable sync server | ready | S235 | platform-sync-protocol |
-| [S237](platform.md#s237) | sync-prerequisites | Design offline change queue and background sync manager | ready | S235 | platform-sync-protocol |
+| [S237](platform.md#s237) | sync-prerequisites | Design offline change queue and background sync manager | dependency | S235, S236 | platform-sync-protocol |
 | [S238](platform.md#s238) | sync-prerequisites | Design content reporting and moderation workflow for community decks | complete | — | platform-community-governance |
 | [S239](platform.md#s239) | sync-prerequisites | Design abuse prevention and rate-limiting framework for community sharing | ready | S238 | platform-community-governance |
 | [S240](platform.md#s240) | sync-prerequisites | Formulate hosting cost and infrastructure evaluation framework | complete | — | platform-community-governance |

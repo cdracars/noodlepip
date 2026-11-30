@@ -1419,15 +1419,67 @@
       "limits": [
         "Design only; no account, server, keys or remote deletion. Policy/crypto/retention choices remain proposals."
       ]
+    },
+    "S139": {
+      "summary": "Cody selected Tides: Sun-Moon alignment and accepted the recommended second-agent primary-source/instructional check before shipping.",
+      "checks": [
+        "Explicit user answer on 2026-11-29; decision, review boundary and bounded model scope recorded in docs/interactive-content.md."
+      ],
+      "limits": [
+        "Model/UI not implemented by this decision. No human-expert review, measured learning gains or local tide forecast is implied."
+      ]
+    },
+    "S140": {
+      "summary": "Pure canonical tide index with inverse-cube relative lunar distance, NOS-derived approximate solar contribution and named invalid-input errors.",
+      "checks": [
+        "Five public tests observed RED/GREEN in sequence: missing model, distance response, full-moon mapping, invalid distance and invalid phase.",
+        "Independent AI source/math/instructional review in docs/spec/tide-lab-review.md; root applied source lead-phrase citation, rangeIndex naming and explicit equatorial/fixed-Sun/no-timing limits."
+      ],
+      "limits": [
+        "Author-created idealized index, not a local tide or height forecast. Other mathematical distances are hypothetical; planned UI is limited to0.95/1/1.05. UI/copy/check review conditions remain S141; no human expert or measured learning acceptance."
+      ]
+    },
+    "S008": {
+      "summary": "Discovery varies adjacent sources inside the existing priority cohort and truthfully labels unavoidable repeats.",
+      "checks": [
+        "Public source-variety tests, a validated two-story read-only cohort regression and the browser explanation journey pass. Mutation disabling filtering while labelling repeats fails the cohort regression.",
+        "Coordinated v0.18: full fresh-export Chromium run passes 340 cases (330 browser journeys and 10 pure Webb checks).",
+        "Strict checks and iOS/Android JavaScript exports recorded in docs/validation.md; physical-device behavior remains separate."
+      ],
+      "limits": [
+        "View filters can hide intervening generated picks. Standalone identities are implemented but no shipped standalone card exists."
+      ]
+    },
+    "S058": {
+      "summary": "Plain text enters an explicit private draft preview, with confirmation before any storage write.",
+      "checks": [
+        "Missing-entry RED and readiness-corrected hidden-editor RED precede GREEN; four browser cases cover literal markup, over-limit retention, cancellation and failure/retry.",
+        "Coordinated v0.18: full fresh-export Chromium run passes 340 cases (330 browser journeys and 10 pure Webb checks).",
+        "Strict checks and iOS/Android JavaScript exports recorded in docs/validation.md; physical-device behavior remains separate."
+      ],
+      "limits": [
+        "Uses existing Save whitespace trimming and field limits. Browser fill is not an OS clipboard event; mounted drafts are not crash-durable."
+      ]
+    },
+    "S141": {
+      "summary": "User-selected tides lab compares four alignments and three bounded lunar distances with an original schematic and optional open-book question.",
+      "checks": [
+        "Missing-screen RED and Reset-focus RED followed by GREEN; AI source/model and UI reviews reconciled. Root inspected 320px diagrams; unchanged whole-library bytes are asserted.",
+        "Coordinated v0.18: full fresh-export Chromium run passes 340 cases (330 browser journeys and 10 pure Webb checks).",
+        "Strict checks and iOS/Android JavaScript exports recorded in docs/validation.md; physical-device behavior remains separate."
+      ],
+      "limits": [
+        "Illustrative equatorial index, no coastal height or timing forecast. No human-expert/device/learner-effectiveness acceptance. Local lab check is separate from the 80 scheduled checks."
+      ]
     }
   },
   "claimed": {},
   "latestMilestone": {
-    "version": "0.17.0",
-    "baseline": "479c78032cad3df6ac775fb9cb91200cef6cbe89",
-    "tasks": ["S025", "S179", "S100", "S233"],
+    "version": "0.18.0",
+    "baseline": "ec81cb92b5455a81fd916b7b2b15d94e0ae15a0a",
+    "tasks": ["S008", "S058", "S139", "S140", "S141"],
     "evidence": "docs/validation.md",
-    "limits": "Reading aid and audio contract fix plus two reviewed research/design outcomes. RTL remains partial pending real locale plumbing. Catalog, schema6 and dependencies unchanged."
+    "limits": "Three runtime features plus the selected content decision and model. Five labs; catalog 116/22/80, schema6 and dependencies unchanged. Sync queue proposal remains partial. Device, signing, rights, source-selection and hosting gates remain."
   },
   "partial": {
     "S213": {
@@ -1451,6 +1503,13 @@
       ],
       "limits": [
         "No runtime fix or RTL browser/native verification; not complete."
+      ]
+    },
+    "S237": {
+      "summary": "Offline queue proposal reviewed and corrected, but crash sequence gaps, single-writer atomicity and local representation remain unresolved; no valid implementation contract is established.",
+      "evidence": ["docs/spec/offline-sync-queue.md"],
+      "limits": [
+        "OPEN1-3 must resolve before implementation; not a completed outcome. No queue, backend, account or background delivery."
       ]
     }
   },
@@ -1567,6 +1626,13 @@
       "tasks": ["S048", "S078", "S091"],
       "evidence": "docs/validation.md",
       "limits": "Two user-facing features plus one research outcome. Schema6/dependencies/catalog/media unchanged. Source reuse, new-lab selection, native/signing/hosting gates remain."
+    },
+    {
+      "version": "0.17.0",
+      "baseline": "479c78032cad3df6ac775fb9cb91200cef6cbe89",
+      "tasks": ["S025", "S179", "S100", "S233"],
+      "evidence": "docs/validation.md",
+      "limits": "Reading aid and audio contract fix plus two reviewed research/design outcomes. RTL remains partial pending real locale plumbing. Catalog, schema6 and dependencies unchanged."
     }
   ]
 }

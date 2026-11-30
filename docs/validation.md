@@ -1,5 +1,25 @@
 # Validation — 2026-11-29
 
+## Version 0.18 swarm checkpoint
+
+Five outcomes bring the record to **139 of 240**: S008 source variety, S058 plain-text draft import, S139 the user's tides choice, S140 its pure model and S141 its screen. These represent three runtime features. Baseline `ec81cb9` passed [exact-commit clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46329907988); the phone stays on that frozen build until this release's pushed commit passes.
+
+Final coordinated verification passes **404 Node tests**, strict typecheck, zero-warning lint, content/backlog checks, a fresh web export, **340 Playwright cases** (330 browser journeys and ten pure Webb checks), and iOS/Android JavaScript exports. Receipts: `.expo/swarm12-final-check.log`, `.expo/swarm12-final-web.log`, `.expo/swarm12-final-playwright.log`, `.expo/swarm12-final-ios.log` and `.expo/swarm12-final-android.log`. The web cache identity is `d0110351b4722f5d214b`. Version is 0.18.0; schema 6 and dependencies are unchanged. The catalog retains 116 cards, 22 stories and 80 scheduled checks; there are now five labs, four original clips and three explicitly online publisher-video entries.
+
+### Source variety and private drafts
+
+Source selection runs inside the existing unlearned, unseen and chosen-interest priority cohort, before mixed-format cadence. A repeat is allowed only when that cohort has no other source, with an explicit explanation. Read/Watch/Try eligibility remains hard. View filters may hide intervening generated picks. Two new public tests observed RED before implementation. A validated two-story Read cohort regression fails a mutation that disables filtering while labelling every repeat relaxed; label-only tests passed that mutant. Adding the fifth lab changed an incidental mixed-media fixture, so the final fixture isolates source eligibility from format registration. There are no shipped standalone cards, limiting coverage of their separate identities.
+
+Four pasted-text journeys pass: literal markup/blank lines, oversized retention, cancellation and failed-save retry. A hidden-editor assertion first falsely passed before Write mounted. Moving readiness after filling Pasted text produced the real RED; the editor now appears only after Preview. Save retains existing trimming and 120/6000/500 UTF-16 field limits. Private bodies are not routed in URLs or stored before Save. The fixture fills a textbox rather than issuing an OS clipboard paste. Mounted draft retention is not crash durability.
+
+### Tides model, review and focus
+
+The user explicitly selected Sun-Moon alignment with independent primary-source review. Five public model cases observed RED/GREEN in sequence. NOAA cause/variation and cycle/coastal pages and NASA's lunar-distance data ground the facts. The equatorial zero-declination sum/difference index is authored idealization, not a NOAA equation or local forecast. The UI offers three plausible relative distances, about two significant figures, the 177-times overall gravity contrast and a quarter-distance explanation. The local open-book question is separate from scheduled checks. A fixture imported from the shipped question reports zero lexical cues; that does not establish semantic validity.
+
+The missing-screen tracer observed RED. Another assertion reproduced keyboard focus disappearing on Reset. Keeping the shell and Reset button mounted while remounting only the model fixes it; existing activity reset regressions also pass. Whole-library raw bytes stay unchanged through exploration, the check and reset. Root inspected 320px screenshots: external 14px labels fit, no ocean bulges are drawn, and visible text accompanies the hidden schematic. AI model/source and screen reviews, including root dispositions, are retained in `docs/spec/tide-lab-review.md` and `docs/spec/tide-lab-ui-review.md`. They do not establish human-expert, device or learner-effectiveness acceptance.
+
+S237 remains **partial**. Its offline-sync queue proposal identifies unresolved sequence/crash, single-writer/atomicity and local-representation contracts. It adds no account, backend, queue runtime or dependencies. Source-selection, native/signing, rights and hosting gates remain open.
+
 ## Version 0.17 swarm checkpoint
 
 Four reviewed outcomes bring the record to **134 of 240**: S025 reading ruler, S179 narration interruption contract, S100 source reconciliation and S233 deletion/export proposal. Two change runtime behavior. Baseline `479c780` passed [exact-commit clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46328021175); its frozen build remains the phone preview until the new pushed commit passes.

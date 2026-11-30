@@ -139,18 +139,19 @@ Specification references: F02.
 
 **Bound adjacent cards from one source**
 
-Discovery can reserve variety when enough distinct sources are eligible.
+BuildFeed reserves adjacent-source variety inside its fixed priority cohort; later source-kind/unseen views preserve the frozen queue and can hide intervening picks.
 
-- The agreed diversity window does not exceed its per-source maximum when alternatives exist.
-- When inventory is too small, results remain complete and explain the relaxed constraint.
+- Within the existing priority cohort (learning, exposure and explicit-interest rules), adjacent picks use different source identities when a different source is available.
+- When that cohort has only one source, retain eligible cards and explain the relaxed adjacency constraint in the card rationale.
+- Standalone ideas without a story have distinct source identities rather than one shared undefined source.
 
-State: gated:decision. Seam: rules. Effort: medium. Batch: discovery.
+State: complete. Seam: rules. Effort: medium. Batch: discovery.
 
 Dependencies: none.
 
-Gate: Approve a measurable source-variety rule; current recent-source penalty is not a hard cap..
+Gate: none recorded.
 
-Candidate ownership: `src/domain/feed.ts`, `src/ui/swipe-feed.tsx`, `tests/feed.spec.ts`.
+Candidate ownership: `src/domain/feed.ts`, `src/domain/feed.test.ts`, `src/ui/swipe-feed.tsx`, `tests/source-variety.spec.ts`, `src/domain/feed-source-variety.test.ts`.
 
 Specification references: F02.
 
@@ -1089,18 +1090,18 @@ Specification references: C07.
 
 **Preview plain-text import as one personal idea**
 
-A reader can turn pasted plain text into a draft before deciding to save it.
+Preview pasted plain text as one unsaved personal-idea draft, preserving the complete text and existing 6000-unit save limit; no file/document parser.
 
 - Import preserves the entire pasted text and explains length violations without truncation.
 - The preview creates no persisted idea until title/topic/prompt are confirmed.
 
-State: gated:decision. Seam: journey. Effort: small. Batch: private.
+State: complete. Seam: journey. Effort: small. Batch: private.
 
 Dependencies: none.
 
-Gate: Approve the import parsing boundary and maximum text/file sizes; no general document parser is implied..
+Gate: none recorded.
 
-Candidate ownership: `src/app/personal.tsx`, `src/app/write.tsx`, `src/domain/personal-ideas.ts`, `tests/personal.spec.ts`.
+Candidate ownership: `src/app/personal.tsx`, `src/app/write.tsx`, `tests/personal-text-import.spec.ts`.
 
 Specification references: C07.
 

@@ -53,7 +53,13 @@ test("invalid model inputs fail instead of publishing misleading numbers", () =>
 });
 
 test("each lab has a stable identity and connects to its source-backed idea", () => {
-  assert.equal(activities.length, 4);
+  assert.deepEqual(activities.map((activity) => activity.id).sort(), [
+    "contrast-lab",
+    "redshift-lab",
+    "seasons-lab",
+    "selection-lab",
+    "tide-lab",
+  ]);
   assert.equal(
     activityForIdea("discovery-darwin-natural-selection")?.id,
     "selection-lab",
@@ -65,6 +71,10 @@ test("each lab has a stable identity and connects to its source-backed idea", ()
   assert.equal(
     findActivity("contrast-lab")?.ideaId,
     "discovery-w3c-perceivable",
+  );
+  assert.equal(
+    findActivity("tide-lab")?.ideaId,
+    "discovery-a-tides-spring-neap",
   );
   assert.equal(findActivity("not-a-lab"), undefined);
 });

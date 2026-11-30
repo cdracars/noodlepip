@@ -352,6 +352,12 @@ export default function Personal() {
             <Link href="/write" style={ui.body}>
               Write an idea +
             </Link>
+            <Button
+              label="Paste plain text"
+              onPress={() =>
+                router.push({ pathname: "/write", params: { import: "text" } })
+              }
+            />
             <Text style={ui.muted}>
               Private to this device. Your writing is not published or
               automatically licensed under MIT. Include it in a backup to keep a

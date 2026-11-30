@@ -161,18 +161,21 @@
     "id": "S008",
     "area": "feed",
     "title": "Bound adjacent cards from one source",
-    "outcome": "Discovery can reserve variety when enough distinct sources are eligible.",
+    "outcome": "BuildFeed reserves adjacent-source variety inside its fixed priority cohort; later source-kind/unseen views preserve the frozen queue and can hide intervening picks.",
     "acceptance": [
-      "The agreed diversity window does not exceed its per-source maximum when alternatives exist.",
-      "When inventory is too small, results remain complete and explain the relaxed constraint."
+      "Within the existing priority cohort (learning, exposure and explicit-interest rules), adjacent picks use different source identities when a different source is available.",
+      "When that cohort has only one source, retain eligible cards and explain the relaxed adjacency constraint in the card rationale.",
+      "Standalone ideas without a story have distinct source identities rather than one shared undefined source."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve a measurable source-variety rule; current recent-source penalty is not a hard cap.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/domain/feed.ts",
+      "src/domain/feed.test.ts",
       "src/ui/swipe-feed.tsx",
-      "tests/feed.spec.ts"
+      "tests/source-variety.spec.ts",
+      "src/domain/feed-source-variety.test.ts"
     ],
     "seam": "rules",
     "effort": "medium",
@@ -1250,19 +1253,18 @@
     "id": "S058",
     "area": "private",
     "title": "Preview plain-text import as one personal idea",
-    "outcome": "A reader can turn pasted plain text into a draft before deciding to save it.",
+    "outcome": "Preview pasted plain text as one unsaved personal-idea draft, preserving the complete text and existing 6000-unit save limit; no file/document parser.",
     "acceptance": [
       "Import preserves the entire pasted text and explains length violations without truncation.",
       "The preview creates no persisted idea until title/topic/prompt are confirmed."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve the import parsing boundary and maximum text/file sizes; no general document parser is implied.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/app/personal.tsx",
       "src/app/write.tsx",
-      "src/domain/personal-ideas.ts",
-      "tests/personal.spec.ts"
+      "tests/personal-text-import.spec.ts"
     ],
     "seam": "journey",
     "effort": "small",

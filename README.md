@@ -2,7 +2,7 @@
 
 **Tiny ideas. Good for your noodle.**
 
-**Read. Watch. Try.** Trade a few minutes of scrolling for an idea worth keeping. Version 0.17 adds an optional, keyboard-operated reading ruler and hardens narration interruption handling and smooth spoken-text scrolling. Library removal undo, independent reflection editing, session-only recall limits, public history reports, optional UTM omission and Read/Watch/Try discovery remain available. The pilot has **116 cards, 22 stories and 80 authored checks**, with four original clips, three publisher-video entries and four labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
+**Read. Watch. Try.** Trade a few minutes of scrolling for an idea worth keeping. Version 0.18 adds source variety in discovery, a literal plain-text draft import and a Sun-Moon tides lab. The optional reading ruler and hardened narration interruption/text following remain available. Library removal undo, independent reflection editing, session-only recall limits, public history reports, optional UTM omission and Read/Watch/Try discovery remain available. The pilot has **116 cards, 22 stories and 80 authored checks**, with four original clips, three publisher-video entries and five labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 
@@ -15,7 +15,7 @@ Remaining product work is decomposed in the [swarm backlog](docs/spec/swarm/READ
 - A swipeable For You feed, skippable interests, source-kind filters, explicit learning actions and five-card sessions.
 - Read, Watch and Try discovery modes, with video and interactive entries in mixed sessions.
 - Four original 20-second video explainers with captions/transcripts and three explicitly loaded publisher videos.
-- Four hands-on prediction-and-experiment lessons: natural selection, wavelength stretching, text contrast and seasons.
+- Five hands-on prediction-and-experiment lessons: natural selection, wavelength stretching, text contrast, seasons and idealized Sun-Moon tidal alignment.
 - Eighty source-backed cards in sixteen book/article stories, plus 36 practical reads in six original series.
 - Ordered source stories with author links, exact-card links, saved reading position and optional self-assessed practice.
 - Original Snow water-supply and Webb wavelength diagrams on their matching story cards, with visible data, source citations and interpretation limits.

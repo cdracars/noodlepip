@@ -1,5 +1,13 @@
 # Try the learning preview
 
+## New in 0.18
+
+For You prefers a different source from the preceding generated card whenever its current priority cohort permits. If the cohort has only the preceding source, Why this card explains the repeat. View filters can hide intervening cards; this is a generation rule, not a guarantee of visible alternation in every filtered view.
+
+In Personal, choose **Paste plain text**, paste into the draft area and select **Preview as draft**. Markup stays literal. Confirm the title, topic and optional recall question before Save. No private text travels in the route or enters storage before saving. Oversized drafts remain editable; Save uses the existing whitespace trimming and limits.
+
+Open **Tides lab: Sun and Moon** from the tides story or Try discovery. Predict or skip, compare four alignments and three lunar distances, then reset. The number is an illustrative equilibrium index, not a coastal height, local spring-to-neap ratio or forecast. The static diagram is schematic, and trying the lab never marks an idea learned. The linked story explains additional lunar-day and coastal context.
+
 ## New in 0.14
 
 While using single-card **Listen** in a Story, valid speech boundaries can bring the highlighted word into the viewport. Manual scrolling pauses following for five seconds; a later word event can resume it. Reduced Motion uses an instant jump. Turning off spoken-word highlighting also turns off this following. If the voice or layout provides no usable boundary/geometry, the ordinary readable text remains. **Listen to story** still uses its separate queue.
@@ -50,7 +58,7 @@ Choose **Listen to story** at any card. The foreground queue starts there, advan
 
 Private writing now supports local topic filters and title/recently-updated views, independent duplication, and confirmed deletion with a consequence preview. Failed saves keep drafts and confirmations. The editor keeps over-limit pastes and shows raw word/UTF-16 counts; Save stays disabled until title (120), body (6000) and prompt (500) limits are met.
 
-This is the version 0.12 Read/Watch/Try preview, with 116 cards, 22 stories and 80 authored checks. It is intended for testing the experience, not an App Store release or a claim of full Deepstash parity. The [parity ledger](spec/parity-ledger.md) records the wider product gaps, and [validation](validation.md) records checks actually run.
+This is the version 0.18 Read/Watch/Try preview, with 116 cards, 22 stories and 80 authored checks. It is intended for testing the experience, not an App Store release or a claim of full Deepstash parity. The [parity ledger](spec/parity-ledger.md) records the wider product gaps, and [validation](validation.md) records checks actually run.
 
 ## Today, discovery and reading in 0.8
 

@@ -14,6 +14,7 @@ export type FeedSignalKind =
   | "saved-topic"
   | "topic-variety"
   | "source-variety"
+  | "source-relaxed"
   | "tie-break";
 export interface FeedSignal {
   kind: FeedSignalKind;
@@ -52,6 +53,14 @@ export function firstUnlearnedInSource(
     ideaId: unlearned ?? story.ideaIds[0],
     allLearned: unlearned === undefined,
   };
+}
+/**
+ * What counts as one source for the adjacency rule. A story is one source; an
+ * idea with no story is its own, so two standalone cards never share a source.
+ */
+function sourceIdentity(idea: Idea): string {
+  const story = storyForIdea(idea.id);
+  return story ? `story:${story.id}` : `idea:${idea.id}`;
 }
 const feedAccents: Record<Idea["topic"], string> = {
   Science: "#B8E8D2",
@@ -132,23 +141,30 @@ export function buildFeed(
     );
     // Format variety is a tie-break inside the reader's interests, not an override.
     const base = interested.length ? interested : fresh;
+    // Adjacent cards differ in source while the cohort offers another source.
+    const previous = ordered[ordered.length - 1];
+    const otherSource = previous
+      ? base.filter((idea) => sourceIdentity(idea) !== sourceIdentity(previous))
+      : base;
+    const sourceRelaxed = previous !== undefined && otherSource.length === 0;
+    const sourced = sourceRelaxed ? base : otherSource;
     const wanted =
       options.format && options.format !== "all"
         ? options.format
         : (["read", "watch", "try", "read", "read"] as const)[
             ordered.length % 5
           ];
-    const matching = base.filter((idea) =>
+    const matching = sourced.filter((idea) =>
       mixed ? primaryPresentation(idea) === wanted : supports(idea, wanted),
     );
-    const candidates = matching.length ? matching : base;
+    // Format cadence is a tie-break inside the source-varied cohort, so it may relax.
+    const candidates = matching.length ? matching : sourced;
     const recent = ordered.slice(-2);
     const sameTopic = (idea: Idea) =>
       recent.filter((item) => item.topic === idea.topic).length;
     const sameStory = (idea: Idea) =>
-      recent.filter(
-        (item) => storyForIdea(item.id)?.id === storyForIdea(idea.id)?.id,
-      ).length;
+      recent.filter((item) => sourceIdentity(item) === sourceIdentity(idea))
+        .length;
     const penalty = (idea: Idea) => sameTopic(idea) * 30 + sameStory(idea) * 10;
     const diversityScore = (idea: Idea) =>
       score(idea) - sameTopic(idea) * 30 - sameStory(idea) * 10;
@@ -197,6 +213,12 @@ export function buildFeed(
       signals.push({
         kind: "source-variety",
         label: "Source differs from the two cards before it",
+      });
+    if (sourceRelaxed)
+      signals.push({
+        kind: "source-relaxed",
+        label:
+          "Only one source fits this step's priorities, so it repeats the card before",
       });
     if (tied)
       signals.push({

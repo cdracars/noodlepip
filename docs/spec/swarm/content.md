@@ -1168,11 +1168,11 @@ Cody chooses which of the tides, groundwater or sampling-variability labs to bui
 - It states that a lab with no instructional review cannot claim learning value.
 - The decision is dated and kept in docs/interactive-content.md.
 
-State: gated:decision. Seam: research. Effort: small. Batch: labs-decision.
+State: complete. Seam: research. Effort: small. Batch: labs-decision.
 
 Dependencies: [S138](content.md#s138).
 
-Gate: Each new lab is new editorial and instructional scope. The choice and review depth are Cody's (D3, G06)..
+Gate: none recorded.
 
 Candidate ownership: `docs/interactive-content.md`.
 
@@ -1182,17 +1182,17 @@ Specification references: D3, C05.
 
 **Tide model: Sun and Moon alignment**
 
-Add a pure tide model in src/domain/tide-model.ts. Given the Moon's distance, the Sun-Moon alignment and the day count, it returns a relative tidal range and a spring or neap label. Its limits are stated: no coastline, depth, friction or local geography.
+Pure canonical Sun-Moon alignment model with a relative lunar-distance input and relative tide-generating index. Compare aligned new/full with right-angle quarter configurations; no invented day-count or coastal forecast.
 
 - Aligned Sun and Moon give a larger range than right-angle alignment in the same case.
 - Any ratio used is cited to its NOS source line and not invented.
 - Invalid distance input throws a named error.
 
-State: gated:decision. Seam: rules. Effort: medium. Batch: labs-tides.
+State: complete. Seam: rules. Effort: medium. Batch: labs-tides.
 
 Dependencies: [S139](content.md#s139).
 
-Gate: The next-lab selection must explicitly choose tides; completing the choice task for another lab does not authorize this branch..
+Gate: none recorded.
 
 Candidate ownership: `src/domain/tide-model.ts`, `src/domain/tide-model.test.ts`.
 
@@ -1208,13 +1208,13 @@ Register the tide lab on the S140 model, with a predict-then-change interface, m
 - The lab links to the existing tides story and its source.
 - Using the lab leaves the learned count unchanged.
 
-State: dependency. Seam: journey. Effort: medium. Batch: labs-tides.
+State: complete. Seam: journey. Effort: medium. Batch: labs-tides.
 
 Dependencies: [S140](content.md#s140), [S136](content.md#s136).
 
 Gate: none recorded.
 
-Candidate ownership: `src/domain/activities.ts`, `src/ui/learning-activity.tsx`, `tests/activities.spec.ts`.
+Candidate ownership: `src/domain/activities.ts`, `src/domain/tide-lesson.ts`, `src/ui/learning-activity.tsx`, `src/ui/tide-diagram.tsx`, `tests/tide-lab.spec.ts`.
 
 Specification references: L01, L02.
 

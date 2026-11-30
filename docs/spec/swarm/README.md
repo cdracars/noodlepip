@@ -81,3 +81,7 @@ and verification as well as product features.
 v0.16 records 130 outcomes and passed [exact-commit CI](https://github.com/cdracars/noodlepip/actions/runs/46328021175), including 393 Node tests, 328 Playwright cases and all three JavaScript exports. Its frozen build remains the phone preview while later work is verified. It adds Library removal undo and independent reflection editing.
 
 v0.17 records 134 outcomes: the optional reading ruler, narration interruption contract, Release D source reconciliation and a remote deletion/export proposal. That total includes research/design; it is not a count of new product features. RTL stays partial and now depends on S223 because the app lacks a real locale/direction launch path. See [validation](../../validation.md) for the final checks and remaining limits.
+
+## Version 0.18
+
+v0.18 records 139 of 240 outcomes: source variety, plain-text draft import, the selected tides decision, its model and its screen. These represent three runtime features. Five labs are bundled; the 116 cards, 22 stories, 80 scheduled questions, schema 6 and dependencies are unchanged. The offline-sync queue proposal remains partial with unresolved commit, writer and representation contracts. See [validation](../../validation.md).

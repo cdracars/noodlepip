@@ -1,8 +1,11 @@
 import { seasonsModelLimit } from "./seasons-model.ts";
+import { tideLessonReferences, tidePhaseChoices } from "./tide-lesson.ts";
+import { tideModelLimit } from "./tide-model.ts";
 
 export type ActivityId = string;
 /** A registry selects a known renderer; it never supplies executable model code. */
-export type ActivityModel = "selection" | "redshift" | "contrast" | "seasons";
+export type ActivityModel =
+  "selection" | "redshift" | "contrast" | "seasons" | "tides";
 export interface ActivityInputDefinition {
   readonly id: string;
   readonly label: string;
@@ -244,6 +247,41 @@ const registry = createActivityRegistry([
           { value: "0.98", label: "0.98 AU" },
           { value: "1", label: "1.00 AU" },
           { value: "1.02", label: "1.02 AU" },
+        ],
+      },
+    ],
+  },
+  {
+    id: "tide-lab",
+    model: "tides",
+    ideaId: "discovery-a-tides-spring-neap",
+    title: "Tides lab: Sun and Moon",
+    summary:
+      "Predict how Sun and Moon alignment changes the equilibrium tide index, then compare phases and relative lunar distances.",
+    sourceUrl: tideLessonReferences.alignment,
+    sourceLabel:
+      "NOAA National Ocean Service: Tidal Variations, opening alignment paragraphs; our illustrative index",
+    modelLimit: tideModelLimit,
+    inputs: [
+      {
+        id: "phase",
+        label: "Moon alignment",
+        kind: "choice",
+        initialValue: "new",
+        options: tidePhaseChoices.map((choice) => ({
+          value: choice.value,
+          label: choice.label,
+        })),
+      },
+      {
+        id: "lunarDistanceRatio",
+        label: "Relative lunar distance",
+        kind: "number",
+        initialValue: "1",
+        options: [
+          { value: "0.95", label: "Nearer 0.95" },
+          { value: "1", label: "Reference 1" },
+          { value: "1.05", label: "Farther 1.05" },
         ],
       },
     ],

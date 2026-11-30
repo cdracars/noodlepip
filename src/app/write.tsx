@@ -29,7 +29,10 @@ import { ideaTopics } from "../domain/catalog";
 import { maxLibraryCharacters } from "../domain/library";
 
 export default function Write() {
-  const { id } = useLocalSearchParams<{ id?: string | string[] }>();
+  const { id, import: importParam } = useLocalSearchParams<{
+    id?: string | string[];
+    import?: string | string[];
+  }>();
   const { library, phase } = useLibrary();
   // Once opened, the editor stays mounted through failed reads or reloads.
   const [opened, setOpened] = useState(false);
@@ -43,10 +46,14 @@ export default function Write() {
       </SafeAreaView>
     );
   const selectedId = Array.isArray(id) ? id[0] : id;
+  const importing =
+    !selectedId &&
+    (Array.isArray(importParam) ? importParam[0] : importParam) === "text";
   return (
     <Editor
-      key={selectedId ?? "new"}
+      key={selectedId ?? (importing ? "import" : "new")}
       requestedId={selectedId}
+      importing={importing}
       initial={
         library.personalIdeas.find((idea) => idea.id === selectedId) ?? null
       }
@@ -57,9 +64,11 @@ export default function Write() {
 function Editor({
   requestedId,
   initial,
+  importing,
 }: {
   requestedId?: string;
   initial: PersonalIdea | null;
+  importing: boolean;
 }) {
   const { library, phase, store } = useLibrary();
   const router = useRouter();
@@ -74,15 +83,25 @@ function Editor({
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Pasted text is kept literally until Preview copies it into the idea body.
+  const [paste, setPaste] = useState("");
+  const [previewing, setPreviewing] = useState(false);
   const overLimit =
     input.title.length > 120 ||
     input.body.length > 6000 ||
     input.prompt.length > 500;
   const dirty =
+    paste.length > 0 ||
     input.title !== (baseline?.title ?? "") ||
     input.body !== (baseline?.body ?? "") ||
     input.prompt !== (baseline?.prompt ?? "") ||
     input.topic !== (baseline?.topic ?? "Attention");
+
+  function preview() {
+    if (!paste.trim()) return;
+    setInput((value) => ({ ...value, body: paste }));
+    setPreviewing(true);
+  }
 
   function confirmDiscard(proceed: () => void) {
     if (Platform.OS === "web") {
@@ -182,95 +201,144 @@ function Editor({
             is kept.
           </Text>
         )}
-        <Text style={ui.heading}>Title</Text>
-        <TextInput
-          accessibilityLabel="Idea title"
-          value={input.title}
-          editable={!busy}
-          onChangeText={(title) => setInput((value) => ({ ...value, title }))}
-          placeholder="One thought worth keeping"
-          placeholderTextColor={colors.muted}
-          style={ui.input}
-        />
-        <DraftCount name="Title" value={input.title} limit={120} />
-        <Text style={ui.heading}>The idea</Text>
-        <TextInput
-          accessibilityLabel="Idea body"
-          value={input.body}
-          editable={!busy}
-          multiline
-          textAlignVertical="top"
-          onChangeText={(body) => setInput((value) => ({ ...value, body }))}
-          placeholder="Explain it in your own words. A concrete example helps."
-          placeholderTextColor={colors.muted}
-          style={[ui.input, { minHeight: 240, lineHeight: 25 }]}
-        />
-        <DraftCount name="Body" value={input.body} limit={6000} />
-        <Text style={ui.heading}>Topic</Text>
-        <View style={ui.row}>
-          {ideaTopics.map((topic) => (
-            <Pressable
-              key={topic}
-              accessibilityRole="button"
-              {...selectionState(input.topic === topic, busy)}
-              disabled={busy}
-              onPress={() => setInput((value) => ({ ...value, topic }))}
-              style={[ui.chip, input.topic === topic && ui.chipActive]}
-            >
-              <Text
-                style={[
-                  ui.chipText,
-                  input.topic === topic && { color: colors.paper },
-                ]}
-              >
-                {topic}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-        <Text style={ui.heading}>A question for later</Text>
-        <TextInput
-          accessibilityLabel="Recall question (optional)"
-          value={input.prompt}
-          editable={!busy}
-          multiline
-          textAlignVertical="top"
-          onChangeText={(prompt) => setInput((value) => ({ ...value, prompt }))}
-          placeholder="How could you put this idea to use?"
-          placeholderTextColor={colors.muted}
-          style={[ui.input, { minHeight: 100, lineHeight: 25 }]}
-        />
-        <DraftCount name="Recall question" value={input.prompt} limit={500} />
-        <Text style={ui.muted}>
-          Optional. Leave it blank for a recall question to be added when you
-          save. Word counts split at whitespace; some emoji use more than one
-          UTF-16 unit.
-        </Text>
-        <LibraryStatus />
-        {error && (
-          <View style={ui.error}>
-            <Text accessibilityRole="alert" style={ui.body}>
-              {error}
-            </Text>
+        {importing && !previewing && (
+          <>
+            <Text style={ui.heading}>Paste your text</Text>
             <Text style={ui.muted}>
-              Your draft remains here. You can keep editing or copy it before
-              leaving.
+              Review this as plain text before saving. Saving removes spaces and
+              blank lines at the beginning and end.
+            </Text>
+            <TextInput
+              accessibilityLabel="Pasted text"
+              value={paste}
+              editable={!busy}
+              multiline
+              textAlignVertical="top"
+              onChangeText={setPaste}
+              placeholder="Paste text to review before saving."
+              placeholderTextColor={colors.muted}
+              style={[ui.input, { minHeight: 240, lineHeight: 25 }]}
+            />
+            <Button
+              label="Preview as draft"
+              disabled={busy || !paste.trim()}
+              onPress={preview}
+            />
+          </>
+        )}
+        {previewing && (
+          <View
+            role="region"
+            accessibilityLabel="Preview of pasted text"
+            style={ui.card}
+          >
+            <Text style={ui.eyebrow}>Preview</Text>
+            <Text selectable style={ui.body}>
+              {input.body}
             </Text>
           </View>
         )}
-        <Button
-          label={busy ? "Saving…" : "Save idea"}
-          disabled={
-            busy ||
-            phase !== "ready" ||
-            overLimit ||
-            !input.title.trim() ||
-            !input.body.trim()
-          }
-          onPress={() => {
-            void save();
-          }}
-        />
+        {(!importing || previewing) && (
+          <>
+            <Text style={ui.heading}>Title</Text>
+            <TextInput
+              accessibilityLabel="Idea title"
+              value={input.title}
+              editable={!busy}
+              onChangeText={(title) =>
+                setInput((value) => ({ ...value, title }))
+              }
+              placeholder="One thought worth keeping"
+              placeholderTextColor={colors.muted}
+              style={ui.input}
+            />
+            <DraftCount name="Title" value={input.title} limit={120} />
+            <Text style={ui.heading}>The idea</Text>
+            <TextInput
+              accessibilityLabel="Idea body"
+              value={input.body}
+              editable={!busy}
+              multiline
+              textAlignVertical="top"
+              onChangeText={(body) => setInput((value) => ({ ...value, body }))}
+              placeholder="Explain it in your own words. A concrete example helps."
+              placeholderTextColor={colors.muted}
+              style={[ui.input, { minHeight: 240, lineHeight: 25 }]}
+            />
+            <DraftCount name="Body" value={input.body} limit={6000} />
+            <Text style={ui.heading}>Topic</Text>
+            <View style={ui.row}>
+              {ideaTopics.map((topic) => (
+                <Pressable
+                  key={topic}
+                  accessibilityRole="button"
+                  {...selectionState(input.topic === topic, busy)}
+                  disabled={busy}
+                  onPress={() => setInput((value) => ({ ...value, topic }))}
+                  style={[ui.chip, input.topic === topic && ui.chipActive]}
+                >
+                  <Text
+                    style={[
+                      ui.chipText,
+                      input.topic === topic && { color: colors.paper },
+                    ]}
+                  >
+                    {topic}
+                  </Text>
+                </Pressable>
+              ))}
+            </View>
+            <Text style={ui.heading}>A question for later</Text>
+            <TextInput
+              accessibilityLabel="Recall question (optional)"
+              value={input.prompt}
+              editable={!busy}
+              multiline
+              textAlignVertical="top"
+              onChangeText={(prompt) =>
+                setInput((value) => ({ ...value, prompt }))
+              }
+              placeholder="How could you put this idea to use?"
+              placeholderTextColor={colors.muted}
+              style={[ui.input, { minHeight: 100, lineHeight: 25 }]}
+            />
+            <DraftCount
+              name="Recall question"
+              value={input.prompt}
+              limit={500}
+            />
+            <Text style={ui.muted}>
+              Optional. Leave it blank for a recall question to be added when
+              you save. Word counts split at whitespace; some emoji use more
+              than one UTF-16 unit.
+            </Text>
+            <LibraryStatus />
+            {error && (
+              <View style={ui.error}>
+                <Text accessibilityRole="alert" style={ui.body}>
+                  {error}
+                </Text>
+                <Text style={ui.muted}>
+                  Your draft remains here. You can keep editing or copy it
+                  before leaving.
+                </Text>
+              </View>
+            )}
+            <Button
+              label={busy ? "Saving…" : "Save idea"}
+              disabled={
+                busy ||
+                phase !== "ready" ||
+                overLimit ||
+                !input.title.trim() ||
+                !input.body.trim()
+              }
+              onPress={() => {
+                void save();
+              }}
+            />
+          </>
+        )}
         <Button
           label="Cancel"
           disabled={busy}

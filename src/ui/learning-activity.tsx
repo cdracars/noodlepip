@@ -24,10 +24,13 @@ import {
   type LearningActivityDefinition,
 } from "../domain/activities";
 import { seasonsModel, seasonsReferences } from "../domain/seasons-model";
+import { tideLessonCheck } from "../domain/tide-lesson";
+import { tideModel, type TidePhase } from "../domain/tide-model";
 import { checkForIdea } from "../domain/checks";
 import { Button } from "./components";
 import { selectionState } from "./selection-state";
 import { colors, ui } from "./theme";
+import { TideDiagram } from "./tide-diagram";
 
 type Option = { value: string; label: string };
 
@@ -632,6 +635,129 @@ function SeasonsLab({ activity }: { activity: LearningActivityDefinition }) {
   );
 }
 
+function TidesLab({ activity }: { activity: LearningActivityDefinition }) {
+  const [prediction, setPrediction] = useState<string | null>(null);
+  const phaseInput = activityInput(activity, "phase");
+  const distanceInput = activityInput(activity, "lunarDistanceRatio");
+  const [phase, setPhase] = useState<TidePhase>(
+    phaseInput.initialValue === "first-quarter" ||
+      phaseInput.initialValue === "full" ||
+      phaseInput.initialValue === "third-quarter"
+      ? phaseInput.initialValue
+      : "new",
+  );
+  const [distance, setDistance] = useState<number>(
+    Number(distanceInput.initialValue),
+  );
+
+  const result = tideModel({
+    phase,
+    lunarDistanceRatio: distance,
+  });
+
+  return (
+    <>
+      <Prediction
+        prompt="When Sun, Moon, and Earth align at new or full moon, is the tide-generating index wider or narrower than at a quarter alignment at the same distance?"
+        choices={[
+          { value: "wider", label: "Wider aligned index" },
+          { value: "narrower", label: "Narrower aligned index" },
+          { value: "same", label: "Unchanged index" },
+        ]}
+        selected={prediction}
+        onChoose={setPrediction}
+      />
+      {prediction !== null && (
+        <>
+          {prediction !== "skip" && (
+            <Text style={ui.muted}>
+              {prediction === "wider"
+                ? "Your prediction matches this comparison: the aligned index is larger at the same distance."
+                : "At the same distance, the aligned index is larger. Compare the aligned and quarter settings to revisit your prediction."}
+            </Text>
+          )}
+          <Choices
+            label={phaseInput.label}
+            options={phaseInput.options}
+            value={phase}
+            onChange={(val) => {
+              if (
+                val === "new" ||
+                val === "first-quarter" ||
+                val === "full" ||
+                val === "third-quarter"
+              ) {
+                setPhase(val);
+              }
+            }}
+          />
+          <Choices
+            label={distanceInput.label}
+            options={distanceInput.options}
+            value={String(distance)}
+            onChange={(val) => setDistance(Number(val))}
+          />
+          <TideDiagram phase={phase} />
+          <Result>
+            <Text
+              accessibilityRole="header"
+              testID="tide-index"
+              style={ui.heading}
+            >
+              Tide-generating index: {result.rangeIndex.toPrecision(2)}
+            </Text>
+            <Text style={styles.resultLabel}>
+              {result.alignment === "spring"
+                ? "Spring alignment: larger modeled index"
+                : "Neap alignment: smaller modeled index"}
+            </Text>
+          </Result>
+          <Text style={ui.body}>
+            At new and full moon alignments, solar and lunar tidal contributions
+            reinforce along {"Earth's"} equatorial plane. At first and third
+            quarter alignments, they stand at right angles and partly oppose.
+          </Text>
+          <Text style={ui.body}>
+            The Sun&apos;s overall gravitational pull on Earth is more than 177
+            times the Moon&apos;s, yet its tide-generating contribution is about
+            half. Using NOAA&apos;s rounded inputs, 27 million divided by 390
+            cubed (about 59 million) gives about 0.46.
+          </Text>
+          <Text style={ui.body}>
+            A closer Moon has a stronger tidal contribution because the effect
+            changes with the inverse cube of distance. In these three distance
+            settings the Moon&apos;s contribution stays larger than the
+            Sun&apos;s, so moving it closer increases both the aligned sum and
+            the quarter difference.
+          </Text>
+          <Text style={ui.body}>
+            These idealized values are not coastal tide heights or
+            spring-to-neap height ratios. This comparison holds the Sun&apos;s
+            distance fixed and calculates no local forecast or timing.
+          </Text>
+          <Text style={ui.muted}>{activity.modelLimit}</Text>
+          <Link
+            href="/story?id=story-release-a-tides"
+            style={[ui.body, styles.source]}
+          >
+            Read the tides story
+          </Link>
+          <Check
+            question={tideLessonCheck.prompt}
+            correct={tideLessonCheck.correctOptionId}
+            options={tideLessonCheck.options.map((option) => ({
+              value: option.id,
+              label: option.label,
+            }))}
+            explanation={tideLessonCheck.explanation}
+          />
+          <Text style={ui.muted}>{tideLessonCheck.sourceLabel}</Text>
+        </>
+      )}
+    </>
+  );
+}
+
 function isHttps(url: string): url is ExternalPathString {
   return url.startsWith("https://");
 }
@@ -641,16 +767,19 @@ const modelRenderers = {
   redshift: RedshiftLab,
   contrast: ContrastLab,
   seasons: SeasonsLab,
+  tides: TidesLab,
 };
 
 function ActivitySession({
   activity,
   compact,
   onReset,
+  resetVersion,
 }: {
   activity: LearningActivityDefinition;
   compact: boolean;
   onReset: () => void;
+  resetVersion: number;
 }) {
   const Model = modelRenderers[activity.model];
   return (
@@ -660,7 +789,7 @@ function ActivitySession({
         {activity.title}
       </Text>
       <Text style={ui.body}>{activity.summary}</Text>
-      <Model activity={activity} />
+      <Model key={resetVersion} activity={activity} />
       <Button label="Reset activity" onPress={onReset} />
       <Text style={ui.muted}>
         This practice stays on this screen. It does not mark an idea learned,
@@ -699,9 +828,10 @@ export function LearningActivity({
     );
   return (
     <ActivitySession
-      key={`${activity.id}:${reset}`}
+      key={activity.id}
       activity={activity}
       compact={compact}
+      resetVersion={reset}
       onReset={() => setReset((value) => value + 1)}
     />
   );

@@ -1,5 +1,7 @@
 # Product parity ledger
 
+Version 0.18 adds adjacent-source variety within each discovery priority cohort, explicit plain-text draft import and a fifth lab for idealized Sun-Moon alignment. The user selected tides; AI-assisted source and UI review does not establish expert acceptance or educational effectiveness. Catalog counts remain 116 cards, 22 stories and 80 scheduled checks. Sync queue design remains partial, with no sync runtime.
+
 Version 0.17 adds an opt-in session-only reading ruler, corrected paused narration completion and synchronized web scroll geometry. Source-candidate reconciliation and a remote deletion/export proposal add evidence, not new catalog content or sync. RTL remains a partial audit pending actual locale plumbing.
 
 Version 0.16 adds one-level Library-removal undo and independent reflection editing. Undo preserves later saves and names its target collection; the editor preserves schedules/history, keeps failed drafts, reloads actual stored data on request, and returns to the existing Review screen. A reconciled source survey adds no catalog cards or reuse clearance. Schema 6 and catalog/media quantities are unchanged.
