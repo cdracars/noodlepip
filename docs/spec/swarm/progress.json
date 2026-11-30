@@ -2245,7 +2245,7 @@
       "baseline": "3d1aabe",
       "summary": "docs/reports/2026-11-30-local-packs-summary.html",
       "evidence": "docs/reports/archive26-acceptance-map.md",
-      "status": "Locally verified engineering candidate; no completion credit while the approved device-lifecycle completion gate is unresolved.",
+      "status": "Runtime candidate locally and CI verified and pushed; completion remains unproven while required physical-device acceptance and the pending owner scope decision are unresolved.",
       "checks": [
         "npm run check: 841/841 Node tests plus strict types/lint/content/backlog/swarm checks",
         "Complete normal Chromium:443/443, four workers",
@@ -2253,7 +2253,19 @@
         "Fresh web/iOS/Android JavaScript exports pass; no physical-device run"
       ],
       "backupBranch": "work/local-pack-archive",
-      "deviceWorksheet": "docs/spec/local-pack-device-acceptance.md"
+      "deviceWorksheet": "docs/spec/local-pack-device-acceptance.md",
+      "ci": {
+        "runtimeCommit": "bf3de270b3f866d510285e6babc63360d5f66e10",
+        "run": "https://github.com/cdracars/noodlepip/actions/runs/46530099646",
+        "conclusion": "success",
+        "verified": [
+          "841 Node tests",
+          "443 normal Chromium journeys",
+          "6 RTL journeys",
+          "web/iOS/Android JavaScript exports"
+        ],
+        "limits": "Physical-device lifecycle acceptance is still open. No task-count increase."
+      }
     }
   }
 }
