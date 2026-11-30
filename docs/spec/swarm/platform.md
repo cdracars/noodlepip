@@ -488,13 +488,13 @@ Specification references: O01, R01.
 
 Track verified staged pack metadata using the S186 pointer-backed commit protocol; do not create a detached storage-key registry or imply DynamicCatalog activation.
 
-- Registry persists installed pack metadata in dedicated storage key separate from personal learning library.
-- Provides listPacks, getPack, registerPack, and unregisterPack operations.
-- Handles corrupted registry data by falling back to bundled starter pack without losing personal library.
+- Persist verified staged-payload metadata through the S186 pointer-backed protocol (or one web transaction), separate from the personal library; do not maintain an independent storage-key registry.
+- Provide listPacks, getPack, registerPack and unregisterPack over that authoritative metadata; metadata removal alone neither deletes files nor changes DynamicCatalog or personal references.
+- On corrupt pointer/registry data, preserve original bytes, serve only verified safe/bundled metadata, and block mutations pending explicit recovery. Fallback must not silently reset corrupt storage.
 
-State: ready. Seam: store. Effort: small. Batch: platform-pack-manifest.
+State: dependency. Seam: store. Effort: small. Batch: platform-pack-manifest.
 
-Dependencies: [S181](platform.md#s181), [S186](platform.md#s186), [S182](platform.md#s182).
+Dependencies: [S181](platform.md#s181), [S186](platform.md#s186), [S182](platform.md#s182), [S184](platform.md#s184), [S187](platform.md#s187).
 
 Gate: none recorded.
 
@@ -526,19 +526,19 @@ Specification references: O01, D04.
 
 **Implement atomic pack downloader with progress reporting**
 
-Build download manager that stages downloads in temporary files and emits progress percentages.
+Stage a bounded pack transfer separately from active storage, report actual payload bytes, and verify completed staged bytes; no activation or atomic-replace claim.
 
 - Download progress callback reports bytes written, total bytes expected, and percentage complete.
 - Writes to temporary staging path and does not touch active pack storage during download.
 - Rejects and cleans up staging file if connection terminates early or byte count mismatches.
 
-State: ready. Seam: rules. Effort: medium. Batch: platform-pack-storage.
+State: claimed. Seam: rules. Effort: medium. Batch: platform-pack-storage.
 
 Dependencies: [S186](platform.md#s186), [S182](platform.md#s182).
 
 Gate: none recorded.
 
-Candidate ownership: `src/platform/pack-downloader.ts`, `src/platform/pack-downloader.test.ts`.
+Candidate ownership: `src/domain/pack-download.ts`, `src/domain/pack-download.test.ts`, `src/platform/pack-downloader.ts`, `src/platform/pack-downloader.web.ts`, `docs/spec/pack-download-contract.md`.
 
 Specification references: O02.
 

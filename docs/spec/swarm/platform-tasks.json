@@ -578,11 +578,11 @@
     "title": "Create ContentPackRegistry tracking installed pack manifests",
     "outcome": "Track verified staged pack metadata using the S186 pointer-backed commit protocol; do not create a detached storage-key registry or imply DynamicCatalog activation.",
     "acceptance": [
-      "Registry persists installed pack metadata in dedicated storage key separate from personal learning library.",
-      "Provides listPacks, getPack, registerPack, and unregisterPack operations.",
-      "Handles corrupted registry data by falling back to bundled starter pack without losing personal library."
+      "Persist verified staged-payload metadata through the S186 pointer-backed protocol (or one web transaction), separate from the personal library; do not maintain an independent storage-key registry.",
+      "Provide listPacks, getPack, registerPack and unregisterPack over that authoritative metadata; metadata removal alone neither deletes files nor changes DynamicCatalog or personal references.",
+      "On corrupt pointer/registry data, preserve original bytes, serve only verified safe/bundled metadata, and block mutations pending explicit recovery. Fallback must not silently reset corrupt storage."
     ],
-    "dependsOn": ["S181", "S186", "S182"],
+    "dependsOn": ["S181", "S186", "S182", "S184", "S187"],
     "gate": null,
     "gateReason": "",
     "files": [
@@ -617,7 +617,7 @@
     "id": "S187",
     "area": "offline-packs",
     "title": "Implement atomic pack downloader with progress reporting",
-    "outcome": "Build download manager that stages downloads in temporary files and emits progress percentages.",
+    "outcome": "Stage a bounded pack transfer separately from active storage, report actual payload bytes, and verify completed staged bytes; no activation or atomic-replace claim.",
     "acceptance": [
       "Download progress callback reports bytes written, total bytes expected, and percentage complete.",
       "Writes to temporary staging path and does not touch active pack storage during download.",
@@ -627,8 +627,11 @@
     "gate": null,
     "gateReason": "",
     "files": [
+      "src/domain/pack-download.ts",
+      "src/domain/pack-download.test.ts",
       "src/platform/pack-downloader.ts",
-      "src/platform/pack-downloader.test.ts"
+      "src/platform/pack-downloader.web.ts",
+      "docs/spec/pack-download-contract.md"
     ],
     "seam": "rules",
     "effort": "medium",
