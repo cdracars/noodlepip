@@ -492,7 +492,7 @@ Track verified staged pack metadata using the S186 pointer-backed commit protoco
 - Provide listPacks, getPack, registerPack and unregisterPack over that authoritative metadata; metadata removal alone neither deletes files nor changes DynamicCatalog or personal references.
 - On corrupt pointer/registry data, preserve original bytes, serve only verified safe/bundled metadata, and block mutations pending explicit recovery. Fallback must not silently reset corrupt storage.
 
-State: dependency. Seam: store. Effort: small. Batch: platform-pack-manifest.
+State: ready. Seam: store. Effort: small. Batch: platform-pack-manifest.
 
 Dependencies: [S181](platform.md#s181), [S186](platform.md#s186), [S182](platform.md#s182), [S184](platform.md#s184), [S187](platform.md#s187).
 
@@ -532,7 +532,7 @@ Stage a bounded pack transfer separately from active storage, report actual payl
 - Writes to temporary staging path and does not touch active pack storage during download.
 - Rejects and cleans up staging file if connection terminates early or byte count mismatches.
 
-State: claimed. Seam: rules. Effort: medium. Batch: platform-pack-storage.
+State: complete. Seam: rules. Effort: medium. Batch: platform-pack-storage.
 
 Dependencies: [S186](platform.md#s186), [S182](platform.md#s182).
 
@@ -552,7 +552,7 @@ Ensure cancelling or aborting a pack download safely removes incomplete staging 
 - Pre-existing version of the pack remains fully functional and unmodified in the registry.
 - No orphaned temp files remain after download cancellation.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-pack-storage.
+State: ready. Seam: rules. Effort: small. Batch: platform-pack-storage.
 
 Dependencies: [S187](platform.md#s187).
 
