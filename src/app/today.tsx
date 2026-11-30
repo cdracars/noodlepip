@@ -38,6 +38,8 @@ import {
 import { selectionState } from "../ui/selection-state";
 import { colors, ui } from "../ui/theme";
 import { useClock } from "../ui/use-clock";
+import { useLocale } from "../ui/locale-context";
+import { formatLocaleDate, formatRelativeDate } from "../domain/locale-dates";
 
 const goals = [3, 5, 10] as const;
 
@@ -93,6 +95,7 @@ const dueIdeaForms = {
 
 export default function Today() {
   const { library, phase, store } = useLibrary();
+  const { formattingLocale } = useLocale();
   const { now } = useClock();
   const timeZone = deviceTimeZone();
   const [draftGoal, setDraftGoal] = useState<(typeof goals)[number] | null>(
@@ -181,14 +184,19 @@ export default function Today() {
   }
   const saving = useRef(false);
   const summary = learningSummary(library, now);
-  const days = learningDays(library, now, 7);
+  const days = learningDays(library, now, 7, formattingLocale);
   const sevenDayTotal = sevenCalendarDayTotal(days);
   const currentDate = new Date(now);
   const monthEnd = historyMonth
     ? new Date(historyMonth.year, historyMonth.month + 1, 0, 12)
     : null;
   const historyDays = monthEnd
-    ? learningDays(library, monthEnd.getTime(), monthEnd.getDate())
+    ? learningDays(
+        library,
+        monthEnd.getTime(),
+        monthEnd.getDate(),
+        formattingLocale,
+      )
     : days;
   const day =
     historyDays.find((item) => item.day === selectedDay) ??
@@ -205,10 +213,9 @@ export default function Today() {
     setSelectedDay(dayKey);
     setDayQuery("");
   }
-  const monthLabel = monthEnd?.toLocaleDateString(undefined, {
-    month: "long",
-    year: "numeric",
-  });
+  const monthLabel = monthEnd
+    ? formatLocaleDate(monthEnd.getTime(), formattingLocale, "month")
+    : undefined;
   const isCurrentMonth =
     historyMonth?.year === currentDate.getFullYear() &&
     historyMonth?.month === currentDate.getMonth();
@@ -634,7 +641,8 @@ export default function Today() {
               {next && nextIdea ? (
                 <Text style={ui.muted}>
                   Next due: {nextIdea.title} ·{" "}
-                  {new Date(next.dueAt).toLocaleString()}
+                  {formatLocaleDate(next.dueAt, formattingLocale, "due")} ·{" "}
+                  {formatRelativeDate(next.dueAt, now, formattingLocale)}
                 </Text>
               ) : (
                 <Text style={ui.muted}>

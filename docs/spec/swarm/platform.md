@@ -452,11 +452,11 @@ Specify tombstone and deprecation format for retired cards to preserve saved col
 - Queries for retired idea IDs return structured tombstone rather than throwing missing-key error.
 - Tombstone preserves user-authored reflections and reviews attached to the retired card.
 
-State: gated:decision. Seam: rules. Effort: small. Batch: platform-pack-manifest.
+State: dependency. Seam: rules. Effort: small. Batch: platform-pack-manifest.
 
 Dependencies: [S181](platform.md#s181), [S089](content.md#s089).
 
-Gate: Accept pack-qualified identity, retirement, missing-reference and reconnection semantics plus compatible portable-library migration before implementing tombstones..
+Gate: none recorded.
 
 Candidate ownership: `src/domain/pack-tombstones.ts`, `src/domain/pack-tombstones.test.ts`.
 
@@ -1252,7 +1252,7 @@ Detect device language via system settings while allowing user to choose explici
 - Preference 'language' in library allows explicit override (e.g. 'en', 'es', 'system').
 - Changing language updates active UI strings without requiring full app restart.
 
-State: ready. Seam: store. Effort: small. Batch: platform-i18n-foundation.
+State: complete. Seam: store. Effort: small. Batch: platform-i18n-foundation.
 
 Dependencies: [S221](platform.md#s221).
 
@@ -1272,7 +1272,7 @@ Ensure missing translation keys in non-English locales seamlessly fall back to E
 - Logs warning in development mode when falling back to English.
 - Never displays raw key path or empty text to the user.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-i18n-foundation.
+State: complete. Seam: rules. Effort: small. Batch: platform-i18n-foundation.
 
 Dependencies: [S222](platform.md#s222), [S223](platform.md#s223).
 
@@ -1292,11 +1292,11 @@ Provide a bounded Spanish prototype for the extracted navigation keys, with AI a
 - A reviewer record distinguishes AI draft from language-reviewed text.
 - Changing the preview language preserves routes, saves and learning.
 
-State: gated:decision. Seam: rules. Effort: small. Batch: platform-i18n-foundation.
+State: complete. Seam: rules. Effort: small. Batch: platform-i18n-foundation.
 
 Dependencies: [S224](platform.md#s224).
 
-Gate: Confirm the first supported language and a qualified reviewer before publishing translation-quality claims..
+Gate: none recorded.
 
 Candidate ownership: `src/locales/es.json`, `tests/es-locale.spec.ts`.
 
@@ -1332,7 +1332,7 @@ Audit UI layout styles, margins, and gesture directions under I18nManager.isRTL 
 - Verify tab bar icons, swipe arrows, and reader headers mirror correctly under RTL.
 - Ensure vertical card swipe gesture remains consistent across LTR and RTL modes.
 
-State: dependency. Seam: journey. Effort: small. Batch: platform-i18n-formatting.
+State: ready. Seam: journey. Effort: small. Batch: platform-i18n-formatting.
 
 Dependencies: [S221](platform.md#s221), [S223](platform.md#s223).
 
@@ -1352,7 +1352,7 @@ Update learning-history.ts and today.tsx to format calendar days and relative du
 - Formats review due dates using locale-specific short date patterns.
 - Handles timezone and daylight saving shifts consistently with active locale conventions.
 
-State: dependency. Seam: rules. Effort: small. Batch: platform-i18n-formatting.
+State: complete. Seam: rules. Effort: small. Batch: platform-i18n-formatting.
 
 Dependencies: [S223](platform.md#s223).
 

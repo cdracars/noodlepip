@@ -81,7 +81,7 @@ test("v1 through v5 load highlighting enabled in memory without rewriting existi
     await store.load();
     const { phase, library } = store.getSnapshot();
     assert.equal(phase, "ready");
-    assert.equal(library.version, 7);
+    assert.equal(library.version, 8);
     assert.equal(library.preferences.followAlongHighlight, true);
     assert.equal(library.collections[0].name, "Kept pocket");
     assert.deepEqual(library.collections[0].ideaIds, [ideas[0].id]);

@@ -1,6 +1,8 @@
 # Next local decisions for owner review
 
-Prepared 2026-11-30 against `3179e44`. **Every recommendation below is unapproved.** Each numbered group is separately selectable. Approval permits implementation, migration and verification; this document clears no gate and claims no completed task.
+**Owner approval recorded 2026-11-30:** Cody accepted the proposed defaults in this document. Implementation and verification remain required; publication, expert/translation-quality claims and actual content retirement remain separate.
+
+Prepared 2026-11-30 against `3179e44`. **All eleven groups were approved by Cody on 2026-11-30.** Each numbered group is separately selectable. Approval permits implementation, migration and verification; this document clears no gate and claims no completed task.
 
 The [task briefs](swarm/product-tasks.json), [portability rules](../library-portability.md), [approved learning controls](local-learning-decisions.md) and current domain rules govern existing behavior. These proposals add no service or automatic transmission.
 

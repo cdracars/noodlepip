@@ -108,6 +108,7 @@ test("history merge keeps the earliest known date and current preferences withou
     hiddenTopics: ["Science", "History"],
     followAlongHighlight: true,
     pinnedCollectionIds: [],
+    language: "system",
   });
   assert.deepEqual(mergeLibraries(merged, incoming), merged);
   assert.deepEqual(mergeLibraries(merged, merged), merged);
@@ -189,6 +190,7 @@ test("learning preferences validate, preserve learning and hide topics only from
     readerSize: "largest",
     followAlongHighlight: true,
     pinnedCollectionIds: [],
+    language: "system",
   });
   assert.deepEqual(after.readIds, []);
   assert.deepEqual(after.learningEvents, []);

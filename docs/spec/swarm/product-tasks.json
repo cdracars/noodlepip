@@ -32,8 +32,8 @@
       "Persist the selected preset through Store failure/retry; apply it only on deliberate feed refresh."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve preset meanings and ranking weights before changing discovery behavior.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/domain/feed.ts",
       "src/ui/swipe-feed.tsx",
@@ -100,8 +100,8 @@
       "A failed Store write leaves the current card and intended choice available for retry."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve persistent source-level feedback and merge semantics before adding a schema field.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/domain/feed.ts",
       "src/ui/swipe-feed.tsx",
@@ -260,8 +260,8 @@
       "Merge and migration preserve unknown old times honestly; no synthetic recency is assigned."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve the added timestamp model, merge policy and history-size budget.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/app/today.tsx",
       "src/ui/learning-timeline.tsx",
@@ -427,8 +427,8 @@
       "Save the budget only after validation and retain the previous goal on failure."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Decide whether time budgets belong in the product and approve estimation and goal coexistence rules.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/app/today.tsx",
       "src/ui/learning-timeline.tsx",
@@ -449,8 +449,8 @@
       "Persist choice through failure/retry without changing feed session, learning or native system appearance."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve surface palette and persistence scope before adding a new preference.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/app/story.tsx",
       "src/ui/story-contents.tsx",
@@ -561,8 +561,8 @@
       "Unsupported platforms provide a clear explanation without preventing reading."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve power-use policy and the matching Expo dependency before implementation.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/app/story.tsx",
       "src/ui/story-contents.tsx",
@@ -780,8 +780,8 @@
       "The UI distinguishes the original work date from the date Noodlepip authored the deck."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve date metadata semantics for books, translations, articles and editions before adding sort behavior.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/domain/catalog-search.ts",
       "src/app/(tabs)/explore.tsx",
@@ -826,8 +826,8 @@
       "Failed persistence keeps the draft; older libraries migrate without inventing presets."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve the preset count, schema and backup merge semantics.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/domain/catalog-search.ts",
       "src/app/(tabs)/explore.tsx",
@@ -1213,8 +1213,8 @@
       "Cancellation and malformed-file handling never remove local writing or imply publication."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve a portable deck format, user-content rights declaration and import identity rules.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/app/personal.tsx",
       "src/app/write.tsx",
@@ -1236,8 +1236,8 @@
       "Edit/merge/export preserve the attachment under explicit conflict and privacy rules."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve attachment fields, protocol restrictions and merge semantics before schema work.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/app/personal.tsx",
       "src/app/write.tsx",
@@ -1304,8 +1304,8 @@
       "Exact idea identity, private sharing consent and stale-edit review protections remain intact."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve the relationship between private decks and ordinary collections, plus saved-position semantics.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/app/personal.tsx",
       "src/app/write.tsx",
@@ -1471,8 +1471,8 @@
       "Offer a text equivalent; private content requires separate per-export consent."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "Approve export dimensions, renderer/dependencies and private-image consent scope.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/domain/idea-sharing.ts",
       "src/ui/share-idea-button.tsx",
@@ -1515,8 +1515,8 @@
       "The selected declaration appears in the exact preview and portable file; cancelling changes no stored license."
     ],
     "dependsOn": ["S056"],
-    "gate": "decision",
-    "gateReason": "Approve available rights declarations and wording; repository licensing cannot grant user-content rights.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/domain/idea-sharing.ts",
       "src/ui/share-idea-button.tsx",

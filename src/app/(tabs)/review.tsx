@@ -26,6 +26,8 @@ import { colors, ui } from "../../ui/theme";
 import { selectionState } from "../../ui/selection-state";
 import { useClock } from "../../ui/use-clock";
 import { copyText } from "../../platform/copy-text";
+import { useLocale } from "../../ui/locale-context";
+import { formatLocaleDate } from "../../domain/locale-dates";
 
 function RecallChoice({
   label,
@@ -83,6 +85,7 @@ function RecallCard({
   collectionId?: string;
 }) {
   const { library, store, phase, baselineRevision } = useLibrary();
+  const { formattingLocale } = useLocale();
   const [openedBaseline] = useState(baselineRevision);
   const [openedReview] = useState(() =>
     library.reviews.find((item) => item.ideaId === initialIdea.id),
@@ -329,13 +332,13 @@ function RecallCard({
           {againDue !== null && (
             <Text testID="recall-again-date" style={ui.muted}>
               Keep practicing next due: {new Date(againDue).toISOString()} (
-              {new Date(againDue).toLocaleString()})
+              {formatLocaleDate(againDue, formattingLocale, "due")})
             </Text>
           )}
           {rememberedDue !== null && (
             <Text testID="recall-remembered-date" style={ui.muted}>
               Remembered next due: {new Date(rememberedDue).toISOString()} (
-              {new Date(rememberedDue).toLocaleString()})
+              {formatLocaleDate(rememberedDue, formattingLocale, "due")})
             </Text>
           )}
           <Button
@@ -482,6 +485,7 @@ const reviewIntervalLabel = `${reviewIntervals.slice(0, -1).join(", ")} and then
 
 export default function Review() {
   const { library, phase, store, baselineRevision } = useLibrary();
+  const { formattingLocale } = useLocale();
   const { now, refresh } = useClock();
   const [grades, setGrades] = useState({ remembered: 0, again: 0 });
   const completed = grades.remembered + grades.again;
@@ -727,7 +731,7 @@ export default function Review() {
                 ) : (
                   <Text style={ui.body}>
                     {next
-                      ? `Next review: ${findIdea(library, next.ideaId)?.title ?? "Your next idea"} · ${new Date(next.dueAt).toLocaleString()}. Your schedule is saved.`
+                      ? `Next review: ${findIdea(library, next.ideaId)?.title ?? "Your next idea"} · ${formatLocaleDate(next.dueAt, formattingLocale, "due")}. Your schedule is saved.`
                       : skippedIds.length
                         ? "Start a new session to return to the ideas you skipped. Their schedules and saved reflections are unchanged."
                         : collectionId
@@ -808,7 +812,7 @@ export default function Review() {
                 <Text style={ui.muted}>
                   {item.dueAt === 0
                     ? "Saved due date: Ready before pausing"
-                    : `Saved due date: ${new Date(item.dueAt).toLocaleString()}`}
+                    : `Saved due date: ${formatLocaleDate(item.dueAt, formattingLocale, "due")}`}
                 </Text>
                 <Button
                   label={`Resume recall: ${findIdea(library, item.ideaId)?.title ?? "Unavailable idea"}`}

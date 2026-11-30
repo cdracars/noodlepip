@@ -1,6 +1,6 @@
 # Proposed route to 200 outcomes
 
-Baseline on 2026-11-30: 157 of 240 outcomes, commit `3179e44`. The route below contains 43 tasks unfinished at that baseline. S086 is now verified and pushed, bringing the current count to 158 and leaving 42 tasks on this route. Every prerequisite is either in this route or already recorded complete. This is a dependency plan, not completion evidence or approval.
+Baseline on 2026-11-30: 157 of 240 outcomes, commit `3179e44`. The route below contains 43 tasks unfinished at that baseline. The next verified checkpoint records 167 outcomes, leaving 33 on this route. The count includes decision and research outcomes; it is not a feature count. Every prerequisite is either in this route or already recorded complete. This is a dependency plan, not completion evidence or approval.
 
 | Group                              | Outcomes | Task IDs                                                                                 |
 | ---------------------------------- | -------- | ---------------------------------------------------------------------------------------- |
@@ -10,12 +10,12 @@ Baseline on 2026-11-30: 157 of 240 outcomes, commit `3179e44`. The route below c
 | Next editorial batch and target    | 7        | S101, S102, S103, S104, S105, S106, S107                                                 |
 | Review protocol                    | 1        | S086                                                                                     |
 
-## Decisions before implementation
+## Approved scope and remaining acceptance
 
 - [Local-feature defaults](next-local-decisions.md) cover the fifteen reading and private-creation outcomes.
 - [Archive and pack defaults](archive-pack-decisions.md) cover fourteen revision and pack outcomes. Local-file installation remains an option; no host or download origin is approved.
-- [Language plan](locale-implementation-plan.md) proposes a bounded Spanish AI-draft navigation preview. Human translation-quality claims remain gated on qualified review.
-- [Content mix and interim target](next-content-decisions.md) need owner acceptance. The finished Release D sample then needs separate approval before bulk drafting.
+- [Language plan](locale-implementation-plan.md) records the approved bounded Spanish AI-draft navigation preview. Human translation-quality claims remain gated on qualified review.
+- [Content mix and interim target](next-content-decisions.md) were approved on 2026-11-30. Cody also approved the revised James attention sample after requesting clearer language and everyday examples, unlocking the remaining four drafts.
 - [Review protocol](../content-review-protocol.md) can be implemented before expert appointment, as S086 explicitly allows. Named expert review, outreach and payment remain separate.
 
 ## Completion rule

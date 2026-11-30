@@ -1,5 +1,6 @@
 import { ideaTopics } from "./catalog.ts";
 import type { Library } from "./library.ts";
+import { formatLocaleDate } from "./locale-dates.ts";
 
 export interface LearningEvent {
   ideaId: string;
@@ -11,6 +12,7 @@ export interface LearningPreferences {
   readerSize: "standard" | "large" | "largest";
   followAlongHighlight: boolean;
   pinnedCollectionIds: string[];
+  language: "system" | "en" | "es";
 }
 export const learningEventLimit = 1000;
 export const defaultLearningPreferences = (): LearningPreferences => ({
@@ -19,6 +21,7 @@ export const defaultLearningPreferences = (): LearningPreferences => ({
   readerSize: "standard",
   followAlongHighlight: true,
   pinnedCollectionIds: [],
+  language: "system",
 });
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -26,8 +29,12 @@ function record(value: unknown): value is Record<string, unknown> {
 }
 export function parseLearningPreferences(
   value: unknown,
-  version: 5 | 6 | 7 = 7,
+  version: 5 | 6 | 7 | 8 = 8,
 ): LearningPreferences {
+  if (version < 8 && record(value) && "language" in value)
+    throw new Error(
+      "Navigation language requires library version 8. Your stored data was kept.",
+    );
   if (version < 7 && record(value) && "pinnedCollectionIds" in value)
     throw new Error(
       "Pinned collections require library version 7. Your stored data was kept.",
@@ -38,6 +45,10 @@ export function parseLearningPreferences(
     );
   if (
     !record(value) ||
+    (version >= 8 &&
+      value.language !== "system" &&
+      value.language !== "en" &&
+      value.language !== "es") ||
     !Array.isArray(value.hiddenTopics) ||
     value.hiddenTopics.length > ideaTopics.length ||
     value.hiddenTopics.some(
@@ -75,6 +86,12 @@ export function parseLearningPreferences(
       version >= 7 && Array.isArray(value.pinnedCollectionIds)
         ? [...value.pinnedCollectionIds]
         : [],
+    language:
+      version >= 8 && value.language === "en"
+        ? "en"
+        : version >= 8 && value.language === "es"
+          ? "es"
+          : "system",
   };
 }
 export function parseLearningEvents(
@@ -122,7 +139,12 @@ function deviceDate(now: number): Date {
 function dayKey(date: Date): string {
   return `${String(date.getFullYear()).padStart(4, "0")}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 }
-export function learningDays(library: Library, now: number, count = 7) {
+export function learningDays(
+  library: Library,
+  now: number,
+  count = 7,
+  locale?: string,
+) {
   const current = deviceDate(now);
   if (!Number.isInteger(count) || count < 1 || count > 366)
     throw new Error(
@@ -148,11 +170,7 @@ export function learningDays(library: Library, now: number, count = 7) {
     );
     return {
       day,
-      label: date.toLocaleDateString(undefined, {
-        weekday: "short",
-        month: "short",
-        day: "numeric",
-      }),
+      label: formatLocaleDate(date.getTime(), locale, "history"),
       count: events.length,
       ideaIds: events.map((event) => event.ideaId),
     };

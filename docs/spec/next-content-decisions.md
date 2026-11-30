@@ -1,6 +1,8 @@
 # Next content decisions for owner review
 
-Status on 2026-11-30: proposed, not approved. Source selection, sample quality and publication remain separate decisions. The existing United States first-release review scope applies.
+**Owner approval recorded 2026-11-30:** Cody accepted the proposed defaults in this document. Implementation and verification remain required; publication, expert/translation-quality claims and actual content retirement remain separate. Cody also approved the revised James sample on 2026-11-30 after requesting clearer language and everyday examples. The remaining four stories may be drafted; independent factual review and publication remain separate.
+
+Status on 2026-11-30: source mix/sample step and interim target/cadence approved. Source selection, sample quality and publication remain separate decisions. The existing United States first-release review scope applies.
 
 ## Release D source mix
 
@@ -14,7 +16,7 @@ Recommend five stories of five cards each, with one explained check per card. Th
 | Edward Thorndike, Animal Intelligence, represented Macmillan scan                              | Learning. Historical latch-box observations and their experimental limits.                                | Verify the scan's date/title page and bounded experiment text. Do not turn animal observations into proven human study advice.                        |
 | William James, Principles of Psychology, volume 1, 1890, chapter XI                            | Attention. James's account of attention and selective experience as a historical argument.                | Inspect the Holt edition and chapter XI, including printed pages 402, 403 and 420. Separate his argument from modern empirical claims.                |
 
-Start with the five-card James attention sample. Each card will distinguish a located source argument, an original editorial example and its limit. Exact source editions and per-card claim maps must pass the existing provenance rules. Review the finished sample before drafting the remaining four works. Original paraphrase and newly authored examples are the output; no source passage, image, scan or publisher notice is bundled. Protected article texts remain protected. If edition or reuse evidence cannot support the proposed treatment, report the gap and seek a replacement choice rather than quietly substituting a source.
+Start with the five-card James attention sample. Each card will distinguish a located source argument, an original editorial example and its limit. Exact source editions and per-card claim maps must pass the existing provenance rules. The revised sample was approved on 2026-11-30; use its clearer language and everyday examples for the remaining four works. Original paraphrase and newly authored examples are the output; no source passage, image, scan or publisher notice is bundled. Protected article texts remain protected. If edition or reuse evidence cannot support the proposed treatment, report the gap and seek a replacement choice rather than quietly substituting a source.
 
 Source URLs and retrieval evidence are in the survey. Selection authorizes research and the sample, not copying rights or publication. A later factual pass and catalog integration retain their acceptance checks. Named expert sign-off and distribution approval remain separate.
 

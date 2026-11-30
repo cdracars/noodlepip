@@ -15,7 +15,7 @@ export interface CatalogSearchOptions {
   learning?: "all" | "learned" | "unlearned";
   availability?: "all" | "watch" | "try";
   length?: "all" | LengthBand;
-  sort?: "relevance" | "title" | "shortest";
+  sort?: "relevance" | "title" | "shortest" | "oldest" | "newest";
   includeHidden?: boolean;
 }
 export type LengthBand = "short" | "medium" | "long";
@@ -570,13 +570,23 @@ export function searchCatalog(
         { title: 100, author: 70, source: 60, topic: 30, body: 10 }[field],
       0,
     );
+  const sourceYearOrder = (a?: Story, b?: Story) => {
+    const left = a?.publicationYear;
+    const right = b?.publicationYear;
+    if (left === undefined) return right === undefined ? 0 : 1;
+    if (right === undefined) return -1;
+    return options.sort === "newest" ? right - left : left - right;
+  };
+  const sortingByYear = options.sort === "oldest" || options.sort === "newest";
   matches.sort((a, b) =>
-    options.sort === "title"
-      ? titleOrder(a.idea, b.idea)
-      : options.sort === "shortest"
-        ? a.words - b.words || titleOrder(a.idea, b.idea)
-        : relevance(b) - relevance(a) ||
-          (query ? titleOrder(a.idea, b.idea) : 0),
+    sortingByYear
+      ? sourceYearOrder(a.story, b.story) || titleOrder(a.idea, b.idea)
+      : options.sort === "title"
+        ? titleOrder(a.idea, b.idea)
+        : options.sort === "shortest"
+          ? a.words - b.words || titleOrder(a.idea, b.idea)
+          : relevance(b) - relevance(a) ||
+            (query ? titleOrder(a.idea, b.idea) : 0),
   );
   const storyMatches = stories.flatMap((story) => {
     const candidates = matches.filter((match) => match.story?.id === story.id);
@@ -609,19 +619,21 @@ export function searchCatalog(
     ];
   });
   storyMatches.sort((a, b) =>
-    options.sort === "title"
-      ? titleOrder(a.story, b.story)
-      : options.sort === "shortest"
-        ? a.cards.reduce(
-            (sum, card) => sum + card.body.trim().split(/\s+/u).length,
-            0,
-          ) -
-            b.cards.reduce(
+    sortingByYear
+      ? sourceYearOrder(a.story, b.story) || titleOrder(a.story, b.story)
+      : options.sort === "title"
+        ? titleOrder(a.story, b.story)
+        : options.sort === "shortest"
+          ? a.cards.reduce(
               (sum, card) => sum + card.body.trim().split(/\s+/u).length,
               0,
-            ) || titleOrder(a.story, b.story)
-        : matches.findIndex((match) => match.story?.id === a.story.id) -
-          matches.findIndex((match) => match.story?.id === b.story.id),
+            ) -
+              b.cards.reduce(
+                (sum, card) => sum + card.body.trim().split(/\s+/u).length,
+                0,
+              ) || titleOrder(a.story, b.story)
+          : matches.findIndex((match) => match.story?.id === a.story.id) -
+            matches.findIndex((match) => match.story?.id === b.story.id),
   );
   const suggestions =
     matches.length === 0 && query.length > 0

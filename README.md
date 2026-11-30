@@ -1,6 +1,6 @@
 ﻿# Noodlepip
 
-Version 0.20 connects five approved book stories to the development catalog: Bacon, James, Poincare, Wallas and Emerson. That adds 25 cards and 25 explained checks. Named expert review and public release remain separate; the frozen phone preview stays on version 0.18. Collection descriptions, three pinned collections and recall pause/resume remain available in schema 7.
+Version 0.21 adds a saved language choice with a clearly labeled Spanish AI-draft navigation preview, locale-aware dates, documented source-year sorting and an optional session-only reader wake request. Schema 8 preserves earlier library data. The revised James attention sample is approved for the next development batch; its other four stories are being drafted outside the live catalog. Named expert review and public release remain separate; the frozen phone preview stays on version 0.18.
 
 **Tiny ideas. Good for your noodle.**
 

@@ -156,7 +156,7 @@ export function mergeLibraries(current: Library, incoming: Library): Library {
   }
   return parseLibrary(
     JSON.stringify({
-      version: 7,
+      version: 8,
       collections,
       readIds: [...new Set([...current.readIds, ...remappedIncoming.readIds])],
       reviews,

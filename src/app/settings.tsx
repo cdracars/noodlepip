@@ -19,10 +19,12 @@ import {
 } from "../domain/discovery";
 import type { Library } from "../domain/library";
 import { setFollowAlongHighlight } from "../domain/learning-history";
+import type { LanguagePreference } from "../domain/locale";
 import { findIdea, isPersonalIdea } from "../domain/personal-ideas";
 import { storyForIdea } from "../domain/stories";
 import { Button, LibraryStatus } from "../ui/components";
 import { useLibrary } from "../ui/library-context";
+import { useLocale } from "../ui/locale-context";
 import { selectionState } from "../ui/selection-state";
 import { TopicVisibility } from "../ui/topic-visibility";
 import { colors, ui } from "../ui/theme";
@@ -173,6 +175,7 @@ export default function Settings() {
           </Link>
         </View>
         {preferencesOpened && <TopicVisibility key={baselineRevision} />}
+        {preferencesOpened && <LanguagePreferences key={baselineRevision} />}
         {preferencesOpened && (
           <View style={ui.card}>
             <Text accessibilityRole="header" style={ui.heading}>
@@ -520,6 +523,103 @@ function More({
       </Text>
       <Button label={label} onPress={onPress} />
     </>
+  );
+}
+
+function LanguagePreferences() {
+  const { library, phase, store } = useLibrary();
+  const { locale } = useLocale();
+  const [draft, setDraft] = useState<LanguagePreference>(
+    library.preferences.language,
+  );
+  const [busy, setBusy] = useState(false);
+  const writing = useRef(false);
+  const [feedback, setFeedback] = useState<{
+    failed: boolean;
+    text: string;
+  } | null>(null);
+  async function saveLanguage() {
+    if (writing.current || phase !== "ready") return;
+    writing.current = true;
+    setBusy(true);
+    setFeedback(null);
+    try {
+      await store.update((current) => ({
+        ...current,
+        preferences: { ...current.preferences, language: draft },
+      }));
+      setFeedback({ failed: false, text: "Language saved." });
+    } catch {
+      setFeedback({
+        failed: true,
+        text: "Could not save language. Your selection is still here. The change is not confirmed. Reload stored data before retrying if needed.",
+      });
+    } finally {
+      writing.current = false;
+      setBusy(false);
+    }
+  }
+  const disabled = busy || phase !== "ready";
+  return (
+    <View style={[ui.card, styles.card]}>
+      <Text accessibilityRole="header" style={ui.heading}>
+        Navigation language
+      </Text>
+      <Text style={ui.body}>
+        Choose the language for the four main navigation tabs. Your writing,
+        saved ideas and learning stay as they are.
+      </Text>
+      <Text style={ui.muted}>
+        Active navigation: {locale === "es" ? "Español (AI draft)" : "English"}.
+      </Text>
+      <View style={ui.row}>
+        {(
+          [
+            ["system", "Use system language"],
+            ["en", "English"],
+            ["es", "Español (AI draft)"],
+          ] as const
+        ).map(([value, label]) => (
+          <Pressable
+            key={value}
+            accessibilityRole="button"
+            accessibilityLabel={label}
+            {...selectionState(draft === value, disabled)}
+            disabled={disabled}
+            style={[ui.chip, draft === value && ui.chipActive]}
+            onPress={() => {
+              setDraft(value);
+              setFeedback(null);
+            }}
+          >
+            <Text style={[ui.chipText, draft === value && styles.selectedText]}>
+              {label}
+            </Text>
+          </Pressable>
+        ))}
+      </View>
+      <Text style={ui.muted}>
+        AI draft navigation only. Other text uses English fallback.
+      </Text>
+      <Text style={ui.muted}>
+        Spanish draft generated with Codex; no qualified language review
+        recorded.
+      </Text>
+      <Button
+        label="Save language"
+        disabled={disabled || draft === library.preferences.language}
+        onPress={() => void saveLanguage()}
+      />
+      {feedback && (
+        <Text
+          accessibilityRole={feedback.failed ? "alert" : undefined}
+          accessibilityLiveRegion="polite"
+          style={feedback.failed ? styles.danger : ui.muted}
+        >
+          {feedback.text}
+        </Text>
+      )}
+    </View>
   );
 }
 

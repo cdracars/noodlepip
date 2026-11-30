@@ -151,11 +151,11 @@ Retiring a card writes a tombstone with ID, title, reason and optional replaceme
 - A failed tombstone write publishes no change and retries safely under fault injection.
 - The schema change follows the migration rule in docs/architecture.md and has existing-data tests.
 
-State: gated:decision. Seam: store. Effort: medium. Batch: corrections-store.
+State: ready. Seam: store. Effort: medium. Batch: corrections-store.
 
 Dependencies: [S087](content.md#s087).
 
-Gate: Approve retirement, missing-content and review-reconnection semantics before changing portable state; preserve saved text/references and old backups..
+Gate: none recorded.
 
 Candidate ownership: `src/domain/corrections.ts`, `src/domain/library.ts`, `src/domain/library.test.ts`, `src/domain/collections.ts`.
 
@@ -170,11 +170,11 @@ Give each bundled card, check and story a revision identifier that a correction 
 - Cards have stable revision identities, and reflections retain the identity and original text snapshot required by the accepted bounded archive contract.
 - Migration, backup/merge, missing-revision and size/failure paths preserve existing bytes and never silently reassign a reflection to updated text.
 
-State: gated:decision. Seam: store. Effort: medium. Batch: corrections-store.
+State: dependency. Seam: store. Effort: medium. Batch: corrections-store.
 
 Dependencies: [S088](content.md#s088), [S146](content.md#s146).
 
-Gate: Accept the bounded revision archive and migration/backup contract before adding immutable historical snapshots to portable state..
+Gate: none recorded.
 
 Candidate ownership: `src/domain/library.ts`, `src/domain/migration-v5.test.ts`, `src/domain/catalog.ts`, `src/domain/personal-ideas.ts`.
 
@@ -408,11 +408,11 @@ Cody approves the technology, learning and attention candidates that become stor
 - A named Release D source list records its intended topics, primary-source editions and verification plan.
 - The source mix is explicitly accepted before sample drafting; representative sample approval is a separate gate before bulk drafting.
 
-State: gated:decision. Seam: research. Effort: small. Batch: rel-d-sources.
+State: complete. Seam: research. Effort: small. Batch: rel-d-sources.
 
 Dependencies: [S100](content.md#s100).
 
-Gate: D3 and G06: source mix and representative samples need Cody's approval before content beyond the preview is drafted..
+Gate: none recorded.
 
 Candidate ownership: `docs/release-d-sources.md`.
 
@@ -428,7 +428,7 @@ Draft one approved five-card story in src/domain/release-d.ts with a per-card fa
 - The story passes the S081 provenance validator with no missing fields.
 - Card text is original paraphrase, and any quotation is short.
 
-State: dependency. Seam: rules. Effort: medium. Batch: rel-d-content.
+State: complete. Seam: rules. Effort: medium. Batch: rel-d-content.
 
 Dependencies: [S101](content.md#s101).
 
@@ -448,11 +448,11 @@ Add the remaining approved technology, learning and attention stories with their
 - Each check explanation cites its card's source or declares itself editorial.
 - The Release D provenance file has one claim-map row for every new card.
 
-State: gated:decision. Seam: rules. Effort: medium. Batch: rel-d-content.
+State: ready. Seam: rules. Effort: medium. Batch: rel-d-content.
 
 Dependencies: [S102](content.md#s102), [S082](content.md#s082).
 
-Gate: Approve the representative sample produced by the prerequisite task before broader drafting; source-list approval alone does not approve sample quality..
+Gate: none recorded.
 
 Candidate ownership: `src/domain/release-d.ts`, `docs/release-d-provenance.md`.
 
@@ -508,11 +508,11 @@ Cody sets a realistic interim target between the 30-card preview bar and the pro
 - It states which launch-bar items remain open and which are deferred.
 - The record is dated and passed to root for the product spec.
 
-State: gated:decision. Seam: research. Effort: small. Batch: launch-bar.
+State: complete. Seam: research. Effort: small. Batch: launch-bar.
 
 Dependencies: [S085](content.md#s085).
 
-Gate: D7: launch quantity and editorial capacity are Cody's decisions. The product spec leaves them open..
+Gate: none recorded.
 
 Candidate ownership: `docs/product-spec.md`.
 
@@ -528,7 +528,7 @@ Identify book-based story candidates that would move the catalog toward the 15 b
 - Candidates that need a jurisdiction-specific decision are flagged, not decided.
 - The list is kept in the source files for Releases C and D.
 
-State: dependency. Seam: research. Effort: medium. Batch: launch-bar.
+State: ready. Seam: research. Effort: medium. Batch: launch-bar.
 
 Dependencies: [S106](content.md#s106).
 

@@ -536,8 +536,8 @@
       "Tombstone preserves user-authored reflections and reviews attached to the retired card."
     ],
     "dependsOn": ["S181", "S089"],
-    "gate": "decision",
-    "gateReason": "Accept pack-qualified identity, retirement, missing-reference and reconnection semantics plus compatible portable-library migration before implementing tombstones.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/domain/pack-tombstones.ts",
       "src/domain/pack-tombstones.test.ts"
@@ -1450,8 +1450,8 @@
       "Changing the preview language preserves routes, saves and learning."
     ],
     "dependsOn": ["S224"],
-    "gate": "decision",
-    "gateReason": "Confirm the first supported language and a qualified reviewer before publishing translation-quality claims.",
+    "gate": null,
+    "gateReason": "",
     "files": ["src/locales/es.json", "tests/es-locale.spec.ts"],
     "seam": "rules",
     "effort": "small",

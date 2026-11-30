@@ -1,5 +1,17 @@
 # Validation - 2026-11-30
 
+## Version 0.21 local language and approved James sample
+
+Cody approved the revised James attention sample after requesting clearer language and everyday examples. S103 is unlocked for the remaining four works; source mix, independent factual review and public distribution remain separate. The three sample tests pass with per-card source/application/limit maps and complete author self-check provenance. No Release D draft is imported by the runtime catalog.
+
+Ten fresh-production browser journeys pass for saved language selection, the eight-key Spanish AI-draft navigation preview, locale date display, explicit reader wake and documented source-year sorting. The wider run passed369 of371; failures were the old schema7 expectation and old long date format. Both affected files pass6/6 after expectation reconciliation, preserving their storage and pause/recall assertions. iOS and Android JavaScript exports pass with SDK58-compatible expo-keep-awake and react-native-view-shot dependencies; no native binary/device was run. The web cache is9e77de1aece391f4ccc9 with221 static files.
+
+Schema8 adds only the language field and20 canonical units. Literal v7 raw/canonical limits remain546799; current maximum546819. Existing-data and real Store tests cover no-write migration, near-cap data, failure/retry, Merge/Replace and backup round trips. Independent read-only review found no concrete defects and ran50 locale/migration/date/publication-parser tests successfully. Intl fallbacks and local calendar-day comparisons preserve DST membership and stored instants.
+
+The full rules check initially exposed an answer-length cue after a root wording cleanup. The correct option was shortened without changing meaning; the sample audit now passes. A later coordinated run encountered newly created D tests before their paired modules; it is not recorded as a product failure or a completed full check. After both draft owners froze, the final full check passed **628/628 Node tests**, strict typecheck, zero-warning lint, content and backlog checks. The task record is **167/240**, including decision/research outcomes, subject to pushed backup. Pure preset/archive modules remain foundations, with no completion credit. Physical device power, language quality, expert sign-off and publication remain unverified.
+
+Local receipts: .expo/campaign-local-{browser-accepted,browser-full,browser-reconciled,ios-accepted,android-accepted}.log. The phone preview remains on frozen version0.18.
+
 ## Translation fallback foundation
 
 S224 remains partial: `createTranslator` accepts an isolated catalog and explicit development-warning options, retaining the typed English default API. Missing, blank, nonstring or incompatible-placeholder translations fall back to English with validated interpolation, then readable unavailable text. Own data descriptors prevent catalog/parameter getters from running. Diagnostics are bounded per instance and never include unknown keys or private parameter values.

@@ -61,7 +61,12 @@ test("pause and explicit resume preserve recall history and return an overdue id
     page.getByRole("heading", { name: "Paused ideas", exact: true }),
   ).toBeVisible();
   const savedDueDate = await page.evaluate(
-    (dueAt) => `Saved due date: ${new Date(dueAt).toLocaleString()}`,
+    (dueAt) =>
+      `Saved due date: ${new Intl.DateTimeFormat("en-US", {
+        calendar: "gregory",
+        dateStyle: "short",
+        timeStyle: "short",
+      }).format(dueAt)}`,
     review.dueAt,
   );
   await expect(page.getByText(savedDueDate, { exact: true })).toBeVisible();

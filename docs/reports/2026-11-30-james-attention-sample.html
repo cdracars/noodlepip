@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>James attention sample for review</title
+  ><style>
+    :root {
+      font-family: var(--font-sans, system-ui);
+      color: var(--foreground, #173f35);
+    }
+    body {
+      margin: 0;
+    }
+    p {
+      line-height: 1.65;
+    }
+    h1 {
+      font-size: 1.75rem;
+    }
+    h2 {
+      font-size: 1.2rem;
+      line-height: 1.35;
+    }
+    article {
+      padding: 16px;
+      margin: 16px 0;
+      background: var(--card, #f7f5ed);
+      border: 1px solid var(--border, #ccd8ce);
+      border-radius: var(--radius, 12px);
+    }
+    .muted {
+      color: var(--muted-foreground, #55695d);
+      font-size: 0.9rem;
+    }
+    .prompt {
+      border-left: 3px solid var(--primary, #738f64);
+      padding-left: 12px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 650;
+      padding: 10px 0;
+    }
+    li {
+      line-height: 1.55;
+      margin: 8px 0;
+    }
+    a {
+      color: var(--primary, #356954);
+    }
+    .steps {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .steps span {
+      padding: 8px 10px;
+      background: var(--secondary, #e7ebde);
+      border-radius: var(--radius, 8px);
+    }
+    button {
+      font: inherit;
+      cursor: pointer;
+      padding: 10px 16px;
+      color: var(--foreground, #173f35);
+      background: var(--secondary, #e7ebde);
+      border: 1px solid var(--border, #ccd8ce);
+      border-radius: var(--radius, 8px);
+    }
+    button:disabled {
+      opacity: 0.5;
+      cursor: default;
+    }
+    .paging {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    article[hidden] {
+      display: none;
+    }
+  </style>
+  <main>
+    <h1>What attention selects</h1>
+    <p>
+      Revised sample: five ideas from William James, using familiar school and
+      homework examples. The book is from 1890. These cards describe his
+      historical arguments, with optional questions for the reader.
+    </p>
+    <div class="steps" aria-label="Story order">
+      <span>1. Notice</span><span>2. Choose</span><span>3. Connect</span
+      ><span>4. Return</span><span>5. Ask</span>
+    </div>
+    <p class="muted">
+      AI-written draft with author self-check. Independent factual review,
+      expert review and publication are separate. Approving this sample allows
+      drafting the other four selected works.
+    </p>
+    <article class="sample-card">
+      <div class="muted">Card 1 of 5</div>
+      <h2>You don&#39;t notice everything around you</h2>
+      <p>
+        Imagine you and a friend leaving the same class. You noticed a poster
+        for the school play. Your friend noticed a new football on the
+        teacher&#39;s desk. You were in the same room, but different things
+        caught your interest. James argued that what we notice helps shape our
+        experience. We don&#39;t simply take in everything around us equally.
+        Try asking a friend what they noticed today that you missed. Their
+        answer might add to your picture of the day. Missing a detail
+        doesn&#39;t make that detail unimportant.
+      </p>
+      <p class="prompt">What did someone else notice today that you missed?</p>
+      <details>
+        <summary>Try the short check</summary>
+        <p>
+          You notice a play poster; your friend notices a football. What does
+          the example ask you to compare?
+        </p>
+        <ol type="A">
+          <li>Who remembered more of the teacher&#39;s lesson</li>
+          <li>What was there and what each person noticed</li>
+          <li>Which object was most important to the class</li>
+        </ol>
+        <details>
+          <summary>Show the answer and explanation</summary>
+          <p>
+            <strong>Answer B.</strong> James argued that experience involves
+            what we notice, not just everything around us. The imagined
+            classroom makes that difference easier to picture.
+          </p>
+          <p class="muted">
+            William James, The Principles of Psychology, vol. I (Henry Holt, New
+            York, 1890), chapter XI, pp. 402-403
+          </p>
+        </details>
+      </details>
+    </article>
+    <article class="sample-card">
+      <div class="muted">Card 2 of 5</div>
+      <h2>Choose what gets your attention next</h2>
+      <p>
+        Imagine working on a math problem while your phone lights up. You could
+        read the message or work out the next step. James described attention as
+        making one thing clear while stepping back from other things. Our
+        everyday example turns that idea into a choice: name what you want to do
+        next, then decide whether to leave the message for later. You could put
+        the phone out of reach while you try. Choosing the homework doesn&#39;t
+        prove it matters most; an urgent message could deserve your attention
+        instead.
+      </p>
+      <p class="prompt">What do you want to do next, and what could wait?</p>
+      <details>
+        <summary>Try the short check</summary>
+        <p>
+          You choose the next math step instead of opening a message. Which
+          description fits the card?
+        </p>
+        <ol type="A">
+          <li>You focus on the problem and leave the message for later</li>
+          <li>You decide that every message matters less than your homework</li>
+          <li>You learn that moving a phone guarantees correct math answers</li>
+        </ol>
+        <details>
+          <summary>Show the answer and explanation</summary>
+          <p>
+            <strong>Answer A.</strong> James described one thing becoming clear
+            while we step back from other things. Choosing the next math step
+            illustrates that idea. The phone action is our suggestion, not a
+            study result.
+          </p>
+          <p class="muted">
+            William James, The Principles of Psychology, vol. I (Henry Holt, New
+            York, 1890), chapter XI, pp. 403-404
+          </p>
+        </details>
+      </details>
+    </article>
+    <article class="sample-card">
+      <div class="muted">Card 3 of 5</div>
+      <h2>Find a reason to care about a dull task</h2>
+      <p>
+        Imagine making a budget for a class party. Adding prices feels dull, but
+        you want enough money left for a game everyone can play. James described
+        a difference between finding something interesting by itself and caring
+        about it because it connects to something else. In our example, the sums
+        matter because they help you plan the party. For a task you keep putting
+        off, ask what it helps you do that you care about. That connection gives
+        the task a purpose, but it might still feel boring.
+      </p>
+      <p class="prompt">
+        What does a dull task help you do that you care about?
+      </p>
+      <details>
+        <summary>Try the short check</summary>
+        <p>Why do the party sums matter to the pupil in the card?</p>
+        <ol type="A">
+          <li>The pupil enjoys adding prices for its own sake</li>
+          <li>The pupil notices the bright colors on the price list</li>
+          <li>The pupil wants money left for a party game</li>
+        </ol>
+        <details>
+          <summary>Show the answer and explanation</summary>
+          <p>
+            <strong>Answer C.</strong> James described interest that comes from
+            a connection to something else. Here the pupil cares about the game,
+            which gives the sums a purpose. The sums may still feel boring.
+          </p>
+          <p class="muted">
+            William James, The Principles of Psychology, vol. I (Henry Holt, New
+            York, 1890), chapter XI, pp. 416-417
+          </p>
+        </details>
+      </details>
+    </article>
+    <article class="sample-card">
+      <div class="muted">Card 4 of 5</div>
+      <h2>Notice when you come back</h2>
+      <p>
+        Imagine reading a page for homework. Halfway down, you realize
+        you&#39;ve been thinking about lunch. You find the last sentence you
+        remember and start there again. James described staying with a topic as
+        repeated efforts to return, with stretches when interest carries you
+        along. Our example suggests noticing the moment you come back, as well
+        as the moment you drift away. You could name your next small step: read
+        this paragraph and say what it means. Coming back doesn&#39;t show that
+        you understood the page; you still need to check.
+      </p>
+      <p class="prompt">
+        If your mind wanders, what small step could you return to?
+      </p>
+      <details>
+        <summary>Try the short check</summary>
+        <p>
+          You notice thoughts of lunch, then return to your reading. What fits
+          James&#39;s account in the card?
+        </p>
+        <ol type="A">
+          <li>A return is part of continuing your work on the page</li>
+          <li>A return proves that you understand everything on the page</li>
+          <li>A return tells you exactly how long anyone pays attention</li>
+        </ol>
+        <details>
+          <summary>Show the answer and explanation</summary>
+          <p>
+            <strong>Answer A.</strong> James described repeated efforts to
+            return, with interest holding a topic in between. Our reading
+            example invites you to notice a return and choose a small next step.
+          </p>
+          <p class="muted">
+            William James, The Principles of Psychology, vol. I (Henry Holt, New
+            York, 1890), chapter XI, pp. 420-421
+          </p>
+        </details>
+      </details>
+    </article>
+    <article class="sample-card">
+      <div class="muted">Card 5 of 5</div>
+      <h2>Ask a new question about the same thing</h2>
+      <p>
+        Imagine your group is making a poster about rainforests. You&#39;ve
+        listed animals, but now you&#39;re stuck rereading the list. Try a
+        different question: how do those animals find food? You are still
+        working on rainforests, but looking at another part of the topic. James
+        supported Helmholtz&#39;s idea of asking new questions, then discussed
+        looking at a topic in different ways. Our poster example gives you one
+        way to try that. A new question offers something else to explore; it
+        doesn&#39;t promise to keep you interested or finish the project for
+        you.
+      </p>
+      <p class="prompt">
+        What new question could you ask about a project you&#39;re working on?
+      </p>
+      <details>
+        <summary>Try the short check</summary>
+        <p>
+          Your rainforest group is stuck rereading its animal list. Which move
+          matches the card&#39;s suggestion?
+        </p>
+        <ol type="A">
+          <li>Copy the same animal list onto another piece of paper</li>
+          <li>Ask how the animals on the list find their food</li>
+          <li>Switch to a different project whenever a question feels hard</li>
+        </ol>
+        <details>
+          <summary>Show the answer and explanation</summary>
+          <p>
+            <strong>Answer B.</strong> James supported Helmholtz&#39;s idea of
+            new questions and discussed different ways of looking at a topic.
+            Asking about food keeps rainforests as the topic while giving the
+            group another question.
+          </p>
+          <p class="muted">
+            William James, The Principles of Psychology, vol. I (Henry Holt, New
+            York, 1890), chapter XI, pp. 422-424
+          </p>
+        </details>
+      </details>
+    </article>
+    <nav class="paging" aria-label="Sample cards">
+      <button id="previous" type="button">Previous card</button
+      ><span id="position" aria-live="polite"></span
+      ><button id="next" type="button">Next card</button>
+    </nav>
+    <p>
+      <a href="https://archive.org/details/principlesofpsyc001jame"
+        >Exact 1890 source edition</a
+      >. Title and copyright images were checked. No book text or images are
+      bundled in this review.
+    </p>
+  </main>
+  <script>
+    const cards = [...document.querySelectorAll(".sample-card")];
+    let current = 0;
+    function show() {
+      cards.forEach((card, index) => (card.hidden = index !== current));
+      document.getElementById("previous").disabled = current === 0;
+      document.getElementById("next").disabled = current === cards.length - 1;
+      document.getElementById("position").textContent =
+        current + 1 + " / " + cards.length;
+    }
+    document.getElementById("previous").onclick = () => {
+      current--;
+      show();
+    };
+    document.getElementById("next").onclick = () => {
+      current++;
+      show();
+    };
+    show();
+  </script>
+</html>

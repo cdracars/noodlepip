@@ -1,7 +1,8 @@
 import { Platform, Pressable, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { colors } from "./theme";
-import { t, type MessageKey } from "../domain/i18n";
+import { type MessageKey } from "../domain/i18n";
+import { useLocale } from "./locale-context";
 
 const destinations = [
   {
@@ -38,13 +39,18 @@ export function MainNavigation({
   current: string;
   onSelect: (name: string) => void;
 }) {
+  const { t, locale } = useLocale();
   const dark = current === "index";
   return (
     <SafeAreaView
       edges={["bottom", "left", "right"]}
       style={[styles.surface, dark && styles.dark]}
     >
-      <View accessibilityRole="tablist" style={styles.row}>
+      <View
+        accessibilityRole="tablist"
+        style={styles.row}
+        {...(Platform.OS === "web" ? { lang: locale } : {})}
+      >
         {destinations.map((item) => {
           const selected = item.name === current;
           return (

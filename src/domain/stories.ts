@@ -3,8 +3,12 @@ import { discoveryStories } from "./discovery-content.ts";
 import { releaseAStories } from "./release-a.ts";
 import { releaseBStories } from "./release-b.ts";
 import { releaseCStories } from "./release-c.ts";
+import {
+  sourcePublicationYears,
+  type SourcePublication,
+} from "./source-publication-years.ts";
 
-export interface Story {
+export interface Story extends Partial<SourcePublication> {
   id: string;
   title: string;
   subtitle: string;
@@ -41,7 +45,10 @@ export const stories: readonly Story[] = [
   ...discoveryStories,
   ...releaseAStories,
   ...releaseBStories,
-  ...releaseCStories,
+  ...releaseCStories.map((story) => ({
+    ...story,
+    ...sourcePublicationYears[story.id],
+  })),
   ...originals.flatMap(({ topic, titles, accent }) =>
     titles.map((title, part) => ({
       id: `story-original-${topic.toLowerCase()}-${part + 1}`,

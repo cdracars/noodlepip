@@ -137,6 +137,26 @@ export default function Explore() {
     )
     .slice(0, 3);
   const displayedMatches = filtered.slice(0, visibleCount);
+  const sortingByYear = sort === "oldest" || sort === "newest";
+  const resultShelves = sortingByYear
+    ? [
+        {
+          title: "Documented source years",
+          entries: found.filter(
+            ({ story }) => story.publicationYear !== undefined,
+          ),
+        },
+        {
+          title: "Unknown source year",
+          entries: found.filter(
+            ({ story }) => story.publicationYear === undefined,
+          ),
+        },
+      ]
+    : shelves.map((shelf) => ({
+        ...shelf,
+        entries: found.filter(({ story }) => story.kind === shelf.kind),
+      }));
   return (
     <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
       <ScrollView
@@ -292,6 +312,8 @@ export default function Explore() {
                 ["relevance", "Relevance"],
                 ["title", "Title A to Z"],
                 ["shortest", "Shortest first"],
+                ["oldest", "Oldest source first"],
+                ["newest", "Newest source first"],
               ]}
             />
             <ChoiceGroup
@@ -335,13 +357,18 @@ export default function Explore() {
           {found.length} {found.length === 1 ? "story" : "stories"} on the
           shelves
         </Text>
-        {shelves.map((shelf) => {
-          const entries = found.filter(
-            (entry) => entry.story.kind === shelf.kind,
-          );
+        {sortingByYear && (
+          <Text style={ui.muted}>
+            Source publication years, not deck creation dates. Unknown years
+            come last. Translation and edition dates are labelled. This sort is
+            for this session.
+          </Text>
+        )}
+        {resultShelves.map((shelf) => {
+          const entries = shelf.entries;
           if (entries.length === 0) return null;
           return (
-            <View key={shelf.kind} style={styles.shelf}>
+            <View key={shelf.title} style={styles.shelf}>
               <Text accessibilityRole="header" style={ui.heading}>
                 {shelf.title}
               </Text>
@@ -376,6 +403,7 @@ export default function Explore() {
                           {story.title}
                         </Text>
                         <Text style={ui.muted}>By {story.author}</Text>
+                        {sortingByYear && <SourceYear story={story} />}
                         <Text style={ui.body}>{story.subtitle}</Text>
                         <Text style={ui.muted}>
                           {cards.length} {cards.length === 1 ? "card" : "cards"}
@@ -489,6 +517,16 @@ export default function Explore() {
         {groupMode === "flat"
           ? displayedMatches.map((match, index) => (
               <View key={match.idea.id} style={styles.result}>
+                {sortingByYear &&
+                  match.story?.publicationYear === undefined &&
+                  (index === 0 ||
+                    displayedMatches[index - 1].story?.publicationYear !==
+                      undefined) && (
+                    <Text accessibilityRole="header" style={ui.heading}>
+                      Unknown source year
+                    </Text>
+                  )}
+                {sortingByYear && <SourceYear story={match.story} />}
                 {needle && match.matchedIn.length > 0 && (
                   <Text style={ui.muted}>{matchDescription(match)}</Text>
                 )}
@@ -509,45 +547,57 @@ export default function Explore() {
                 <IdeaCard idea={match.idea} index={index} />
               </View>
             ))
-          : groupMatchesBySource(displayedMatches).map((group) => (
-              <View key={group.sourceId} style={styles.shelf}>
-                <View style={styles.groupHeader}>
-                  <Text accessibilityRole="header" style={ui.heading}>
-                    {group.sourceTitle}
-                  </Text>
-                  {group.sourceAuthor && (
-                    <Text style={ui.muted}>By {group.sourceAuthor}</Text>
-                  )}
-                  {group.isPersonal && (
-                    <Text style={ui.muted}>Your private writing</Text>
-                  )}
-                </View>
-                {group.ideas.map((match, index) => (
-                  <View key={match.idea.id} style={styles.result}>
-                    {needle && match.matchedIn.length > 0 && (
-                      <Text style={ui.muted}>{matchDescription(match)}</Text>
-                    )}
-                    {match.excerpt && (
-                      <Text
-                        accessibilityLabel={match.excerpt.text}
-                        style={[ui.body, styles.excerpt]}
-                      >
-                        “{match.excerpt.prefix}
-                        <Text style={styles.highlight}>
-                          {match.excerpt.match}
-                        </Text>
-                        {match.excerpt.suffix}”
+          : groupMatchesBySource(displayedMatches).map(
+              (group, index, groups) => (
+                <View key={group.sourceId} style={styles.shelf}>
+                  {sortingByYear &&
+                    group.story?.publicationYear === undefined &&
+                    (index === 0 ||
+                      groups[index - 1].story?.publicationYear !==
+                        undefined) && (
+                      <Text accessibilityRole="header" style={ui.heading}>
+                        Unknown source year
                       </Text>
                     )}
-                    <Text style={ui.muted}>
-                      {match.words} words{match.hasWatch ? " · Watch" : ""}
-                      {match.hasTry ? " · Try" : ""}
+                  <View style={styles.groupHeader}>
+                    <Text accessibilityRole="header" style={ui.heading}>
+                      {group.sourceTitle}
                     </Text>
-                    <IdeaCard idea={match.idea} index={index} />
+                    {group.sourceAuthor && (
+                      <Text style={ui.muted}>By {group.sourceAuthor}</Text>
+                    )}
+                    {sortingByYear && <SourceYear story={group.story} />}
+                    {group.isPersonal && (
+                      <Text style={ui.muted}>Your private writing</Text>
+                    )}
                   </View>
-                ))}
-              </View>
-            ))}
+                  {group.ideas.map((match, index) => (
+                    <View key={match.idea.id} style={styles.result}>
+                      {needle && match.matchedIn.length > 0 && (
+                        <Text style={ui.muted}>{matchDescription(match)}</Text>
+                      )}
+                      {match.excerpt && (
+                        <Text
+                          accessibilityLabel={match.excerpt.text}
+                          style={[ui.body, styles.excerpt]}
+                        >
+                          “{match.excerpt.prefix}
+                          <Text style={styles.highlight}>
+                            {match.excerpt.match}
+                          </Text>
+                          {match.excerpt.suffix}”
+                        </Text>
+                      )}
+                      <Text style={ui.muted}>
+                        {match.words} words{match.hasWatch ? " · Watch" : ""}
+                        {match.hasTry ? " · Try" : ""}
+                      </Text>
+                      <IdeaCard idea={match.idea} index={index} />
+                    </View>
+                  ))}
+                </View>
+              ),
+            )}
         {filtered.length > visibleCount && (
           <Button label="Show more" onPress={handleShowMore} />
         )}
@@ -601,6 +651,33 @@ export default function Explore() {
         </Text>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function SourceYear({ story }: { story?: Story }) {
+  if (story?.publicationYear === undefined)
+    return (
+      <Text style={ui.muted}>
+        Source year unknown
+        {story?.kind === "original"
+          ? " · Original series has no source publication year"
+          : ""}
+      </Text>
+    );
+  return (
+    <View>
+      <Text style={ui.muted}>
+        {story.publicationYear} · {story.publicationYearBasis}
+      </Text>
+      {story.publicationYearEvidenceUrl && (
+        <Link
+          href={story.publicationYearEvidenceUrl}
+          style={[ui.body, styles.details]}
+        >
+          Publication year evidence
+        </Link>
+      )}
+    </View>
   );
 }
 

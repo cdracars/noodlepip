@@ -45,6 +45,7 @@ function libraryWithCollections(): Library {
       readerSize: "large",
       followAlongHighlight: false,
       pinnedCollectionIds: [],
+      language: "system",
     },
   };
   return library;

@@ -167,8 +167,8 @@
       "The schema change follows the migration rule in docs/architecture.md and has existing-data tests."
     ],
     "dependsOn": ["S087"],
-    "gate": "decision",
-    "gateReason": "Approve retirement, missing-content and review-reconnection semantics before changing portable state; preserve saved text/references and old backups.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/domain/corrections.ts",
       "src/domain/library.ts",
@@ -190,8 +190,8 @@
       "Migration, backup/merge, missing-revision and size/failure paths preserve existing bytes and never silently reassign a reflection to updated text."
     ],
     "dependsOn": ["S088", "S146"],
-    "gate": "decision",
-    "gateReason": "Accept the bounded revision archive and migration/backup contract before adding immutable historical snapshots to portable state.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/domain/library.ts",
       "src/domain/migration-v5.test.ts",
@@ -435,8 +435,8 @@
       "The source mix is explicitly accepted before sample drafting; representative sample approval is a separate gate before bulk drafting."
     ],
     "dependsOn": ["S100"],
-    "gate": "decision",
-    "gateReason": "D3 and G06: source mix and representative samples need Cody's approval before content beyond the preview is drafted.",
+    "gate": null,
+    "gateReason": "",
     "files": ["docs/release-d-sources.md"],
     "seam": "research",
     "effort": "small",
@@ -473,8 +473,8 @@
       "The Release D provenance file has one claim-map row for every new card."
     ],
     "dependsOn": ["S102", "S082"],
-    "gate": "decision",
-    "gateReason": "Approve the representative sample produced by the prerequisite task before broader drafting; source-list approval alone does not approve sample quality.",
+    "gate": null,
+    "gateReason": "",
     "files": ["src/domain/release-d.ts", "docs/release-d-provenance.md"],
     "seam": "rules",
     "effort": "medium",
@@ -536,8 +536,8 @@
       "The record is dated and passed to root for the product spec."
     ],
     "dependsOn": ["S085"],
-    "gate": "decision",
-    "gateReason": "D7: launch quantity and editorial capacity are Cody's decisions. The product spec leaves them open.",
+    "gate": null,
+    "gateReason": "",
     "files": ["docs/product-spec.md"],
     "seam": "research",
     "effort": "small",

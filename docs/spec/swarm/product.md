@@ -30,11 +30,11 @@ A reader can choose how much discovery leaves explicitly selected interests.
 - Offer bounded named presets with examples before saving.
 - Persist the selected preset through Store failure/retry; apply it only on deliberate feed refresh.
 
-State: gated:decision. Seam: store. Effort: medium. Batch: discovery.
+State: ready. Seam: store. Effort: medium. Batch: discovery.
 
 Dependencies: none.
 
-Gate: Approve preset meanings and ranking weights before changing discovery behavior..
+Gate: none recorded.
 
 Candidate ownership: `src/domain/feed.ts`, `src/ui/swipe-feed.tsx`, `tests/feed.spec.ts`.
 
@@ -87,11 +87,11 @@ A reader can explicitly hide one source instead of dismissing each card.
 - Confirmation names the source and number of affected cards; hiding never removes saves or review schedules.
 - A failed Store write leaves the current card and intended choice available for retry.
 
-State: gated:decision. Seam: store. Effort: medium. Batch: discovery.
+State: ready. Seam: store. Effort: medium. Batch: discovery.
 
 Dependencies: none.
 
-Gate: Approve persistent source-level feedback and merge semantics before adding a schema field..
+Gate: none recorded.
 
 Candidate ownership: `src/domain/feed.ts`, `src/ui/swipe-feed.tsx`, `tests/feed.spec.ts`.
 
@@ -221,11 +221,11 @@ Today resumes the source most recently read rather than catalog order.
 - Record a source-position timestamp only after a successful deliberate position write.
 - Merge and migration preserve unknown old times honestly; no synthetic recency is assigned.
 
-State: gated:decision. Seam: store. Effort: medium. Batch: today.
+State: ready. Seam: store. Effort: medium. Batch: today.
 
 Dependencies: none.
 
-Gate: Approve the added timestamp model, merge policy and history-size budget..
+Gate: none recorded.
 
 Candidate ownership: `src/app/today.tsx`, `src/ui/learning-timeline.tsx`, `tests/today.spec.ts`.
 
@@ -373,11 +373,11 @@ A reader can choose a clearly estimated session budget as an alternative daily p
 - Show that reading-time estimates are approximations and do not replace explicit-learning counts.
 - Save the budget only after validation and retain the previous goal on failure.
 
-State: gated:decision. Seam: journey. Effort: medium. Batch: today.
+State: ready. Seam: journey. Effort: medium. Batch: today.
 
 Dependencies: none.
 
-Gate: Decide whether time budgets belong in the product and approve estimation and goal coexistence rules..
+Gate: none recorded.
 
 Candidate ownership: `src/app/today.tsx`, `src/ui/learning-timeline.tsx`, `tests/today.spec.ts`.
 
@@ -392,11 +392,11 @@ A reader can choose a comfortable paper, white or dark reading surface.
 - Selected surface keeps text and controls within agreed contrast thresholds.
 - Persist choice through failure/retry without changing feed session, learning or native system appearance.
 
-State: gated:decision. Seam: store. Effort: medium. Batch: reader.
+State: ready. Seam: store. Effort: medium. Batch: reader.
 
 Dependencies: none.
 
-Gate: Approve surface palette and persistence scope before adding a new preference..
+Gate: none recorded.
 
 Candidate ownership: `src/app/story.tsx`, `src/ui/story-contents.tsx`, `tests/reader-controls.spec.ts`.
 
@@ -487,11 +487,11 @@ A reader can opt into keeping the screen awake while one reader is foreground.
 - The setting defaults off; entering the background or leaving the reader releases the wake request.
 - Unsupported platforms provide a clear explanation without preventing reading.
 
-State: gated:decision. Seam: journey. Effort: medium. Batch: reader.
+State: complete. Seam: journey. Effort: medium. Batch: reader.
 
 Dependencies: none.
 
-Gate: Approve power-use policy and the matching Expo dependency before implementation..
+Gate: none recorded.
 
 Candidate ownership: `src/app/story.tsx`, `src/ui/story-contents.tsx`, `tests/reader-controls.spec.ts`.
 
@@ -677,11 +677,11 @@ A reader can order source-backed results by a documented source date.
 - Only recorded publication years drive date order; unknown dates form an explicitly labelled group.
 - The UI distinguishes the original work date from the date Noodlepip authored the deck.
 
-State: gated:decision. Seam: journey. Effort: medium. Batch: search.
+State: complete. Seam: journey. Effort: medium. Batch: search.
 
 Dependencies: none.
 
-Gate: Approve date metadata semantics for books, translations, articles and editions before adding sort behavior..
+Gate: none recorded.
 
 Candidate ownership: `src/domain/catalog-search.ts`, `src/app/(tabs)/explore.tsx`, `tests/explore-search.spec.ts`.
 
@@ -715,11 +715,11 @@ A reader can keep a named set of search filters for later reuse.
 - Preset round-trips query and all supported filters under a bounded count and name length.
 - Failed persistence keeps the draft; older libraries migrate without inventing presets.
 
-State: gated:decision. Seam: store. Effort: medium. Batch: search.
+State: ready. Seam: store. Effort: medium. Batch: search.
 
 Dependencies: none.
 
-Gate: Approve the preset count, schema and backup merge semantics..
+Gate: none recorded.
 
 Candidate ownership: `src/domain/catalog-search.ts`, `src/app/(tabs)/explore.tsx`, `tests/explore-search.spec.ts`.
 
@@ -1057,11 +1057,11 @@ A reader can package deliberately selected personal writing in a portable local 
 - Preview lists exact texts, source metadata and license choice; private reflections are excluded by default.
 - Cancellation and malformed-file handling never remove local writing or imply publication.
 
-State: gated:decision. Seam: store. Effort: medium. Batch: private.
+State: ready. Seam: store. Effort: medium. Batch: private.
 
 Dependencies: none.
 
-Gate: Approve a portable deck format, user-content rights declaration and import identity rules..
+Gate: none recorded.
 
 Candidate ownership: `src/app/personal.tsx`, `src/app/write.tsx`, `src/domain/personal-ideas.ts`, `tests/personal.spec.ts`.
 
@@ -1076,11 +1076,11 @@ A reader can record a source privately with a personal idea.
 - Validate an allowed URL and a separate optional source label without fetching it automatically.
 - Edit/merge/export preserve the attachment under explicit conflict and privacy rules.
 
-State: gated:decision. Seam: store. Effort: medium. Batch: private.
+State: ready. Seam: store. Effort: medium. Batch: private.
 
 Dependencies: none.
 
-Gate: Approve attachment fields, protocol restrictions and merge semantics before schema work..
+Gate: none recorded.
 
 Candidate ownership: `src/app/personal.tsx`, `src/app/write.tsx`, `src/domain/personal-ideas.ts`, `tests/personal.spec.ts`.
 
@@ -1133,11 +1133,11 @@ A reader can page through personal ideas in a chosen collection without creating
 - Only personal ideas from that collection participate and their manual order is preserved.
 - Exact idea identity, private sharing consent and stale-edit review protections remain intact.
 
-State: gated:decision. Seam: journey. Effort: medium. Batch: private.
+State: ready. Seam: journey. Effort: medium. Batch: private.
 
 Dependencies: none.
 
-Gate: Approve the relationship between private decks and ordinary collections, plus saved-position semantics..
+Gate: none recorded.
 
 Candidate ownership: `src/app/personal.tsx`, `src/app/write.tsx`, `src/domain/personal-ideas.ts`, `tests/personal.spec.ts`.
 
@@ -1266,11 +1266,11 @@ A reader can save an attributed image of a card for use elsewhere.
 - Generated image contains only selected public text and original brand geometry with legible source attribution.
 - Offer a text equivalent; private content requires separate per-export consent.
 
-State: gated:decision. Seam: journey. Effort: medium. Batch: sharing.
+State: ready. Seam: journey. Effort: medium. Batch: sharing.
 
 Dependencies: none.
 
-Gate: Approve export dimensions, renderer/dependencies and private-image consent scope..
+Gate: none recorded.
 
 Candidate ownership: `src/domain/idea-sharing.ts`, `src/ui/share-idea-button.tsx`, `tests/sharing.spec.ts`.
 
@@ -1304,11 +1304,11 @@ A writer can declare only the permission they actually want to grant to selected
 - The UI defaults to no new license grant and explains that the app MIT license does not license user writing.
 - The selected declaration appears in the exact preview and portable file; cancelling changes no stored license.
 
-State: gated:decision. Seam: journey. Effort: medium. Batch: sharing.
+State: dependency. Seam: journey. Effort: medium. Batch: sharing.
 
 Dependencies: [S056](product.md#s056).
 
-Gate: Approve available rights declarations and wording; repository licensing cannot grant user-content rights..
+Gate: none recorded.
 
 Candidate ownership: `src/domain/idea-sharing.ts`, `src/ui/share-idea-button.tsx`, `tests/sharing.spec.ts`.
 

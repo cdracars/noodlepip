@@ -1,5 +1,15 @@
 # Architecture
 
+## Version 0.21 language and reading controls
+
+The portable library is schema 8. Versions 1–7 migrate in memory with `preferences.language: "system"` and no load write. Explicit `en` and `es` override device language. The current canonical cap is 546,819 UTF-16 units, adding 20 to the frozen v7 raw/canonical cap of 546,799. Earlier raw and reconstructed canonical checks remain version-specific. Merge retains the current language; Replace restores the incoming choice. Store success precedes accepted UI changes.
+
+The locale provider gives server rendering a stable English snapshot, then resolves the client system locale. Only eight navigation keys have Spanish AI-draft text; other copy falls back to English. Formatting can retain a supported system regional tag independently of the navigation catalog. Display dates do not alter event instants, day membership, review schedules or exported history.
+
+Reader wake is explicit, foreground-only and session-only. Each acquisition owns its release; a late acquisition after blur is released. Returning to the app requires another explicit request. Web uses the browser sentinel directly so release failures can be awaited. Device power behavior remains unverified.
+
+Source-year sorting uses separately recorded publication evidence and keeps unknown dates last. Optional story publication metadata is validated as a complete three-field group by the pack payload parser. Pure search-preset and editorial-revision modules are foundations only; neither adds saved presets, archived user references or installed content.
+
 ## Version 0.19 local controls
 
 The portable library is schema 7. Schemas 1-6 migrate in memory without writing on load. Collections gain a private `description` (500 UTF-16 units), reviews gain `suspended: false`, and preferences gain `pinnedCollectionIds: []`. The canonical cap is 546,349 units: the previous 540,736 plus default-field allowance for 100 collections and all catalog/personal reviews. Old raw bounds and the previous 540,736 canonical bound remain for all older versions. Compact numeric input cannot borrow unused migration allowance. Recovery-journal guards remain unchanged.

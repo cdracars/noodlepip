@@ -1,5 +1,9 @@
 # Noodlepip product specification
 
+# Interim content decision - 2026-11-30
+
+Cody approved a development target of at least 200 cards, 40 coherent stories, all eight topics and 15 book-based stories. Prepare one 25-card batch at a time with a weekly review checkpoint. This is separate from the 200-of-240 task campaign. It does not adopt the proposed 300-card/50-story public-launch bar, appoint experts or promise publication timing. The five-work Release D mix and revised James attention sample are approved; factual review and public distribution remain separate.
+
 Status: recommended defaults authorized for a testable S1/S2 preview by Cody's 2026-11-28 instruction, "Swarm till testable." Public-launch and hosted-service decisions remain proposals. Unverified reference behavior remains unverified.
 
 Amendment, 2026-11-29: Cody explicitly requested videos and interactives, then selected both original explainers and source videos. The text-first D1 default is superseded by the [Read/Watch/Try milestone](spec/multimedia-preview-contract.md). Track actual delivery and remaining work in the [parity ledger](spec/parity-ledger.md); small narration improvements do not stand in for this product scope.

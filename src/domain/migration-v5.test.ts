@@ -43,7 +43,7 @@ test("supported libraries migrate in memory without inventing learned dates or r
     await store.load();
     const current = store.getSnapshot().library;
     assert.equal(store.getSnapshot().phase, "ready");
-    assert.equal(current.version, 7);
+    assert.equal(current.version, 8);
     assert.deepEqual(current.learningEvents, []);
     assert.deepEqual(current.preferences, {
       hiddenTopics: [],
@@ -51,6 +51,7 @@ test("supported libraries migrate in memory without inventing learned dates or r
       readerSize: "standard",
       followAlongHighlight: true,
       pinnedCollectionIds: [],
+      language: "system",
     });
     assert.deepEqual(current.readIds, [ideas[0].id]);
     assert.equal(values.get(storageKey), raw);
@@ -94,13 +95,13 @@ test("a near-cap version4 library has migration headroom without losing reflecti
     migrated.reviews,
     legacy.reviews.map((review) => ({ ...review, suspended: false })),
   );
-  assert.equal(migrated.version, 7);
+  assert.equal(migrated.version, 8);
   assert.deepEqual(migrated.learningEvents, []);
   assert.ok(JSON.stringify(migrated).length > 524_288);
 });
 
 test("invalid schema5 fields and oversized libraries preserve original stored bytes", async () => {
-  // Keep these legacy cases explicitly version 5; current v7 validation has its own suite.
+  // Keep these legacy cases explicitly version 5; current v8 validation has its own suite.
   const valid = {
     ...emptyLibrary(),
     version: 5,

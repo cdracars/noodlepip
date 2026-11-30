@@ -279,11 +279,24 @@ const story: Reader<Story> = (value, path) => {
     "accent",
     "ideaIds",
     "summary",
+    "publicationYear",
+    "publicationYearBasis",
+    "publicationYearEvidenceUrl",
   ]);
   const kind = fields.read(
     "kind",
     choice(["book", "article", "original"] as const),
   );
+  const publicationKeys = [
+    "publicationYear",
+    "publicationYearBasis",
+    "publicationYearEvidenceUrl",
+  ];
+  if (publicationKeys.some((key) => fields.has(key))) {
+    if (kind === "original") return fail(`${path}.publicationYear`);
+    const missing = publicationKeys.find((key) => !fields.has(key));
+    if (missing) return fail(`${path}.${missing}`, "required");
+  }
   return {
     id: fields.read("id", slug),
     title: fields.read("title", line(limits.storyTitleCharacters)),
@@ -298,6 +311,29 @@ const story: Reader<Story> = (value, path) => {
     accent: fields.read("accent", accent),
     ideaIds: fields.read("ideaIds", list(slug, 1, limits.storyCardCount)),
     summary: fields.read("summary", prose(limits.storySummaryCharacters)),
+    ...(fields.has("publicationYear")
+      ? {
+          publicationYear: fields.read("publicationYear", (year, yearPath) =>
+            typeof year === "number" &&
+            Number.isSafeInteger(year) &&
+            year >= 1 &&
+            year <= 9999
+              ? year
+              : fail(yearPath),
+          ),
+          publicationYearBasis: fields.read(
+            "publicationYearBasis",
+            line(limits.storyBylineCharacters),
+          ),
+          publicationYearEvidenceUrl: fields.read(
+            "publicationYearEvidenceUrl",
+            (url, urlPath): `https://${string}` => {
+              const valid = sourceUrl(url, urlPath);
+              return `https://${valid.slice(8)}`;
+            },
+          ),
+        }
+      : {}),
   };
 };
 const option: Reader<ComprehensionCheck["options"][number]> = (value, path) => {

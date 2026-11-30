@@ -50,6 +50,7 @@ import { StoryArt } from "../ui/story-art";
 import { SnowDiagram } from "../ui/snow-diagram";
 import { WebbDiagram } from "../ui/webb-diagram";
 import { ShareIdeaButton } from "../ui/share-idea-button";
+import { ReaderWakeControl } from "../ui/reader-wake-control";
 import { CardInteraction } from "../ui/card-interaction";
 import { videosForIdea } from "../domain/videos";
 import { activityForIdea } from "../domain/activities";
@@ -743,6 +744,7 @@ function Reader({
               <Text style={ui.chipText}>Story contents</Text>
             </Pressable>
             <ReaderControls reader={reader} />
+            <ReaderWakeControl />
             <Text
               ref={heading}
               {...(Platform.OS === "web" ? { tabIndex: -1 } : {})}

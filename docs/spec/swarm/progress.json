@@ -1691,15 +1691,98 @@
         "Protocol scope was explicitly allowed before choosing experts in the original task. No named expert, outreach, payment, S097/S147sign-off or S148study approval is recorded.",
         "Language tracer observed RED at missing control and retained outside discovery as a proposed test until language choice and implementation."
       ]
+    },
+    "S101": {
+      "summary": "Cody approved ReleaseDsource mix Bush/BernersLee/Ebbinghaus/Thorndike/James and the five-card Jamesattention sample step on2026-11-30.",
+      "checks": [
+        "Exact work/edition representations, topic/kind balance and verification plan recorded in docs/spec/next-content-decisions.md; source/sample approval quoted in current conversation."
+      ],
+      "limits": [
+        "Revised sample quality separately approved by Cody on 2026-11-30; no publication or expert approval."
+      ]
+    },
+    "S106": {
+      "summary": "Cody approved interim target at least200cards40stories8topics15bookstories, one25-cardbatch at a time andweeklyreviewcheckpoint.",
+      "checks": [
+        "Dated ownerchoice recorded in docs/spec/next-content-decisions.md; target separate from200completedtasks and proposed300cardlaunchbar."
+      ],
+      "limits": [
+        "No expertappointment, payment, automaticpublicationdeadline or300-cardlaunchcommitment."
+      ]
+    },
+    "S102": {
+      "summary": "Revised five-card James attention sample approved by Cody after clearer language and everyday examples.",
+      "checks": [
+        "Three public tests pass: ordered cards/checks, source/application/limit fact maps, S081 provenance and lexical answer audit."
+      ],
+      "limits": [
+        "Unpublished, outside runtime catalog; independent factual review and public release remain separate."
+      ]
+    },
+    "S223": {
+      "summary": "Saved system/en/es choice updates navigation live with stable server hydration.",
+      "checks": [
+        "Four migration/Store tests and four browser journeys pass, including near-cap migration, no load writes, failure/retry, Merge/Replace and system locale fallback."
+      ],
+      "limits": ["Physical native locale behavior unverified."]
+    },
+    "S224": {
+      "summary": "Active locale translator falls back to English with validated interpolation and bounded private-safe development warnings.",
+      "checks": [
+        "Prior17 translation/plural tests and four actual language journeys pass with the selected catalog and development flag wired."
+      ],
+      "limits": ["Other app text remains English."]
+    },
+    "S225": {
+      "summary": "Eight navigation keys have an explicitly labeled Spanish AI-draft preview approved by Cody.",
+      "checks": [
+        "Review record in locale-implementation-plan.md; four browser journeys preserve routes, private writing, saves and learning."
+      ],
+      "limits": ["No qualified language review or translation-quality claim."]
+    },
+    "S026": {
+      "summary": "Explicit session-only reader wake defaults off and releases on foreground loss, closure or late acquisition.",
+      "checks": [
+        "Five domain tests and four actual browser journeys pass after missing-control RED; covers denial, cleanup failure and unsupported APIs."
+      ],
+      "limits": ["Physical power behavior and native acceptance unverified."]
+    },
+    "S036": {
+      "summary": "Explore orders documented source publication years and labels edition basis and unknown dates.",
+      "checks": [
+        "Browser missing-control RED then GREEN for both orders, evidence links and reload reset;27 source/search rules and36 payload tests pass."
+      ],
+      "limits": [
+        "Only four evidenced years recorded; no inferred unknown dates."
+      ]
+    },
+    "S228": {
+      "summary": "History and review dates use active locale with calendar-relative due labels.",
+      "checks": [
+        "26 scoped locale/date/history/export rules pass including DST/Santiago. Browser missing-Spanish-month RED then GREEN with exact stored instants retained."
+      ],
+      "limits": [
+        "Native Intl/device behavior unverified; other text remains English."
+      ]
     }
   },
   "claimed": {},
   "latestMilestone": {
-    "version": "0.20.0",
-    "baseline": "3179e44",
-    "tasks": ["S086"],
+    "version": "0.21.0",
+    "baseline": "37153cf",
+    "tasks": [
+      "S026",
+      "S036",
+      "S101",
+      "S102",
+      "S106",
+      "S223",
+      "S224",
+      "S225",
+      "S228"
+    ],
     "evidence": "docs/validation.md",
-    "limits": "Optional provenance review fields/protocol only; no namedexpertappointment. Campaign policy proposals and unimplemented locale tracer earn no completion credit. Runtime catalog/schema/dependencies and frozen phone preview unchanged."
+    "limits": "No device, signing, expert, hosting, actual retirement or publication approval. Release D sample outside runtime catalog."
   },
   "partial": {
     "S213": {
@@ -1736,14 +1819,13 @@
       ],
       "remaining": "Choose and specify authenticated enrollment/membership, canonical origin/signature framing, nonce/epoch/replay rules, bounded receipt expiry/deleted-scope retries, snapshot recovery and client commit/sequence handling. No service/client code or crypto protocol is implemented."
     },
-    "S224": {
-      "summary": "Isolated typed translator factory falls back to English then readable unavailable text, validates placeholder names, and bounds development-only private-safe warnings. Existing module English API remains the active app path.",
-      "files": ["src/domain/i18n.ts", "src/domain/i18n-fallback.test.ts"],
-      "checks": [
-        "Delegate observed five RED/GREEN behavior cycles; root reproduced17/17 i18n/plural tests.",
-        "Root whole check570/570, strict typecheck, lint/content/backlog checks; fresh web/iOS/Android JavaScript exports pass. Existing English-navigation browser journey1/1 passes."
-      ],
-      "remaining": "S223 language preference/provider and owner-selected extra-language preview remain unimplemented; configure development flag and wire actual active catalog, then verify live fallback. No completion credit."
+    "S038": {
+      "summary": "Pure bounded search-preset rules implemented; ten public tests pass.",
+      "remaining": "Library/backup persistence and actual search UI absent; no completion credit."
+    },
+    "S089": {
+      "summary": "Pure exact editorial identity/revision/archive foundation; thirteen public tests pass.",
+      "remaining": "No persisted reference associations or history UI; no completion credit."
     }
   },
   "milestones": [
@@ -1874,13 +1956,16 @@
     "baselineCompleted": 157,
     "plan": "docs/spec/road-to-200.md",
     "provider": "Codex approved by Cody for this campaign on2026-11-30",
-    "pendingDecisions": [
-      "local-feature defaults",
-      "Spanish AI-draft navigation preview",
-      "archive/pack identities and revisions",
-      "Release D source mix and sample step",
-      "interim editorial target/cadence"
-    ],
-    "limits": "Proposals do not complete tasks; device/signing/rights/hosting and public-release gates remain."
+    "pendingDecisions": [],
+    "limits": "Proposals do not complete tasks; device/signing/rights/hosting and public-release gates remain.",
+    "approvedPolicies": {
+      "date": "2026-11-30",
+      "source": "Explicit Cody responses in current conversation",
+      "local": "All11groups in docs/spec/next-local-decisions.md, including2Expo-compatibledeps",
+      "language": "SpanishAI-draftnavigationpreviewonly; qualifiedreviewbeforequalityclaims",
+      "archivePacks": "All defaults in docs/spec/archive-pack-decisions.md; noactualretirement/hosting/publication",
+      "releaseD": "Five-work mix and revised James attention sample approved by Cody on 2026-11-30; remaining four stories may be drafted. Independent factual review and publication remain separate.",
+      "interimTarget": "Atleast200cards40stories8topics15books; one25-cardbatchatimewithweeklyreviewcheckpoint"
+    }
   }
 }

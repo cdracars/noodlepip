@@ -44,8 +44,12 @@ test("Release C joins the catalog while every earlier identity and story order s
   );
   assert.deepEqual(validateContentPack({ cards: ideas, stories, checks }), []);
   for (const story of releaseCStories) {
+    const exposed = stories.find(({ id }) => id === story.id);
+    assert.ok(exposed);
     assert.deepEqual(
-      stories.find(({ id }) => id === story.id),
+      Object.fromEntries(
+        Object.keys(story).map((key) => [key, Reflect.get(exposed, key)]),
+      ),
       story,
     );
     assert.deepEqual(

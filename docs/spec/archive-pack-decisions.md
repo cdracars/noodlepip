@@ -1,6 +1,8 @@
 ﻿# Archive and pack decisions
 
-Prepared 2026-11-30 against `3179e44`. **Unapproved proposal.** Each choice below needs owner acceptance; this document changes no gate, runtime, schema or content. It reconciles [S088/S089/S090](swarm/content.md#s088), [S183](swarm/platform.md#s183) and [revision-archive.md](revision-archive.md), rather than treating S146's completed research as implementation approval.
+**Owner approval recorded 2026-11-30:** Cody accepted the proposed defaults in this document. Implementation and verification remain required; publication, expert/translation-quality claims and actual content retirement remain separate.
+
+Prepared 2026-11-30 against `3179e44`. **Defaults approved by Cody on 2026-11-30.** The choices below are accepted policy; runtime implementation and acceptance evidence remain required. It reconciles [S088/S089/S090](swarm/content.md#s088), [S183](swarm/platform.md#s183) and [revision-archive.md](revision-archive.md), rather than treating S146's completed research as implementation approval.
 
 ## 1. Immutable editorial revisions
 
@@ -34,7 +36,7 @@ S196 resolves identities; S197 indexes available current content only. S191â€
 
 ## 5. Portable bounds, restore and failures
 
-Current [Library](../../src/domain/library.ts) is schema 7, with 141 cards, 27 stories, 105 checks and a 546,799-unit cap. The older proposal's 116-card/216-review/551,965-unit arithmetic is stale. Current maximum reviews are 241 including 100 personal cards.
+At the proposal baseline, [Library](../../src/domain/library.ts) was schema 7, with 141 cards, 27 stories, 105 checks and a 546,799-unit cap. The older proposal's 116-card/216-review/551,965-unit arithmetic is stale. Current maximum reviews are 241 including 100 personal cards.
 
 Propose at most 100 distinct external card references and 100 pack-version ledger entries. Store titles up to 120 units, reasons up to 1,000, and pack version/digest references, never arbitrary payloads. Accept these count limits now; leave the numeric future schema cap unresolved until one schema owner measures worst-case default migration and serialized metadata. Preserve all legacy raw/canonical bounds, the 2 MB backup limits and existing recovery-row guards. Reject overflow before writes without pruning.
 

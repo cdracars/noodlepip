@@ -801,6 +801,72 @@ test("media identities, paths and evidence references do not repeat", () => {
   ]);
 });
 
+test("a sourced story can carry a complete evidenced publication date without changing its text", () => {
+  const input = sample();
+  Object.assign(input.stories[0], {
+    publicationYear: 1858,
+    publicationYearBasis: "Represented English translation edition",
+    publicationYearEvidenceUrl: "https://example.org/title-page",
+  });
+  const parsed = parseContentPackPayload(input);
+  assert.deepEqual(parsed.stories[0], input.stories[0]);
+  assert.notEqual(parsed.stories[0], input.stories[0]);
+});
+
+test("publication metadata is all-or-nothing and cannot assign a source year to an original deck", () => {
+  const metadata = {
+    publicationYear: 1858,
+    publicationYearBasis: "Represented translation edition",
+    publicationYearEvidenceUrl: "https://example.org/title-page",
+  };
+  for (const missing of Object.keys(metadata)) {
+    const input = sample();
+    Object.assign(input.stories[0], metadata);
+    Reflect.deleteProperty(input.stories[0], missing);
+    assert.throws(
+      () => parseContentPackPayload(input),
+      ContentPackPayloadError,
+    );
+  }
+  const input = sample();
+  Object.assign(input.stories[0], metadata, { kind: "original" });
+  assert.throws(() => parseContentPackPayload(input), ContentPackPayloadError);
+});
+
+test("publication fields reject invalid years, labels, URLs and getters", () => {
+  const metadata = {
+    publicationYear: 1858,
+    publicationYearBasis: "Translation edition",
+    publicationYearEvidenceUrl: "https://example.org/title-page",
+  };
+  const invalid: readonly [string, unknown][] = [
+    ["publicationYear", 0],
+    ["publicationYear", 10000],
+    ["publicationYear", 1858.5],
+    ["publicationYear", "1858"],
+    ["publicationYearBasis", " "],
+    ["publicationYearBasis", "x".repeat(201)],
+    ["publicationYearEvidenceUrl", "https://user:secret@example.org/"],
+  ];
+  for (const [field, value] of invalid) {
+    const input = sample();
+    Object.assign(input.stories[0], metadata, { [field]: value });
+    assert.equal(rejection(input).field, `stories[0].${field}`);
+  }
+  let reads = 0;
+  const input = sample();
+  Object.assign(input.stories[0], metadata);
+  Object.defineProperty(input.stories[0], "publicationYear", {
+    get() {
+      reads++;
+      return 1858;
+    },
+    enumerable: true,
+  });
+  assert.throws(() => parseContentPackPayload(input), ContentPackPayloadError);
+  assert.equal(reads, 0);
+});
+
 test("the bundled 141-card, 27-story, 105-check catalog parses unchanged and detached", () => {
   const input = {
     formatVersion: 1,
