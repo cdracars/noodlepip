@@ -4,7 +4,13 @@
 
 S239 adds a reviewed community abuse-control proposal, bringing the record to **140 of 240** outcomes. This is documentation, not a fourth runtime feature or an approved service. Root removed the redundant per-card cap, separated authored-text and transport budgets, required bounded metadata/framing, and corrected proof-of-work, token privacy and content-hash claims. Public submission analysis is explicitly separate from private encrypted sync. Rates, staffing, retention and all capacity/effectiveness assumptions remain untested proposals.
 
-The phone preview serves the frozen v0.18 build at `e90113d656b103b6fc5f3f7286c3f2387498667f`, after [clean-install CI success](https://github.com/cdracars/noodlepip/actions/runs/46334962487). Root observed HTTP 200 and index SHA-256 `e1814d7a850c4f2b55f805514df997729e646329a3ffadfa615e9f70f7f95f51` on port 8082. Later documentation work does not mutate that directory. S236's API proposal remains in progress, with no sync implementation.
+The phone preview serves the frozen v0.18 build at `e90113d656b103b6fc5f3f7286c3f2387498667f`, after [clean-install CI success](https://github.com/cdracars/noodlepip/actions/runs/46334962487). Root observed HTTP 200 and index SHA-256 `e1814d7a850c4f2b55f805514df997729e646329a3ffadfa615e9f70f7f95f51` on port 8082. Later documentation work does not mutate that directory. S236 is partial after root review, with every draft operation marked blocked from implementation.
+
+### Partial API contract review
+
+The S236 handoff supplied four paths and YAML with resolved references, but not an implementable protocol. Root corrected duplicated `/v1` prefixes; OpenAPI security alternatives that permitted bearer-only mutations; optional exact preconditions; unqualified idempotency and identity-collision behavior; a skip operation prohibited by S237; unsafe integer/cursor shapes; 3.0-style nullable syntax; and paginated 304 behavior that could omit backlog. The deletion action now uses a defined POST body. Standard quota claims were replaced by application-specific advisory fields. Crypto, membership, receipt expiry, deleted-scope retries and snapshot recovery remain explicit prerequisites, not invented defaults.
+
+Root parsed the final YAML and resolved all **79 local references**, then checked the four paths, protected mutation requirements and known corrected shapes. This is a structural probe, not full OpenAPI conformance, authentication, crash, durability or convergence testing. No runtime code/dependencies changed, so the verified app/export evidence remains the v0.18 commit above. S236 is not counted complete and S237 remains dependent/partial. Total stays **140 of 240**.
 
 ## Version 0.18 swarm checkpoint
 

@@ -1,0 +1,784 @@
+openapi: 3.1.0
+info:
+  title: Noodlepip Sync Server API
+  version: 0.1.0
+  description: >-
+    Partial S236 transport proposal only. No endpoint is implemented or approved for implementation.
+    Pairing, authenticated membership, canonical signed envelopes, nonce policy, receipt retention
+    and client commit contracts remain unresolved. Do not generate a production client or server
+    from this draft.
+  license:
+    name: MIT
+    url: https://opensource.org/licenses/MIT
+  x-unresolved-prerequisites:
+    enrollment: >-
+      S232 pairing choice between account-free PAKE (Option A) and WebAuthn passkey (Option B) is
+      open. Wire framing defined here does not select a cryptographic handshake.
+    antirollback: Anti-rollback and authenticated group directory verification remain open (S232).
+    cipherAlgorithm: >-
+      S231 algorithm choice (AES-GCM 96-bit nonce vs XChaCha20-Poly1305 192-bit nonce) is
+      unselected. Ciphertext and nonce are bounded opaque byte sequences.
+    receiptFormat: >-
+      Signed receipt cryptographic signature construction is unselected (S235/S237). Schema
+      specifies attestation envelope only.
+    tombstoneHorizon: Absence horizon H for tombstone collection remains undecided (S233/S235 OPEN-6).
+    clientCommit: S237 sequence/crash and single-writer contracts remain unresolved.
+    authenticatedEnvelope: Origin authentication, associated-data framing and signature canonicalization are unselected.
+    retryRetention: >-
+      Bounded receipt expiry, retired-scope authorization and prevention of expired request reuse
+      are unresolved.
+servers:
+  - url: https://sync.example.invalid
+    description: Reserved example only; no service exists.
+  - url: http://localhost:8080
+    description: Hypothetical local instance; not started.
+paths:
+  /v1/auth/pair:
+    post:
+      summary: Initiate or complete device pairing handshake
+      description: >-
+        Reserved transport placeholder only. It cannot enroll a device or issue a token until S232
+        defines a reviewed protocol. Respond 501 while unresolved; unauthenticated access here
+        grants no membership.
+      operationId: pairDevice
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        description: Pairing initiation or completion payload, bounded to 4,096 bytes.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PairRequest"
+        x-maxBytes: 4096
+      responses:
+        "400":
+          $ref: "#/components/responses/400BadRequest"
+        "401":
+          $ref: "#/components/responses/401Unauthorized"
+        "403":
+          $ref: "#/components/responses/403Forbidden"
+        "413":
+          $ref: "#/components/responses/413ContentTooLarge"
+        "429":
+          $ref: "#/components/responses/429TooManyRequests"
+        "501":
+          description: Enrollment protocol is not defined or implemented.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+      x-implementation-blocked: true
+  /v1/sync/push:
+    post:
+      summary: Push encrypted operation batch with optimistic concurrency
+      description: >-
+        Atomic all-or-nothing batch proposal. Require exact If-Match and authenticated request ID.
+        After authorization, return an identical retained retry receipt before testing the current
+        head. Same (group, replica, seq) must match the original authenticated envelope digest or
+        return 409. New operations must follow the accepted replica sequence; every operation
+        replica must match the submitting authorized writer. No skip operation is permitted.
+        Receipt/idempotency persistence shares the operation transaction.
+      operationId: pushSyncOperations
+      security:
+        - DeviceBearerAuth: []
+          DeviceSignatureAuth: []
+      parameters:
+        - $ref: "#/components/parameters/GroupHeader"
+        - $ref: "#/components/parameters/IfMatchHeader"
+        - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        description: Batch of encrypted operations, bounded to at most 1,048,576 bytes (1 MiB) total.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SyncPushRequest"
+        x-maxBytes: 1048576
+      responses:
+        "200":
+          description: |
+            Operation batch committed. Returns server receipts for each stored operation
+            and the new strong ETag for the sync group head.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+            X-Noodlepip-RateLimit-Limit:
+              $ref: "#/components/headers/RateLimitLimit"
+            X-Noodlepip-RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimitRemaining"
+            X-Noodlepip-RateLimit-Reset:
+              $ref: "#/components/headers/RateLimitReset"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncPushResponse"
+        "400":
+          $ref: "#/components/responses/400BadRequest"
+        "401":
+          $ref: "#/components/responses/401Unauthorized"
+        "403":
+          $ref: "#/components/responses/403Forbidden"
+        "409":
+          description: >-
+            Request-ID reuse with changed bytes, operation-identity collision, or noncontiguous
+            sequence. No partial commit.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "410":
+          description: Expired request identity or retired scope; no new mutation performed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "412":
+          description: |
+            Precondition Failed: The `If-Match` header evaluated to false per RFC 9110 §13.1.1.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "413":
+          $ref: "#/components/responses/413ContentTooLarge"
+        "428":
+          description: Exact If-Match precondition is required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          $ref: "#/components/responses/429TooManyRequests"
+      x-implementation-blocked: true
+  /v1/sync/pull:
+    get:
+      summary: Pull committed encrypted operations
+      description: >-
+        Read ascending server-assigned order within the authorized group. Return at most limit
+        operations AND at most 1048576 encoded response bytes. nextCursor is the last returned
+        serverSeq, or the input cursor for an empty page; never jump to an unconsumed head. No
+        conditional-cache shortcut is defined for paginated responses. A pruned/retired cursor
+        returns 410 and requires a future authenticated snapshot recovery protocol.
+      operationId: pullSyncOperations
+      security:
+        - DeviceBearerAuth: []
+          DeviceSignatureAuth: []
+      parameters:
+        - $ref: "#/components/parameters/GroupHeader"
+        - name: since
+          in: query
+          required: false
+          description: Server commit cursor sequence number (exclusive). Omit to read from beginning.
+          schema:
+            $ref: "#/components/schemas/Counter"
+            default: "0"
+        - name: limit
+          in: query
+          required: false
+          description: Maximum number of operations to return in a single page.
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 100
+            default: 50
+      responses:
+        "200":
+          description: Paginated batch of encrypted operations.
+          headers:
+            X-Noodlepip-RateLimit-Limit:
+              $ref: "#/components/headers/RateLimitLimit"
+            X-Noodlepip-RateLimit-Remaining:
+              $ref: "#/components/headers/RateLimitRemaining"
+            X-Noodlepip-RateLimit-Reset:
+              $ref: "#/components/headers/RateLimitReset"
+            Cache-Control:
+              description: Do not cache private sync responses.
+              schema:
+                type: string
+                const: no-store
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SyncPullResponse"
+          x-maxBytes: 1048576
+        "400":
+          $ref: "#/components/responses/400BadRequest"
+        "401":
+          $ref: "#/components/responses/401Unauthorized"
+        "403":
+          $ref: "#/components/responses/403Forbidden"
+        "410":
+          description: Cursor or epoch retired; snapshot recovery is unresolved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          $ref: "#/components/responses/429TooManyRequests"
+      x-implementation-blocked: true
+  /v1/account/delete:
+    post:
+      summary: Request exact-version deletion of sync account or content
+      description: >-
+        Reserved POST action with defined JSON body (no DELETE body semantics assumed). Require
+        scope permission beyond enrollment, exact If-Match, request ID and signed request.
+        Compare-and-commit retirement with the expected group epoch/head. Retain only the bounded
+        authorization/receipt metadata needed for safe retries under a future adopted retention
+        policy; a changed, expired or unverifiable retry never performs a fresh deletion. Backups,
+        logs and client copies follow separate disclosed policies. Endpoint remains blocked until
+        these policies are settled.
+      operationId: deleteAccount
+      security:
+        - DeviceBearerAuth: []
+          DeviceSignatureAuth: []
+      parameters:
+        - $ref: "#/components/parameters/GroupHeader"
+        - $ref: "#/components/parameters/IfMatchHeader"
+        - $ref: "#/components/parameters/IdempotencyKeyHeader"
+      requestBody:
+        required: true
+        description: Scoped deletion confirmation request, bounded to 4,096 bytes.
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AccountDeleteRequest"
+        x-maxBytes: 4096
+      responses:
+        "200":
+          description: |
+            Deletion request validated and executed. Returns operator deletion receipt.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AccountDeleteResponse"
+        "400":
+          $ref: "#/components/responses/400BadRequest"
+        "401":
+          $ref: "#/components/responses/401Unauthorized"
+        "403":
+          $ref: "#/components/responses/403Forbidden"
+        "409":
+          description: |
+            Conflict: Server head has advanced beyond the version named in the request.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "410":
+          description: Expired request identity or retired scope; no new mutation performed.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "412":
+          description: |
+            Precondition Failed: The `If-Match` header evaluated to false.
+          headers:
+            ETag:
+              $ref: "#/components/headers/ETag"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "413":
+          $ref: "#/components/responses/413ContentTooLarge"
+        "428":
+          description: Exact If-Match precondition is required.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          $ref: "#/components/responses/429TooManyRequests"
+      x-implementation-blocked: true
+components:
+  securitySchemes:
+    DeviceBearerAuth:
+      type: http
+      scheme: bearer
+      description: >-
+        Proposed routing/session credential, never sufficient alone for mutation or deletion. Token
+        issuance and lifecycle are unresolved.
+    DeviceSignatureAuth:
+      type: apiKey
+      in: header
+      name: X-Device-Signature
+      description: >-
+        PLACEHOLDER: possession and scope-authorized signature binding method, full path/query,
+        group, body digest, request ID, If-Match and bounded freshness. Canonicalization, algorithm,
+        membership verification, replay and revocation rules remain unselected. Presence of this
+        header is not verification.
+  parameters:
+    IfMatchHeader:
+      name: If-Match
+      in: header
+      required: true
+      description: >-
+        One exact strong group-head tag. Wildcard and weak tags are refused. Missing tag returns
+        428; mismatch returns 412. Compare and commit in one transaction, after authenticated retry
+        lookup.
+      schema:
+        type: string
+        maxLength: 160
+        pattern: ^"[A-Za-z0-9_-]+"$
+        example: '"g1-e2-v42-a1b2"'
+    IdempotencyKeyHeader:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: >-
+        Proposed restricted quoted ASCII request ID (16-128 inner characters). Bind to authenticated
+        principal, group, method, path, request bytes and precondition. Same ID with changed request
+        is 409. Retention/expired-ID policy is unresolved; never re-execute an expired deletion
+        automatically.
+      schema:
+        type: string
+        minLength: 18
+        maxLength: 130
+        pattern: ^"[A-Za-z0-9_-]{16,128}"$
+        example: '"req-7b89d428-2679-4ef3-9bf8-c7e6c46f112b"'
+    GroupHeader:
+      name: X-Sync-Group
+      in: header
+      required: true
+      description: Selected group; authorization and signatures must bind this exact scope.
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 64
+        pattern: ^[A-Za-z0-9_-]+$
+  headers:
+    ETag:
+      description: |
+        RFC 9110 §8.8.3 strong entity tag representing the exact head state of
+        the sync group operations log. Strong entity tags are quoted strings.
+      schema:
+        type: string
+        example: '"v43-8f4b23d9"'
+    RetryAfter:
+      description: |
+        RFC 9110 §10.2.3 delay duration in integer seconds after which the client
+        may retry the rate-limited request.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 86400
+        example: 30
+    RateLimitLimit:
+      description: >-
+        Proposed application-specific advisory quota value; not asserted to implement a
+        standards-track RateLimit field.
+      schema:
+        type: integer
+        example: 100
+    RateLimitRemaining:
+      description: >-
+        Proposed application-specific advisory quota value; not asserted to implement a
+        standards-track RateLimit field.
+      schema:
+        type: integer
+        example: 45
+    RateLimitReset:
+      description: >-
+        Proposed application-specific advisory quota value; not asserted to implement a
+        standards-track RateLimit field.
+      schema:
+        type: integer
+        example: 60
+  responses:
+    400BadRequest:
+      description: Invalid payload syntax, unparseable envelope, or constraint violation.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    401Unauthorized:
+      description: Authentication required or invalid credential.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    403Forbidden:
+      description: Device is revoked, unauthorized for requested scope, or group membership check failed.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    413ContentTooLarge:
+      description: RFC 9110 §15.5.14 Content Too Large. Payload exceeds byte or item bounds.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+    429TooManyRequests:
+      description: RFC 6585 §4 / RFC 9110 §10.2.3 rate limit exceeded.
+      headers:
+        Retry-After:
+          $ref: "#/components/headers/RetryAfter"
+        X-Noodlepip-RateLimit-Limit:
+          $ref: "#/components/headers/RateLimitLimit"
+        X-Noodlepip-RateLimit-Remaining:
+          $ref: "#/components/headers/RateLimitRemaining"
+        X-Noodlepip-RateLimit-Reset:
+          $ref: "#/components/headers/RateLimitReset"
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/ErrorResponse"
+  schemas:
+    PairRequest:
+      type: object
+      required:
+        - protocolData
+      additionalProperties: false
+      properties:
+        protocolData:
+          type: string
+          minLength: 1
+          maxLength: 4096
+          pattern: ^[A-Za-z0-9_-]+$
+          description: >-
+            Unselected pairing transport bytes, not an adopted handshake. Entire JSON body is capped
+            at 4096 bytes.
+    SyncPushRequest:
+      type: object
+      required:
+        - replicaId
+        - operations
+      properties:
+        replicaId:
+          type: string
+          minLength: 8
+          maxLength: 64
+          pattern: ^[A-Za-z0-9_-]+$
+        operations:
+          type: array
+          minItems: 1
+          maxItems: 50
+          description: |
+            Ordered sequence of causal operations generated by this replica.
+            Limited to at most 50 operations per push batch.
+          items:
+            $ref: "#/components/schemas/SyncOperation"
+      additionalProperties: false
+    SyncPushResponse:
+      type: object
+      required:
+        - headVersion
+        - headETag
+        - committedCount
+        - receipts
+      properties:
+        headVersion:
+          $ref: "#/components/schemas/Counter"
+        headETag:
+          type: string
+          maxLength: 160
+          description: >-
+            Opaque group/epoch-bound mutation precondition tag; not a validator for a paginated HTTP
+            representation.
+        committedCount:
+          type: integer
+          minimum: 0
+          description: Number of operations committed in this push.
+          maximum: 50
+        receipts:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items:
+            $ref: "#/components/schemas/ServerReceipt"
+      additionalProperties: false
+    SyncPullResponse:
+      type: object
+      required:
+        - headVersion
+        - headETag
+        - operations
+        - nextCursor
+        - hasMore
+      properties:
+        headVersion:
+          $ref: "#/components/schemas/Counter"
+        headETag:
+          type: string
+          maxLength: 160
+          description: >-
+            Opaque group/epoch-bound mutation precondition tag; not a validator for a paginated HTTP
+            representation.
+        operations:
+          type: array
+          maxItems: 100
+          items:
+            $ref: "#/components/schemas/StoredOperation"
+        nextCursor:
+          $ref: "#/components/schemas/Counter"
+        hasMore:
+          type: boolean
+          description: True if additional operations remain to be pulled beyond this page.
+        serverTimestamp:
+          type: string
+          format: date-time
+          description: Server wall-clock time at request generation (informative only).
+      additionalProperties: false
+    SyncOperation:
+      type: object
+      required:
+        - replica
+        - seq
+        - lamport
+        - ctx
+        - kind
+        - ciphertext
+        - nonce
+        - keyEpoch
+        - authentication
+      description: |
+        Represents a single causal mutation or tombstone.
+        Separates clear routing metadata from the opaque encrypted envelope.
+      properties:
+        replica:
+          type: string
+          minLength: 8
+          maxLength: 64
+          pattern: ^[A-Za-z0-9_-]+$
+        seq:
+          $ref: "#/components/schemas/PositiveCounter"
+        lamport:
+          $ref: "#/components/schemas/Counter"
+        ctx:
+          type: object
+          description: |
+            Clear routing metadata. Causal version vector context `{ [replicaId]: seq }`.
+            Bounded to at most 32 active peer entries.
+          maxProperties: 32
+          additionalProperties:
+            $ref: "#/components/schemas/Counter"
+          propertyNames:
+            type: string
+            minLength: 8
+            maxLength: 64
+            pattern: ^[A-Za-z0-9_-]+$
+        kind:
+          $ref: "#/components/schemas/OperationKind"
+        ciphertext:
+          type: string
+          minLength: 1
+          maxLength: 87382
+          pattern: ^[A-Za-z0-9_-]+$
+          description: >-
+            At most 65536 decoded ciphertext bytes INCLUDING any authentication tag, not a plaintext
+            budget. Canonical Base64url decode and byte-length checks are required at runtime.
+        nonce:
+          type: string
+          minLength: 1
+          maxLength: 86
+          pattern: ^[A-Za-z0-9_-]+$
+          description: >-
+            Opaque nonce placeholder, at most 64 decoded bytes. Actual nonce length, generation and
+            reuse policy are unresolved; this bound does not select a cipher.
+        keyEpoch:
+          type: integer
+          minimum: 1
+          description: Sync group key generation epoch identifier for key rotation.
+          maximum: 2147483647
+        serverSeq:
+          $ref: "#/components/schemas/PositiveCounter"
+          readOnly: true
+        committedAt:
+          type: string
+          format: date-time
+          readOnly: true
+          description: Timestamp when server durably stored the operation.
+        authentication:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          pattern: ^[A-Za-z0-9_-]+$
+          description: >-
+            Origin authentication placeholder. Required cryptographic construction and canonical
+            binding of group, epoch, replica, seq, causal metadata, nonce and ciphertext remain
+            unselected.
+      additionalProperties: false
+    OperationKind:
+      type: string
+      enum:
+        - mutation
+        - tombstone
+      description: >-
+        Proposed clear discriminator (metadata leakage needs adoption). No skip/abort marker is
+        defined while S237 OPEN-1 remains unresolved.
+    ServerReceipt:
+      type: object
+      required:
+        - replica
+        - seq
+        - serverSeq
+        - receivedAt
+        - signature
+        - groupId
+        - keyEpoch
+        - payloadDigest
+      description: |
+        Cryptographic attestation that the server authenticated and durably stored
+        an operation (S235 §2, S237 §4). Does not attest to plaintext validity,
+        erasure, or peer receipt.
+      properties:
+        replica:
+          type: string
+          maxLength: 64
+        seq:
+          $ref: "#/components/schemas/PositiveCounter"
+        serverSeq:
+          $ref: "#/components/schemas/PositiveCounter"
+        receivedAt:
+          type: string
+          format: date-time
+        payloadDigest:
+          type: string
+          description: Hex-encoded SHA-256 digest of stored ciphertext and metadata.
+          pattern: ^[a-f0-9]{64}$
+        signature:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          pattern: ^[A-Za-z0-9_-]+$
+          description: >-
+            Unselected signature framing must bind every receipt field and group/epoch. This schema
+            is not a signature specification.
+        groupId:
+          type: string
+          minLength: 8
+          maxLength: 64
+          pattern: ^[A-Za-z0-9_-]+$
+        keyEpoch:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+      additionalProperties: false
+    AccountDeleteRequest:
+      type: object
+      required:
+        - scope
+        - confirmationPhrase
+      properties:
+        scope:
+          type: string
+          enum:
+            - content_only
+            - account_full
+          description: >-
+            Proposed scope choices, not blanket device permissions. content_only retires an epoch
+            before later writes; it must not erase anti-replay state and permit stale resurrection.
+            account_full revokes access while retaining only bounded authorized retry metadata under
+            an adopted policy.
+        confirmationPhrase:
+          type: string
+          enum:
+            - PERMANENTLY DELETE SYNC DATA
+          description: Explicit intent field only; provides no authentication or authorization.
+      additionalProperties: false
+    AccountDeleteResponse:
+      type: object
+      required:
+        - deletionId
+        - scope
+        - deletedHeadVersion
+        - deletedAt
+        - serverAttestation
+        - retentionPolicyNotice
+      description: |
+        Server receipt attesting to operator deletion action (S233 §1, §6).
+        Does NOT guarantee physical hardware sanitization, backup erasure,
+        or deletion of copies held by peers or third parties.
+      properties:
+        deletionId:
+          type: string
+          format: uuid
+        scope:
+          type: string
+          enum:
+            - content_only
+            - account_full
+        deletedHeadVersion:
+          $ref: "#/components/schemas/Counter"
+        deletedAt:
+          type: string
+          format: date-time
+        retentionPolicyNotice:
+          type: string
+          description: Notice of operator retention window for database snapshots and access logs.
+          maxLength: 1024
+        serverAttestation:
+          type: string
+          minLength: 1
+          maxLength: 1024
+          pattern: ^[A-Za-z0-9_-]+$
+          description: >-
+            Base64url attestation placeholder. Exact signed framing and operator-key trust remain
+            unresolved.
+      additionalProperties: false
+    ErrorResponse:
+      type: object
+      required:
+        - code
+        - message
+        - requestId
+        - timestamp
+      properties:
+        code:
+          type: string
+          description: Machine-readable error identifier.
+          example: PRECONDITION_FAILED
+          maxLength: 64
+        message:
+          type: string
+          description: Human-readable error description.
+          example: If-Match entity tag does not match current server head state.
+          maxLength: 512
+        requestId:
+          type: string
+          description: Tracing identifier for the failed request.
+          example: req-189f72c4-023a-4a27-a068-12c8ff456e30
+          maxLength: 128
+        timestamp:
+          type: string
+          format: date-time
+      additionalProperties: false
+    Counter:
+      type: string
+      pattern: ^(0|[1-9][0-9]{0,18})$
+      maxLength: 19
+      description: >-
+        Canonical decimal integer. Runtime must enforce 0..9223372036854775807 (SQLite signed
+        64-bit); never round through a JavaScript Number. Positive fields must reject zero
+        separately.
+    StoredOperation:
+      allOf:
+        - $ref: "#/components/schemas/SyncOperation"
+        - required:
+            - serverSeq
+    PositiveCounter:
+      type: string
+      pattern: ^[1-9][0-9]{0,18}$
+      maxLength: 19
+      description: Canonical positive decimal integer, bounded at runtime to 9223372036854775807.
+x-implementation-blocked: true
+x-status: partial-proposal
+x-transport-requirements:
+  compressedRequests: refused initially
+  headerBytes: bound before parsing; exact cap unresolved
+  jsonNesting: bound before allocation; exact cap unresolved
+  bodyBytes: enforce streaming, never trust Content-Length
+  responseBytes: 1048576

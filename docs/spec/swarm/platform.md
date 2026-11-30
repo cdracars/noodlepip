@@ -1512,11 +1512,11 @@ Draft complete OpenAPI 3.1 specification for minimal, open-source self-hostable 
 - Specifies payload bounds, rate limiting headers, and ETag-based optimistic concurrency.
 - Ensures server can be implemented in a single lightweight Go, Node, or Rust service with SQLite.
 
-State: claimed. Seam: research. Effort: medium. Batch: platform-sync-protocol.
+State: gated:decision. Seam: research. Effort: medium. Batch: platform-sync-protocol.
 
 Dependencies: [S235](platform.md#s235).
 
-Gate: none recorded.
+Gate: Partial framing exists, but a complete protocol requires adopted enrollment/membership, canonical authentication and nonce/epoch/receipt-retention policies. No implementation is authorized by this draft..
 
 Candidate ownership: `docs/spec/sync-server-api.yaml`, `docs/spec/sync-server-design.md`.
 

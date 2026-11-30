@@ -1483,12 +1483,7 @@
       ]
     }
   },
-  "claimed": {
-    "S236": {
-      "owner": "Antigravity sync API proposal",
-      "note": "Design-only, exclusive sync-server-api.yaml and sync-server-design.md; unresolved crypto/membership/receipt contracts must remain explicit."
-    }
-  },
+  "claimed": {},
   "latestMilestone": {
     "version": "0.18.0",
     "baseline": "ec81cb92b5455a81fd916b7b2b15d94e0ae15a0a",
@@ -1526,6 +1521,18 @@
       "limits": [
         "OPEN1-3 must resolve before implementation; not a completed outcome. No queue, backend, account or background delivery."
       ]
+    },
+    "S236": {
+      "summary": "OpenAPI3.1 transport framing and single-host design are drafted and root-reconciled; the API is explicitly blocked from implementation.",
+      "evidence": [
+        "docs/spec/sync-server-api.yaml",
+        "docs/spec/sync-server-design.md"
+      ],
+      "checks": [
+        "YAML parsed and all 79 local references resolved after root corrections. Assertions cover unique path prefix, protected mutation security, required exact preconditions/request IDs, omitted unsafe pagination caching and blocked enrollment.",
+        "Root directly checked OpenAPI security semantics, HTTP conditional/deletion behavior and SQLite WAL limits. These checks are not full OpenAPI conformance or protocol acceptance."
+      ],
+      "remaining": "Choose and specify authenticated enrollment/membership, canonical origin/signature framing, nonce/epoch/replay rules, bounded receipt expiry/deleted-scope retries, snapshot recovery and client commit/sequence handling. No service/client code or crypto protocol is implemented."
     }
   },
   "milestones": [

@@ -1660,8 +1660,8 @@
       "Ensures server can be implemented in a single lightweight Go, Node, or Rust service with SQLite."
     ],
     "dependsOn": ["S235"],
-    "gate": null,
-    "gateReason": "",
+    "gate": "decision",
+    "gateReason": "Partial framing exists, but a complete protocol requires adopted enrollment/membership, canonical authentication and nonce/epoch/receipt-retention policies. No implementation is authorized by this draft.",
     "files": [
       "docs/spec/sync-server-api.yaml",
       "docs/spec/sync-server-design.md"
