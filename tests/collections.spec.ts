@@ -48,8 +48,8 @@ test("readers rename and arrange a collection, reorder its ideas, then safely re
     .getByTestId("collection-list")
     .getByRole("button");
   await expect(collectionButtons).toHaveText([
-    "My experiments · 3",
     "My pocket · 0",
+    "My experiments · 3",
     "Work · 0",
   ]);
   await page

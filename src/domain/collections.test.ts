@@ -96,7 +96,12 @@ test("collection edits publish only after saving and survive a failed delete the
   const reopened = new LibraryStore(adapter);
   await reopened.load();
   assert.deepEqual(reopened.getSnapshot().library.collections, [
-    { id: "pocket", name: "My pocket", ideaIds: [ideas[0].id] },
+    {
+      id: "pocket",
+      name: "My pocket",
+      description: "",
+      ideaIds: [ideas[0].id],
+    },
   ]);
 });
 
@@ -160,7 +165,12 @@ test("deleting a collection keeps every saved idea in pocket without changing le
   before = markRead(before, ideas[1].id);
   const after = deleteCollection(before, "weekend");
   assert.deepEqual(after.collections, [
-    { id: "pocket", name: "My pocket", ideaIds: [ideas[0].id, ideas[1].id] },
+    {
+      id: "pocket",
+      name: "My pocket",
+      description: "",
+      ideaIds: [ideas[0].id, ideas[1].id],
+    },
   ]);
   assert.deepEqual(after.readIds, before.readIds);
   assert.deepEqual(after.reviews, before.reviews);
@@ -185,6 +195,7 @@ test("selected saves become one new collection in source order without changing 
   assert.deepEqual(after.collections[1], {
     id: "weekend",
     name: "Weekend",
+    description: "",
     ideaIds: [ideas[0].id, ideas[1].id],
   });
   assert.deepEqual(after.collections[0], before.collections[0]);
@@ -211,6 +222,7 @@ test("new selection collections validate names, identity and stale selections be
       ...Array.from({ length: 99 }, (_, i) => ({
         id: `shelf-${i}`,
         name: `Shelf ${i}`,
+        description: "",
         ideaIds: [],
       })),
     ],
@@ -267,6 +279,7 @@ test("creating a selected collection is one persisted action and failed writes p
   assert.deepEqual(reopened.getSnapshot().library.collections[1], {
     id: "weekend",
     name: "Weekend",
+    description: "",
     ideaIds: [ideas[0].id, ideas[1].id],
   });
   assert.deepEqual(reopened.getSnapshot().library.reviews, before.reviews);

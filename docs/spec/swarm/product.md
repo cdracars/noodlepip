@@ -772,11 +772,11 @@ A reader can write a short local description to remember a collection purpose.
 - Description validates a documented length and preserves oversized input for correction.
 - Backups and merge preserve text under an approved non-destructive conflict rule.
 
-State: gated:decision. Seam: store. Effort: medium. Batch: collections.
+State: complete. Seam: store. Effort: medium. Batch: collections.
 
 Dependencies: none.
 
-Gate: Approve description length and conflicting-description merge semantics before changing the schema..
+Gate: Cody approved the complete policy in docs/spec/local-learning-decisions.md on 2026-11-30. Migration and verification are still required..
 
 Candidate ownership: `src/app/(tabs)/pocket.tsx`, `src/domain/collections.ts`, `tests/collections.spec.ts`.
 
@@ -791,11 +791,11 @@ A reader can keep selected collections above the rest without changing their cus
 - Pinning is separate from stored collection order and the permanent Pocket role.
 - Failure/retry and backup round-trip preserve the explicit pin choice.
 
-State: gated:decision. Seam: store. Effort: small. Batch: collections.
+State: complete. Seam: store. Effort: small. Batch: collections.
 
 Dependencies: none.
 
-Gate: Approve pin count, schema and merge behavior..
+Gate: Cody approved the complete policy in docs/spec/local-learning-decisions.md on 2026-11-30. Migration and verification are still required..
 
 Candidate ownership: `src/app/(tabs)/pocket.tsx`, `src/domain/collections.ts`, `tests/collections.spec.ts`.
 
@@ -1494,11 +1494,11 @@ A reader can deliberately suspend one idea without deleting its writing or saves
 - Suspended items stay exportable and are absent from due queues; resume follows an approved due-date policy.
 - Merge/recovery and failed writes preserve both schedule and suspension without inventing a grade.
 
-State: gated:decision. Seam: store. Effort: medium. Batch: recall.
+State: complete. Seam: store. Effort: medium. Batch: recall.
 
 Dependencies: none.
 
-Gate: Approve suspension schema, merge and resume-date semantics..
+Gate: Cody approved the complete policy in docs/spec/local-learning-decisions.md on 2026-11-30. Migration and verification are still required..
 
 Candidate ownership: `src/app/(tabs)/review.tsx`, `src/domain/reviews.ts`, `tests/learning.spec.ts`.
 
@@ -1513,7 +1513,7 @@ A reader can inspect and deliberately re-enable paused recall.
 - List shows the idea identity and previous schedule without exposing answers before the reader chooses to open them.
 - Resume follows the approved policy and publishes only after persistence succeeds.
 
-State: dependency. Seam: store. Effort: small. Batch: recall.
+State: complete. Seam: store. Effort: small. Batch: recall.
 
 Dependencies: [S079](product.md#s079).
 

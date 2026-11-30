@@ -104,6 +104,16 @@ export function mergeLibraries(current: Library, incoming: Library): Library {
           existing.name.toLowerCase() === item.name.toLowerCase(),
     );
     if (match) {
+      if (
+        match.description.trim() &&
+        item.description.trim() &&
+        match.description !== item.description
+      )
+        throw new Error(
+          `Collection "${match.name}" has conflicting descriptions. Keep both backups and edit the descriptions before merging, or preview Replace.`,
+        );
+      if (!match.description.trim() && item.description.trim())
+        match.description = item.description;
       match.ideaIds = [...new Set([...match.ideaIds, ...item.ideaIds])];
       continue;
     }
@@ -131,6 +141,7 @@ export function mergeLibraries(current: Library, incoming: Library): Library {
           ? item
           : existing),
         reflection,
+        suspended: existing.suspended || item.suspended,
       };
     }
   }
@@ -145,7 +156,7 @@ export function mergeLibraries(current: Library, incoming: Library): Library {
   }
   return parseLibrary(
     JSON.stringify({
-      version: 6,
+      version: 7,
       collections,
       readIds: [...new Set([...current.readIds, ...remappedIncoming.readIds])],
       reviews,

@@ -4,7 +4,11 @@ import { Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Idea } from "../../domain/catalog";
 import { formatCount } from "../../domain/i18n-plural";
-import { findIdea, isPersonalIdea } from "../../domain/personal-ideas";
+import {
+  findIdea,
+  isPersonalIdea,
+  samePersonalContent,
+} from "../../domain/personal-ideas";
 import { savedReflectionLinks } from "../../domain/reflection-edit";
 import {
   dueReviews,
@@ -12,6 +16,7 @@ import {
   limitSessionQueue,
   previewReviewDueAt,
   reviewIntervals,
+  setReviewSuspended,
   type Rating,
   type SessionCap,
 } from "../../domain/reviews";
@@ -77,7 +82,8 @@ function RecallCard({
   eligible: boolean;
   collectionId?: string;
 }) {
-  const { library, store, phase } = useLibrary();
+  const { library, store, phase, baselineRevision } = useLibrary();
+  const [openedBaseline] = useState(baselineRevision);
   const [openedReview] = useState(() =>
     library.reviews.find((item) => item.ideaId === initialIdea.id),
   );
@@ -94,6 +100,7 @@ function RecallCard({
   } | null>(null);
   const [discard, setDiscard] = useState(false);
   const [confirmSkip, setConfirmSkip] = useState(false);
+  const [confirmPause, setConfirmPause] = useState(false);
   const [assessmentAt, setAssessmentAt] = useState(() => Date.now());
   const { now: clockNow } = useClock();
   const [observedClock, setObservedClock] = useState(clockNow);
@@ -117,8 +124,11 @@ function RecallCard({
     previous?.step !== openedReview?.step ||
     previous?.attempts !== openedReview?.attempts ||
     previous?.lastReviewedAt !== openedReview?.lastReviewedAt ||
-    previous?.reflection !== openedReview?.reflection;
+    previous?.reflection !== openedReview?.reflection ||
+    previous?.suspended !== openedReview?.suspended;
+  const baselineChanged = baselineRevision !== openedBaseline;
   const canGrade = eligible && !changed && !reviewChanged;
+  const canPause = canGrade && !baselineChanged;
   const answerTooLong = answer.length > 4_000;
   let againDue: number | null = null;
   let rememberedDue: number | null = null;
@@ -212,6 +222,49 @@ function RecallCard({
       setCopying(false);
     }
   }
+  async function pauseRecall() {
+    if (busy || locked || phase !== "ready" || !canPause) return;
+    const expectedBaseline = openedBaseline;
+    onBegin(idea);
+    setBusy(true);
+    onBusyChange(true);
+    setError(null);
+    try {
+      await store.update((state) => {
+        const current = state.reviews.find((item) => item.ideaId === idea.id);
+        const currentIdea = findIdea(state, idea.id);
+        if (
+          store.getSnapshot().baselineRevision !== expectedBaseline ||
+          !currentIdea ||
+          !samePersonalContent(currentIdea, idea) ||
+          (isPersonalIdea(idea) &&
+            (!isPersonalIdea(currentIdea) ||
+              currentIdea.originId !== idea.originId)) ||
+          current?.dueAt !== openedReview?.dueAt ||
+          current?.step !== openedReview?.step ||
+          current?.attempts !== openedReview?.attempts ||
+          current?.lastReviewedAt !== openedReview?.lastReviewedAt ||
+          current?.reflection !== openedReview?.reflection ||
+          current?.suspended !== openedReview?.suspended
+        )
+          throw new Error(
+            "Your library changed. Your recall draft is still here to copy before continuing.",
+          );
+        return setReviewSuspended(state, idea.id, true, Date.now());
+      });
+      if (store.getSnapshot().baselineRevision === expectedBaseline)
+        onDismiss();
+    } catch (problem) {
+      setError(
+        problem instanceof Error
+          ? problem.message
+          : "Could not pause recall. Your answer is still here.",
+      );
+    } finally {
+      setBusy(false);
+      onBusyChange(false);
+    }
+  }
   return (
     <View style={ui.card}>
       <Text style={ui.eyebrow}>{idea.topic} / Recall first</Text>
@@ -238,6 +291,11 @@ function RecallCard({
         <Text accessibilityRole="alert" style={{ color: colors.danger }}>
           Your full answer is still here. Shorten it to 4,000 characters or
           fewer before saving your review.
+        </Text>
+      )}
+      {error && (
+        <Text accessibilityRole="alert" style={{ color: colors.danger }}>
+          {error}
         </Text>
       )}
       {!revealed ? (
@@ -268,11 +326,6 @@ function RecallCard({
             How did that feel? This is your assessment, not an automated score.
             Your reflection stays on this device and is included in backups.
           </Text>
-          {error && (
-            <Text accessibilityRole="alert" style={{ color: colors.danger }}>
-              {error}
-            </Text>
-          )}
           {againDue !== null && (
             <Text testID="recall-again-date" style={ui.muted}>
               Keep practicing next due: {new Date(againDue).toISOString()} (
@@ -316,6 +369,40 @@ function RecallCard({
             }}
           />
         </>
+      )}
+      {baselineChanged && (
+        <Text style={ui.muted}>
+          Your library changed. Pausing is unavailable for this open recall
+          draft. Continue with an unchanged review, or copy your draft before
+          opening the latest idea.
+        </Text>
+      )}
+      {!confirmPause ? (
+        <Button
+          label="Pause recall for this idea"
+          disabled={busy || locked || phase !== "ready" || !canPause}
+          onPress={() => {
+            if (answer.length > 0 || revealed) setConfirmPause(true);
+            else void pauseRecall();
+          }}
+        />
+      ) : (
+        <View style={ui.error}>
+          <Text style={ui.body}>
+            Discard this unsaved recall draft and pause recall? Your saved
+            schedule and reflection will stay unchanged.
+          </Text>
+          <Button
+            label="Discard draft and pause recall"
+            disabled={busy || locked || phase !== "ready" || !canPause}
+            onPress={() => void pauseRecall()}
+          />
+          <Button
+            label="Keep draft and continue recall"
+            disabled={busy}
+            onPress={() => setConfirmPause(false)}
+          />
+        </View>
       )}
       {!confirmSkip ? (
         <Button
@@ -399,6 +486,8 @@ export default function Review() {
   const [grades, setGrades] = useState({ remembered: 0, again: 0 });
   const completed = grades.remembered + grades.again;
   const [grading, setGrading] = useState(false);
+  const [resuming, setResuming] = useState(false);
+  const [resumeError, setResumeError] = useState<string | null>(null);
   const [pinnedIdea, setPinnedIdea] = useState<Idea | null>(null);
   const [cardRevision, setCardRevision] = useState(0);
   const [collectionId, setCollectionId] = useState("");
@@ -433,6 +522,7 @@ export default function Review() {
   const next = library.reviews
     .filter(
       (item) =>
+        !item.suspended &&
         item.dueAt > now &&
         (!collectionId ||
           library.collections
@@ -441,6 +531,29 @@ export default function Review() {
     )
     .sort((a, b) => a.dueAt - b.dueAt)[0];
   const savedLinks = savedReflectionLinks(library);
+  const paused = library.reviews.filter((item) => item.suspended);
+  async function resumeRecall(ideaId: string) {
+    if (resuming || grading || phase !== "ready") return;
+    const expectedBaseline = store.getSnapshot().baselineRevision;
+    setResuming(true);
+    setResumeError(null);
+    try {
+      await store.update((state) => {
+        if (store.getSnapshot().baselineRevision !== expectedBaseline)
+          throw new Error(
+            "Your library changed. Choose the idea to resume again.",
+          );
+        return setReviewSuspended(state, ideaId, false, Date.now());
+      });
+      refresh();
+    } catch (problem) {
+      setResumeError(
+        problem instanceof Error ? problem.message : "Could not resume recall.",
+      );
+    } finally {
+      setResuming(false);
+    }
+  }
   return (
     <SafeAreaView edges={["bottom", "left", "right"]} style={ui.page}>
       <ScrollView
@@ -477,7 +590,7 @@ export default function Review() {
                 label="Recall collection: All due ideas"
                 text="All due ideas"
                 selected={!collectionId}
-                disabled={grading}
+                disabled={grading || resuming}
                 onPress={() => changeCollection("")}
               />
               {library.collections.map((collection) => (
@@ -486,7 +599,7 @@ export default function Review() {
                   label={`Recall collection: ${collection.name}`}
                   text={collection.name}
                   selected={collectionId === collection.id}
-                  disabled={grading}
+                  disabled={grading || resuming}
                   onPress={() => changeCollection(collection.id)}
                 />
               ))}
@@ -510,7 +623,7 @@ export default function Review() {
                       ? "Session limit: All due ideas"
                       : `Session limit: ${cap} ideas`
                   }
-                  disabled={grading}
+                  disabled={grading || resuming}
                   onPress={() => setSessionCap(cap)}
                 />
               ))}
@@ -556,7 +669,7 @@ export default function Review() {
                 key={`${active.id}-${cardRevision}`}
                 idea={active}
                 collectionId={collectionId || undefined}
-                locked={pendingCollection !== null}
+                locked={pendingCollection !== null || resuming}
                 onBusyChange={setGrading}
                 eligible={due.some((item) => item.ideaId === active.id)}
                 onBegin={setPinnedIdea}
@@ -675,6 +788,36 @@ export default function Review() {
               review forward.
             </Text>
           </>
+        )}
+        {paused.length > 0 && (
+          <View style={ui.card}>
+            <Text accessibilityRole="header" style={ui.heading}>
+              Paused ideas
+            </Text>
+            <Text style={ui.body}>
+              These ideas stay out of recall until you resume them. Their saved
+              schedules and reflections are kept.
+            </Text>
+            {resumeError && (
+              <Text accessibilityRole="alert" style={{ color: colors.danger }}>
+                {resumeError}
+              </Text>
+            )}
+            {paused.map((item) => (
+              <View key={item.ideaId} style={{ gap: 8 }}>
+                <Text style={ui.muted}>
+                  {item.dueAt === 0
+                    ? "Saved due date: Ready before pausing"
+                    : `Saved due date: ${new Date(item.dueAt).toLocaleString()}`}
+                </Text>
+                <Button
+                  label={`Resume recall: ${findIdea(library, item.ideaId)?.title ?? "Unavailable idea"}`}
+                  disabled={resuming || grading || phase !== "ready"}
+                  onPress={() => void resumeRecall(item.ideaId)}
+                />
+              </View>
+            ))}
+          </View>
         )}
         {savedLinks.length > 0 && (
           <>

@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":146,"gated:decision":37,"dependency":33,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":2,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":152,"gated:decision":33,"dependency":31,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":2,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -46,8 +46,8 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S038](product.md#s038) | search | Save a local search preset | gated:decision | — | search |
 | [S039](product.md#s039) | search | Page large idea-result lists | complete | — | search |
 | [S040](product.md#s040) | search | Suggest a nearby catalog spelling for no results | complete | — | search |
-| [S041](product.md#s041) | collections | Add a private collection description | gated:decision | — | collections |
-| [S042](product.md#s042) | collections | Pin preferred collections | gated:decision | — | collections |
+| [S041](product.md#s041) | collections | Add a private collection description | complete | — | collections |
+| [S042](product.md#s042) | collections | Pin preferred collections | complete | — | collections |
 | [S043](product.md#s043) | collections | Temporarily sort a collection by title | complete | — | collections |
 | [S044](product.md#s044) | collections | Filter a collection by source | complete | — | collections |
 | [S045](product.md#s045) | collections | Show explicit learning progress per collection | complete | — | collections |
@@ -84,8 +84,8 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S076](product.md#s076) | recall | Copy a stale recall draft before reload | complete | S066 | recall |
 | [S077](product.md#s077) | recall | Review an explicit session recap | complete | S075 | recall |
 | [S078](product.md#s078) | recall | Edit a saved reflection without changing its schedule | complete | — | recall |
-| [S079](product.md#s079) | recall | Pause an idea from future recall | gated:decision | — | recall |
-| [S080](product.md#s080) | recall | Resume a suspended recall item | dependency | S079 | recall |
+| [S079](product.md#s079) | recall | Pause an idea from future recall | complete | — | recall |
+| [S080](product.md#s080) | recall | Resume a suspended recall item | complete | S079 | recall |
 | [S081](content.md#s081) | provenance-pipeline | Typed provenance record and validator | complete | — | pipe-validation |
 | [S082](content.md#s082) | provenance-pipeline | Pack validation for duplicate, dangling and misordered records | complete | S081 | pipe-validation |
 | [S083](content.md#s083) | provenance-pipeline | Provenance gate wired into the check script | complete | S081, S082 | pipe-validation |
@@ -97,8 +97,8 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S089](content.md#s089) | corrections | Revision IDs for bundled cards | gated:decision | S088, S146 | corrections-store |
 | [S090](content.md#s090) | corrections | Stale-revision reflection journey | dependency | S089 | corrections-ui |
 | [S091](content.md#s091) | editorial-release-c | Research: philosophy and creativity source candidates | complete | S084 | rel-c-sources |
-| [S092](content.md#s092) | editorial-release-c | Decision: approve the Release C source mix | gated:decision | S091 | rel-c-sources |
-| [S093](content.md#s093) | editorial-release-c | Release C sample story with a fact map | dependency | S092 | rel-c-content |
+| [S092](content.md#s092) | editorial-release-c | Decision: approve the Release C source mix | complete | S091 | rel-c-sources |
+| [S093](content.md#s093) | editorial-release-c | Release C sample story with a fact map | complete | S092 | rel-c-content |
 | [S094](content.md#s094) | editorial-release-c | Release C philosophy stories | gated:decision | S093, S082 | rel-c-content |
 | [S095](content.md#s095) | editorial-release-c | Release C creativity stories | dependency | S094, S082 | rel-c-content |
 | [S096](content.md#s096) | editorial-release-c | Release C factual second pass | dependency | S094, S095 | rel-c-review |

@@ -1555,15 +1555,82 @@
         "Native free-space and ENOSPC tests use SDK stand-ins, not physical device measurements. Browser estimates are origin budgets, not device free space. Failed cleanup/crash orphan handling remain separate.",
         "TDD accounting deviation: after two complete rule cycles, subsequent cases were added while an earlier raw-byte regression remained red. Final complete rule suite is green; intervening changes are not claimed as independent RED/GREEN cycles."
       ]
+    },
+    "S092": {
+      "summary": "Cody approved the five-work Release C source mix and drafting one five-card James sample; the named editions, topics and verification plan are recorded.",
+      "checks": [
+        "Explicit owner answer on 2026-11-30 selecting Bacon, James, Poincare, Wallas and Emerson, starting with James.",
+        "docs/release-c-sources.md names the five candidates, topic mix, exact candidate editions, primary verification plan and corrected James 1922 impression."
+      ],
+      "limits": [
+        "Approval is initial source scope and sample drafting only. No finished-sample quality acceptance, bulk authoring, reuse clearance or publication is inferred.",
+        "S094 and the per-source/edition/publication gates remain. No runtime catalog changes."
+      ]
+    },
+    "S041": {
+      "summary": "Private collection descriptions preserve exact text up to 500 UTF-16 units, retain oversized/failed/stale drafts, and reject conflicting nonblank backup descriptions before writes.",
+      "checks": [
+        "tests/collection-controls.spec.ts: missing-control RED then description save/reload, 500/501 failure/retry and mounted Replace regressions GREEN",
+        "src/domain/local-controls.test.ts: public rules, v1-v6 size/migration preservation, real Store failure/retry and Replace/recovery checks pass",
+        "Independent UI review found stale-baseline/hidden-draft defects; root observed RED before fixes. Corrected mounted description journey passed three repeats.",
+        "Coordinated v0.19: 557 Node tests, full 354 Playwright checks, typecheck/lint/content/backlog checks and web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "No physical native acceptance. Mounted drafts do not survive process termination. Existing recovery size guards still apply."
+      ]
+    },
+    "S042": {
+      "summary": "Three non-Pocket pinned collections display before unpinned groups while preserving underlying custom order; deletion cleans pins, Merge retains current pins, Replace restores incoming choices.",
+      "checks": [
+        "tests/collection-controls.spec.ts: missing Pin control RED; three pins, fourth refusal, unpin and reload pass",
+        "src/domain/local-controls.test.ts: display partition, deletion, failure/retry, backup round-trip and current-empty pin retention pass",
+        "Coordinated v0.19: 557 Node tests, full 354 Playwright checks, typecheck/lint/content/backlog checks and web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Move controls still change underlying custom order; pin groups can keep the same visible position. Native usability is untested."
+      ]
+    },
+    "S079": {
+      "summary": "Recall can be explicitly paused without changing schedule, attempts, reflection or learning history; due queues omit paused rows and Merge preserves either-side pause independently of schedule selection.",
+      "checks": [
+        "tests/paused-recall.spec.ts: missing Pause control RED then persistence, unchanged history, explicit draft discard, rejected-write retry and old mounted baseline checks pass",
+        "src/domain/local-controls.test.ts: no paused grading, schedule-independent pause merge, failure/retry and real recovery round-trip pass",
+        "Coordinated v0.19: 557 Node tests, full 354 Playwright checks, typecheck/lint/content/backlog checks and web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "No physical device run. Pause is a local portable preference; older backups can reintroduce a pause on Merge."
+      ]
+    },
+    "S080": {
+      "summary": "Paused list shows identity and saved due date without revealing answers; explicit resume uses max(saved due date, now), keeping review history.",
+      "checks": [
+        "tests/paused-recall.spec.ts: absent saved due-date RED then visible schedule and overdue resume GREEN",
+        "src/domain/local-controls.test.ts: future due date retained, overdue becomes due now, attempts and reflection unchanged; persistence/recovery verified",
+        "Coordinated v0.19: 557 Node tests, full 354 Playwright checks, typecheck/lint/content/backlog checks and web/iOS/Android JavaScript exports pass."
+      ],
+      "limits": [
+        "Browser and Store evidence only; no physical device acceptance."
+      ]
+    },
+    "S093": {
+      "summary": "One unpublished five-card James Decisions sample, prompts and per-card claim map drafted from the visually verified 1922 New York impression and freshly read Lecture II.",
+      "checks": [
+        "src/domain/release-c.test.ts: 3 structural tests pass; no RED-driven content-quality claim",
+        "docs/release-c-provenance.md: inspected title/copyright scans, primary passage anchors, six S081 records and US-only research basis",
+        "docs/reports/2026-11-30-james-sample.html: reviewed at 390px with no console errors; sample remains outside runtime catalog/story/check assembly"
+      ],
+      "limits": [
+        "S094 finished-sample quality approval remains open. No bulk drafting/publication, independent human expert review, learner efficacy or other-work rights clearance."
+      ]
     }
   },
   "claimed": {},
   "latestMilestone": {
-    "version": "0.18.0",
-    "baseline": "ec81cb92b5455a81fd916b7b2b15d94e0ae15a0a",
-    "tasks": ["S008", "S058", "S139", "S140", "S141"],
+    "version": "0.19.0",
+    "baseline": "63c168c",
+    "tasks": ["S041", "S042", "S079", "S080", "S092", "S093"],
     "evidence": "docs/validation.md",
-    "limits": "Three runtime features plus the selected content decision and model. Five labs; catalog 116/22/80, schema6 and dependencies unchanged. Sync queue proposal remains partial. Device, signing, rights, source-selection and hosting gates remain."
+    "limits": "Four local controls and two content decision/draft outcomes; not six unrelated features. Schema7; catalog116/22/80 and five labs unchanged. No phone preview switch, signed/device proof or content publication. S094 remains owner-gated."
   },
   "partial": {
     "S213": {

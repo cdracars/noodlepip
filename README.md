@@ -1,5 +1,7 @@
 ﻿# Noodlepip
 
+Version 0.19 adds private collection descriptions, three pinned collections and explicit pause/resume for recall. Existing libraries migrate locally; back up before moving data to an older app, which cannot read schema 7.
+
 **Tiny ideas. Good for your noodle.**
 
 **Read. Watch. Try.** Trade a few minutes of scrolling for an idea worth keeping. Version 0.18 adds source variety in discovery, a literal plain-text draft import and a Sun-Moon tides lab. The optional reading ruler and hardened narration interruption/text following remain available. Library removal undo, independent reflection editing, session-only recall limits, public history reports, optional UTM omission and Read/Watch/Try discovery remain available. The pilot has **116 cards, 22 stories and 80 authored checks**, with four original clips, three publisher-video entries and five labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.

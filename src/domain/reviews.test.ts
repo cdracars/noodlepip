@@ -10,7 +10,7 @@ test("collection recall contains only due members and keeps the full library unc
     ...library,
     collections: [
       ...library.collections,
-      { id: "one", name: "One", ideaIds: [ideas[1].id] },
+      { id: "one", name: "One", description: "", ideaIds: [ideas[1].id] },
     ],
   };
   const before = JSON.stringify(library);
@@ -66,7 +66,12 @@ test("session exclusions never grade or reschedule a due review", () => {
 
 test("grading rechecks collection membership in the current library after a queued removal", () => {
   const library = markRead(emptyLibrary(), ideas[0].id);
-  library.collections.push({ id: "scope", name: "Scope", ideaIds: [] });
+  library.collections.push({
+    id: "scope",
+    name: "Scope",
+    description: "",
+    ideaIds: [],
+  });
   const before = JSON.stringify(library);
   assert.throws(
     () =>

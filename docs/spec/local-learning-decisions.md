@@ -1,6 +1,6 @@
 # Next local learning controls: decisions for review
 
-Prepared 2026-11-29 for S041, S042 and S079. **Proposed, not approved or implemented.** These are local features. They add no account, service or content-rights decision. The task briefs reserve the following behavior choices for Cody before portable state changes.
+Prepared 2026-11-29 for S041, S042 and S079. **All three policies approved by Cody on 2026-11-30; implemented in schema 7; coordinated validation passes (see docs/validation.md).** These are local features. They add no account, service or content-rights decision. The task briefs reserve the following behavior choices for Cody before portable state changes.
 
 ## Collection descriptions: S041
 

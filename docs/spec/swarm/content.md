@@ -229,11 +229,11 @@ Cody approves which candidate works become stories, the topic and kind mix, and 
 - A named Release C source list records its intended topics, primary-source editions and verification plan.
 - The source mix is explicitly accepted before sample drafting; representative sample approval is a separate gate before bulk drafting.
 
-State: gated:decision. Seam: research. Effort: small. Batch: rel-c-sources.
+State: complete. Seam: research. Effort: small. Batch: rel-c-sources.
 
 Dependencies: [S091](content.md#s091).
 
-Gate: D3 and G06: content beyond the approved preview source mix needs Cody's approval of representative samples before drafting..
+Gate: Cody approved Bacon, James, Poincare, Wallas and Emerson and one James sample draft on 2026-11-30. Source/edition verification, finished-sample quality and publication remain separate..
 
 Candidate ownership: `docs/release-c-sources.md`.
 
@@ -249,7 +249,7 @@ Draft one approved five-card story in src/domain/release-c.ts with a per-card fa
 - The story passes the S081 provenance validator with no missing fields.
 - Card text is original paraphrase, and any quotation is short.
 
-State: dependency. Seam: rules. Effort: medium. Batch: rel-c-content.
+State: complete. Seam: rules. Effort: medium. Batch: rel-c-content.
 
 Dependencies: [S092](content.md#s092).
 

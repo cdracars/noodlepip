@@ -44,6 +44,7 @@ function libraryWithCollections(): Library {
       dailyGoal: 5,
       readerSize: "large",
       followAlongHighlight: false,
+      pinnedCollectionIds: [],
     },
   };
   return library;
@@ -473,6 +474,7 @@ test("failed bulk add, remove, and duplicate writes leave store unchanged and su
     {
       id: "pocket-archive",
       name: "Pocket archive",
+      description: "",
       ideaIds: [ideas[0].id],
     },
   );

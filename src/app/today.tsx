@@ -233,7 +233,7 @@ export default function Today() {
   ).size;
   const due = dueReviews(library, now);
   const next = library.reviews
-    .filter((review) => review.dueAt > now)
+    .filter((review) => !review.suspended && review.dueAt > now)
     .sort((a, b) => a.dueAt - b.dueAt || a.ideaId.localeCompare(b.ideaId))[0];
   const nextIdea = next ? findIdea(library, next.ideaId) : undefined;
   const allContinuing = stories

@@ -25,7 +25,12 @@ async function seed(page: Page) {
     );
   }
   library = markRead(library, "personal-alpha");
-  library.collections.push({ id: "empty", name: "Empty", ideaIds: [] });
+  library.collections.push({
+    id: "empty",
+    name: "Empty",
+    description: "",
+    ideaIds: [],
+  });
   await page.addInitScript(
     ({ key, raw }) => {
       if (!localStorage.getItem(key)) localStorage.setItem(key, raw);

@@ -234,6 +234,7 @@ test("Today displays completed sources only when all current cards are explicitl
     lastReviewedAt: now - 12 * 3600 * 1000,
     step: 2,
     attempts: 4,
+    suspended: false,
     reflection: "Key perspective",
   };
   library.reviews = [existingReview];

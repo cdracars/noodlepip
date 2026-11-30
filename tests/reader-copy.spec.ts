@@ -26,11 +26,13 @@ async function seedPrivateContext(page: Page) {
     lastReviewedAt: 1000,
     step: 0,
     attempts: 1,
+    suspended: false,
     reflection: "Only my private recall answer belongs here",
   });
   library.collections.push({
     id: "secret-project",
     name: "Secret project collection",
+    description: "",
     ideaIds: [card.id],
   });
   await page.addInitScript(({ key, raw }) => localStorage.setItem(key, raw), {

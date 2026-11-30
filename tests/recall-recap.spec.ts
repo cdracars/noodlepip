@@ -4,11 +4,26 @@ import { emptyLibrary, markRead, type Library } from "../src/domain/library";
 import { storageKey } from "../src/domain/storage";
 
 function legacyLibrary(library: Library) {
-  // Explicit legacy fixture runs against both the old preview and v6 migration.
+  // Explicit legacy fixture runs against both the old preview and current migration.
   // Do not serialize newer preference fields into a version-5 record.
   return {
     ...library,
     version: 5,
+    collections: library.collections.map(({ id, name, ideaIds }) => ({
+      id,
+      name,
+      ideaIds,
+    })),
+    reviews: library.reviews.map(
+      ({ ideaId, dueAt, lastReviewedAt, step, attempts, reflection }) => ({
+        ideaId,
+        dueAt,
+        lastReviewedAt,
+        step,
+        attempts,
+        reflection,
+      }),
+    ),
     preferences: {
       hiddenTopics: library.preferences.hiddenTopics,
       dailyGoal: library.preferences.dailyGoal,
@@ -192,6 +207,7 @@ test("changing scope resets the recap only after an unfinished draft is explicit
 }) => {
   const library = markRead(markRead(emptyLibrary(), ideas[0].id), ideas[1].id);
   library.collections.push({
+    description: "",
     id: "graded-only",
     name: "Only graded",
     ideaIds: [ideas[0].id],
