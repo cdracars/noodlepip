@@ -1,6 +1,6 @@
 ﻿# Noodlepip
 
-Version 0.24 adds selected private deck files, an ordered private collection reader and attributed card-image export. Exact previews precede file actions; private practice stays out, and changed writing blocks stale reader actions. The catalog remains 166 cards in 32 stories with 130 checks. Expert review and publication stay separate; the frozen phone preview remains version 0.18. See a [generated card image](docs/reports/2026-11-30-card-image-example.png).
+Version 0.25 adds an explicit right-to-left layout audit build. Tabs, navigation links, the Stack Back control and story progress mirror through app-owned direction; vertical paging keeps its meaning. Normal English/Spanish-preview builds remain unchanged in scope. The catalog stays 166 cards in 32 stories with 130 checks, and the frozen phone preview stays version 0.18. RTL layout checks do not add Arabic/Hebrew translations or physical-device acceptance.
 
 **Tiny ideas. Good for your noodle.**
 

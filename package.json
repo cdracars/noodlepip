@@ -1,6 +1,6 @@
 {
   "name": "noodlepip",
-  "version": "0.24.0",
+  "version": "0.25.0",
   "description": "Tiny ideas. Good for your noodle. An offline-first learning app.",
   "license": "MIT",
   "engines": {
@@ -75,6 +75,7 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test src/domain/*.test.ts src/platform/*.test.ts",
     "test:web": "npm run export:web && playwright test",
+    "test:rtl": "node scripts/check-rtl.mjs",
     "export:web": "expo export --platform web && node scripts/build-offline.mjs",
     "export:ios": "expo export --platform ios --output-dir dist-ios",
     "export:android": "expo export --platform android --output-dir .expo/builds/android",

@@ -56,6 +56,8 @@ export function useReaderTheme<T extends Record<string, ReaderStyle>>(
         "borderBottomColor",
         "borderLeftColor",
         "borderRightColor",
+        "borderStartColor",
+        "borderEndColor",
         "outlineColor",
         "textDecorationColor",
       ] as const) {

@@ -1,5 +1,15 @@
 # Validation - 2026-11-30
 
+## Version 0.25 RTL layout audit
+
+S227 has an actual app-owned RTL launch path, exercised in Chromium with Arabic and Hebrew browser-locale contexts and English fallback content. All **6/6 dedicated RTL journeys** pass. The maintained `npm run test:rtl` command builds the direction preview, runs the separate configuration, and restores the normal web/offline build even after a failure. The final restored normal cache is `ce57d1fa952cc0f6fa2b` (247 files); RTL cache is `82ec2edaf3bb688fd1ca` (247 files). CI runs both configurations. Receipt: `.expo/local25-rtl-final.log`.
+
+The initial missing-direction precondition was observed RED. Rendered checks establish mirrored destination tabs/dock, one-card Next/Previous and settled vertical pager transitions, preserved learning/review/dismissal state, logical story progress, directional links, and the real Expo Router Stack Back icon after client navigation. A probe measured the pager at 79 pixels during the preceding smooth Previous transition; waiting for its actual zero offset fixed that fixture without changing pager behavior. The optional takeaway panel has no current consumer, so its logical border conversion is source-only evidence.
+
+The normal full suite passes **414/414 Chromium cases** after updating the existing contrast sample from the deliberately removed `Next ›` glyph to `Next`; all eight contrast cases also pass separately. The full check passes **677/677 Node tests**, strict TypeScript, zero-warning lint, content and backlog checks. Fresh web/iOS/Android JavaScript exports pass. Receipts: `.expo/local25-check-final.log`, `local25-browser-final.log`, `local25-contrast-green.log`, `local25-ios-final.log` and `local25-android-final.log`. The first normal run was 413/414 and is retained as `local25-browser-full.log`, not presented as a pass.
+
+This raises the checked, backed-up outcome count to **185/240**. Schema 10 and the 166/32/130 catalog are unchanged. Browser layout and JavaScript exports do not prove native restart, physical touch, RTL speech, Arabic/Hebrew translation, qualified Spanish review, rights clearance, public hosting or publication. The frozen phone preview is unchanged.
+
 ## Version 0.24 private files and images
 
 Four outcomes add selected personal-deck export/import, private collection reading and attributed card images. The final full check passes **677/677 Node tests**, strict TypeScript, zero-warning lint, content and backlog checks. The complete Chromium suite passes **414/414**. Fresh web/iOS/Android JavaScript exports pass. Receipts: `.expo/local24-check-final.log`, `local24-browser-full.log`, `local24-web-final.log`, `local24-ios-final.log` and `local24-android-final.log`. The library stays schema 10; the catalog remains 166/32/130. Count after checked, pushed backup is **184/240**.

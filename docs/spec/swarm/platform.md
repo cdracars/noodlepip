@@ -1332,7 +1332,7 @@ Audit UI layout styles, margins, and gesture directions under I18nManager.isRTL 
 - Verify tab bar icons, swipe arrows, and reader headers mirror correctly under RTL.
 - Ensure vertical card swipe gesture remains consistent across LTR and RTL modes.
 
-State: ready. Seam: journey. Effort: small. Batch: platform-i18n-formatting.
+State: complete. Seam: journey. Effort: small. Batch: platform-i18n-formatting.
 
 Dependencies: [S221](platform.md#s221), [S223](platform.md#s223).
 

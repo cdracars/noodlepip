@@ -64,6 +64,7 @@ import { colors } from "./theme";
 import { ShareIdeaButton } from "./share-idea-button";
 import { CardInteraction } from "./card-interaction";
 import { readerTextStyle } from "./reader-controls";
+import { useLayoutDirection } from "./layout-direction";
 
 export const feedColors = {
   night: "#0E1613",
@@ -553,6 +554,7 @@ export default function SwipeFeed({
         {height > 0 && (
           <ScrollView
             {...pager}
+            testID="feed-pager"
             pagingEnabled
             disableIntervalMomentum
             scrollEventThrottle={16}
@@ -670,7 +672,7 @@ export default function SwipeFeed({
             <View style={styles.controlRow}>
               <DockButton
                 label="Previous idea"
-                text="‹ Previous"
+                text="Previous"
                 disabled={!ready || index === 0}
                 onPress={() => goTo(index - 1)}
               />
@@ -692,7 +694,7 @@ export default function SwipeFeed({
             <View style={styles.controlRow}>
               <DockButton
                 label="Previous idea"
-                text="‹ Previous"
+                text="Previous"
                 disabled={!ready || index === 0}
                 onPress={() => goTo(index - 1)}
               />
@@ -712,7 +714,7 @@ export default function SwipeFeed({
               />
               <DockButton
                 label="Next idea"
-                text="Next ›"
+                text="Next"
                 primary
                 disabled={!ready}
                 onPress={() => goTo(index + 1)}
@@ -833,6 +835,10 @@ const endings = {
   },
 };
 
+function forwardLabel(label: string, direction: "ltr" | "rtl") {
+  return direction === "rtl" ? `← ${label}` : `${label} →`;
+}
+
 function Recap({
   ending,
   counts,
@@ -856,6 +862,7 @@ function Recap({
   onShowAll: () => void;
   onShowAllSources: () => void;
 }) {
+  const direction = useLayoutDirection();
   const more = ending === "session" || ending === "stopped";
   const [previewing, setPreviewing] = useState(false);
   return (
@@ -934,17 +941,17 @@ function Recap({
               accessibilityLabel="Manage hidden topics"
               style={styles.source}
             >
-              Manage hidden topics →
+              {forwardLabel("Manage hidden topics", direction)}
             </Link>
           </View>
         )}
       </View>
       <View style={styles.attribution}>
         <Link href="/review" style={styles.source}>
-          Practice recall →
+          {forwardLabel("Practice recall", direction)}
         </Link>
         <Link href="/explore" style={styles.source}>
-          Browse the library →
+          {forwardLabel("Browse the library", direction)}
         </Link>
       </View>
     </ScrollView>
@@ -1023,6 +1030,7 @@ function Card({
   seen: boolean;
 }) {
   const { idea, source, accent } = entry;
+  const direction = useLayoutDirection();
   const { library } = useLibrary();
   const readingStyle = readerTextStyle(library.preferences.readerSize, {
     fontSize: 17,
@@ -1083,7 +1091,7 @@ function Card({
               href={{ pathname: "/watch", params: { id: clip.id } }}
               style={{ color: colors.ink, minHeight: 44, paddingVertical: 10 }}
             >
-              Open full video and transcript →
+              {forwardLabel("Open full video and transcript", direction)}
             </Link>
             {clips
               .filter((item) => item.kind === "source")
@@ -1097,7 +1105,7 @@ function Card({
                     paddingVertical: 10,
                   }}
                 >
-                  Watch source video: {item.title} →
+                  {forwardLabel(`Watch source video: ${item.title}`, direction)}
                 </Link>
               ))}
           </View>
@@ -1121,7 +1129,7 @@ function Card({
               href={{ pathname: "/activity", params: { id: activity.id } }}
               style={{ color: colors.ink, minHeight: 44, paddingVertical: 10 }}
             >
-              Open the full interactive →
+              {forwardLabel("Open the full interactive", direction)}
             </Link>
           </View>
         )}
@@ -1150,7 +1158,10 @@ function Card({
           />
         )}
         {takeaway && (
-          <View style={[styles.takeaway, { borderColor: accent }]}>
+          <View
+            testID="feed-takeaway"
+            style={[styles.takeaway, { borderColor: accent }]}
+          >
             <Text style={styles.meta}>Takeaway</Text>
             <Text style={styles.body}>{takeaway}</Text>
           </View>
@@ -1192,7 +1203,7 @@ function Card({
               accessibilityLabel="About this source"
               style={styles.source}
             >
-              About this source →
+              {forwardLabel("About this source", direction)}
             </Link>
           )}
           {activity && entry.presentation !== "try" && (
@@ -1201,7 +1212,7 @@ function Card({
               href={{ pathname: "/activity", params: { id: activity.id } }}
               style={styles.source}
             >
-              Try this idea →
+              {forwardLabel("Try this idea", direction)}
             </Link>
           )}
           {clip && entry.presentation !== "watch" && (
@@ -1209,7 +1220,7 @@ function Card({
               href={{ pathname: "/watch", params: { id: clip.id } }}
               style={styles.source}
             >
-              Watch this idea →
+              {forwardLabel("Watch this idea", direction)}
             </Link>
           )}
           {source && isWebAddress(source.url) ? (
@@ -1236,7 +1247,7 @@ function Card({
               accessibilityLabel="Read story"
               style={[styles.source, { color: accent }]}
             >
-              Read story →
+              {forwardLabel("Read story", direction)}
             </Link>
           )}
           {entry.storyId && sourceStart && (
@@ -1252,9 +1263,12 @@ function Card({
               }
               style={styles.source}
             >
-              {sourceStart.allLearned
-                ? "Start this source again →"
-                : "Continue source from first unlearned card →"}
+              {forwardLabel(
+                sourceStart.allLearned
+                  ? "Start this source again"
+                  : "Continue source from first unlearned card",
+                direction,
+              )}
             </Link>
           )}
         </View>
@@ -1544,7 +1558,7 @@ const styles = StyleSheet.create({
   },
   hook: { fontFamily: serif, fontSize: 19, lineHeight: 27 },
   body: { color: feedColors.text, fontSize: 17, lineHeight: 26 },
-  takeaway: { borderLeftWidth: 3, paddingLeft: 12, gap: 4 },
+  takeaway: { borderStartWidth: 3, paddingStart: 12, gap: 4 },
   attribution: {
     flexDirection: "row",
     flexWrap: "wrap",

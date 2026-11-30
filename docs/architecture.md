@@ -1,5 +1,11 @@
 # Architecture
 
+## Version 0.25 layout direction
+
+`LayoutDirectionProvider` supplies a real root RNW `View dir` and Expo Router's public `LocaleProvider`. The explicit `EXPO_PUBLIC_RTL_PREVIEW=1` web audit build selects RTL; normal web remains LTR, and native reads the existing OS `I18nManager.isRTL` without forcing or persisting a direction. Main navigation carries explicit direction alongside its bounded English/Spanish `lang`, since RNW resolves a local language before inherited direction. Logical navigation rows/progress and glyphs mirror; scientific coordinates, physical safe-area insets and vertical paging do not.
+
+`npm run test:rtl` refuses an occupied test port before rebuilding, runs the six dedicated cases, then restores normal web/offline output in `finally`. The normal Playwright configuration excludes that one file because it requires the separately built direction context; CI executes both configurations. No portable-library or locale-choice field is added.
+
 ## Version 0.24 private decks and card images
 
 The portable library remains schema 10 with the same 549,831-unit combined cap and frozen legacy bounds. Personal deck files are a separate strict format: `noodlepip.personal-deck`, version 1, `no-new-license-grant`, and 1–100 selected personal cards in selection order. They contain identity/origin, text, topic, creation/update times and optional source metadata; they exclude review rows, reflections, learning, collection descriptions and device preferences. Both pasted units and actual UTF-8 input bytes are bounded at 2,000,000 before parsing. Parsing uses data descriptors and returns detached records.

@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":184,"gated:decision":11,"dependency":20,"ready":3,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":185,"gated:decision":11,"dependency":20,"claimed":1,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":1,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -93,7 +93,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S085](content.md#s085) | provenance-pipeline | Content report against the preview and launch bars | complete | S082 | pipe-validation |
 | [S086](content.md#s086) | provenance-pipeline | Subject-expert review protocol and sign-off fields | complete | S081 | pipe-review |
 | [S087](content.md#s087) | corrections | Correction register and review-invalidation rule | complete | S081 | corrections-rules |
-| [S088](content.md#s088) | corrections | Retired-card tombstones in the library | ready | S087 | corrections-store |
+| [S088](content.md#s088) | corrections | Retired-card tombstones in the library | claimed | S087 | corrections-store |
 | [S089](content.md#s089) | corrections | Revision IDs for bundled cards | dependency | S088, S146 | corrections-store |
 | [S090](content.md#s090) | corrections | Stale-revision reflection journey | dependency | S089 | corrections-ui |
 | [S091](content.md#s091) | editorial-release-c | Research: philosophy and creativity source candidates | complete | S084 | rel-c-sources |
@@ -232,7 +232,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S224](platform.md#s224) | localization | Implement fallback mechanism for missing locale translations | complete | S222, S223 | platform-i18n-foundation |
 | [S225](platform.md#s225) | localization | Prepare a reviewed Spanish navigation sample | complete | S224 | platform-i18n-foundation |
 | [S226](platform.md#s226) | localization | Implement locale-aware pluralization rules | complete | S221 | platform-i18n-formatting |
-| [S227](platform.md#s227) | localization | Audit Right-to-Left layout safety for Arabic and Hebrew support | ready | S221, S223 | platform-i18n-formatting |
+| [S227](platform.md#s227) | localization | Audit Right-to-Left layout safety for Arabic and Hebrew support | complete | S221, S223 | platform-i18n-formatting |
 | [S228](platform.md#s228) | localization | Localize date and relative time formatting in learning history | complete | S223 | platform-i18n-formatting |
 | [S229](platform.md#s229) | localization | Support content pack language filtering and multi-language discovery | dependency | S223, S181, S196 | platform-i18n-formatting |
 | [S230](platform.md#s230) | localization | Define translation review and provenance standards for translated content | complete | — | platform-i18n-formatting |

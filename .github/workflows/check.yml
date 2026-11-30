@@ -16,5 +16,6 @@ jobs:
       - run: npm run export:web
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test
+      - run: npm run test:rtl
       - run: npm run export:ios
       - run: npm run export:android

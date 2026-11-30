@@ -151,7 +151,7 @@ Retiring a card writes a tombstone with ID, title, reason and optional replaceme
 - A failed tombstone write publishes no change and retries safely under fault injection.
 - The schema change follows the migration rule in docs/architecture.md and has existing-data tests.
 
-State: ready. Seam: store. Effort: medium. Batch: corrections-store.
+State: claimed. Seam: store. Effort: medium. Batch: corrections-store.
 
 Dependencies: [S087](content.md#s087).
 

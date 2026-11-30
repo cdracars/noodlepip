@@ -1,157 +1,47 @@
-# Right-to-left layout audit (S227, first phase)
+# Right-to-left layout audit (S227)
 
-Status: partial source audit; S223 is a confirmed prerequisite. No runtime behaviour changed.
+Implementation pass, 2026-11-30, starting from `27d7539`. **Root verified all six dedicated browser cases and the normal 414-case suite.** No Arabic or Hebrew translation, language-quality approval or native-device result is established by these changes.
 
-The proposed journey is preserved in [rtl-layout.spec.ts.proposed](rtl-layout.spec.ts.proposed), outside Playwright discovery. Move it back to tests only after implementing an actual locale launch path; its old relative imports assume that location. It is not a passing or skipped acceptance test.
-Baseline: `479c780`. Versions read from installed packages: Expo `58.1.0`,
-React Native `0.88.1`, react-native-web `0.21.4`.
+The original source audit used `479c780`. Its missing-direction diagnosis was subsequently reproduced by root: the main tablist was visible, but no right-to-left ancestor existed. The actual RED receipt is `.expo/local25-rtl-root-red.log`. The journey now lives at `tests/rtl-layout.spec.ts`; it is no longer an unrun proposed file.
 
-Evidence level: **source-read** unless marked **tracer**. The tracer has been
-linted, formatted and typechecked. It has not been executed in a browser.
+## App-owned direction
 
-## 1. How RTL reaches the app (established from installed source)
+The installed versions are Expo 58.1.0, React Native 0.88.1 and react-native-web 0.21.4. Source inspection establishes two distinct direction paths:
 
-### 1.1 Native `I18nManager` is not the web path
+- Native `I18nManager` supplies the OS direction. Its `forceRTL`/`allowRTL` changes require a reload; the app does not call them. Native restart and rendering acceptance need an actual device.
+- RNW's `I18nManager` is a no-op and reports `isRTL: false` (`react-native-web/dist/exports/I18nManager/index.js`). RNW `View` resolves its own `dir`, then `lang`, then inherited locale context (`View/index.js`). `createElement/index.js` supplies the corresponding RNW locale provider. Merely changing `document.dir` would not establish the same context for logical styles.
 
-- React Native `I18nManager.forceRTL` / `allowRTL` take effect only on the next
-  app reload (`node_modules/react-native/Libraries/ReactNative/I18nManager.js:42-61`).
-  Native behaviour therefore needs a native restart check; a browser run cannot
-  prove it.
-- On web, react-native-web's `I18nManager` is a stub: `getConstants()` always
-  returns `isRTL: false`, and `allowRTL` / `forceRTL` are no-ops
-  (`node_modules/react-native-web/dist/exports/I18nManager/index.js`).
+Root's `LayoutDirectionProvider` supplies an explicit `dir` on a real root View for the `EXPO_PUBLIC_RTL_PREVIEW=1` web layout build. It otherwise retains normal web LTR and native OS direction. This is an explicit layout audit, not a new language choice or persisted preference. Main navigation keeps its actual English/Spanish `lang`, and now also supplies explicit direction: `lang="en"` or `lang="es"` alone would override an inherited RTL preview in RNW.
 
-### 1.2 What RNW uses for direction
+### Stack header integration
 
-- `View` computes `componentDirection = props.dir || langDirection` and
-  `writingDirection = componentDirection || contextDirection`
-  (`react-native-web/dist/exports/View/index.js:86-87`). The `dir` attribute on
-  the DOM is set only from `props.dir` or `props.lang`. For `View`, RNW does
-  **not** emit a default `dir="ltr"`, so the premise that an explicit `dir=ltr`
-  overrides `document.dir` does not hold for `View`. Root `Text` (`Text/index.js:95-97`)
-  and `TextInput` (`TextInput/index.js:348`) default to `dir="auto"`, not `ltr`.
-- The context default is `direction: 'ltr'`
-  (`react-native-web/dist/modules/useLocale/index.js:12-15`).
-- A `dir` or `lang` prop wraps the element in `LocaleProvider`
-  (`react-native-web/dist/exports/createElement/index.js:27-31`). This is the
-  only RNW-supplied route to RTL on web, and it is per element. Nothing in the
-  app sets it.
-- Style localisation (`start`/`end` family) is resolved against
-  `writingDirection` through `customStyleq` (`react-native-web/dist/exports/StyleSheet/index.js:33-38`).
-  That is the context value, not the document's `dir`.
-- `*Start` border and margin properties are mapped to CSS inline logical
-  properties, for example `borderStartWidth` to `borderInlineStartWidth`
-  (`react-native-web/dist/exports/StyleSheet/preprocess.js:97-104`). Whether
-  those follow the DOM `dir` or the context has to be confirmed by a computed
-  style check once RTL is supplied.
+Expo 58 vendors React Navigation under `expo-router/build/react-navigation`; a top-level `@react-navigation/native` package is not present in this checkout. `elements/Header/HeaderBackButton.js` and `HeaderIcon.js` read their own `useLocale().direction`. The forked `NavigationContainer.js` defaults to native `I18nManager`, so a root RNW View alone cannot flip its web Back icon.
 
-### 1.3 Consequence for the tracer
+There is a supported public integration: `expo-router` exports `LocaleProvider` (`build/exports.d.ts`), whose public props are `{ direction: 'ltr' | 'rtl' }` (`build/LocaleProvider.d.ts`). Its implementation provides exactly the `LocaleDirContext` used by those header controls. Root aliases it as `RouterLocaleProvider` inside the app direction provider. This preserves the router's own Back behavior and avoids internal imports or a replacement Back button. Root's client-navigation journey verifies the rendered icon direction and placement in both browser-locale contexts.
 
-- Setting `document.dir = "rtl"` alone is **rejected**. It flips CSS flex
-  row order and text direction. It leaves physical margins, `left`/`right`, and
-  context-resolved `start`/`end` styles in LTR. The result is mixed, and it does
-  not match a real RTL launch.
-- Rewriting CSS after render is **rejected**. It would fake the behaviour the
-  tracer is meant to prove.
-- The only honest supply path is an app-owned `dir="rtl"` on the root View,
-  which the RNW source above supports. The app has no such plumbing.
+## Semantic and physical layout
 
-## 2. Locale plumbing is a prerequisite
+| Area                                 | Applied treatment                                                                                                                                                                                                                                                               |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Main destination tabs                | Keep DOM order, handlers, language and accessible names. Explicit direction lets the horizontal row mirror: For you starts at the right in RTL.                                                                                                                                 |
+| Feed dock                            | Keep index-based Next/Previous handlers and their accessible names. Remove horizontal chevrons from the vertical pager's visible labels. The dock row mirrors; the paging axis does not.                                                                                        |
+| Feed takeaway                        | Use `borderStartWidth: 3` and `paddingStart: 12`; source-only; no current rendered consumer is claimed. `feed-takeaway` identifies the rendered panel.                                                                                                                          |
+| Story/feed forward links             | Preserve LTR labels exactly. RTL puts a left-pointing forward arrow before the English fallback label. URLs, card identity and actions are unchanged.                                                                                                                           |
+| Story Back to feed                   | Preserve the route. RTL uses `Back to feed →`; LTR retains `← Back to feed`. Both normal and unavailable-story states follow direction.                                                                                                                                         |
+| Story learning segments              | Retain the ordered card array and existing learned-ID logic. The row begins at the logical start edge, so the first card's segment is rightmost in RTL. Hooks are `story-learning-track` and `story-learning-segment`. This is learned progress, not an invented reading score. |
+| Reader palettes                      | Recolor logical `borderStartColor`/`borderEndColor` alongside physical border colors, preserving the approved paper/white/dark palette contract.                                                                                                                                |
+| Safe-area edges                      | Keep physical left/right device insets.                                                                                                                                                                                                                                         |
+| Original art and scientific geometry | Keep motif coordinates, symmetric padding and diagram/time axes physical. Do not mirror an illustration merely because navigation direction changes.                                                                                                                            |
+| Vertical reader gestures             | Keep ArrowUp/ArrowDown and vertical scroll meaning. No horizontal gesture or grading rule is introduced.                                                                                                                                                                        |
 
-Searched the app source (`src/`, `app/`): no `I18nManager`, `LocaleProvider`,
-`isRTL`, `writingDirection`, or `dir` use.
+These are root's bounded technical choices for this audit. They add no translation or portable-library field. Existing source consent, discovery ranking, deliberate position writes, private reflection data and review schedules are unchanged.
 
-- `src/app/+html.tsx:11` hard-codes `<html lang="en">`. It sets no `dir`.
-- `src/domain/i18n.ts` loads only `src/locales/en.json`. There is no locale or
-  direction concept. `t()` is English-only.
-- Device locale detection and manual override are S223 (`ready`, not built).
-  Fallback is S224 (`dependency`). Story and Explore copy is still hard-coded
-  English and is not in the catalogue.
+The takeaway edge conversion is source-only evidence: `buildFeed` currently derives that value from the body's first sentence, and the feed suppresses it when already contained in the body. There is therefore no current app-rendered takeaway panel for a computed-border assertion. The test does not invent a consumer or duplicate prose to claim one.
 
-**Conclusion.** S227 cannot be proven in a browser until S223 provides an
-app-owned way to launch with a right-to-left locale, and the root renders with
-`dir="rtl"`. That is root's runtime integration, not this phase. I have not
-invented a launch seam.
+## Verification and remaining evidence
 
-## 3. Tracer
+Root ran the maintained RTL command: **6/6 pass** with Arabic and Hebrew browser-locale contexts, then restored the normal web build. The normal full Chromium suite passes **414/414**, all eight computed contrast cases pass separately, and the complete check passes 677 Node tests with strict types and zero-warning lint. Fresh iOS/Android JavaScript exports pass. See [validation](../validation.md#version-025-rtl-layout-audit) for exact receipts, build identities and the initial failed runs.
 
-`tests/rtl-layout.spec.ts` is one real browser journey, expected **RED**.
+The dedicated cases establish real RTL context, mirrored tabs/dock, unchanged Next/Previous/settled vertical paging and private learning state, directional story links, logical learned segments, and the actual Stack Back icon/return destination after client navigation. They do not assert an unreachable takeaway border. A diagnostic trace showed that scrolling while the preceding Previous animation was at 79 pixels tested an unsettled state; waiting for its actual zero offset made the existing pager pass without a behavior change. The normal contrast fixture was updated for the intended chevron-free Next label.
 
-- Precondition: a `[dir="rtl"]` ancestor contains the main tablist, and the
-  tablist's computed `direction` is `rtl`. It fails here until plumbing exists,
-  with a message that names the missing prerequisite.
-- Once RTL is supplied, the same test checks that the logical first main
-  destination (`For you`) sits to the right of `Review`, and that `Next idea` sits
-  left of `Previous idea` (the dock row mirrors).
-- Vertical meaning: Next and Previous still move one card each way, and a
-  settled vertical pager move still advances one card.
-- No accidental writes: `readIds` and `discovery.dismissedIds` are unchanged
-  across the button and swipe moves. Those moves do write the saved place
-  (`recordExposure`, `src/ui/swipe-feed.tsx:186-193`, `goTo` at `:202`). That write is
-  expected and is not asserted against.
-- Story: the back link keeps `href="/"`. The glyph direction is not asserted, because it is an open decision (§5).
-
-Not covered by the tracer: native behaviour, text in other locales, horizontal
-wheel gestures, and the reading ruler (`src/ui/reading-ruler.tsx`), which is an
-untracked file in another change.
-
-## 4. Classification inventory
-
-Key: **P** physical by design (symmetric geometry, device insets) · **S** semantic
-spacing or edge that should become start/end · **A** directional glyph ·
-**G** gesture axis · **M** mirrors automatically once direction is set.
-
-| Location                          | Element                                          | Class | Recommendation                                                                                                |
-| --------------------------------- | ------------------------------------------------ | ----- | ------------------------------------------------------------------------------------------------------------- |
-| `src/ui/main-navigation.tsx:44`   | `SafeAreaView edges={["bottom","left","right"]}` | P     | Device insets are physical; keep.                                                                             |
-| `src/ui/main-navigation.tsx:86`   | Tab `row`                                        | M     | No change; order mirrors. Tracer asserts it.                                                                  |
-| `src/ui/swipe-feed.tsx:509`       | Pager `pagingEnabled`, vertical `ScrollView`     | G     | Vertical axis is unaffected by RTL. Keep.                                                                     |
-| `src/ui/swipe-feed.tsx:1503-1504` | Dock `controlsWide`/`controlRow` `row`           | M     | Previous lands on the right and Next on the left in RTL. DOM order and handlers unchanged.                    |
-| `src/ui/swipe-feed.tsx:604, 626`  | `text="‹ Previous"`                              | A     | Decision D1.                                                                                                  |
-| `src/ui/swipe-feed.tsx:637`       | `text="Next ›"`                                  | A     | Decision D1.                                                                                                  |
-| `src/ui/swipe-feed.tsx:1469`      | `takeaway: borderLeftWidth: 3, paddingLeft: 12`  | S     | Accent sits on the start edge: use `borderStartWidth` / `paddingStart`, then verify computed style under RTL. |
-| `src/app/story.tsx:135, 612`      | `← Back to feed`                                 | A     | Decision D2.                                                                                                  |
-| `src/app/story.tsx:132, 615`      | `Explore stories →`                              | A     | Decision D2.                                                                                                  |
-| `src/app/story.tsx:912-919`       | `Previous card` / `Next card` (no glyph)         | M     | Labels only; order mirrors. Meaning is index-based and unchanged.                                             |
-| `src/app/story.tsx:577-580`       | `ArrowUp`/`ArrowDown` key capture                | G     | Vertical only, no left/right keys. Keep.                                                                      |
-| `src/app/story.tsx:1062`          | Progress `track` `row`                           | M     | Segments fill from the start edge in RTL. Accept as semantic; confirm in D3.                                  |
-| `src/app/story.tsx:1051`          | `band` `width: 96` accent                        | P     | Symmetric art. Keep.                                                                                          |
-| `src/ui/swipe-feed.tsx:1520`      | `textAlign: "center"`                            | P     | Centre is symmetric. Keep.                                                                                    |
-| `src/app/+html.tsx:11`            | `<html lang="en">`                               | S     | Prerequisite: locale plumbing (§2).                                                                           |
-
-Snow and Webb diagrams: no physical left/right styles found. Their SVG
-coordinate geometry was not audited in this phase.
-
-## 5. Decisions for root / Cody
-
-- **D1. Feed Previous and Next glyphs.** `‹` and `›` are horizontal arrows on a
-  vertical card order. Options: (a) keep as-is, which points the wrong way in RTL;
-  (b) mirror the glyph under RTL with the row; (c) drop the glyph and keep the
-  labels. Recommendation: (c). The vertical meaning is preserved without
-  depending on a horizontal arrow.
-- **D2. Story back and forward glyphs.** `← Back to feed` and `Explore stories →`
-  carry direction. Recommendation: mirror glyphs under RTL, or use a direction-neutral
-  label. Story copy is not localised yet (§2), so this can wait for S223.
-- **D3. Progress track fill direction.** Recommendation: fill from the start edge
-  (flows right-to-left in RTL). Confirm with Cody.
-- **D4. Launch seam.** Root chooses how S223 supplies `dir="rtl"` to the root View.
-  The tracer's precondition will pass only through that real path.
-
-## 6. Verification performed
-
-- `npx eslint tests/rtl-layout.spec.ts --max-warnings 0`: pass.
-- `npx prettier --check tests/rtl-layout.spec.ts`: pass (after formatting).
-- `npx tsc --noEmit` (project typecheck): pass.
-- Playwright was **not** run. No server, export, or full suite was started.
-- Source evidence was read from the installed packages above. No claim here
-  depends on a live RTL render.
-
-## 7. Next checks
-
-- After S223 lands: run the tracer after a fresh `export:web` (not the stale
-  `dist/`), with a distinct `outputDir`. Confirm the precondition passes first,
-  then the mirrored assertions.
-- Confirm computed style of `takeaway` under RTL, to settle §4's `borderStart`
-  mapping.
-- Native: verify `I18nManager` after an app restart on device. Record it
-  separately from browser results.
+Native OS restart, physical gestures, RTL accessibility speech and actual Arabic/Hebrew copy remain unverified. The English/Spanish navigation preview does not become a qualified RTL-language release through a successful layout test.

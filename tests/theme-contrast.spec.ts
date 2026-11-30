@@ -187,7 +187,7 @@ test("rendered feed text and labelled controls contrast with their actual surfac
     await renderedPair(
       page
         .getByRole("button", { name: "Next idea", exact: true })
-        .getByText("Next ›", { exact: true }),
+        .getByText("Next", { exact: true }),
       "Feed next control label",
     ),
     await renderedPair(

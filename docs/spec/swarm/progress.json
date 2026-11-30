@@ -1934,31 +1934,37 @@
       "limits": [
         "Browser and explicit SDK-stand-in/source evidence; native physical acceptance and publication remain separate."
       ]
+    },
+    "S227": {
+      "summary": "App-owned RTL preview mirrors navigation and story progress, preserving vertical paging and learning state; a maintained separate build/test command restores normal output.",
+      "checks": [
+        "Missing RTL ancestor observed RED; six actual app journeys pass in ar-SA/he-IL browser contexts.",
+        "Normal full Chromium 414/414; full check 677 Node tests; fresh web/iOS/Android JavaScript exports pass.",
+        "docs/validation.md#version-025-rtl-layout-audit"
+      ],
+      "limits": [
+        "Layout audit with English fallback, not RTL translations or physical-device restart, touch or speech acceptance. Takeaway logical styling is source-only because no current consumer renders it."
+      ]
     }
   },
-  "claimed": {},
+  "claimed": {
+    "S088": {
+      "owner": "Codex root coordinates approved archive and pack integration",
+      "scope": "Root owns schema, Store, backup, app consumers and acceptance. An independent agent owns only new editorial-content.ts and editorial-content.test.ts for complete validated revision snapshots; no completion credit until actual app integration."
+    }
+  },
   "latestMilestone": {
-    "version": "0.24.0",
-    "baseline": "46069f2",
-    "tasks": ["S056", "S060", "S067", "S069"],
+    "version": "0.25.0",
+    "baseline": "27d7539",
+    "tasks": ["S227"],
     "evidence": "docs/validation.md",
-    "limits": "Local private/file/image flows only; no physical device, expert, hosting, signing, rights, actual retirement or publication approval."
+    "limits": "RTL browser layout only; no new translations, schema, content, physical device, rights, hosting, signing or publication approval."
   },
   "partial": {
     "S213": {
       "summary": "Installed-source audit found no expo-image consumer, unsupported API names in the original brief, and vector View story art. No cache controls added.",
       "files": ["docs/image-cache-audit.md"],
       "remaining": "Define a policy for actual raster consumers before implementation; bundled file presence does not prove decoded-memory eviction. Native/browser behavior unmeasured."
-    },
-    "S227": {
-      "summary": "Installed RNW source audit found missing app-owned locale/direction launch path; depends on S223. Proposed journey retained outside test discovery until a real launch seam exists.",
-      "evidence": [
-        "docs/spec/rtl-audit.md",
-        "docs/spec/rtl-layout.spec.ts.proposed"
-      ],
-      "limits": [
-        "No runtime fix or RTL browser/native verification; not complete."
-      ]
     },
     "S237": {
       "summary": "Offline queue proposal reviewed and corrected, but crash sequence gaps, single-writer atomicity and local representation remain unresolved; no valid implementation contract is established.",
@@ -2118,6 +2124,13 @@
       "tasks": ["S002", "S005", "S006", "S012", "S020", "S021", "S057", "S068"],
       "evidence": "docs/validation.md",
       "limits": "Local controls only; no physical-device, expert, rights, signing, hosting, actual retirement or publication approval."
+    },
+    {
+      "version": "0.24.0",
+      "baseline": "46069f2",
+      "tasks": ["S056", "S060", "S067", "S069"],
+      "evidence": "docs/validation.md",
+      "limits": "Local private/file/image flows only; no physical device, expert, hosting, signing, rights, actual retirement or publication approval."
     }
   ],
   "campaign200": {

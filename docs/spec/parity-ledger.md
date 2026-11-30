@@ -1,18 +1,18 @@
 ﻿# Product parity ledger
 
-Reconciled **2026-11-30** against app version **0.24.0**, source and browser evidence from the private-file/image checkpoint, and the authoritative [task progress record](swarm/progress.json). This is the current capability list. Release history and earlier results remain in [validation](../validation.md).
+Reconciled **2026-11-30** against app version **0.25.0**, source and browser evidence from the RTL layout checkpoint, and the authoritative [task progress record](swarm/progress.json). This is the current capability list. Release history and earlier results remain in [validation](../validation.md).
 
-Noodlepip is a working learning preview. Full Deepstash parity remains the target. The **184 completed outcomes out of 240** include research, designs and verification. They are not 184 features or a parity percentage.
+Noodlepip is a working learning preview. Full Deepstash parity remains the target. The **185 completed outcomes out of 240** include research, designs and verification. They are not 185 features or a parity percentage.
 
 ## Current snapshot
 
 - 166 cards in 32 stories, with 130 scheduled authored checks.
 - Five labs: natural selection, wavelength stretching, text contrast, seasons and Sun-Moon tidal alignment. The tides lab has a separate local check.
 - Four original video clips and three explicitly loaded online publisher-video entries.
-- Version 0.24 passes 677 Node checks and 414 full Chromium journeys, with fresh web/iOS/Android JavaScript exports. See [validation](../validation.md) for evidence and limits.
+- Version 0.25 passes 677 Node checks and 414 full Chromium journeys, with fresh web/iOS/Android JavaScript exports. See [validation](../validation.md) for evidence and limits.
 - The verified phone preview remains on version 0.18 at `e90113d`. Later pack modules add engineering code, with no pack installer or app activation.
 
-Reader-only paper/white/dark surfaces remain available. Selected private deck files, ordered private collection reading and attributed card-image export now have actual browser journeys; native device acceptance remains separate.
+Six additional dedicated RTL layout cases pass in an explicit preview build; they do not add Arabic/Hebrew translations. Reader-only paper/white/dark surfaces remain available. Selected private deck files, ordered private collection reading and attributed card-image export now have actual browser journeys; native device acceptance remains separate.
 
 ## How to read the list
 

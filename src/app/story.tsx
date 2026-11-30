@@ -57,6 +57,7 @@ import { videosForIdea } from "../domain/videos";
 import { activityForIdea } from "../domain/activities";
 import { checkForIdea, checksForStory } from "../domain/checks";
 import { shareableSourceUrl } from "../domain/idea-sharing";
+import { useLayoutDirection } from "../ui/layout-direction";
 
 const readingFace = Platform.select({
   ios: "Georgia",
@@ -73,6 +74,10 @@ function isWebAddress(url: string): url is ExternalPathString {
   return url.startsWith("https://");
 }
 
+function forwardLabel(label: string, direction: "ltr" | "rtl") {
+  return direction === "rtl" ? `← ${label}` : `${label} →`;
+}
+
 export default function StoryReaderRoute() {
   const { library } = useLibrary();
   return (
@@ -84,6 +89,7 @@ export default function StoryReaderRoute() {
 
 function StoryRoute() {
   const { ui, styles } = useReaderTheme(baseStyles);
+  const direction = useLayoutDirection();
   const {
     id,
     idea,
@@ -141,10 +147,10 @@ function StoryRoute() {
             <Text style={ui.chipText}>Return</Text>
           </Pressable>
           <Link href="/explore" dismissTo style={[ui.chip, styles.navLink]}>
-            Explore stories →
+            {forwardLabel("Explore stories", direction)}
           </Link>
           <Link href="/" dismissTo style={[ui.chip, styles.navLink]}>
-            ← Back to feed
+            {direction === "rtl" ? "Back to feed →" : "← Back to feed"}
           </Link>
         </ScrollView>
       </SafeAreaView>
@@ -178,6 +184,7 @@ function Reader({
   followAudio: boolean;
 }) {
   const { colors, ui, styles } = useReaderTheme(baseStyles);
+  const direction = useLayoutDirection();
   const router = useRouter();
   const handleReturn = useCallback(() => {
     if (router.canGoBack()) {
@@ -657,10 +664,10 @@ function Reader({
               <Text style={ui.chipText}>Return</Text>
             </Pressable>
             <Link href="/" dismissTo style={[ui.chip, styles.navLink]}>
-              ← Back to feed
+              {direction === "rtl" ? "Back to feed →" : "← Back to feed"}
             </Link>
             <Link href="/explore" dismissTo style={[ui.chip, styles.navLink]}>
-              Explore stories →
+              {forwardLabel("Explore stories", direction)}
             </Link>
           </View>
           <View style={styles.header}>
@@ -688,7 +695,10 @@ function Reader({
               accessibilityLabel={`Source details: ${story.title}`}
               style={[ui.body, styles.sourceLink]}
             >
-              About this source · contents and progress →
+              {forwardLabel(
+                "About this source · contents and progress",
+                direction,
+              )}
             </Link>
             <StoryArt topic={story.topic} accent={story.accent} compact />
             {isWebAddress(story.sourceUrl) && (
@@ -724,11 +734,13 @@ function Reader({
               aria-hidden
               accessibilityElementsHidden
               importantForAccessibility="no-hide-descendants"
+              testID="story-learning-track"
               style={styles.track}
             >
               {cards.map((item) => (
                 <View
                   key={item.id}
+                  testID="story-learning-segment"
                   style={[
                     styles.segment,
                     library.readIds.includes(item.id) && {
@@ -908,7 +920,7 @@ function Reader({
             )}
             {learned && (
               <Link href="/review" style={[ui.body, styles.sourceLink]}>
-                Go to recall practice →
+                {forwardLabel("Go to recall practice", direction)}
               </Link>
             )}
           </View>
@@ -1016,7 +1028,7 @@ function Reader({
                     replace
                     style={[ui.body, styles.sourceLink]}
                   >
-                    Related story: {item.title} →
+                    {forwardLabel(`Related story: ${item.title}`, direction)}
                   </Link>
                   <Text style={ui.muted}>
                     Why recommended: {relatedReason(item, story)}
@@ -1028,7 +1040,7 @@ function Reader({
                 dismissTo
                 style={[ui.body, styles.sourceLink]}
               >
-                Find another story →
+                {forwardLabel("Find another story", direction)}
               </Link>
             </View>
           )}
