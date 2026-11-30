@@ -10,7 +10,7 @@ Quota reports retain exact bytes plus rounded MiB, declare their coexistence/cop
 
 Root's quota test sequence had an error: a trailing PowerShell Get-Content masked the failing native test exit status. After two completed rule cycles, more cases were added while stale raw bytes were still exposed in one result field. Root fixed that field, ran the complete rule suite directly to seven passes and then the full 545-test check. The intermediate log names are not GREEN evidence. Later reader cycles used direct native test status. The [quota contract](spec/pack-storage-estimates.md) preserves this accounting and platform limits.
 
-The preceding registry/cancellation commit [c145aaa passed clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46355371701), including the full 346-case browser inventory and all exports. Clean-install CI for this quota/scope checkpoint is pending its push. No native device, signed build, content-rights clearance or source/sample approval is implied.
+The preceding registry/cancellation commit [c145aaa passed clean-install CI](https://github.com/cdracars/noodlepip/actions/runs/46355371701), including the full 346-case browser inventory and all exports. [Clean-install CI for 58de461 passed](https://github.com/cdracars/noodlepip/actions/runs/46357540800), covering this quota/scope code checkpoint. Later proposal/edition notes change documentation only. No native device, signed build, content-rights clearance or source/sample approval is implied.
 
 ## Pack registry and cancellation checkpoint
 

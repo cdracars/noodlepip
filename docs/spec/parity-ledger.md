@@ -1,6 +1,6 @@
 ﻿# Product parity ledger
 
-Reconciled **2026-11-29** against app version **0.18.0**, the storage-estimate batch following `c145aaa`, and the authoritative [task progress record](swarm/progress.json). This is the current capability list. Release history and earlier results remain in [validation](../validation.md).
+Reconciled **2026-11-29** against app version **0.18.0**, source and verification through `58de461`, and the authoritative [task progress record](swarm/progress.json). This is the current capability list. Release history and earlier results remain in [validation](../validation.md).
 
 Noodlepip is a working learning preview. Full Deepstash parity remains the target. The **146 completed outcomes out of 240** include research, designs and verification. They are not 142 features or a parity percentage.
 
@@ -9,7 +9,7 @@ Noodlepip is a working learning preview. Full Deepstash parity remains the targe
 - 116 cards in 22 stories, with 80 scheduled authored checks.
 - Five labs: natural selection, wavelength stretching, text contrast, seasons and Sun-Moon tidal alignment. The tides lab has a separate local check.
 - Four original video clips and three explicitly loaded online publisher-video entries.
-- The latest local checkpoint passed 545 Node tests and 347 Playwright cases: 330 app journeys, seven browser API cases and ten pure Webb checks. Type checks, lint and web/iOS/Android JavaScript exports passed. [Validation details](../validation.md#storage-estimates-and-first-release-rights-scope) retain the evidence and limits. The preceding [registry/cancellation CI passed](https://github.com/cdracars/noodlepip/actions/runs/46355371701); CI for the newest batch is pending.
+- The latest local checkpoint passed 545 Node tests and 347 Playwright cases: 330 app journeys, seven browser API cases and ten pure Webb checks. Type checks, lint and web/iOS/Android JavaScript exports passed. [Validation details](../validation.md#storage-estimates-and-first-release-rights-scope) retain the evidence and limits. [Exact-commit CI for 58de461 passed](https://github.com/cdracars/noodlepip/actions/runs/46357540800).
 - The verified phone preview remains on version 0.18 at `e90113d`. Later pack modules add engineering code, with no pack installer or app activation.
 
 ## How to read the list
