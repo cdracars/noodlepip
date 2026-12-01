@@ -60,6 +60,21 @@ test and actual Settings-to-license browser journey pass, including unchanged
 private data. This completes the documented rights gate for this font/use, not
 another asset, recorded narration, native rendering acceptance or public release.
 
+## S160: approved no-host decision
+
+Cody chose **“Choose no pack host for now; $0 ceiling”** on December 1, 2026.
+The [product decision](../product-spec.md#14-decisions-for-review) and
+[detailed record](../spec/final-40-decisions.md#separate-pack-hosting-decision-s160)
+satisfy the three criteria: no host is selected; no pack host receives requests
+or reader IP/header/pack-version data; the hosting ceiling is **$0**. Existing
+explicit local-file preview/import continues. No live download origin, provider,
+deployment, account or runtime change was added.
+
+S160 expressly permits the “none” branch. This completes that decision outcome,
+bringing the recorded total to **204/240**. It does not claim remote pack
+delivery, content redistribution approval, public reading-link hosting or a
+release. Those remain separate work and gates.
+
 ## Supporting work with no additional task credit
 
 - Eighteen 320 × 640 browser checks cover 17 representative screens plus Story navigation, strict document width, representative control bounds and unchanged learning/review records. They characterize current behavior. S208's S206 device dependency remains open.

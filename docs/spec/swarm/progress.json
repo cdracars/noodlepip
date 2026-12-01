@@ -2205,6 +2205,17 @@
       "limits": [
         "Approval is limited to this existing font and stated use; no other asset or public release is approved. Native font rendering/installation remain separately unverified."
       ]
+    },
+    "S160": {
+      "summary": "Cody chose no downloadable-pack host for now with a $0 hosting ceiling; explicit local file imports continue without a live pack-download origin.",
+      "checks": [
+        "Owner choice dated 2026-12-01: Choose no pack host for now; $0 ceiling.",
+        "docs/product-spec.md and docs/spec/final-40-decisions.md name no host, no pack-host request/data exposure, and a $0 hosting ceiling.",
+        "No provider, deployment, paid service, runtime origin or content publication added; manual file import remains the existing path."
+      ],
+      "limits": [
+        "This completes the explicit no-host decision branch only. Public reading links, content redistribution rights, future hosting and publication retain their own gates."
+      ]
     }
   },
   "claimed": {},
@@ -2575,18 +2586,20 @@
       "S122": "Defer the media budget; proposed cap not approved.",
       "S142": "Approve groundwater model work; retain tides; illustrative, no actual-well predictions/publication.",
       "S158": "Approve existing exact Atkinson font/OFL1.1 card-image use and no-new-assets-without-verified-rights-and-owner-approval rule. No other asset or public release.",
-      "S166": "Keep manual choice; defer S166. Missing saved voice must not silently switch to device default."
+      "S166": "Keep manual choice; defer S166. Missing saved voice must not silently switch to device default.",
+      "S160": "2026-12-01: Choose no pack host for now; $0 ceiling. Manual file imports only; no live pack origin or publication authorized."
     },
-    "completedCount": 203,
+    "completedCount": 204,
     "checkpoint": "docs/reports/final40-acceptance.md",
     "iphonePreflight": {
-      "date": "2026-11-30",
-      "hardware": "Cody reports iPhone available; model/iOS pending; no connected iPhone identified by bounded Windows device-name query.",
+      "date": "2026-12-01",
+      "hardware": "Cody reports iPhone 12 Pro Max, iOS Latest (exact version unverified), and access to a Mac; Mac macOS/Xcode and connection remain uninspected.",
       "authorization": "Hardware availability only; signing, cloud builds and spending remain separate choices.",
       "eas": "Cached CLI 27.11.0 noninteractive read-only account:view exits 1, Not logged in. No login or credential change.",
       "sourceEvidence": "Expo config introspection and Apple autolinking resolve completed without native generation/build; 27 Expo packages selected, including CryptoModule and AesCryptoModule with debugOnly false.",
-      "remaining": "Membership/model/iOS, authorized Expo/Apple access, exact signing/build permissions and actual native/binary declaration reconciliation. No task credit.",
-      "record": "docs/spec/final-40-device-path.md"
+      "remaining": "Read-only Mac/Xcode and exact iOS compatibility assessment for possible free Personal Team testing. No enrollment, signing, installation, spending or device pass authorized; S218?S220 ad hoc requirements remain open.",
+      "record": "docs/spec/final-40-device-path.md",
+      "membership": "Cody confirms no active Apple Developer Program membership. Configured EAS ad hoc route cannot proceed."
     },
     "cleanSourceCi": {
       "sourceCommit": "bb2103dc3d9cd963efe0cefdc60dbf7aacc631cc",

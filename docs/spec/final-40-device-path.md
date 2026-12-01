@@ -1,12 +1,32 @@
 # Final 40: device and signing path
 
-## Current follow-up — 2026-11-30
+## Current follow-up — 2026-12-01
 
-Cody reports **an iPhone is available**, in response to the hardware question.
-That answer identifies hardware only; signing changes, cloud builds and spending
-were explicitly reserved for separate choices. Model/iOS and active Apple
-Developer Program membership are still requested, with no account credentials or
-device identifiers requested in ordinary chat.
+Cody identifies an **iPhone 12 Pro Max**, reports its iOS as **“Latest”** and
+confirms **no active Apple Developer Program membership**. The exact iOS version
+is not yet verified; do not infer it from the report or today's release listings.
+Cody also confirms access to **a Mac**. Its model, macOS, Xcode installation and
+connection to the phone have not been inspected. These answers authorize route
+assessment, not enrollment, signing changes, installation, cloud builds or
+spending. No account credentials or device identifiers were requested in chat.
+
+The configured EAS ad hoc internal preview is blocked by the membership
+prerequisite. [Expo's internal-distribution guidance](https://docs.expo.dev/build/internal-distribution/)
+explicitly requires a paid developer account for ad hoc provisioning. An
+alternative exists for assessment: [Apple's Personal Team guidance](https://developer.apple.com/help/account/basics/about-your-developer-account)
+allows personal-device installation/testing through Xcode without paid program
+membership. Profiles expire after seven days and require rebuilding/reinstalling.
+Both primary pages were read December 1. This is a local testing alternative,
+not EAS ad hoc signing, App Store distribution or a completed S218–S220 route.
+
+Next, inspect the Mac's macOS/Xcode and the phone's exact iOS with read-only
+access. Apple's [Xcode compatibility table](https://developer.apple.com/xcode/system-requirements)
+must match those actual versions. Installed React Native source declares Xcode
+16.1 as a floor (`scripts/cocoapods/helpers.rb`); that does not establish which
+Xcode supports the reported phone OS or satisfies every installed native module.
+No free-signing build, installation or device pass has been attempted. Preserve
+the release-build and exact-device requirements of each task; do not substitute
+Expo Go or this source assessment for them.
 
 Runtime source is now fixed at `bb2103dc3d9cd963efe0cefdc60dbf7aacc631cc`,
 version 0.27.0. Commits through `6087eb9` only add owner/approval documentation.

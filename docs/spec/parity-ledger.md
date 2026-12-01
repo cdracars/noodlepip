@@ -2,7 +2,7 @@
 
 Reconciled **2026-11-30** against the **0.27.0 engineering checkpoint** and the authoritative [task progress record](swarm/progress.json). It adds a real card-image artifact policy and an approved groundwater pure model. Local-pack physical-device release acceptance remains open. Release history and results remain in [validation](../validation.md).
 
-Noodlepip is a working learning preview. Full Deepstash parity remains the target. The **203 completed engineering outcomes out of 240** include research, designs and verification. They are not 203 features or a parity percentage.
+Noodlepip is a working learning preview. Full Deepstash parity remains the target. The **204 completed engineering outcomes out of 240** include research, designs, owner decisions and verification. They are not 204 features or a parity percentage. On December 1 Cody chose no pack host for now and a $0 ceiling, completing S160's explicit no-host decision branch.
 
 ## Current snapshot
 
@@ -69,9 +69,9 @@ These priorities preserve the full product target. A working preview, a complete
 
 The [task index](swarm/tasks.md) decomposes the gaps into S001-S240. The authoritative [product](swarm/product-tasks.json), [content](swarm/content-tasks.json) and [platform](swarm/platform-tasks.json) files define acceptance and dependencies. [Progress](swarm/progress.json) records completion evidence and partial work.
 
-At reconciliation: **200 complete, six waiting on dependencies, one ready, 11 decision-gated, 15 device-gated, three rights-gated, one hosting-gated and three signing-gated**. No task is currently claimed. These are task states, not capability ratings. Physical-phone pack lifecycle acceptance additionally remains an explicit release gate. Ready means no recorded blocker, not implementation approval or proven design quality.
+At the December 1 reconciliation: **204 complete, six waiting on dependencies, 10 decision-gated, 15 device-gated, two rights-gated and three signing-gated**. No task is currently claimed. These are task states, not capability ratings. Physical-phone pack lifecycle acceptance additionally remains an explicit release gate. A cleared dependency is not implementation approval or proof of design quality.
 
-Completed S184/S187 cover validation/staging; S185/S188 cover verified metadata/cancellation; S189 covers quota reports. The 0.26 candidate now supplies actual local installation, update, removal, retained-reference and restore journeys, without claiming the open device gate. S227 RTL was completed at 0.25 with six browser layout checks, not native spoken acceptance. S108 records US-only first-release rights-review scope without clearing a source. S213 image-cache work and S236/S237 sync designs remain partial.
+Completed S184/S187 cover validation/staging; S185/S188 cover verified metadata/cancellation; S189 covers quota reports. The 0.26 candidate now supplies actual local installation, update, removal, retained-reference and restore journeys, without claiming the open device gate. S227 RTL was completed at 0.25 with six browser layout checks, not native spoken acceptance. S108 records US-only first-release rights-review scope without clearing a source. S213's actual artifact policy is complete with its documented memory/device limits. S236/S237 sync designs remain partial.
 
 ## Reference distinction
 

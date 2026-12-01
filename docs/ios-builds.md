@@ -4,6 +4,17 @@ The first target is a standalone internal-distribution build. It bundles the app
 
 ## Setup status
 
+**Owner update, December 1, 2026:** Cody has no active Apple Developer Program
+membership and has an iPhone 12 Pro Max plus access to a Mac. iOS is reported as
+“Latest”; its exact version and the Mac's macOS/Xcode remain unverified. The EAS
+ad hoc route below therefore cannot proceed yet. A free local Xcode Personal
+Team testing route is being assessed separately in the
+[device path](spec/final-40-device-path.md); it is not ad hoc distribution and
+does not complete the configured signing/build tasks. Enrollment, payment,
+account changes, signing and installation have not been authorized by these
+hardware answers. Historical authenticated configuration below is not evidence
+of a current signed build or current authentication.
+
 Prepared on 2026-11-28: build profiles, a pinned EAS CLI version, remote build numbering, an existing bundle identifier (`com.cdracars.noodlepip`), and build/signing commands. The bundle identifier has not yet been checked or registered with Apple. No Apple signing certificate or provisioning profile is committed to the repository.
 
 The maintainer's project is linked to [@cdracars/noodlepip on Expo](https://expo.dev/accounts/cdracars/projects/noodlepip), and its authenticated iOS preview configuration has been validated. Fork owners should replace the Expo owner/project ID with their own before building.

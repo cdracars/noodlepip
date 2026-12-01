@@ -1585,7 +1585,7 @@ Cody chooses where versioned content packs would be hosted, if anywhere: none, s
 - It states what requests and data the host would receive.
 - It states a cost ceiling, or that the cost is zero.
 
-State: gated:hosting. Seam: research. Effort: small. Batch: hosting-decision.
+State: complete. Seam: research. Effort: small. Batch: hosting-decision.
 
 Dependencies: [S085](content.md#s085).
 

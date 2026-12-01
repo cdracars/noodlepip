@@ -210,6 +210,16 @@ Use voluntary task tests to ask whether people find a worthwhile next idea and c
 
 ## 14. Decisions for review
 
+**Pack-hosting decision (S160), approved December 1, 2026:** Cody chose no pack
+host for now and a **$0 hosting ceiling**. Packs continue through explicit local
+file preview/import. No live pack-download origin is approved, so no pack host
+receives pack requests, reader IP addresses, pack/version paths, request times
+or HTTP headers. This is not a claim that other app features make no network
+requests. Public reading-link origin selection, content redistribution rights
+and publication remain separate gates. A later host needs a new decision naming
+its operator/origin, exposed data and cost ceiling. See the
+[dated decision](spec/final-40-decisions.md#separate-pack-hosting-decision-s160).
+
 | ID  | Decision                                    | Recommendation                                                                                                                                                                                                                                                             | When it blocks work                                                                                                       |
 | --- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
 | D1  | Text/visual first or original video feed?   | Resolved 2026-11-29: Read/Watch/Try with both original explainers and curated source videos                                                                                                                                                                                | Selected by Cody; pilot contract defines delivery                                                                         |
