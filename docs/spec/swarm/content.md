@@ -1543,13 +1543,13 @@ Create a rights-record template for any third-party image, font or recording, an
 
 - The template records license, attribution, jurisdiction and the date read.
 - docs/content.md states the bundling rule.
-- No third-party asset appears in the repository after this task.
+- No new third-party asset is added by this task. Existing assets retain their own records and notices; the existing Atkinson font is separately approved by Cody on 2026-11-30.
 
-State: gated:rights. Seam: research. Effort: small. Batch: rights-assets.
+State: complete. Seam: research. Effort: small. Batch: rights-assets.
 
 Dependencies: [S156](content.md#s156).
 
-Gate: Asset rights: no third-party image, font or recording may be bundled until its license, attribution and jurisdiction record is verified and Cody approves it (product spec section 8)..
+Gate: Resolved 2026-11-30: Cody approved the existing exact Atkinson font/OFL1.1 card-image use and clarified no new third-party assets without verified rights and approval. See docs/atkinson-font-rights-record.md..
 
 Candidate ownership: `docs/content.md`, `docs/asset-inventory.md`.
 

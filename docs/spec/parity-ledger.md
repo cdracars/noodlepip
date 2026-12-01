@@ -2,11 +2,11 @@
 
 Reconciled **2026-11-30** against the **0.27.0 engineering checkpoint** and the authoritative [task progress record](swarm/progress.json). It adds a real card-image artifact policy and an approved groundwater pure model. Local-pack physical-device release acceptance remains open. Release history and results remain in [validation](../validation.md).
 
-Noodlepip is a working learning preview. Full Deepstash parity remains the target. The **202 completed engineering outcomes out of 240** include research, designs and verification. They are not 202 features or a parity percentage.
+Noodlepip is a working learning preview. Full Deepstash parity remains the target. The **203 completed engineering outcomes out of 240** include research, designs and verification. They are not 203 features or a parity percentage.
 
 ## Current snapshot
 
-- Version 0.27 passes 862 Node checks, 463 normal Chromium cases and six RTL cases, with fresh web/iOS/Android JavaScript exports. S213 bounds app-owned image-export artifacts; it does not cap native decoded memory. S142 is a groundwater model module, not a sixth lab screen. The font notice is readable in Settings; separate asset approval remains pending. See the [criterion map](../reports/final40-acceptance.md).
+- Version 0.27 passes 862 Node checks, 463 normal Chromium cases and six RTL cases, with fresh web/iOS/Android JavaScript exports. S213 bounds app-owned image-export artifacts; it does not cap native decoded memory. S142 is a groundwater model module, not a sixth lab screen. The font notice is readable in Settings; Cody approved this exact existing font and its no-new-assets rule on 2026-11-30. See the [criterion map](../reports/final40-acceptance.md).
 
 - 166 cards in 32 stories, with 130 scheduled authored checks.
 - Five labs: natural selection, wavelength stretching, text contrast, seasons and Sun-Moon tidal alignment. The tides lab has a separate local check.

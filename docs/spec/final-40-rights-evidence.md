@@ -1,5 +1,7 @@
 # Final 40: rights evidence for S128, S158 and S200
 
+**Subsequent owner decision, 2026-11-30:** Cody approved the existing exact Atkinson font/OFL 1.1 card-image use and the no-new-assets-without-verified-rights-and-approval rule. See the [approved use record](../atkinson-font-rights-record.md). The original research below did not itself approve an asset. S128 and S200 remain unresolved.
+
 Research date: **2026-11-30, America/Chicago** (direct requests crossed into **2026-12-01 UTC**). Repository: `work/final-40`, HEAD/baseline `2794f3730b988227ca8c38b13d3237ab5c7786bc`, 200/240 recorded outcomes. **Evidence only: no asset approval, legal determination, human-expert sign-off or task credit.** Existing concurrent source/report edits were left alone.
 
 ## S128 — exact candidate videos

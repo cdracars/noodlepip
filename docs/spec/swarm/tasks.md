@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":202,"gated:decision":10,"dependency":6,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":203,"gated:decision":10,"dependency":6,"gated:device":15,"gated:rights":2,"gated:hosting":1,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -163,7 +163,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S155](content.md#s155) | device-acceptance | Largest Dynamic Type on lab and lesson text | gated:device | S151, S138 | device-acceptance |
 | [S156](content.md#s156) | rights-assets | Asset inventory and reference audit | complete | — | rights-assets |
 | [S157](content.md#s157) | rights-assets | Remove unreferenced starter images | complete | S156 | rights-assets |
-| [S158](content.md#s158) | rights-assets | Rights gate for any third-party image or font | gated:rights | S156 | rights-assets |
+| [S158](content.md#s158) | rights-assets | Rights gate for any third-party image or font | complete | S156 | rights-assets |
 | [S159](content.md#s159) | rights-assets | Generator tool licenses for reproducibility | complete | — | rights-assets |
 | [S160](content.md#s160) | rights-assets | Decision: hosting for downloadable content packs | gated:hosting | S085 | hosting-decision |
 | [S161](platform.md#s161) | listening | Research Expo Speech and Web Speech pause and resume capabilities | complete | — | platform-listening-core |

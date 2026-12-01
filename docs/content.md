@@ -2,7 +2,9 @@
 
 ## Card-image font
 
-Settings now exposes the complete bundled font notice through **Card-image font license**. The readable text is copied unchanged from the existing OFL notice, and an artifact test checks it against that notice and the font's exact digest. This improves notice delivery; it supplies no asset-specific owner approval or public-release decision. A [draft rights-record template](asset-rights-record-template.md) records the pending evidence/approval fields without adding another image, font or recording.
+Settings now exposes the complete bundled font notice through **Card-image font license**. The readable text is copied unchanged from the existing OFL notice, and an artifact test checks it against that notice and the font's exact digest. Cody explicitly approved this existing font under OFL 1.1 for card-image rendering on 2026-11-30; the [exact use record](atkinson-font-rights-record.md) binds the approval to its digest and stated use. No other asset or public release is approved.
+
+**Approved S158 bundling rule, 2026-11-30:** no new third-party image, font or recording is bundled without its verified license, attribution, jurisdiction and date-read record and Cody's approval. Use the [rights-record template](asset-rights-record-template.md). The pre-existing approved font retains its separate license and notice; no new third-party asset is added by this task. Unverified future assets remain excluded.
 
 The card-image implementation bundles unmodified Atkinson Hyperlegible Regular from the official Google Fonts repository under SIL Open Font License 1.1, with its full notice. [Third-party notices](../THIRD_PARTY_NOTICES.md#atkinson-hyperlegible-regular) records the exact asset hash and source. Browser rendering loads this local font rather than a remote font service. Unsupported glyphs produce an explicit text-equivalent fallback; this does not claim universal script coverage or native rendering acceptance. The font is separately licensed from the app's original MIT content.
 

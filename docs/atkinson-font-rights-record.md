@@ -1,6 +1,6 @@
-# Existing Atkinson font: owner review record
+# Existing Atkinson font: approved use record
 
-Prepared by Codex, 2026-11-30. **Evidence recorded; asset-specific owner approval pending.** This records an existing asset. It introduces no font bytes and makes no publication decision.
+Prepared by Codex, 2026-11-30. **Existing exact font and stated use approved by Cody, 2026-11-30.** This records an existing asset. It introduces no font bytes and makes no publication decision.
 
 Exact existing font size: **54,348 bytes**.
 
@@ -18,7 +18,7 @@ Exact existing font size: **54,348 bytes**.
 | Notice delivery     | Repository third-party notice and complete local OFL; Settings → Font license opens the complete selectable notice. Exact notice and digest are checked by a Node test; route delivery and unchanged private data are checked in Chromium. Native installation remains untested. |
 | Territory           | US-only first-release rights-review scope, as chosen by Cody. This is not a claim of geofencing or worldwide legal clearance.                                                                                                                                                    |
 | Review scope        | Internal agent evidence review, not legal or human expert sign-off. No trademark endorsement or accessibility effectiveness claim.                                                                                                                                               |
-| Owner disposition   | Pending approval of this exact font, digest, intended use and rights basis. General card-image implementation approval is recorded separately.                                                                                                                                   |
+| Owner disposition   | Cody explicitly chose Approve existing font and rule on 2026-11-30, approving this exact font, digest, OFL 1.1 card-image use and the no-new-assets bundling rule. No other assets or public release approved.                                                                   |
 | Release binding     | Working version 0.27.0; no approved signed artifact or publication decision. Recheck changed bytes, use or terms.                                                                                                                                                                |
 
 Primary terms: [upstream OFL notice](https://raw.githubusercontent.com/google/fonts/main/ofl/atkinsonhyperlegible/OFL.txt), [official SIL text](https://openfontlicense.org/open-font-license-official-text/). Retrieval evidence belongs to the linked research report. No new legal determination was made by preparing this record.

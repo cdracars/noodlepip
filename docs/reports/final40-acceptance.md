@@ -42,11 +42,28 @@ read primary derivations and inaccessible USGS PDF locators honestly.
 The module has no runtime imports, UI registration, storage, remote calls or
 catalog changes. Tides remains unchanged. Publication is not approved.
 
+## S158: approved rights record and bundling rule
+
+Cody explicitly approved the exact existing Atkinson Hyperlegible font under
+OFL 1.1 for card-image rendering, with its complete license readable in
+Settings, on 2026-11-30. The [approved use record](../atkinson-font-rights-record.md)
+includes the exact digest, source, intended use, attribution, territory and
+date-read evidence. The template includes those fields and a separate owner
+disposition. [Content policy](../content.md#card-image-font) now states the
+approved bundling rule: no new third-party asset without verified rights and
+owner approval.
+
+The contradictory literal zero-assets criterion was revised only after Cody
+explicitly clarified that the font already existed and this task adds no new
+third-party assets. Asset bytes are unchanged. The font/complete-notice artifact
+test and actual Settings-to-license browser journey pass, including unchanged
+private data. This completes the documented rights gate for this font/use, not
+another asset, recorded narration, native rendering acceptance or public release.
+
 ## Supporting work with no additional task credit
 
-- Settings now opens the complete existing Atkinson font notice. An artifact test checks the exact notice and font digest; a browser journey checks delivery and unchanged library bytes. The existing font has a separate rights record with owner approval still pending. No font bytes changed.
 - Eighteen 320 × 640 browser checks cover 17 representative screens plus Story navigation, strict document width, representative control bounds and unchanged learning/review records. They characterize current behavior. S208's S206 device dependency remains open.
-- Rights, encryption declaration, sync choices and device/signing evidence are linked from the [execution plan](../spec/road-to-240.md). Asset and reader-study templates are drafts. No participants were recruited, source cleared, protocol adopted, account created or build submitted.
+- Remaining rights, encryption declaration, sync choices and device/signing evidence are linked from the [execution plan](../spec/road-to-240.md). The reader-study protocol remains a draft. No participants were recruited, publisher video or text pack cleared, sync protocol adopted, account created or build submitted.
 
 ## Verification receipts
 

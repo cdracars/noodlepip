@@ -2193,13 +2193,25 @@
         "Pure module only; not a sixth activity screen or catalog integration. No persistence, real-well forecast, safety, sustainability or publication claim.",
         "Directly inspected primary derivation supports the equation; USGS PDF access failed and is not claimed as inspected. Defaults/bounds are editorial, not measured."
       ]
+    },
+    "S158": {
+      "summary": "Approved rights-record template and no-new-third-party-asset bundling rule; exact existing Atkinson Hyperlegible/OFL1.1 card-image use approved by Cody with full readable notice in Settings.",
+      "checks": [
+        "Cody explicitly selected Approve existing font and rule on 2026-11-30 after reviewing the exact font record and clarification that the font already existed.",
+        "Template records license, attribution, jurisdiction, date read, exact identity/use, changes, reviewer and owner disposition. docs/content.md states the approved bundling rule.",
+        "Existing font SHA256 and complete OFL notice match the artifact test; actual Settings notice journey passes with unchanged private data. No asset bytes changed.",
+        "The literal zero-third-party-assets acceptance is reconciled to Cody-approved no-new-assets wording, preserving the pre-existing separately licensed font."
+      ],
+      "limits": [
+        "Approval is limited to this existing font and stated use; no other asset or public release is approved. Native font rendering/installation remain separately unverified."
+      ]
     }
   },
   "claimed": {},
   "latestMilestone": {
     "version": "0.27.0",
     "baseline": "2794f3730b988227ca8c38b13d3237ab5c7786bc",
-    "tasks": ["S213", "S142"],
+    "tasks": ["S213", "S142", "S158"],
     "evidence": "docs/reports/final40-acceptance.md",
     "limits": "Engineering outcomes only. No native device, rights, hosting, signing, publication or recorded narration approval. Groundwater is a pure model without a UI."
   },
@@ -2228,15 +2240,6 @@
       "summary": "Eighteen 320x640 browser checks cover 17 representative screens and Story navigation with strict width/control bounds and unchanged learning/review records.",
       "files": ["tests/small-viewport.spec.ts"],
       "remaining": "S206 physical-device prerequisite remains open; browser representatives do not establish every native screen, safe area or keyboard."
-    },
-    "S158": {
-      "summary": "Prepared exact existing-font rights record, no-new-asset template/rule and complete in-app license notice. Font bytes are unchanged; artifact and browser delivery tests pass.",
-      "files": [
-        "docs/asset-rights-record-template.md",
-        "docs/atkinson-font-rights-record.md",
-        "src/app/font-license.tsx"
-      ],
-      "remaining": "Owner disposition of exact font/use and clarification of pre-existing versus newly added third-party assets are pending. No other asset approval or publication."
     },
     "S148": {
       "summary": "Draft voluntary next-day reader protocol includes proposed consent, minimization, withdrawal and retention; no recruitment or collection.",
@@ -2565,9 +2568,10 @@
       "date": "2026-11-30",
       "S124": "Prepare a recorded-narration rights/cost proposal only; rights, cost and existing/new re-render scope remain open. No audio added.",
       "S122": "Defer the media budget; proposed cap not approved.",
-      "S142": "Approve groundwater model work; retain tides; illustrative, no actual-well predictions/publication."
+      "S142": "Approve groundwater model work; retain tides; illustrative, no actual-well predictions/publication.",
+      "S158": "Approve existing exact Atkinson font/OFL1.1 card-image use and no-new-assets-without-verified-rights-and-owner-approval rule. No other asset or public release."
     },
-    "completedCount": 202,
+    "completedCount": 203,
     "checkpoint": "docs/reports/final40-acceptance.md"
   }
 }

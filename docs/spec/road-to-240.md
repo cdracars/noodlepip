@@ -1,12 +1,12 @@
 # Final 40: route from 200 to 240
 
-Cody requested the final 40 on 2026-11-30 after accepting the 0.26 engineering milestone at `2794f37`. The [progress record](swarm/progress.json) now records **202/240**, with S213 and the newly approved S142 verified in the [criterion map](../reports/final40-acceptance.md). The remaining 38 retain their actual acceptance and gates.
+Cody requested the final 40 on 2026-11-30 after accepting the 0.26 engineering milestone at `2794f37`. The [progress record](swarm/progress.json) now records **203/240**, with S213, the newly approved S142 and owner-approved S158 verified in the [criterion map](../reports/final40-acceptance.md). The remaining 37 retain their actual acceptance and gates.
 
 | Remaining group                             | Count | IDs                                                                        |
 | ------------------------------------------- | ----: | -------------------------------------------------------------------------- |
 | Owner decisions and human review            |    10 | S061,S097,S122,S124,S147,S148,S166,S177,S217,S236                          |
 | Explicit physical-device acceptance         |    15 | S123,S134,S152,S153,S154,S155,S180,S190,S205,S206,S207,S209,S210,S214,S215 |
-| Rights                                      |     3 | S128,S158,S200                                                             |
+| Rights                                      |     2 | S128,S200                                                                  |
 | Hosting decision                            |     1 | S160                                                                       |
 | Signing and installed preview               |     3 | S218,S219,S220                                                             |
 | Implementation/proposals with prerequisites |     6 | S062,S063,S132,S133,S208,S237                                              |

@@ -1,6 +1,6 @@
-# Third-party asset rights record — template for owner review
+# Third-party asset rights record — approved bundling rule
 
-S158 preparation, 2026-11-30. This template approves no asset and adds no image, font, audio or recording. Keep separate records for distinct rights layers. A completed form is evidence to inspect, not proof that a claim or publisher is authoritative.
+S158 rule approved by Cody, 2026-11-30: add no new third-party assets without verified rights and owner approval. This template itself grants no asset permission and adds no image, font, audio or recording. The pre-existing Atkinson font has its own separately approved use record. Keep separate records for distinct rights layers. A completed form is evidence to inspect, not proof that a claim or publisher is authoritative.
 
 | Field                       | Required record                                                                                                                                                                                            |
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
