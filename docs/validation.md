@@ -2,6 +2,14 @@
 
 ## Version 0.27: first three final-40 engineering outcomes
 
+The runtime source commit `bb2103dc3d9cd963efe0cefdc60dbf7aacc631cc` also passes
+the [complete clean Linux CI workflow](https://github.com/cdracars/noodlepip/actions/runs/46583445201):
+install, full check, normal browser suite, RTL suite and web/iOS/Android
+JavaScript exports. Later owner-record commits through `6087eb9` change none
+of the source, assets or build/package configuration. A subsequent read-only
+native preflight resolves 27 Expo Apple packages and in-memory config only;
+EAS is not logged in and no signed build or physical-device pass exists.
+
 Subsequent owner direction keeps missing-voice recovery manual and explicitly
 defers S166. S122's media budget is also deferred. Neither adds task credit or
 changes runtime behavior.

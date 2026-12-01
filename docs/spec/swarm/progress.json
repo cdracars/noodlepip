@@ -2578,6 +2578,21 @@
       "S166": "Keep manual choice; defer S166. Missing saved voice must not silently switch to device default."
     },
     "completedCount": 203,
-    "checkpoint": "docs/reports/final40-acceptance.md"
+    "checkpoint": "docs/reports/final40-acceptance.md",
+    "iphonePreflight": {
+      "date": "2026-11-30",
+      "hardware": "Cody reports iPhone available; model/iOS pending; no connected iPhone identified by bounded Windows device-name query.",
+      "authorization": "Hardware availability only; signing, cloud builds and spending remain separate choices.",
+      "eas": "Cached CLI 27.11.0 noninteractive read-only account:view exits 1, Not logged in. No login or credential change.",
+      "sourceEvidence": "Expo config introspection and Apple autolinking resolve completed without native generation/build; 27 Expo packages selected, including CryptoModule and AesCryptoModule with debugOnly false.",
+      "remaining": "Membership/model/iOS, authorized Expo/Apple access, exact signing/build permissions and actual native/binary declaration reconciliation. No task credit.",
+      "record": "docs/spec/final-40-device-path.md"
+    },
+    "cleanSourceCi": {
+      "sourceCommit": "bb2103dc3d9cd963efe0cefdc60dbf7aacc631cc",
+      "run": "https://github.com/cdracars/noodlepip/actions/runs/46583445201",
+      "conclusion": "success",
+      "observed": "Complete clean Linux install/check/normal browser/RTL/web/iOS/Android JavaScript-export workflow. No signed/device acceptance."
+    }
   }
 }

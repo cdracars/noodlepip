@@ -2,6 +2,46 @@
 
 Prepared **2026-11-30** for owner review; **no approval, submission answer or task credit**. S217 requires an owner-reviewable declaration grounded in current Apple instructions and actual app/dependency behavior, with uncertainties presented before metadata changes. Its decision gate requires owner confirmation against the actual build. The authoritative brief is [S217](swarm/platform-tasks.json); dependencies run S216 → S217 → S218 → S219 → S220.
 
+## Follow-up: executable source preflight
+
+Root subsequently froze runtime source at `bb2103dc3d9cd963efe0cefdc60dbf7aacc631cc`.
+The later font-approval and manual-voice-deferral commits through `6087eb9`
+change no `src/`, assets, app/package/lock or EAS configuration bytes.
+The [clean Linux CI run](https://github.com/cdracars/noodlepip/actions/runs/46583445201)
+passes the complete check, normal/RTL browser checks and web/iOS/Android
+JavaScript exports at that runtime source. None is a signed native build.
+
+Read-only local commands, without installs or native-folder generation:
+
+```sh
+node node_modules/expo/bin/cli config --type introspect --json
+node node_modules/expo-modules-autolinking/bin/expo-modules-autolinking.js resolve --platform apple --json
+```
+
+The installed Apple autolinker selects **27 Expo packages**. Its `expo-crypto`
+58.0.9 entry selects `ExpoCrypto`, `CryptoModule` and `AesCryptoModule`, with
+`debugOnly: false`. This strengthens the source-candidate inventory: AES is
+selected for registration even though app code only calls hashing. It does not
+prove final linkage, stripping, generated registration or runtime invocation.
+This Expo inventory is not the complete React Native/CocoaPods/framework graph.
+
+The in-memory Info.plist result has version `0.27.0`; its bundle identifier is
+the build variable `$(PRODUCT_BUNDLE_IDENTIFIER)`. Both `UIBackgroundModes` and
+`ITSAppUsesNonExemptEncryption` are omitted. The introspection template also
+contains `NSAllowsArbitraryLoads: true` and a localhost exception, traceable to
+`@expo/config-plugins/build/plugins/withIosBaseMods.js`'s
+`getInfoPlistTemplate()`. These are **template/mod results**, not proof of a
+Release artifact's transport policy or ownership of an Apple identifier. Retain
+them as reconciliation points; no configuration was changed to force an answer.
+
+Cody reports an iPhone is available. A bounded Windows device-name check did not
+identify a connected iPhone; no device identifier was read into public evidence.
+Pinned cached EAS CLI 27.11.0's noninteractive read-only `account:view` exits 1
+with “Not logged in.” Account details remain private; no login, signing change,
+Apple lookup, device enrollment, cloud build or submission was attempted.
+Membership and phone model/iOS questions are pending. The actual-build review,
+owner declaration and all original S217–S220 gates remain open.
+
 ## Candidate and evidence boundary
 
 Observed checkout: `C:/Users/cdrac/code/noodlepip`, branch `work/final-40`; supplied comparison baseline `2794f3730b988227ca8c38b13d3237ab5c7786bc`. Both `package.json` and `app.json` now say **0.27.0**, bundle identifier `com.cdracars.noodlepip`. Concurrent cache/font-notice source work is not a frozen native candidate. The [older declaration](../ios-encryption-declaration.md) reviewed v0.20; its inactive-pack description cannot cover today's wired local-pack lifecycle. The frozen v0.18 preview is also a different candidate.

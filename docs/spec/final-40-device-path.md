@@ -1,5 +1,39 @@
 # Final 40: device and signing path
 
+## Current follow-up — 2026-11-30
+
+Cody reports **an iPhone is available**, in response to the hardware question.
+That answer identifies hardware only; signing changes, cloud builds and spending
+were explicitly reserved for separate choices. Model/iOS and active Apple
+Developer Program membership are still requested, with no account credentials or
+device identifiers requested in ordinary chat.
+
+Runtime source is now fixed at `bb2103dc3d9cd963efe0cefdc60dbf7aacc631cc`,
+version 0.27.0. Commits through `6087eb9` only add owner/approval documentation.
+The [clean Linux run](https://github.com/cdracars/noodlepip/actions/runs/46583445201)
+passes the full check, normal browser suite, RTL suite and three JavaScript
+exports. This is reproducible source evidence, not a signed installation.
+
+The current noninteractive cached EAS CLI 27.11.0 `account:view` call exits 1,
+“Not logged in.” A repeated bounded Windows device-name query finds no connected
+iPhone. This does not contradict the owner's report of an available phone and
+does not establish a USB/Wi-Fi connection. No auth values, email, serial or UDID
+are published. No login, identifier registration, signing, cloud build or phone
+operation has occurred.
+
+Local Expo config introspection and Apple autolinking resolution completed
+without generating `ios/`, installing dependencies or building. The autolinker
+selects 27 Expo packages, including release-enabled `CryptoModule` and
+`AesCryptoModule`. See the [updated declaration evidence](final-40-encryption-declaration.md#follow-up-executable-source-preflight)
+for the exact source/template limits. These results narrow the declaration
+inventory, but still do not resolve Pods, final linkage, Release Info.plist or
+the signed binary.
+
+The sequence below remains proposed until its respective owner permissions and
+account prerequisites are supplied. The frozen v0.18 preview was not changed.
+
+## Initial preflight
+
 Prepared 2026-11-30 against `2794f3730b988227ca8c38b13d3237ab5c7786bc`
 (main, clean at initial inspection), app 0.26.0. This is a preflight and proposed
 execution sequence, not a device pass, signing verification or release approval.
