@@ -2169,38 +2169,41 @@
         "Engineering completion only. Physical-phone lifecycle acceptance remains open before release; JavaScript exports and Chromium are not device evidence.",
         "Local text-only files only; no hosting, publisher authentication, content rights, actual bundled retirement, signing or publication approval."
       ]
+    },
+    "S213": {
+      "summary": "Bound actual generated card-image artifacts with one runtime lease, an 8 MiB encoded PNG admission guard, fixed app-owned native file retirement and exact web object-URL retirement.",
+      "checks": [
+        "18 rule/adapter tests pass using real Node files, Blob and object URLs with external SDK/DOM stand-ins; cleanup failure blocks another native capture and fresh module import retires the fixed prior file.",
+        "Independent integration review reproduced a superseded-preview race; delayed real Canvas Blob browser test observed RED then GREEN after bounded latest-selection scheduling.",
+        "Version 0.27: full check 862 Node tests, 463 normal Chromium cases and 6 RTL cases pass; fresh web/iOS/Android JavaScript exports pass. See docs/reports/final40-acceptance.md."
+      ],
+      "limits": [
+        "Encoded-file admission is not a native capture/decoded-memory, OS/browser cache or cross-process bound. Allocation precedes the admission check.",
+        "Native SDK, physical share/cancel/force-close and decoded-memory acceptance remain open. Bundled asset bytes are unchanged."
+      ]
+    },
+    "S142": {
+      "summary": "Owner-approved groundwater branch now has a bounded pure confined Thiem model for relative pressure-head reduction, explicit transmissivity input, illustrative defaults and an assumed fixed outer head. Tides is retained.",
+      "checks": [
+        "Cody explicitly approved groundwater model work on 2026-11-30; dated decision in docs/spec/multimedia-preview-contract.md.",
+        "Seven public model tests pass: independently worked example, pumping/distance effects, aquifer input, invalid Q/T/radii, exact zeros and input preservation. Five observed RED/GREEN slices; remaining characterization checks are disclosed.",
+        "Separate primary-source evidence report plus independent final source review; reviewer reran 7 tests and 90 bounded public-API combinations without concrete defects. Full npm check passes 862 tests."
+      ],
+      "limits": [
+        "Pure module only; not a sixth activity screen or catalog integration. No persistence, real-well forecast, safety, sustainability or publication claim.",
+        "Directly inspected primary derivation supports the equation; USGS PDF access failed and is not claimed as inspected. Defaults/bounds are editorial, not measured."
+      ]
     }
   },
   "claimed": {},
   "latestMilestone": {
-    "version": "0.26.0",
-    "baseline": "3d1aabe",
-    "tasks": [
-      "S088",
-      "S089",
-      "S090",
-      "S150",
-      "S183",
-      "S191",
-      "S192",
-      "S193",
-      "S194",
-      "S195",
-      "S196",
-      "S197",
-      "S198",
-      "S199",
-      "S229"
-    ],
-    "evidence": "docs/validation.md",
-    "limits": "Cody-approved engineering completion. Physical-phone lifecycle testing remains an explicit release gate. Rights, hosting, signing, actual bundled retirement and publication remain separate."
+    "version": "0.27.0",
+    "baseline": "2794f3730b988227ca8c38b13d3237ab5c7786bc",
+    "tasks": ["S213", "S142"],
+    "evidence": "docs/reports/final40-acceptance.md",
+    "limits": "Engineering outcomes only. No native device, rights, hosting, signing, publication or recorded narration approval. Groundwater is a pure model without a UI."
   },
   "partial": {
-    "S213": {
-      "summary": "Installed-source audit found no expo-image consumer, unsupported API names in the original brief, and vector View story art. No cache controls added.",
-      "files": ["docs/image-cache-audit.md"],
-      "remaining": "Define a policy for actual raster consumers before implementation; bundled file presence does not prove decoded-memory eviction. Native/browser behavior unmeasured."
-    },
     "S237": {
       "summary": "Offline queue proposal reviewed and corrected, but crash sequence gaps, single-writer atomicity and local representation remain unresolved; no valid implementation contract is established.",
       "evidence": ["docs/spec/offline-sync-queue.md"],
@@ -2212,13 +2215,50 @@
       "summary": "OpenAPI3.1 transport framing and single-host design are drafted and root-reconciled; the API is explicitly blocked from implementation.",
       "evidence": [
         "docs/spec/sync-server-api.yaml",
-        "docs/spec/sync-server-design.md"
+        "docs/spec/sync-server-design.md",
+        "docs/spec/final-40-sync-decisions.md"
       ],
       "checks": [
         "YAML parsed and all 79 local references resolved after root corrections. Assertions cover unique path prefix, protected mutation security, required exact preconditions/request IDs, omitted unsafe pagination caching and blocked enrollment.",
         "Root directly checked OpenAPI security semantics, HTTP conditional/deletion behavior and SQLite WAL limits. These checks are not full OpenAPI conformance or protocol acceptance."
       ],
       "remaining": "Choose and specify authenticated enrollment/membership, canonical origin/signature framing, nonce/epoch/replay rules, bounded receipt expiry/deleted-scope retries, snapshot recovery and client commit/sequence handling. No service/client code or crypto protocol is implemented."
+    },
+    "S208": {
+      "summary": "Eighteen 320x640 browser checks cover 17 representative screens and Story navigation with strict width/control bounds and unchanged learning/review records.",
+      "files": ["tests/small-viewport.spec.ts"],
+      "remaining": "S206 physical-device prerequisite remains open; browser representatives do not establish every native screen, safe area or keyboard."
+    },
+    "S158": {
+      "summary": "Prepared exact existing-font rights record, no-new-asset template/rule and complete in-app license notice. Font bytes are unchanged; artifact and browser delivery tests pass.",
+      "files": [
+        "docs/asset-rights-record-template.md",
+        "docs/atkinson-font-rights-record.md",
+        "src/app/font-license.tsx"
+      ],
+      "remaining": "Owner disposition of exact font/use and clarification of pre-existing versus newly added third-party assets are pending. No other asset approval or publication."
+    },
+    "S148": {
+      "summary": "Draft voluntary next-day reader protocol includes proposed consent, minimization, withdrawal and retention; no recruitment or collection.",
+      "files": ["docs/reader-study-protocol.md"],
+      "remaining": "S147 human review, finished consent approval, operator/contact channel, retention choices and any recruitment authorization remain open."
+    },
+    "S217": {
+      "summary": "Current source/dependency encryption inventory and conditional owner worksheet prepared; no declaration metadata changed.",
+      "files": ["docs/spec/final-40-encryption-declaration.md"],
+      "remaining": "Owner source-candidate review, intended territories and native/binary reconciliation remain open; installed AES capability is not excluded by absent app AES calls."
+    },
+    "S124": {
+      "summary": "Cody authorized preparing a recorded-narration rights/cost proposal, covering existing and new clips in the question.",
+      "files": [
+        "docs/spec/multimedia-preview-contract.md",
+        "docs/spec/recorded-narration-proposal.md"
+      ],
+      "remaining": "No audio added. Exact recording rights, cost and existing-versus-new rendering scope remain undecided."
+    },
+    "S122": {
+      "summary": "Measured 674941 bytes across 12 current lesson assets against the historical 558386-byte nine-file baseline.",
+      "remaining": "Cody explicitly deferred the budget on 2026-11-30; proposed 786432-byte cap is not approved or enforced."
     }
   },
   "milestones": [
@@ -2504,5 +2544,30 @@
       "requiredBefore": "Public/release acceptance of the archive and local-pack lifecycle",
       "ownerDecision": "Count engineering outcomes; keep phone release gate"
     }
+  },
+  "campaign240": {
+    "baseline": "2794f3730b988227ca8c38b13d3237ab5c7786bc",
+    "baselineCompleted": 200,
+    "targetCompleted": 240,
+    "ownerRequest": "Cody: Final 40, 2026-11-30",
+    "provider": "Codex; continuing explicit campaign authorization",
+    "plan": "docs/spec/road-to-240.md",
+    "decisionPacket": "docs/spec/final-40-decisions.md",
+    "devicePath": "docs/spec/final-40-device-path.md",
+    "limits": "Prior approval separated engineering completion only for the named 15 archive/pack outcomes. Remaining device, human-expert, rights, hosting, signing and owner-decision requirements are not waived. No approval, device pass or new completion is inferred from this plan.",
+    "preparationOwners": {
+      "cache": "Codex native final40_cache",
+      "decisions": "Codex native final40_decisions; handed back",
+      "devicePath": "Codex native final40_device_path; handed back",
+      "rights": "Codex T3 research child; final-40-rights-evidence.md only"
+    },
+    "ownerDecisions": {
+      "date": "2026-11-30",
+      "S124": "Prepare a recorded-narration rights/cost proposal only; rights, cost and existing/new re-render scope remain open. No audio added.",
+      "S122": "Defer the media budget; proposed cap not approved.",
+      "S142": "Approve groundwater model work; retain tides; illustrative, no actual-well predictions/publication."
+    },
+    "completedCount": 202,
+    "checkpoint": "docs/reports/final40-acceptance.md"
   }
 }

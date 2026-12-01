@@ -82,6 +82,10 @@ export default function RootLayout() {
                     options={{ title: "Content packs" }}
                   />
                   <Stack.Screen
+                    name="font-license"
+                    options={{ title: "Card-image font license" }}
+                  />
+                  <Stack.Screen
                     name="pack-card"
                     options={{ title: "Read a pack card" }}
                   />

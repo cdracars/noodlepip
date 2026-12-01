@@ -1052,7 +1052,7 @@ Define and implement cache policy for actual raster consumers where the installe
 - For a real consumer, document platform-specific bounds and verify supported eviction behavior; Android defaults and browser-managed caches are not claimed to obey an iOS cap.
 - Bundled asset files remain available, but decoded memory still needs separate measurement. No completion credit from absence of an expo-image consumer alone.
 
-State: ready. Seam: rules. Effort: small. Batch: platform-native-perf.
+State: complete. Seam: rules. Effort: small. Batch: platform-native-perf.
 
 Dependencies: [S212](platform.md#s212).
 

@@ -2,6 +2,8 @@
 
 ## Card-image font
 
+Settings now exposes the complete bundled font notice through **Card-image font license**. The readable text is copied unchanged from the existing OFL notice, and an artifact test checks it against that notice and the font's exact digest. This improves notice delivery; it supplies no asset-specific owner approval or public-release decision. A [draft rights-record template](asset-rights-record-template.md) records the pending evidence/approval fields without adding another image, font or recording.
+
 The card-image implementation bundles unmodified Atkinson Hyperlegible Regular from the official Google Fonts repository under SIL Open Font License 1.1, with its full notice. [Third-party notices](../THIRD_PARTY_NOTICES.md#atkinson-hyperlegible-regular) records the exact asset hash and source. Browser rendering loads this local font rather than a remote font service. Unsupported glyphs produce an explicit text-equivalent fallback; this does not claim universal script coverage or native rendering acceptance. The font is separately licensed from the app's original MIT content.
 
 ## First-release rights-review scope

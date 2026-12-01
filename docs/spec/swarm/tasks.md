@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":200,"gated:decision":11,"dependency":6,"gated:device":15,"gated:rights":3,"gated:hosting":1,"ready":1,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":202,"gated:decision":10,"dependency":6,"gated:device":15,"gated:rights":3,"gated:hosting":1,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -147,7 +147,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S139](content.md#s139) | labs | Decision: which lab comes next and how it is reviewed | complete | S138 | labs-decision |
 | [S140](content.md#s140) | labs | Tide model: Sun and Moon alignment | complete | S139 | labs-tides |
 | [S141](content.md#s141) | labs | Tide lab screen and journey | complete | S140, S136 | labs-tides |
-| [S142](content.md#s142) | labs | Groundwater pumping-cone model | gated:decision | S139, S135 | labs-groundwater |
+| [S142](content.md#s142) | labs | Groundwater pumping-cone model | complete | S139, S135 | labs-groundwater |
 | [S143](content.md#s143) | labs | Large-text option in the contrast lab | complete | — | labs-contrast |
 | [S144](content.md#s144) | comprehension | Answer-leak audit rule for checks | complete | — | comprehension-rules |
 | [S145](content.md#s145) | comprehension | Report check cue distributions per deck | complete | S144 | comprehension-rules |
@@ -218,7 +218,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S210](platform.md#s210) | native | Verify native edge-back and feed gestures coexist | gated:device | — | platform-native-display |
 | [S211](platform.md#s211) | native | Build 100-card navigation benchmark harness | complete | — | platform-native-perf |
 | [S212](platform.md#s212) | native | Verify the bounded feed window and retired media cleanup | complete | S211 | platform-native-perf |
-| [S213](platform.md#s213) | native | Implement image and asset cache size bounding | ready | S212 | platform-native-perf |
+| [S213](platform.md#s213) | native | Implement image and asset cache size bounding | complete | S212 | platform-native-perf |
 | [S214](platform.md#s214) | native | Measure warm and cold launch benchmarks against product targets | gated:device | S211 | platform-native-perf |
 | [S215](platform.md#s215) | native | Profile memory and backgrounding recovery on physical iPhone | gated:device | S212, S214 | platform-native-perf |
 | [S216](platform.md#s216) | native | Verify EAS configuration and build profiles in eas.json | complete | — | platform-native-distribution |

@@ -181,6 +181,9 @@ export default function Settings() {
           <Link href="/packs" style={[ui.chip, styles.navLink]}>
             Manage content packs
           </Link>
+          <Link href="/font-license" style={[ui.chip, styles.navLink]}>
+            Card-image font license
+          </Link>
         </View>
         {preferencesOpened && <TopicVisibility key={baselineRevision} />}
         {preferencesOpened && <LanguagePreferences key={baselineRevision} />}

@@ -1292,8 +1292,8 @@
       "A negative pumping rate throws a named error."
     ],
     "dependsOn": ["S139", "S135"],
-    "gate": "decision",
-    "gateReason": "The next-lab selection must explicitly choose groundwater; completing the choice task for another lab does not authorize this branch.",
+    "gate": null,
+    "gateReason": "Resolved 2026-11-30: Cody explicitly approved groundwater model work while retaining tides; see multimedia-preview-contract.md owner direction. No actual well predictions or publication.",
     "files": [
       "src/domain/groundwater-model.ts",
       "src/domain/groundwater-model.test.ts"

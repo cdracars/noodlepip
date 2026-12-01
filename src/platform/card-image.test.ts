@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
-import { existsSync, unlinkSync, writeFileSync } from "node:fs";
+import { existsSync, statSync, unlinkSync, writeFileSync } from "node:fs";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { registerHooks } from "node:module";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import test from "node:test";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { pathToFileURL } from "node:url";
 import type { ComponentRef } from "react";
 import type { View } from "react-native";
 import { ideas } from "../domain/catalog.ts";
@@ -15,8 +15,12 @@ import { cardImageDocument } from "../domain/card-image.ts";
 // view-shot SDK modules are stand-ins. The real public adapter runs against a
 // real owned Node temporary file; this proves adapter ordering, refusal and
 // cleanup control flow, not native capture pixels, share delivery or OS erasure.
+const encodedPng = "iVBORw0KGgo="; // PNG signature stand-in, not rendered pixels.
 const sdk = {
   root: "",
+  deletion: "ok",
+  infoFails: false,
+  writeFails: false,
   available: async (): Promise<boolean> => true,
   capture: async (_view: unknown, _options: unknown): Promise<string> => {
     throw new Error("No capture prepared.");
@@ -25,8 +29,10 @@ const sdk = {
 };
 class File {
   private readonly path: string;
-  constructor(uri: string) {
-    this.path = fileURLToPath(uri);
+  readonly uri: string;
+  constructor(root: string, name: string) {
+    this.path = join(root, name);
+    this.uri = pathToFileURL(this.path).href;
     assert.equal(
       dirname(this.path),
       sdk.root,
@@ -36,12 +42,29 @@ class File {
   get exists() {
     return existsSync(this.path);
   }
+  info() {
+    if (sdk.infoFails) throw new Error("Access denied.");
+    return existsSync(this.path)
+      ? { exists: true, size: statSync(this.path).size }
+      : { exists: false };
+  }
+  async write(value: string, options: unknown) {
+    assert.deepEqual(options, { encoding: "base64" });
+    writeFileSync(this.path, Buffer.from(value, "base64"));
+    if (sdk.writeFails) throw new Error("Interrupted write.");
+  }
   delete() {
-    unlinkSync(this.path);
+    if (sdk.deletion === "throw") throw new Error("Deletion denied.");
+    if (sdk.deletion !== "silent") unlinkSync(this.path);
   }
 }
 Reflect.set(globalThis, "cardImageAdapterSdk", {
   File,
+  Paths: {
+    get cache() {
+      return sdk.root;
+    },
+  },
   loadAsync: async () => {},
   isAvailableAsync: () => sdk.available(),
   captureRef: (view: unknown, options: unknown) => sdk.capture(view, options),
@@ -51,7 +74,7 @@ const standIns = new Map(
   Object.entries({
     "expo-font": ["loadAsync"],
     "expo-sharing": ["isAvailableAsync", "shareAsync"],
-    "expo-file-system": ["File"],
+    "expo-file-system": ["File", "Paths"],
     "react-native-view-shot": ["captureRef"],
   }).map(([specifier, names]) => [
     specifier,
@@ -96,16 +119,16 @@ async function withCaptureFile(
 ) {
   const root = await mkdtemp(join(tmpdir(), "noodlepip-card-image-"));
   sdk.root = root;
+  sdk.deletion = "ok";
+  sdk.infoFails = false;
+  sdk.writeFails = false;
   sdk.available = async () => true;
   sdk.share = async () => {};
-  const path = join(root, "captured.png");
+  const path = join(root, "noodlepip-card-image-export-v1.png");
   const other = join(root, "unrelated.txt");
   writeFileSync(other, "Another attempt's bytes.");
   const uri = pathToFileURL(path).href;
-  sdk.capture = async () => {
-    writeFileSync(path, "SDK capture stand-in, not rendered PNG pixels.");
-    return uri;
-  };
+  sdk.capture = async () => encodedPng;
   try {
     await action(path, uri);
     assert.equal(await readFile(other, "utf8"), "Another attempt's bytes.");
@@ -128,10 +151,9 @@ test(
         shares++;
       };
       sdk.capture = async () => {
-        writeFileSync(path, "Retired capture stand-in.");
         started.resolve();
         await captured.promise;
-        return uri;
+        return encodedPng;
       };
       const ref: { current: ComponentRef<typeof View> | null } = {
         current: viewToken(),
@@ -208,10 +230,9 @@ test(
         shares++;
       };
       sdk.capture = async () => {
-        writeFileSync(path, "Previous view's capture stand-in.");
         started.resolve();
         await captured.promise;
-        return uri;
+        return encodedPng;
       };
       const ref: { current: ComponentRef<typeof View> | null } = {
         current: viewToken(),
@@ -237,10 +258,10 @@ test("a current dedicated view requests a PNG handoff and removes its own tempor
         format: "png",
         width: 1080,
         height: 1350,
-        result: "tmpfile",
+        result: "base64",
       });
-      writeFileSync(path, "Current view's capture stand-in.");
-      return uri;
+
+      return encodedPng;
     };
     sdk.share = async (sharedUri, options) => {
       assert.equal(sharedUri, uri);
@@ -271,6 +292,148 @@ test("a rejected native share still removes the captured temporary file", async 
       saveCardImage(preview(), false, { current: viewToken() }),
       /SDK share rejection/,
     );
+    assert.equal(existsSync(path), false);
+  });
+});
+
+test("failed cleanup cannot accumulate exports and survives a fresh adapter import", async () => {
+  await withCaptureFile(async (path, uri) => {
+    let captures = 0;
+    sdk.capture = async () => {
+      captures++;
+      return encodedPng;
+    };
+    sdk.deletion = "throw";
+    const result = await saveCardImage(preview(), false, {
+      current: viewToken(),
+    });
+    assert.match(result, /cleanup could not be confirmed/);
+    assert.equal(existsSync(path), true);
+    // A fresh module has a new local scope; the fixed on-disk identity survives it.
+    const fresh = await import(`./card-image.ts?restart=${Date.now()}`);
+    for (const deletion of ["throw", "silent"]) {
+      sdk.deletion = deletion;
+      await assert.rejects(
+        fresh.saveCardImage(preview(), false, { current: viewToken() }),
+      );
+      assert.equal(captures, 1);
+      assert.equal(existsSync(path), true);
+    }
+    sdk.deletion = "ok";
+    sdk.share = async (shared) => {
+      assert.equal(shared, uri);
+    };
+    await fresh.saveCardImage(preview(), false, { current: viewToken() });
+    assert.equal(captures, 2);
+    assert.equal(existsSync(path), false);
+  });
+});
+
+test("global admission refuses another caller before capture or deletion", async () => {
+  await withCaptureFile(async (path) => {
+    const sharing = deferred<void>();
+    const finish = deferred<void>();
+    let captures = 0;
+    sdk.capture = async () => {
+      captures++;
+      return encodedPng;
+    };
+    sdk.share = async () => {
+      sharing.resolve();
+      await finish.promise;
+    };
+    const first = saveCardImage(preview(), false, { current: viewToken() });
+    await sharing.promise;
+    try {
+      await assert.rejects(
+        saveCardImage(preview(), false, { current: viewToken() }),
+        /already/,
+      );
+      assert.equal(captures, 1);
+      assert.equal(existsSync(path), true);
+    } finally {
+      finish.resolve();
+    }
+    await first;
+    assert.equal(existsSync(path), false);
+  });
+});
+
+test("a prior fixed file retires before capture; inaccessible storage refuses capture", async () => {
+  await withCaptureFile(async (path) => {
+    writeFileSync(path, "A prior process's partial capture.");
+    let captures = 0;
+    sdk.capture = async () => {
+      captures++;
+      assert.equal(existsSync(path), false);
+      return encodedPng;
+    };
+    sdk.infoFails = true;
+    await assert.rejects(
+      saveCardImage(preview(), false, { current: viewToken() }),
+    );
+    assert.equal(captures, 0);
+    sdk.infoFails = false;
+    await saveCardImage(preview(), false, { current: viewToken() });
+    assert.equal(captures, 1);
+    assert.equal(existsSync(path), false);
+  });
+});
+
+test("oversize or malformed captures never write or share", async () => {
+  await withCaptureFile(async (path) => {
+    let shares = 0;
+    sdk.share = async () => {
+      shares++;
+    };
+    for (const value of [
+      "invalid",
+      "iVBORw0KGgo=" + "A".repeat(12 * 1024 * 1024),
+    ]) {
+      sdk.capture = async () => value;
+      await assert.rejects(
+        saveCardImage(preview(), false, { current: viewToken() }),
+      );
+      assert.equal(existsSync(path), false);
+    }
+    assert.equal(shares, 0);
+  });
+});
+
+test("native admits exactly 8 MiB encoded PNG bytes and refuses one extra byte", async () => {
+  await withCaptureFile(async (path) => {
+    const bytes = Buffer.alloc(8 * 1024 * 1024);
+    Buffer.from(encodedPng, "base64").copy(bytes);
+    sdk.capture = async () => bytes.toString("base64");
+    let shares = 0;
+    sdk.share = async () => {
+      shares++;
+      assert.deepEqual(await readFile(path), bytes);
+    };
+    await saveCardImage(preview(), false, { current: viewToken() });
+    assert.equal(shares, 1);
+    assert.equal(existsSync(path), false);
+    sdk.capture = async () =>
+      Buffer.concat([bytes, Buffer.of(0)]).toString("base64");
+    await assert.rejects(
+      saveCardImage(preview(), false, { current: viewToken() }),
+      /budget/,
+    );
+    assert.equal(shares, 1);
+    assert.equal(existsSync(path), false);
+  });
+});
+
+test("a failed write retires partial bytes and releases admission for retry", async () => {
+  await withCaptureFile(async (path) => {
+    sdk.writeFails = true;
+    await assert.rejects(
+      saveCardImage(preview(), false, { current: viewToken() }),
+      /Interrupted write/,
+    );
+    assert.equal(existsSync(path), false);
+    sdk.writeFails = false;
+    await saveCardImage(preview(), false, { current: viewToken() });
     assert.equal(existsSync(path), false);
   });
 });

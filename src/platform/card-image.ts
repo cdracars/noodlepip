@@ -1,6 +1,6 @@
 import * as Font from "expo-font";
 import * as Sharing from "expo-sharing";
-import { File } from "expo-file-system";
+import { File, Paths } from "expo-file-system";
 import { captureRef } from "react-native-view-shot";
 import type { ComponentRef, RefObject } from "react";
 import type { View } from "react-native";
@@ -11,6 +11,8 @@ import {
   type CardImageDocument,
   type CardImageLayout,
 } from "../domain/card-image";
+
+import { acquireImageExport, imageExportBase64Size } from "./image-cache";
 
 export interface CardImagePreview {
   readonly document: CardImageDocument;
@@ -45,33 +47,52 @@ export async function saveCardImage(
         "The image view changed. Reopen the preview before exporting.",
       );
   }
-  const available = await Sharing.isAvailableAsync();
-  requireOriginalView();
-  if (!available)
-    throw new Error(
-      "Image sharing is not available on this device. Use the text equivalent instead.",
-    );
-  const uri = await captureRef(expectedView, {
-    format: "png",
-    width: 1080,
-    height: 1350,
-    result: "tmpfile",
-  });
+  // A fixed app-owned identity survives runtime restart. Never scan SDK caches.
+  const file = new File(Paths.cache, "noodlepip-card-image-export-v1.png");
+  const release = acquireImageExport();
+  function retire() {
+    if (file.info().exists) file.delete();
+    if (file.info().exists)
+      throw new Error("Temporary image cleanup could not be confirmed.");
+  }
   let cleanupFailed = false;
+  let wrote = false;
   try {
+    retire(); // Refuse before capture when an earlier process left a blocked file.
+    const available = await Sharing.isAvailableAsync();
     requireOriginalView();
-    await Sharing.shareAsync(uri, {
+    if (!available)
+      throw new Error(
+        "Image sharing is not available on this device. Use the text equivalent instead.",
+      );
+    // Installed SDK base64 paths allocate no SDK tmpfile. Native capture/bridge
+    // memory is still outside this encoded-file admission budget.
+    const encoded = await captureRef(expectedView, {
+      format: "png",
+      width: 1080,
+      height: 1350,
+      result: "base64",
+    });
+    requireOriginalView();
+    const size = imageExportBase64Size(encoded);
+    wrote = true; // A rejected write may have left a partial fixed file.
+    await file.write(encoded, { encoding: "base64" });
+    const info = file.info();
+    if (!info.exists || info.size !== size)
+      throw new Error("The temporary card image could not be verified.");
+    requireOriginalView();
+    await Sharing.shareAsync(file.uri, {
       mimeType: "image/png",
       UTI: "public.png",
       dialogTitle: "Keep your Noodlepip card image",
     });
   } finally {
     try {
-      const file = new File(uri);
-      if (file.exists) file.delete();
-      cleanupFailed = file.exists;
+      if (wrote) retire();
     } catch {
       cleanupFailed = true;
+    } finally {
+      release();
     }
   }
   return cleanupFailed

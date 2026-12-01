@@ -90,6 +90,10 @@ export function CardImageButton({
   const imageView = useRef<ComponentRef<typeof View>>(null);
   const writing = useRef(false);
   const mounted = useRef(true);
+  const preparation = useRef<{
+    running: boolean;
+    latest: (() => void) | null;
+  }>({ running: false, latest: null });
   const document = useMemo(
     () =>
       subject ? cardImageDocument(subject, { mode, includeSource }) : null,
@@ -106,25 +110,44 @@ export function CardImageButton({
   useEffect(() => {
     let active = true;
     currentText.current = document?.text;
-    if (!document) return;
-    void prepareCardImage(document)
-      .then((preview) => {
-        if (active) setPrepared(preview);
-      })
-      .catch((cause: unknown) => {
-        if (!active) return;
-        const message = cause instanceof Error ? cause.message : "";
-        setError(
-          message === cardImageOverflowMessage ||
-            message.startsWith(
-              "Some characters are not available in the bundled card-image font.",
-            )
-            ? message
-            : "Could not prepare the card image. Try again, or use the text equivalent.",
-        );
-      });
+    const work = preparation.current;
+    if (!document) {
+      work.latest = null;
+      return;
+    }
+    function start() {
+      if (!active || !document) return;
+      work.running = true;
+      void prepareCardImage(document)
+        .then((preview) => {
+          if (active) setPrepared(preview);
+        })
+        .catch((cause: unknown) => {
+          if (!active) return;
+          const message = cause instanceof Error ? cause.message : "";
+          setError(
+            message === cardImageOverflowMessage ||
+              message.startsWith(
+                "Some characters are not available in the bundled card-image font.",
+              )
+              ? message
+              : "Could not prepare the card image. Try again, or use the text equivalent.",
+          );
+        })
+        .finally(() => {
+          work.running = false;
+          const latest = work.latest;
+          work.latest = null;
+          latest?.();
+        });
+    }
+    // Keep only the latest requested preview while one attempt owns admission.
+    // Superseded work settles without publishing; controls and Close stay usable.
+    if (work.running) work.latest = start;
+    else start();
     return () => {
       active = false;
+      if (work.latest === start) work.latest = null;
     };
   }, [document, retry]);
 

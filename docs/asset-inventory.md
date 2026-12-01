@@ -1,5 +1,13 @@
 # Asset inventory
 
+## Current inventory — 2026-11-30
+
+The current tracked `assets/` set has **17 files**: 12 original lesson media files, three project mark/icon files, the existing Atkinson Hyperlegible font and its OFL notice. The older 35-file audit and subsequent cleanup below are historical snapshots.
+
+The four lesson MP4/PNG/VTT groups total **674,941 bytes**. See the [measured decision packet](spec/final-40-decisions.md) for per-group sizes and the still-proposed media budget. The font has a separate [rights review record](atkinson-font-rights-record.md), its own license and pending asset-specific owner disposition. No new third-party asset is introduced by these records.
+
+## Historical audit — 2026-11-29
+
 Checked **2026-11-29** at baseline `ff33eff`. Scope: all **35** git-tracked files under `assets/`. **Nothing was deleted or changed.**
 
 Method:

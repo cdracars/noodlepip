@@ -1228,11 +1228,11 @@ Add a pure model in src/domain/groundwater-model.ts for drawdown from a pumping 
 - Aquifer properties are inputs with illustrative defaults, not presented as measured values.
 - A negative pumping rate throws a named error.
 
-State: gated:decision. Seam: rules. Effort: medium. Batch: labs-groundwater.
+State: complete. Seam: rules. Effort: medium. Batch: labs-groundwater.
 
 Dependencies: [S139](content.md#s139), [S135](content.md#s135).
 
-Gate: The next-lab selection must explicitly choose groundwater; completing the choice task for another lab does not authorize this branch..
+Gate: Resolved 2026-11-30: Cody explicitly approved groundwater model work while retaining tides; see multimedia-preview-contract.md owner direction. No actual well predictions or publication..
 
 Candidate ownership: `src/domain/groundwater-model.ts`, `src/domain/groundwater-model.test.ts`.
 
