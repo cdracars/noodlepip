@@ -2597,7 +2597,7 @@
       "authorization": "Hardware availability only; signing, cloud builds and spending remain separate choices.",
       "eas": "Cached CLI 27.11.0 noninteractive read-only account:view exits 1, Not logged in. No login or credential change.",
       "sourceEvidence": "Expo config introspection and Apple autolinking resolve completed without native generation/build; 27 Expo packages selected, including CryptoModule and AesCryptoModule with debugOnly false.",
-      "remaining": "Read-only Mac/Xcode and exact iOS compatibility assessment for possible free Personal Team testing. No enrollment, signing, installation, spending or device pass authorized; S218?S220 ad hoc requirements remain open.",
+      "remaining": "Read-only Mac/Xcode and exact iOS compatibility assessment for possible free Personal Team testing. No enrollment, signing, installation, spending or device pass authorized; S218 through S220 ad hoc requirements remain open.",
       "record": "docs/spec/final-40-device-path.md",
       "membership": "Cody confirms no active Apple Developer Program membership. Configured EAS ad hoc route cannot proceed."
     },
