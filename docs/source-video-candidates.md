@@ -4,6 +4,13 @@
 
 Checked 2026-11-29 at baseline `0846add`.
 
+**December 1 follow-up:** the exact USGS upload now exposes a Creative Commons
+Attribution license declaration and `playableInEmbed: true`. The dated
+[exact-upload follow-up](spec/usgs-video-rights-followup.md) supersedes the
+earlier absence-of-license finding for that candidate. The other candidates'
+records are unchanged. USGS remains held pending the remaining evidence and
+Cody's per-entry approval; no catalog entry was added.
+
 ## Scope and Method
 
 - Writes only this file. No video, thumbnail or transcript was downloaded. No runtime code, catalog data, tests, builds, exports, servers, dependencies or git operations were used.
@@ -28,7 +35,7 @@ The story IDs appear in `src/domain/release-a.ts` or `src/domain/discovery-conte
 
 ## Terms Evidence by Candidate
 
-**YouTube embed terms (verified as text).** The YouTube Terms of Service (`https://www.youtube.com/t/terms`, HTTP 200) state, in the personal non-commercial use clause, that YouTube videos may be shown through the embeddable YouTube player. This covers player embedding under YouTube's terms. It does not grant the publisher's content rights, rights in third-party material within a video, or permission to download.
+**YouTube embed terms (verified as text; re-read December 1).** The [YouTube Terms of Service](https://www.youtube.com/t/terms), effective December 15, 2023, permit the embeddable player. Their **License to Other Users** also provides an uploader's grant for uses enabled through service features, including embeds. That conditional platform grant is relevant to an unchanged player embed; it does not establish uploader ownership of every component or permit independent use outside the service. Downloading, separate redistribution and certain commercial uses have separate restrictions. The exact upload's declaration and publisher identity still need their own evidence and approval.
 
 **Seasons (NASA Video).** The NASA images-and-media page (`https://www.nasa.gov/nasa-brand-center/images-and-media/`, HTTP 200) gives general guidance: NASA media is generally not copyright-protected in the United States, usable with acknowledgment and without endorsement. It also says NASA sometimes uses third-party copyrighted material, which is marked, and that such material needs permission from its holder. The page does not establish rights for this specific video or for any audio or images inside it. **Status: unverified for this video.**
 
@@ -40,7 +47,7 @@ The story IDs appear in `src/domain/release-a.ts` or `src/domain/discovery-conte
 
 ## Unresolved Rights Evidence
 
-1. No video-level licence or credit statement was found for any of the four candidates.
+1. The November 29 pass found no video-level licence statement. The December 1 follow-up found the exact USGS upload's CC Attribution declaration; its historical version and component-credit conditions remain unverified. No equivalent new finding is recorded for the other three candidates.
 2. Third-party audio, images and music inside each video were not checked. No download or transcript was used.
 3. USGS terms were blocked (HTTP 403) on this check. The earlier successful root read is general policy evidence, not video-specific clearance.
 4. Smithsonian terms were blocked (HTTP 403). `KF9s4EIBN6A` stays held.
