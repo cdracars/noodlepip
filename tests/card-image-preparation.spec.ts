@@ -7,6 +7,7 @@ declare global {
   interface Window {
     releaseFirstCardImage: () => void;
     cardImageBlobCalls: number;
+    cardImageBlobResults: { attempt: number; size: number | null }[];
   }
 }
 
@@ -17,21 +18,26 @@ test("changing image choices during preparation exports the latest selection wit
     ({ key, raw }) => {
       localStorage.setItem(key, raw);
       window.cardImageBlobCalls = 0;
+      window.cardImageBlobResults = [];
       const original = HTMLCanvasElement.prototype.toBlob;
       HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
         if (this.width === 1080 && this.height === 1350) {
-          window.cardImageBlobCalls += 1;
-          if (window.cardImageBlobCalls === 1) {
-            original.call(
-              this,
-              (blob) => {
+          const attempt = ++window.cardImageBlobCalls;
+          original.call(
+            this,
+            (blob) => {
+              window.cardImageBlobResults.push({
+                attempt,
+                size: blob?.size ?? null,
+              });
+              if (attempt === 1) {
                 window.releaseFirstCardImage = () => callback(blob);
-              },
-              type,
-              quality,
-            );
-            return;
-          }
+              } else callback(blob);
+            },
+            type,
+            quality,
+          );
+          return;
         }
         original.call(this, callback, type, quality);
       };
@@ -79,7 +85,24 @@ test("changing image choices during preparation exports the latest selection wit
     name: "Download card image",
     exact: true,
   });
-  await expect(download).toBeEnabled();
+  try {
+    await expect(download).toBeEnabled();
+  } catch (cause) {
+    const readiness = {
+      canvas: await page.evaluate(() => ({
+        calls: window.cardImageBlobCalls,
+        results: window.cardImageBlobResults,
+      })),
+      alerts: await page.getByRole("alert").allTextContents(),
+      preparing: await page.getByText(/Preparing card image/).count(),
+      titleOnlyPressed: await page
+        .getByRole("button", { name: "Image text: Title only", exact: true })
+        .getAttribute("aria-pressed"),
+    };
+    throw new Error(
+      `${cause instanceof Error ? cause.message : "Image did not become ready"}\nPreview readiness: ${JSON.stringify(readiness)}`,
+    );
+  }
   expect(await page.evaluate(() => window.cardImageBlobCalls)).toBe(2);
   const equivalent = await page
     .getByRole("textbox", {

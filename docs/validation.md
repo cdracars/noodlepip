@@ -2,6 +2,22 @@
 
 ## Version 0.27: first three final-40 engineering outcomes
 
+### Follow-up CI investigation
+
+A later same-runtime-source run at `6087eb9`
+([failure receipt](https://github.com/cdracars/noodlepip/actions/runs/46584226701))
+passes 462 browser cases but fails the delayed-Blob preview-replacement case:
+Download stays disabled. The earlier clean run remains a historical pass, not
+proof that this intermittent case is resolved. Twenty normal local repetitions
+and twenty at 6× CPU throttling pass; the temporary throttle is removed. No
+production fix is inferred from those passes. The test now reports selected
+mode, public alert/preparing state and real Canvas Blob sizes only on readiness
+failure. CI repeats this focused case before the long suite to obtain evidence
+on the failing Linux environment. No further outcome credit is claimed while
+this follow-up is investigated.
+
+### Earlier checkpoint evidence
+
 The runtime source commit `bb2103dc3d9cd963efe0cefdc60dbf7aacc631cc` also passes
 the [complete clean Linux CI workflow](https://github.com/cdracars/noodlepip/actions/runs/46583445201):
 install, full check, normal browser suite, RTL suite and web/iOS/Android
