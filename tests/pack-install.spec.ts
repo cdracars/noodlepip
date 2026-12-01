@@ -38,9 +38,11 @@ test("an actual local file persists and supports reading, saving, learning and r
   await page
     .getByRole("link", { name: "Manage content packs", exact: true })
     .click();
+  // The navigator can briefly expose the same title as the page heading.
+  // Installation is ready only when the actual file control is enabled.
   await expect(
-    page.getByRole("heading", { name: "Content packs", exact: true }),
-  ).toBeVisible();
+    page.getByLabel("Choose content pack file", { exact: true }),
+  ).toBeEnabled();
   await page
     .getByLabel("Choose content pack file", { exact: true })
     .setInputFiles({

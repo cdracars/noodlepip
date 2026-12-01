@@ -4,6 +4,17 @@
 
 ### Follow-up CI investigation
 
+**Diagnosis and test repair, 2026-12-01:** a matching local failure captured a
+valid second Canvas result arriving after 5,051.3 ms, followed by an enabled
+Download button. The test had included browser encoding inside its five-second
+UI deadline. It now controls delivery of both real Blobs and retains the normal
+UI deadline after the latest result is delivered; it additionally rejects a
+ready obsolete image. A later CI failure was a separate ambiguous pack-heading
+locator, replaced with the actual enabled file control. Corrected journeys pass
+20 selected repetitions and 30 shared-browser preview cases; two isolated
+broken-code variants still fail. See the [full diagnosis](reports/preview-readiness-diagnosis.md).
+No production behavior changed. Final full Linux verification remains pending.
+
 A later same-runtime-source run at `6087eb9`
 ([failure receipt](https://github.com/cdracars/noodlepip/actions/runs/46584226701))
 passes 462 browser cases but fails the delayed-Blob preview-replacement case:

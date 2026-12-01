@@ -6,14 +6,23 @@ import { storageKey } from "../src/domain/storage";
 declare global {
   interface Window {
     releaseFirstCardImage: () => void;
+    releaseLatestCardImage: () => void;
     cardImageBlobCalls: number;
-    cardImageBlobResults: { attempt: number; size: number | null }[];
+    cardImageBlobResults: {
+      attempt: number;
+      size: number | null;
+      elapsedMs: number;
+    }[];
   }
 }
 
 test("changing image choices during preparation exports the latest selection without retry", async ({
   page,
 }) => {
+  // Two real browser encodes may each exceed Playwright's 5s UI default.
+  // Keep the post-callback UI deadline unchanged; do not test PNG speed here.
+  test.setTimeout(45_000);
+  const encodingTimeout = 15_000;
   await page.addInitScript(
     ({ key, raw }) => {
       localStorage.setItem(key, raw);
@@ -23,15 +32,19 @@ test("changing image choices during preparation exports the latest selection wit
       HTMLCanvasElement.prototype.toBlob = function (callback, type, quality) {
         if (this.width === 1080 && this.height === 1350) {
           const attempt = ++window.cardImageBlobCalls;
+          const requestedAt = performance.now();
           original.call(
             this,
             (blob) => {
               window.cardImageBlobResults.push({
                 attempt,
                 size: blob?.size ?? null,
+                elapsedMs: performance.now() - requestedAt,
               });
               if (attempt === 1) {
                 window.releaseFirstCardImage = () => callback(blob);
+              } else if (attempt === 2) {
+                window.releaseLatestCardImage = () => callback(blob);
               } else callback(blob);
             },
             type,
@@ -54,13 +67,13 @@ test("changing image choices during preparation exports the latest selection wit
     .poll(() =>
       page.evaluate(
         (key) =>
-          !!JSON.parse(localStorage.getItem(key)!).discovery.storyPositions[
+          JSON.parse(localStorage.getItem(key)!).discovery.storyPositions[
             "story-darwin-origin-of-species"
           ],
         storageKey,
       ),
     )
-    .toBe(true);
+    .toBe(card.id);
   const before = await page.evaluate(
     (key) => localStorage.getItem(key),
     storageKey,
@@ -69,7 +82,9 @@ test("changing image choices during preparation exports the latest selection wit
     .getByRole("button", { name: "Export card image", exact: true })
     .click();
   await expect
-    .poll(() => page.evaluate(() => typeof window.releaseFirstCardImage))
+    .poll(() => page.evaluate(() => typeof window.releaseFirstCardImage), {
+      timeout: encodingTimeout,
+    })
     .toBe("function");
   await page
     .getByRole("button", { name: "Image text: Title only", exact: true })
@@ -85,6 +100,16 @@ test("changing image choices during preparation exports the latest selection wit
     name: "Download card image",
     exact: true,
   });
+  // Wait for the external encoder, then prove the retired first preview is
+  // still unavailable before delivering the latest real Blob to the app.
+  await expect
+    .poll(() => page.evaluate(() => typeof window.releaseLatestCardImage), {
+      timeout: encodingTimeout,
+    })
+    .toBe("function");
+  await expect(download).toBeDisabled();
+  await expect(page.getByText(/Preparing card image/)).toBeVisible();
+  await page.evaluate(() => window.releaseLatestCardImage());
   try {
     await expect(download).toBeEnabled();
   } catch (cause) {
