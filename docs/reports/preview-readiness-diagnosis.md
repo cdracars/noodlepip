@@ -83,8 +83,13 @@ was changed.
 - Both defective preview variants: fail at the intended public assertion.
 - Strict typecheck, scoped zero-warning ESLint, formatting and diff checks pass.
 - The temporary repeated CI step is removed; failure-only readiness diagnostics
-  remain in the preview test. The final full Linux run is recorded separately
-  after execution.
+  remain in the preview test.
+- Full Linux [run 46589931449](https://github.com/cdracars/noodlepip/actions/runs/46589931449)
+  at `50817417a6511160e82b27e47c3fa36e8807a9de` passed December 1,
+  completing at 06:32:37 UTC: `npm run check`, **463 browser cases**, **6 RTL
+  cases**, and web, iOS and Android JavaScript exports. This verifies the repaired
+  assertions in the complete CI workflow; it does not establish bounded browser
+  encoding latency or native device acceptance.
 
 Receipts are under ignored `.expo/preview-latency.log`,
 `preview-fixtures-green.log`, `preview-boundary-green.log` and

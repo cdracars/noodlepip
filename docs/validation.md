@@ -13,9 +13,15 @@ ready obsolete image. A later CI failure was a separate ambiguous pack-heading
 locator, replaced with the actual enabled file control. Corrected journeys pass
 20 selected repetitions and 30 shared-browser preview cases; two isolated
 broken-code variants still fail. See the [full diagnosis](reports/preview-readiness-diagnosis.md).
-No production behavior changed. Final full Linux verification remains pending.
+No production behavior changed. **Full Linux verification passed** at
+`50817417a6511160e82b27e47c3fa36e8807a9de` on December 1:
+[run 46589931449](https://github.com/cdracars/noodlepip/actions/runs/46589931449)
+completed at 06:32:37 UTC. `npm run check`, all **463 browser cases**, all
+**6 RTL cases**, and web/iOS/Android JavaScript exports passed. This is an
+observed clean full run after the repaired assertions, not a guarantee that
+browser encoding has a fixed latency or evidence of physical-phone behavior.
 
-A later same-runtime-source run at `6087eb9`
+The earlier same-runtime-source run at `6087eb9`
 ([failure receipt](https://github.com/cdracars/noodlepip/actions/runs/46584226701))
 passes 462 browser cases but fails the delayed-Blob preview-replacement case:
 Download stays disabled. The earlier clean run remains a historical pass, not
@@ -23,9 +29,9 @@ proof that this intermittent case is resolved. Twenty normal local repetitions
 and twenty at 6× CPU throttling pass; the temporary throttle is removed. No
 production fix is inferred from those passes. The test now reports selected
 mode, public alert/preparing state and real Canvas Blob sizes only on readiness
-failure. CI repeats this focused case before the long suite to obtain evidence
-on the failing Linux environment. No further outcome credit is claimed while
-this follow-up is investigated.
+failure. A temporary focused-repeat CI step then obtained evidence before the
+long suite; it was removed after diagnosis. The normal workflow now passes as
+recorded above. This test repair adds no completed-outcome credit.
 
 ### Earlier checkpoint evidence
 
