@@ -24,6 +24,10 @@ The prior approval to count 15 archive/pack engineering outcomes leaves physical
 
 ## Dependency order
 
+S122's byte budget and S166's automatic voice fallback are explicitly deferred
+by Cody. Existing missing-voice recovery stays manual; neither deferral adds
+completion credit. Both remain within the 37 unfinished outcomes.
+
 1. S213's actual-consumer engineering policy and S142's authorized model are verified. Review the S124 narration proposal separately; S122 remains explicitly deferred. No recorded audio is added by the proposal.
 2. Resolve canonical public origin and inbound revision policy before S061–S063. Resolve video-specific terms and entry approval before S128/S132/S133; device embed checks remain S134.
 3. Obtain real reviewer scope and consent before S097/S147; prepare the S148 protocol without recruiting, and preserve its dependency and finished-consent approval.

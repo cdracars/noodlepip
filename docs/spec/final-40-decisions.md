@@ -42,6 +42,12 @@ Cody must choose whether to provide reviewers or separately authorize outreach, 
 
 ## Public links and voice substitution: S061/S166
 
+**Owner decision, 2026-11-30:** Cody chose “Keep manual choice; defer S166.”
+Keep the existing missing-saved-voice warning and explicit replacement choice;
+do not automatically switch to the device default or rewrite the preference.
+The automatic-fallback task remains deferred, with no completion credit.
+This changes neither the speech service nor runtime behavior.
+
 **S061 remains open:** no canonical host is approved. The choice must specify an owned HTTPS public origin plus inbound route/version behavior, supported destinations and online requirements. [S234's proposal](link-collection-sharing.md) recommends fragment IDs and explicitly uses an unowned `.invalid` authority; it implements no routing. Stable links may encode validated bundled source/card IDs only. Localhost or an unpublished preview does not satisfy an externally reusable stable public link, so it is not proposed as completion. Existing text/source attribution sharing can continue while origin selection, hosting spend and publication authorization remain separate.
 
 **S166:** choose automatic device-default fallback or retain explicit recovery. Recommend retaining explicit recovery because substitution can change the speech service. That recommendation does **not** meet the task's automatic-fallback outcome; adopting it requires explicitly revising/deferring that outcome. If automatic fallback is chosen, approve warning plus default voice, session-choice reconciliation, failure only for zero voices/disabled synthesis, and readable disclosure. Neither choice certifies physical-device behavior.

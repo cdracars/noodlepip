@@ -2262,6 +2262,11 @@
     "S122": {
       "summary": "Measured 674941 bytes across 12 current lesson assets against the historical 558386-byte nine-file baseline.",
       "remaining": "Cody explicitly deferred the budget on 2026-11-30; proposed 786432-byte cap is not approved or enforced."
+    },
+    "S166": {
+      "summary": "Cody explicitly chose Keep manual choice; defer S166 on 2026-11-30. Existing missing-voice warning and explicit replacement stay unchanged.",
+      "evidence": ["docs/spec/final-40-decisions.md", "tests/voices.spec.ts"],
+      "remaining": "Automatic-fallback outcome is deferred and not credited. No speech service, saved preference or runtime behavior changed."
     }
   },
   "milestones": [
@@ -2569,7 +2574,8 @@
       "S124": "Prepare a recorded-narration rights/cost proposal only; rights, cost and existing/new re-render scope remain open. No audio added.",
       "S122": "Defer the media budget; proposed cap not approved.",
       "S142": "Approve groundwater model work; retain tides; illustrative, no actual-well predictions/publication.",
-      "S158": "Approve existing exact Atkinson font/OFL1.1 card-image use and no-new-assets-without-verified-rights-and-owner-approval rule. No other asset or public release."
+      "S158": "Approve existing exact Atkinson font/OFL1.1 card-image use and no-new-assets-without-verified-rights-and-owner-approval rule. No other asset or public release.",
+      "S166": "Keep manual choice; defer S166. Missing saved voice must not silently switch to device default."
     },
     "completedCount": 203,
     "checkpoint": "docs/reports/final40-acceptance.md"

@@ -2,6 +2,10 @@
 
 ## Version 0.27: first three final-40 engineering outcomes
 
+Subsequent owner direction keeps missing-voice recovery manual and explicitly
+defers S166. S122's media budget is also deferred. Neither adds task credit or
+changes runtime behavior.
+
 Version 0.27 follows `2794f37` and records **203/240 completed engineering outcomes**: S213's real card-image artifact policy, Cody-approved S142's groundwater pure model and S158's approved rights record/rule. The [criterion map](reports/final40-acceptance.md) distinguishes these outcomes from supporting preparation and remaining gates. No schema, dependency, catalog or bundled asset bytes changed.
 
 The final runtime candidate passes **463/463 normal Chromium cases**, including 18 new 320 × 640 checks, the complete font-notice journey and delayed-Blob preview-replacement regression. **6/6 RTL cases** pass in the separate preview, followed by restoration of the normal export. The full final check passes **862/862 Node tests**, strict TypeScript, zero-warning lint, content and backlog checks. Fresh web/iOS/Android JavaScript exports pass. Groundwater's seven new pure-model tests were added after the runtime browser/export freeze; the model is not imported by the app runtime and its full Node/type/lint check followed those additions. Normal offline cache: `c4553537cd5874d74aaf` (253 files); RTL cache: `aae05cd5cff61aae5f56` (253 files). Receipts: `.expo/final40-browser-accepted.log`, `final40-rtl-accepted.log`, `final40-check-accepted.log`, `final40-race-web.log`, `final40-ios-final.log`, `final40-android-final.log`.

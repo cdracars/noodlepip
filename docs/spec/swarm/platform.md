@@ -116,7 +116,7 @@ State: gated:decision. Seam: rules. Effort: small. Batch: platform-listening-cor
 
 Dependencies: [S162](platform.md#s162).
 
-Gate: Automatic fallback changes the existing explicit selected-voice policy and can select a different online speech service. Current app already offers explicit device-default recovery; decide before silently substituting a voice..
+Gate: Deferred by Cody 2026-11-30: keep manual voice choice; no automatic default substitution. Automatic-fallback outcome remains uncompleted. See final-40-decisions.md..
 
 Candidate ownership: `src/platform/narration.ts`, `src/platform/narration.web.ts`, `src/platform/narration.test.ts`.
 

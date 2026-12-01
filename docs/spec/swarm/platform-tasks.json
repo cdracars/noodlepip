@@ -115,7 +115,7 @@
     ],
     "dependsOn": ["S162"],
     "gate": "decision",
-    "gateReason": "Automatic fallback changes the existing explicit selected-voice policy and can select a different online speech service. Current app already offers explicit device-default recovery; decide before silently substituting a voice.",
+    "gateReason": "Deferred by Cody 2026-11-30: keep manual voice choice; no automatic default substitution. Automatic-fallback outcome remains uncompleted. See final-40-decisions.md.",
     "files": [
       "src/platform/narration.ts",
       "src/platform/narration.web.ts",
