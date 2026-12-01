@@ -42,6 +42,29 @@ Cody must choose whether to provide reviewers or separately authorize outreach, 
 
 ## Public links and voice substitution: S061/S166
 
+### Separate pack-hosting decision: S160
+
+**Proposal for Cody, December 1; not adopted:** choose **no downloadable-pack
+host for now**, with a **$0 hosting cost ceiling**. Continue the existing explicit
+local-file preview and import flow. Configure no approved live download origin;
+do not publish the development pack or add an automatic remote request.
+
+Under that choice there is no pack host to receive a reader's IP address,
+requested pack/version, request time or HTTP headers. Existing unrelated
+third-party features retain their own explicit-load behavior; this choice does
+not make the whole app network-free. A locally generated pack is still a file,
+not a hosted release, and its redistribution rights remain S200.
+
+The alternative is a separately selected static project or external host. Before
+using it, record its exact origin, operator, disclosed request/log metadata,
+retention policy and cost ceiling, then obtain Cody's approval. No provider,
+account, custom domain or recurring cost is selected here. Public reading-link
+hosting (S061) is a separate choice; approving no pack host settles neither that
+origin nor publication of app content.
+
+This decision can satisfy S160's explicit "none" branch if Cody adopts it. It
+does not satisfy remote-download functionality, rights clearance or deployment.
+
 **Owner decision, 2026-11-30:** Cody chose “Keep manual choice; defer S166.”
 Keep the existing missing-saved-voice warning and explicit replacement choice;
 do not automatically switch to the device default or rewrite the preference.
