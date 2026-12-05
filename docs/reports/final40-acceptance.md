@@ -75,9 +75,23 @@ bringing the recorded total to **204/240**. It does not claim remote pack
 delivery, content redistribution approval, public reading-link hosting or a
 release. Those remain separate work and gates.
 
+## S124: approved recorded narration for selected clips
+
+Cody chose prerecorded local synthetic narration on December 4. The [multimedia contract](../spec/multimedia-preview-contract.md#owner-direction--2026-12-04) names the existing Seasons clip as the first pilot, keeps the other three existing clips silent, and leaves later clips to individual selection. The [pilot plan](../spec/recorded-narration-proposal.md#seasons-pilot-draft--2026-12-04) records the public-domain Piper model and dataset, upstream pin, and locally verified model hash. This completes the narration decision, bringing the ledger to **205/240**. Bundling and playback acceptance remain separate.
+
+## S166: device-default narration fallback
+
+When a nonempty voice list confirms the selected voice has disappeared, the reader sees a warning, narration uses the device default, and the corresponding session selection resets. A late browser voice list gets time to load. Empty inventories and disabled engines display actionable feedback without discarding the selection. The warning log uses a static message.
+
+The integrated change passed 14 adapter and interruption tests, 25 Chromium journeys, and web, iOS and Android JavaScript exports. Native adapter tests use SDK stand-ins. This brings the ledger to **206/240**. Physical-device playback remains open.
+
+## S122: lesson-media size budget
+
+The [budget test](../../src/domain/lesson-media-budget.test.ts) reads the static Metro lesson map and totals its MP4, poster and WebVTT file sizes. It reports the 558,386-byte pilot baseline, the current 674,941-byte total and the approved 786,432-byte limit. A fixture at the limit plus one extra byte fails with the added caption filename. Both tests passed. This brings the ledger to **207/240**.
+
 ## Supporting work with no additional task credit
 
-- Eighteen 320 × 640 browser checks cover 17 representative screens plus Story navigation, strict document width, representative control bounds and unchanged learning/review records. The strengthened Story check reproduced a 234px reading column, then passed after reducing horizontal padding below 360px. It requires at least 260px of prose and confirms that Previous and Next wrap onto separate, reachable rows. All 28 narrow-viewport, reading-position and follow-along Chromium journeys passed on the new web export. S208's S206 device dependency remains open.
+- Twenty-one 320 × 640 browser checks cover all 20 app routes plus Story navigation. They verify document width, representative control bounds and unchanged learning and review records. The strengthened Story check reproduced a 234px reading column, then passed after reducing horizontal padding below 360px. It requires at least 260px of prose and confirms that Previous and Next wrap onto separate, reachable rows. The 21 narrow-viewport checks and 10 reading-position and follow-along journeys passed against the new web export. S208's S206 device dependency remains open.
 - Remaining rights, encryption declaration, sync choices and device/signing evidence are linked from the [execution plan](../spec/road-to-240.md). The reader-study protocol remains a draft. No participants were recruited, publisher video or text pack cleared, sync protocol adopted, account created or build submitted.
 
 ## Verification receipts

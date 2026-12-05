@@ -1,7 +1,12 @@
 import * as Speech from "expo-speech";
 import { Platform } from "react-native";
 import { claimPlayback } from "./playback-owner";
-import type { NarrationRate, NarrationVoice } from "./narration-voices";
+import {
+  missingVoiceLogMessage,
+  resolveNarrationVoice,
+  type NarrationRate,
+  type NarrationVoice,
+} from "./narration-voices";
 import {
   createSpeechBoundaryNormalizer,
   type NarrationProgress,
@@ -11,6 +16,7 @@ import {
   getNarrationState,
   setNarrationState,
 } from "../ui/narration-state";
+import { reconcileMissingVoice } from "../ui/voice-choice";
 export type { NarrationProgress, SpeechRange } from "../domain/speech-boundary";
 
 // Foreground system narration for iOS and Android. narration.web.ts follows the
@@ -22,6 +28,8 @@ export type { NarrationProgress, SpeechRange } from "../domain/speech-boundary";
 // - stop(): ends current narration and runs its onDone before returning.
 // - optional sixth onProgress receives valid engine-reported UTF-16 ranges only.
 //   No events/unknown length means no progress; callbacks are not audio timing.
+// - optional seventh onWarning reports non-fatal fallback to device default when
+//   a saved voice is absent from an available nonempty voice list.
 
 type Narration = {
   onDone: (reason: NarrationEnd) => void;
@@ -76,30 +84,35 @@ async function start(
   voiceId: string | undefined,
   rate: NarrationRate,
   onProgress?: NarrationProgress,
+  onWarning?: (message: string) => void,
 ) {
   try {
     // On Android this also waits for the engine to initialize. Speaking earlier
     // would queue text that stop() cannot remove.
     const voices = await Speech.getAvailableVoicesAsync();
     if (current !== narration || !narration.lease?.isCurrent()) return;
-    if (voices.length === 0) {
-      fail(
-        narration,
-        "No device voice was found. Check your device voice settings, then try again.",
-      );
+    const resolution = resolveNarrationVoice(
+      voiceId,
+      voices.map((voice) => voice.identifier),
+    );
+    if (resolution.status === "unavailable") {
+      fail(narration, resolution.error);
       return;
     }
-    if (voiceId && !voices.some((voice) => voice.identifier === voiceId)) {
-      fail(
-        narration,
-        "That voice is no longer available. Choose another voice or device default.",
-      );
-      return;
+    if (resolution.status === "fallback") {
+      console.warn(missingVoiceLogMessage);
+      reconcileMissingVoice(resolution.missingVoiceId);
+      try {
+        onWarning?.(resolution.warning);
+      } catch {
+        // Consumer presentation must not strand playback or its lease.
+      }
+      if (current !== narration || !narration.lease?.isCurrent()) return;
     }
     const normalize = onProgress ? createSpeechBoundaryNormalizer(text) : null;
     Speech.speak(text, {
       rate,
-      ...(voiceId ? { voice: voiceId } : {}),
+      ...(resolution.voiceId ? { voice: resolution.voiceId } : {}),
       onStart: () => {
         if (current === narration && getNarrationState() === "starting")
           setNarrationState("playing");
@@ -192,6 +205,7 @@ export function speak(
   voiceId?: string,
   rate: NarrationRate = 1,
   onProgress?: NarrationProgress,
+  onWarning?: (message: string) => void,
 ): void {
   stop();
   const narration: Narration = { onDone, onError };
@@ -203,7 +217,7 @@ export function speak(
     fail(narration, "This text is too long for your device voice.");
     return;
   }
-  void start(narration, text, voiceId, rate, onProgress);
+  void start(narration, text, voiceId, rate, onProgress, onWarning);
 }
 
 export function stop(): void {

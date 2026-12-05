@@ -873,12 +873,11 @@
       "Adding a file that pushes the total over budget fails the test with that file named."
     ],
     "dependsOn": ["S121"],
-    "gate": "decision",
-    "gateReason": "Product spec section 11 sets download and storage budgets from the content and voice choice. Cody must confirm the number before the test enforces it.",
+    "gate": null,
+    "gateReason": "",
     "files": [
-      "src/domain/videos.test.ts",
-      "src/ui/video-assets.ts",
-      "docs/media-provenance.md"
+      "src/domain/lesson-media-budget.test.ts",
+      "docs/reports/final40-acceptance.md"
     ],
     "seam": "rules",
     "effort": "small",
@@ -915,8 +914,8 @@
       "The decision is dated and recorded in docs/spec/multimedia-preview-contract.md."
     ],
     "dependsOn": [],
-    "gate": "decision",
-    "gateReason": "D5: device speech and recorded narration differ in cost, rights and dependencies. No audio is added before this choice.",
+    "gate": null,
+    "gateReason": "",
     "files": ["docs/spec/multimedia-preview-contract.md"],
     "seam": "research",
     "effort": "small",

@@ -20,6 +20,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { listVoices, speak, stop } from "../platform/narration";
 import {
+  missingVoiceLogMessage,
+  missingVoiceResetNotice,
   narrationRates,
   type NarrationVoice,
 } from "../platform/narration-voices";
@@ -31,6 +33,7 @@ import {
   getNarrationRate,
   serverNarrationRate,
   getVoiceChoice,
+  reconcileAvailableVoices,
   serverVoiceChoice,
   subscribeVoiceChoice,
 } from "./voice-choice";
@@ -61,6 +64,7 @@ export function VoicePicker({
   const [query, setQuery] = useState("");
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const previewOwner = useRef<object | null>(null);
   const attempt = useRef(0);
   const opener = useRef<ComponentRef<typeof Pressable>>(null);
@@ -87,12 +91,17 @@ export function VoicePicker({
   async function load() {
     stopPreview();
     setPreviewError(null);
+    setNotice(null);
     const own = ++attempt.current;
     setLoading(true);
     setError(false);
     try {
       const available = await listVoices();
       if (attempt.current === own) {
+        if (reconcileAvailableVoices(available)) {
+          console.warn(missingVoiceLogMessage);
+          setNotice(missingVoiceResetNotice);
+        }
         const unique = new Map(available.map((voice) => [voice.id, voice]));
         setVoices(
           [...unique.values()].sort(
@@ -118,6 +127,7 @@ export function VoicePicker({
     requestAnimationFrame(() => opener.current?.focus());
   }
   function select(voice: NarrationVoice | null) {
+    setNotice(null);
     chooseVoice(voice);
     close();
   }
@@ -127,6 +137,7 @@ export function VoicePicker({
     previewOwner.current = own;
     setPreviewId(voice.id);
     setPreviewError(null);
+    setNotice(null);
     const finish = (problem: string | null) => {
       if (previewOwner.current !== own) return;
       previewOwner.current = null;
@@ -140,6 +151,10 @@ export function VoicePicker({
       finish,
       voice.id,
       rate,
+      undefined,
+      (warning) => {
+        if (previewOwner.current === own) setNotice(warning);
+      },
     );
   }
   const needle = query.trim().toLocaleLowerCase();
@@ -155,6 +170,7 @@ export function VoicePicker({
         onPress={() => {
           onOpen();
           setQuery("");
+          setNotice(null);
           setOpen(true);
           void load();
         }}
@@ -242,6 +258,11 @@ export function VoicePicker({
                   style={{ color: colors.danger }}
                 >
                   {previewError}
+                </Text>
+              )}
+              {notice && (
+                <Text accessibilityRole="status" style={ui.body}>
+                  {notice}
                 </Text>
               )}
               {loading && (

@@ -81,6 +81,7 @@ function Narrator({
   );
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [warning, setWarning] = useState<string | null>(null);
   const [changing, setChanging] = useState(false);
   const state = useSyncExternalStore(
     subscribeNarrationState,
@@ -142,6 +143,7 @@ function Narrator({
     };
     session.current = own;
     setError(null);
+    setWarning(null);
     setPlaying(true);
     notifyProgress(null);
     speak(
@@ -155,6 +157,9 @@ function Narrator({
             if (session.current === own) notifyProgress(range);
           }
         : undefined,
+      (notice) => {
+        if (session.current === own) setWarning(notice);
+      },
     );
   }
 
@@ -229,7 +234,22 @@ function Narrator({
           Listen to restart from the beginning.
         </Text>
       )}
-      <VoicePicker dark={dark} onOpen={halt} />
+      {warning && (
+        <Text
+          accessibilityRole="status"
+          accessibilityLiveRegion="polite"
+          style={[ui.body, dark && { color: colors.paper }]}
+        >
+          {warning}
+        </Text>
+      )}
+      <VoicePicker
+        dark={dark}
+        onOpen={() => {
+          setWarning(null);
+          halt();
+        }}
+      />
       <Text style={muted}>
         Uses your device voice; some voices require a download. Your browser or
         system may process spoken text through an online service.

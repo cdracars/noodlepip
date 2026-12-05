@@ -112,13 +112,13 @@ Modify narration voice resolution to fall back gracefully to system default inst
 - Only fail if zero voices exist on the device or synthesis engine is disabled.
 - Update voice-choice session store if a previously selected voice is no longer present.
 
-State: gated:decision. Seam: rules. Effort: small. Batch: platform-listening-core.
+State: complete. Seam: rules. Effort: small. Batch: platform-listening-core.
 
 Dependencies: [S162](platform.md#s162).
 
-Gate: Deferred by Cody 2026-11-30: keep manual voice choice; no automatic default substitution. Automatic-fallback outcome remains uncompleted. See final-40-decisions.md..
+Gate: none recorded.
 
-Candidate ownership: `src/platform/narration.ts`, `src/platform/narration.web.ts`, `src/platform/narration.test.ts`.
+Candidate ownership: `src/platform/narration.ts`, `src/platform/narration.web.ts`, `src/platform/narration.test.ts`, `src/platform/narration-voices.ts`, `src/ui/audio-queue-context.tsx`, `src/ui/listen-button.tsx`, `src/ui/narration-state.ts`, `src/ui/voice-choice.ts`, `src/ui/voice-picker.tsx`, `tests/voices.spec.ts`.
 
 Specification references: A01.
 

@@ -1,7 +1,12 @@
 // Foreground browser narration. The contract is described in narration.ts.
 // Nothing here touches window until called, so static rendering can import it.
 // The browser chooses the voice, and some browser voices use a network service.
-import type { NarrationRate, NarrationVoice } from "./narration-voices";
+import {
+  missingVoiceLogMessage,
+  resolveNarrationVoice,
+  type NarrationRate,
+  type NarrationVoice,
+} from "./narration-voices";
 import { claimPlayback } from "./playback-owner";
 import {
   createSpeechBoundaryNormalizer,
@@ -12,6 +17,7 @@ import {
   getNarrationState,
   setNarrationState,
 } from "../ui/narration-state";
+import { reconcileMissingVoice } from "../ui/voice-choice";
 export type { NarrationProgress, SpeechRange } from "../domain/speech-boundary";
 
 type Narration = {
@@ -20,12 +26,15 @@ type Narration = {
   onDone: (reason: NarrationEnd) => void;
   onError: (message: string) => void;
   startTimer?: ReturnType<typeof setTimeout>;
+  cancelVoiceWait?: () => void;
+  spoken?: boolean;
   lease?: ReturnType<typeof claimPlayback>;
   changing?: boolean;
 };
 
 // Some browsers without a usable voice accept speech and then report nothing.
 const startTimeoutMs = 10_000;
+const voiceListTimeoutMs = 1500;
 const failed =
   "Narration could not play. Check your device voice settings, then try again.";
 const noVoice =
@@ -54,11 +63,27 @@ function engine(): SpeechSynthesis | null {
 
 function release(narration: Narration): boolean {
   if (current !== narration) return false;
+  narration.cancelVoiceWait?.();
+  narration.cancelVoiceWait = undefined;
   clearTimeout(narration.startTimer);
   current = null;
   narration.lease?.release();
   setNarrationState("idle");
   return true;
+}
+
+function fail(
+  narration: Narration,
+  synthesis: SpeechSynthesis | null,
+  message: string,
+) {
+  const wasPaused =
+    getNarrationState() === "paused" || Boolean(synthesis?.paused);
+  if (!release(narration)) return;
+  if (narration.spoken) cancelOwned(synthesis, wasPaused);
+  setNarrationState("error");
+  narration.utterance.onerror = null;
+  narration.onError(message);
 }
 
 export function supported(): boolean {
@@ -135,17 +160,23 @@ export function resume(): Promise<boolean> {
 export async function listVoices(): Promise<readonly NarrationVoice[]> {
   const synthesis = engine();
   if (!synthesis) return [];
-  if (synthesis.getVoices().length === 0 && synthesis.addEventListener) {
+  if (
+    synthesis.getVoices().length === 0 &&
+    typeof synthesis.addEventListener === "function"
+  ) {
     await new Promise<void>((resolve) => {
+      let settled = false;
       const done = () => {
+        if (settled) return;
+        settled = true;
         clearTimeout(timer);
-        synthesis.removeEventListener("voiceschanged", changed);
+        synthesis.removeEventListener?.("voiceschanged", changed);
         resolve();
       };
       const changed = () => {
         if (synthesis.getVoices().length > 0) done();
       };
-      const timer = setTimeout(done, 1500);
+      const timer = setTimeout(done, voiceListTimeoutMs);
       synthesis.addEventListener("voiceschanged", changed);
       changed();
     });
@@ -157,44 +188,43 @@ export async function listVoices(): Promise<readonly NarrationVoice[]> {
   }));
 }
 
-export function speak(
+function beginSpeech(
+  next: Narration,
+  synthesis: SpeechSynthesis,
   text: string,
-  onDone: (reason: NarrationEnd) => void,
-  onError: (message: string) => void,
-  voiceId?: string,
-  rate: NarrationRate = 1,
+  voiceId: string | undefined,
   onProgress?: NarrationProgress,
+  onWarning?: (message: string) => void,
 ): void {
-  stop();
-  const synthesis = engine();
-  if (!synthesis) {
-    setNarrationState("error");
-    onError("Narration is not available in this browser.");
-    return;
-  }
-  let narration: Narration | null = null;
   try {
-    const utterance = new window.SpeechSynthesisUtterance(text);
-    utterance.rate = rate;
-    if (voiceId) {
-      const voice = synthesis
-        .getVoices()
-        .find((item) => item.voiceURI === voiceId);
-      if (!voice) {
-        setNarrationState("error");
-        onError(
-          "That voice is no longer available. Choose another voice or device default.",
-        );
-        return;
-      }
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
+    if (current !== next || !next.lease?.isCurrent()) return;
+    const voices = synthesis.getVoices();
+    const resolution = resolveNarrationVoice(
+      voiceId,
+      voices.map((item) => item.voiceURI),
+      { allowEmptyDefault: true },
+    );
+    if (resolution.status === "unavailable") {
+      fail(next, synthesis, resolution.error);
+      return;
     }
-    const next: Narration = { utterance, onDone, onError };
-    narration = next;
-    current = next;
-    next.lease = claimPlayback(() => stop());
-    setNarrationState("starting");
+    const { utterance } = next;
+    if (resolution.status === "selected") {
+      const voice = voices.find((item) => item.voiceURI === resolution.voiceId);
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+      }
+    } else if (resolution.status === "fallback") {
+      console.warn(missingVoiceLogMessage);
+      reconcileMissingVoice(resolution.missingVoiceId);
+      try {
+        onWarning?.(resolution.warning);
+      } catch {
+        // A presentation callback cannot retain or end the playback lease.
+      }
+      if (current !== next || !next.lease?.isCurrent()) return;
+    }
     // A failed prior resume can leave the empty global engine paused even
     // after its queue was cancelled. An explicit new Listen retries that reset.
     if (synthesis.paused) {
@@ -230,31 +260,102 @@ export function speak(
       if (!release(next)) return;
       if (wasPaused) cancelOwned(synthesis, true);
       // An end while paused is an interruption: it must never advance a queue.
-      onDone(wasPaused ? "stopped" : "finished");
+      next.onDone(wasPaused ? "stopped" : "finished");
     };
     utterance.onerror = ({ error }) => {
       const wasPaused = getNarrationState() === "paused";
       if (!release(next)) return;
       cancelOwned(synthesis, wasPaused);
-      if (error === "canceled" || error === "interrupted") onDone("stopped");
+      if (error === "canceled" || error === "interrupted")
+        next.onDone("stopped");
       else {
         setNarrationState("error");
-        onError(errorMessages[error] ?? failed);
+        next.onError(errorMessages[error] ?? failed);
       }
     };
     next.startTimer = setTimeout(() => {
-      if (!release(next)) return;
-      cancelOwned(synthesis, false);
-      setNarrationState("error");
-      onError(
+      fail(
+        next,
+        synthesis,
         "The voice did not start in time. Check your connection or device voice settings and try again.",
       );
     }, startTimeoutMs);
-    // Stay synchronous: some browsers only allow speech directly from a tap.
+    next.spoken = true;
+    // Stay synchronous when voices are ready: some browsers only allow speech directly from a tap.
     synthesis.speak(utterance);
   } catch {
-    const wasPaused = getNarrationState() === "paused";
-    if (!narration || release(narration)) {
+    fail(next, synthesis, failed);
+  }
+}
+
+export function speak(
+  text: string,
+  onDone: (reason: NarrationEnd) => void,
+  onError: (message: string) => void,
+  voiceId?: string,
+  rate: NarrationRate = 1,
+  onProgress?: NarrationProgress,
+  onWarning?: (message: string) => void,
+): void {
+  stop();
+  const synthesis = engine();
+  if (!synthesis) {
+    setNarrationState("error");
+    onError("Narration is not available in this browser.");
+    return;
+  }
+  let next: Narration | null = null;
+  try {
+    const utterance = new window.SpeechSynthesisUtterance(text);
+    utterance.rate = rate;
+    next = { utterance, onDone, onError };
+    current = next;
+    next.lease = claimPlayback(() => stop());
+    setNarrationState("starting");
+    if (
+      voiceId &&
+      synthesis.getVoices().length === 0 &&
+      typeof synthesis.addEventListener === "function"
+    ) {
+      let settled = false;
+      const cleanup = () => {
+        clearTimeout(timer);
+        synthesis.removeEventListener?.("voiceschanged", changed);
+      };
+      const settle = () => {
+        if (settled) return;
+        settled = true;
+        cleanup();
+        if (next) next.cancelVoiceWait = undefined;
+        if (!next || current !== next || !next.lease?.isCurrent()) return;
+        beginSpeech(next, synthesis, text, voiceId, onProgress, onWarning);
+      };
+      const changed = () => {
+        try {
+          if (synthesis.getVoices().length > 0) settle();
+        } catch {
+          settled = true;
+          cleanup();
+          if (next) {
+            next.cancelVoiceWait = undefined;
+            fail(next, synthesis, failed);
+          }
+        }
+      };
+      const timer = setTimeout(settle, voiceListTimeoutMs);
+      next.cancelVoiceWait = () => {
+        settled = true;
+        cleanup();
+      };
+      synthesis.addEventListener("voiceschanged", changed);
+      changed();
+      return;
+    }
+    beginSpeech(next, synthesis, text, voiceId, onProgress, onWarning);
+  } catch {
+    if (next) fail(next, synthesis, failed);
+    else {
+      const wasPaused = getNarrationState() === "paused";
       cancelOwned(synthesis, wasPaused);
       setNarrationState("error");
       onError(failed);
@@ -266,7 +367,8 @@ export function stop(): void {
   const narration = current;
   if (!narration) return;
   const wasPaused = getNarrationState() === "paused";
+  const spoken = Boolean(narration.spoken);
   release(narration);
-  cancelOwned(engine(), wasPaused);
+  if (spoken) cancelOwned(engine(), wasPaused);
   narration.onDone("stopped");
 }

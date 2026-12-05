@@ -1,10 +1,10 @@
 # Final 40: route from 200 to 240
 
-Cody requested the final 40 on 2026-11-30 after accepting the 0.26 engineering milestone at `2794f37`. The [progress record](swarm/progress.json) now records **204/240**, with S213, the approved S142, owner-approved S158 and S160's approved no-host decision verified in the [criterion map](../reports/final40-acceptance.md). The remaining 36 retain their actual acceptance and gates.
+Cody requested the final 40 on 2026-11-30 after accepting the 0.26 engineering milestone at `2794f37`. The [progress record](swarm/progress.json) now records **207/240**. The [criterion map](../reports/final40-acceptance.md) includes the December 4 narration decision, missing-voice fallback and bundled-media budget.
 
 | Remaining group                             | Count | IDs                                                                        |
 | ------------------------------------------- | ----: | -------------------------------------------------------------------------- |
-| Owner decisions and human review            |    10 | S061,S097,S122,S124,S147,S148,S166,S177,S217,S236                          |
+| Owner decisions and human review            |     7 | S061,S097,S147,S148,S177,S217,S236                                         |
 | Explicit physical-device acceptance         |    15 | S123,S134,S152,S153,S154,S155,S180,S190,S205,S206,S207,S209,S210,S214,S215 |
 | Rights                                      |     2 | S128,S200                                                                  |
 | Signing and installed preview               |     3 | S218,S219,S220                                                             |
@@ -23,9 +23,10 @@ The prior approval to count 15 archive/pack engineering outcomes leaves physical
 
 ## Dependency order
 
-S122's byte budget and S166's automatic voice fallback are explicitly deferred
-by Cody. Existing missing-voice recovery stays manual; neither deferral adds
-completion credit. Both remain within the 36 unfinished outcomes.
+On December 4 Cody approved the 768 KiB bundled lesson-media budget for S122
+and automatic fallback to the device-default voice with a warning for S166.
+The approvals supersede the November 30 deferrals. See the
+[decision record](final-40-decisions.md) for the exact scope.
 
 On December 1 Cody chose **no pack host for now, $0 ceiling** (S160). No remote
 pack origin or publication is approved. Cody also identified an iPhone 12 Pro
@@ -34,7 +35,7 @@ and confirmed Mac access. Assess free local Xcode testing after checking actual
 macOS/Xcode/iOS compatibility; the configured EAS ad hoc signing and installed
 preview tasks remain open. No device pass or paid enrollment is inferred.
 
-1. S213's actual-consumer engineering policy and S142's authorized model are verified. Review the S124 narration proposal separately; S122 remains explicitly deferred. No recorded audio is added by the proposal.
+1. S213's image-export policy and S142's groundwater model are verified. S122 enforces the approved media cap. S124 selects local synthetic narration for the Seasons pilot, which awaits a listening decision before bundling.
 2. Resolve canonical public origin and inbound revision policy before S061–S063. Resolve video-specific terms and entry approval before S128/S132/S133; device embed checks remain S134.
 3. Obtain real reviewer scope and consent before S097/S147; prepare the S148 protocol without recruiting, and preserve its dependency and finished-consent approval.
 4. Reconcile candidate encryption evidence before owner declaration approval. Owner-controlled Apple/EAS identity, signing and build authorization precede S218–S220 and physical acceptance. No password/token belongs in a document or chat.

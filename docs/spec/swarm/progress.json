@@ -2206,6 +2206,36 @@
         "Approval is limited to this existing font and stated use; no other asset or public release is approved. Native font rendering/installation remain separately unverified."
       ]
     },
+    "S122": {
+      "summary": "Bundled lesson MP4s, posters and captions are checked against Cody's approved 786432-byte limit using the actual Metro asset map.",
+      "checks": [
+        "The current 12 files measure 674941 bytes against the recorded 558386-byte pilot baseline and 786432-byte cap.",
+        "The regression fixture proves an extra caption over the cap fails with the added filename and cumulative bytes.",
+        "The named budget constant cites the dated owner decision."
+      ]
+    },
+    "S166": {
+      "summary": "A confirmed missing session voice warns the reader and falls back to the device default for individual narration and story queues. The session voice selection resets to default.",
+      "checks": [
+        "Fourteen narration and interruption adapter tests passed, covering delayed lists, missing and empty inventories, privacy-safe warning logs, and cancellation.",
+        "Twenty-five Chromium journeys passed, including fallback in individual playback, the story queue and the voice picker, plus zero voices and a disabled engine.",
+        "Web, iOS and Android JavaScript exports passed. The fallback uses session state and leaves the saved library schema untouched."
+      ],
+      "limits": [
+        "Native adapter tests use SDK stand-ins. Physical-device voice availability and playback remain pending."
+      ]
+    },
+    "S124": {
+      "summary": "Cody chose prerecorded local synthetic narration for selected clips. The existing Seasons clip is the first pilot, and the remaining existing clips stay silent.",
+      "checks": [
+        "Owner choice dated 2026-12-04 specifies the local synthetic source and public repository and offline-app redistribution requirement.",
+        "docs/spec/multimedia-preview-contract.md records the existing Seasons pilot, the other existing clips, and individual future clip selection.",
+        "docs/spec/recorded-narration-proposal.md identifies the public-domain Piper voice model and dataset, and the actual model SHA-256 matches the pinned upstream artifact."
+      ],
+      "limits": [
+        "Decision only. Listening approval, bundled media replacement, physical playback and publication are separate from this record."
+      ]
+    },
     "S160": {
       "summary": "Cody chose no downloadable-pack host for now with a $0 hosting ceiling; explicit local file imports continue without a live pack-download origin.",
       "checks": [
@@ -2248,9 +2278,9 @@
       "remaining": "Choose and specify authenticated enrollment/membership, canonical origin/signature framing, nonce/epoch/replay rules, bounded receipt expiry/deleted-scope retries, snapshot recovery and client commit/sequence handling. No service/client code or crypto protocol is implemented."
     },
     "S208": {
-      "summary": "Eighteen 320x640 browser checks cover 17 representative screens and Story navigation with strict width/control bounds and unchanged learning/review records.",
-      "files": ["tests/small-viewport.spec.ts"],
-      "remaining": "S206 physical-device prerequisite remains open; browser representatives do not establish every native screen, safe area or keyboard."
+      "summary": "Twenty-one 320x640 Chromium checks cover all 20 app routes and Story navigation. Story prose is at least 260px wide and navigation controls wrap without horizontal overflow or incidental learning writes.",
+      "files": ["src/app/story.tsx", "tests/small-viewport.spec.ts"],
+      "remaining": "S206 physical-device prerequisite remains open. Browser coverage does not establish iOS Dynamic Type, safe areas or keyboard behavior."
     },
     "S148": {
       "summary": "Draft voluntary next-day reader protocol includes proposed consent, minimization, withdrawal and retention; no recruitment or collection.",
@@ -2261,23 +2291,6 @@
       "summary": "Current source/dependency encryption inventory and conditional owner worksheet prepared; no declaration metadata changed.",
       "files": ["docs/spec/final-40-encryption-declaration.md"],
       "remaining": "Owner source-candidate review, intended territories and native/binary reconciliation remain open; installed AES capability is not excluded by absent app AES calls."
-    },
-    "S124": {
-      "summary": "Cody authorized preparing a recorded-narration rights/cost proposal, covering existing and new clips in the question.",
-      "files": [
-        "docs/spec/multimedia-preview-contract.md",
-        "docs/spec/recorded-narration-proposal.md"
-      ],
-      "remaining": "No audio added. Exact recording rights, cost and existing-versus-new rendering scope remain undecided."
-    },
-    "S122": {
-      "summary": "Measured 674941 bytes across 12 current lesson assets against the historical 558386-byte nine-file baseline.",
-      "remaining": "Cody explicitly deferred the budget on 2026-11-30; proposed 786432-byte cap is not approved or enforced."
-    },
-    "S166": {
-      "summary": "Cody explicitly chose Keep manual choice; defer S166 on 2026-11-30. Existing missing-voice warning and explicit replacement stay unchanged.",
-      "evidence": ["docs/spec/final-40-decisions.md", "tests/voices.spec.ts"],
-      "remaining": "Automatic-fallback outcome is deferred and not credited. No speech service, saved preference or runtime behavior changed."
     }
   },
   "milestones": [
@@ -2582,14 +2595,14 @@
     },
     "ownerDecisions": {
       "date": "2026-11-30",
-      "S124": "Prepare a recorded-narration rights/cost proposal only; rights, cost and existing/new re-render scope remain open. No audio added.",
-      "S122": "Defer the media budget; proposed cap not approved.",
+      "S124": "2026-12-04: Chose prerecorded local synthetic narration for selected clips with verified public repository and offline-app redistribution rights. Seasons is the first existing clip pilot; other existing clips stay silent and future clips are selected individually.",
+      "S122": "2026-12-04: Approved the 786,432-byte bundled lesson-media cap, superseding the November 30 deferral.",
       "S142": "Approve groundwater model work; retain tides; illustrative, no actual-well predictions/publication.",
       "S158": "Approve existing exact Atkinson font/OFL1.1 card-image use and no-new-assets-without-verified-rights-and-owner-approval rule. No other asset or public release.",
-      "S166": "Keep manual choice; defer S166. Missing saved voice must not silently switch to device default.",
+      "S166": "2026-12-04: Approved device-default fallback with a warning when a saved voice disappears and session-choice reconciliation, superseding the November 30 deferral.",
       "S160": "2026-12-01: Choose no pack host for now; $0 ceiling. Manual file imports only; no live pack origin or publication authorized."
     },
-    "completedCount": 204,
+    "completedCount": 207,
     "checkpoint": "docs/reports/final40-acceptance.md",
     "iphonePreflight": {
       "date": "2026-12-01",
@@ -2599,7 +2612,8 @@
       "sourceEvidence": "Expo config introspection and Apple autolinking resolve completed without native generation/build; 27 Expo packages selected, including CryptoModule and AesCryptoModule with debugOnly false.",
       "remaining": "Read-only Mac/Xcode and exact iOS compatibility assessment for possible free Personal Team testing. No enrollment, signing, installation, spending or device pass authorized; S218 through S220 ad hoc requirements remain open.",
       "record": "docs/spec/final-40-device-path.md",
-      "membership": "Cody confirms no active Apple Developer Program membership. Configured EAS ad hoc route cannot proceed."
+      "membership": "Cody confirms no active Apple Developer Program membership. Configured EAS ad hoc route cannot proceed.",
+      "availabilityFollowup": "2026-12-04: Mac mini model/macOS and exact iPhone iOS were unavailable. No Mac is linked to this session."
     },
     "cleanSourceCi": {
       "sourceCommit": "bb2103dc3d9cd963efe0cefdc60dbf7aacc631cc",

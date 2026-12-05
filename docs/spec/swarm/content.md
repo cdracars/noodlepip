@@ -828,13 +828,13 @@ Add a test that sums the bundled lesson media (MP4, poster and captions) and fai
 - The budget is a named constant that cites the decision that set it.
 - Adding a file that pushes the total over budget fails the test with that file named.
 
-State: gated:decision. Seam: rules. Effort: small. Batch: video-tests.
+State: complete. Seam: rules. Effort: small. Batch: video-tests.
 
 Dependencies: [S121](content.md#s121).
 
-Gate: Product spec section 11 sets download and storage budgets from the content and voice choice. Cody must confirm the number before the test enforces it..
+Gate: none recorded.
 
-Candidate ownership: `src/domain/videos.test.ts`, `src/ui/video-assets.ts`, `docs/media-provenance.md`.
+Candidate ownership: `src/domain/lesson-media-budget.test.ts`, `docs/reports/final40-acceptance.md`.
 
 Specification references: D4, D5.
 
@@ -868,11 +868,11 @@ Cody decides whether lesson videos get narration, and if so whether they use dev
 - It states whether existing clips are re-rendered or only new clips get narration.
 - The decision is dated and recorded in docs/spec/multimedia-preview-contract.md.
 
-State: gated:decision. Seam: research. Effort: small. Batch: video-explainer.
+State: complete. Seam: research. Effort: small. Batch: video-explainer.
 
 Dependencies: none.
 
-Gate: D5: device speech and recorded narration differ in cost, rights and dependencies. No audio is added before this choice..
+Gate: none recorded.
 
 Candidate ownership: `docs/spec/multimedia-preview-contract.md`.
 

@@ -186,6 +186,13 @@ export function AudioQueueProvider({ children }: { children: ReactNode }) {
         },
         getVoiceChoice()?.id,
         getNarrationRate(),
+        undefined,
+        (warning) => {
+          if (ticket !== generation.current) return;
+          const active = live.current;
+          if (!active || active.phase === "error") return;
+          publish({ ...active, message: warning });
+        },
       );
     } catch (problem) {
       if (ticket !== generation.current) return;

@@ -1,5 +1,9 @@
 # Final 40: device and signing path
 
+## Availability follow-up — 2026-12-04
+
+Cody reported that the Mac mini model and macOS version and the phone's exact iOS version are unavailable. This session has no linked Mac. A compatible Xcode host and the exact iPhone OS remain prerequisites for evaluating Personal Team testing. S218–S220 still require the authorized Apple Developer Team and the configured ad hoc distribution evidence.
+
 ## Current follow-up — 2026-12-01
 
 Cody identifies an **iPhone 12 Pro Max**, reports its iOS as **“Latest”** and

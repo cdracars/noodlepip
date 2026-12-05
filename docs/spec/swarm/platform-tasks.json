@@ -114,12 +114,19 @@
       "Update voice-choice session store if a previously selected voice is no longer present."
     ],
     "dependsOn": ["S162"],
-    "gate": "decision",
-    "gateReason": "Deferred by Cody 2026-11-30: keep manual voice choice; no automatic default substitution. Automatic-fallback outcome remains uncompleted. See final-40-decisions.md.",
+    "gate": null,
+    "gateReason": "",
     "files": [
       "src/platform/narration.ts",
       "src/platform/narration.web.ts",
-      "src/platform/narration.test.ts"
+      "src/platform/narration.test.ts",
+      "src/platform/narration-voices.ts",
+      "src/ui/audio-queue-context.tsx",
+      "src/ui/listen-button.tsx",
+      "src/ui/narration-state.ts",
+      "src/ui/voice-choice.ts",
+      "src/ui/voice-picker.tsx",
+      "tests/voices.spec.ts"
     ],
     "seam": "rules",
     "effort": "small",

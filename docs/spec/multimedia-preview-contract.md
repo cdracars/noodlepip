@@ -1,5 +1,10 @@
 # Read, Watch, Try milestone
 
+## Owner direction — 2026-12-04
+
+- **S124:** Cody chose prerecorded local synthetic narration for selected clips using a voice cleared for redistribution in the public repository and offline app. Re-render the existing Seasons clip for the pilot after review, keep the other three existing clips silent, and select future narrated clips individually. The [pilot plan](recorded-narration-proposal.md#seasons-pilot-draft--2026-12-04) records the script and public-domain basis for the selected Piper `en_US-ljspeech-medium` voice. The model and synthesis engine are production tools kept outside the app bundle.
+- **S122:** Cody approved a 786,432-byte aggregate cap for bundled lesson MP4s, posters and captions. The cap applies to any later narrated replacement.
+
 ## Owner direction — 2026-11-30
 
 - **S124:** Cody chose “Prepare a recorded-narration rights/cost proposal” for the question covering the four existing and new clips. This authorizes the proposal only. Exact recording/voice rights, cost and which clips are re-rendered remain for a later decision. All existing clips remain silent; no audio generation, purchase or bundle change is authorized by this answer. S124 stays open until its full decision criteria are met.

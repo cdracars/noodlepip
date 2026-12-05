@@ -239,6 +239,30 @@ const screens: {
     representative: (page) => heading(page, card.title),
   },
   {
+    name: "Direct idea reading",
+    route: `/idea/${card.id}`,
+    ready: async (page) => {
+      await expect(button(page, "Read ✓")).toBeVisible();
+    },
+    representative: (page) => heading(page, card.title),
+  },
+  {
+    name: "Authored practice",
+    route: `/practice?id=${story.id}`,
+    ready: async (page) => {
+      await expect(button(page, "End checks")).toBeEnabled();
+    },
+    representative: (page) => button(page, "End checks"),
+  },
+  {
+    name: "Library health diagnostics",
+    route: "/health",
+    ready: async (page) => {
+      await expect(heading(page, "Library health")).toBeVisible();
+    },
+    representative: (page) => button(page, "Preview diagnostic report"),
+  },
+  {
     name: "Packs local-file installer",
     route: "/packs",
     ready: async (page) => {

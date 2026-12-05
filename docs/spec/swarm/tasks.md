@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":204,"gated:decision":10,"dependency":6,"gated:device":15,"gated:rights":2,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":207,"gated:decision":7,"dependency":6,"gated:device":15,"gated:rights":2,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -127,9 +127,9 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S119](content.md#s119) | original-video | Caption rules: timing, overlap and transcript parity | complete | S118, S126 | video-tests |
 | [S120](content.md#s120) | original-video | Generator scene for the fourth explainer | complete | S118, S119 | video-generator |
 | [S121](content.md#s121) | original-video | Render the fourth explainer and record its provenance | complete | S120 | video-generator |
-| [S122](content.md#s122) | original-video | Lesson media byte budget | gated:decision | S121 | video-tests |
+| [S122](content.md#s122) | original-video | Lesson media byte budget | complete | S121 | video-tests |
 | [S123](content.md#s123) | original-video | Native playback of the original clips on iPhone | gated:device | S121, S151 | device-acceptance |
-| [S124](content.md#s124) | original-video | Decision: narration for lesson videos | gated:decision | — | video-explainer |
+| [S124](content.md#s124) | original-video | Decision: narration for lesson videos | complete | — | video-explainer |
 | [S125](content.md#s125) | original-video | Caption legibility journey at 320 px and 200 percent text | complete | S121 | video-journeys |
 | [S126](content.md#s126) | original-video | Cross-record invariants for lesson and source videos | complete | — | video-tests |
 | [S127](content.md#s127) | curated-video | Research: publisher-video candidates and embed terms | complete | S084 | src-candidates |
@@ -171,7 +171,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S163](platform.md#s163) | listening | Implement narration state machine with paused and playing statuses | complete | S162 | platform-listening-core |
 | [S164](platform.md#s164) | listening | Update ListenButton with explicit Play, Pause, and Resume controls | complete | S163 | platform-listening-core |
 | [S165](platform.md#s165) | listening | Implement speech boundary tracking for word and sentence offsets | complete | S162 | platform-listening-core |
-| [S166](platform.md#s166) | listening | Implement missing voice auto-fallback to device default | gated:decision | S162 | platform-listening-core |
+| [S166](platform.md#s166) | listening | Implement missing voice auto-fallback to device default | complete | S162 | platform-listening-core |
 | [S167](platform.md#s167) | listening | Design audio queue domain model for multi-card continuous narration | complete | — | platform-listening-queue |
 | [S168](platform.md#s168) | listening | Manage continuous playback across cards | complete | S167, S163 | platform-listening-queue |
 | [S169](platform.md#s169) | listening | Build persistent MiniPlayer component for continuous listening | complete | S168 | platform-listening-queue |
