@@ -77,7 +77,7 @@ release. Those remain separate work and gates.
 
 ## Supporting work with no additional task credit
 
-- Eighteen 320 × 640 browser checks cover 17 representative screens plus Story navigation, strict document width, representative control bounds and unchanged learning/review records. They characterize current behavior. S208's S206 device dependency remains open.
+- Eighteen 320 × 640 browser checks cover 17 representative screens plus Story navigation, strict document width, representative control bounds and unchanged learning/review records. The strengthened Story check reproduced a 234px reading column, then passed after reducing horizontal padding below 360px. It requires at least 260px of prose and confirms that Previous and Next wrap onto separate, reachable rows. All 28 narrow-viewport, reading-position and follow-along Chromium journeys passed on the new web export. S208's S206 device dependency remains open.
 - Remaining rights, encryption declaration, sync choices and device/signing evidence are linked from the [execution plan](../spec/road-to-240.md). The reader-study protocol remains a draft. No participants were recruited, publisher video or text pack cleared, sync protocol adopted, account created or build submitted.
 
 ## Verification receipts

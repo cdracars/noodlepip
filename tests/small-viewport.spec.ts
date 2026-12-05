@@ -319,14 +319,25 @@ test("320px: Story multi-button navigation remains reachable without grading or 
   const before = fixture();
   await page.goto(`/story?id=${story.id}`);
   await expect(heading(page, card.title)).toBeVisible();
-  await fits(page, button(page, "Next card"));
+  const prose = page.getByTestId("story-card-prose");
+  await fits(page, prose);
+  expect((await prose.boundingBox())!.width).toBeGreaterThanOrEqual(260);
+
+  const previous = button(page, "Previous card");
+  const next = button(page, "Next card");
+  await fits(page, previous);
+  await fits(page, next);
+  const previousBounds = (await previous.boundingBox())!;
+  expect((await next.boundingBox())!.y).toBeGreaterThanOrEqual(
+    previousBounds.y + previousBounds.height,
+  );
   await fits(page, button(page, "Story contents"));
-  await button(page, "Next card").click();
+  await next.click();
   const second = ideas.find((idea) => idea.id === story.ideaIds[1])!;
   await expect(heading(page, second.title)).toBeVisible();
   await fits(page, heading(page, second.title));
-  await fits(page, button(page, "Previous card"));
-  await button(page, "Previous card").click();
+  await fits(page, previous);
+  await previous.click();
   await expect(heading(page, card.title)).toBeVisible();
   await fits(page, button(page, "Story contents"));
   await button(page, "Story contents").click();

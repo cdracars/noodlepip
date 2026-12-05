@@ -21,6 +21,7 @@ import {
   type ScrollViewInstance,
   StyleSheet,
   Text,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -189,6 +190,8 @@ function Reader({
   followAudio: boolean;
 }) {
   const { colors, ui, styles } = useReaderTheme(baseStyles);
+  const { width } = useWindowDimensions();
+  const narrow = width < 360;
   const direction = useLayoutDirection();
   const router = useRouter();
   const handleReturn = useCallback(() => {
@@ -719,7 +722,10 @@ function Reader({
           onLayout={measureTextPosition}
           onContentSizeChange={measureTextPosition}
           keyboardShouldPersistTaps="handled"
-          contentContainerStyle={ui.content}
+          contentContainerStyle={[
+            ui.content,
+            narrow && styles.narrowHorizontalPadding,
+          ]}
         >
           <View style={ui.row}>
             <Pressable
@@ -791,7 +797,7 @@ function Reader({
             onLayout={(event) => {
               cardTop.current = event.nativeEvent.layout.y;
             }}
-            style={styles.leaf}
+            style={[styles.leaf, narrow && styles.narrowHorizontalPadding]}
           >
             <Text
               accessibilityLiveRegion="polite"
@@ -1210,6 +1216,7 @@ const baseStyles = StyleSheet.create({
     borderColor: colors.ink,
     borderRadius: 12,
   },
+  narrowHorizontalPadding: { paddingHorizontal: 12 },
   track: { flexDirection: "row", gap: 4 },
   segment: {
     flex: 1,
