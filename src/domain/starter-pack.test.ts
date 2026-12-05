@@ -16,7 +16,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import test from "node:test";
 import { checks } from "./checks.ts";
-import { ideaTopics, ideas } from "./catalog.ts";
+import { ideaTopics, ideas, starterIdeas } from "./catalog.ts";
 import {
   parseCompatibleContentPack,
   parseContentPackPayload,
@@ -26,6 +26,7 @@ import {
   validateContentPackManifest,
 } from "./content-pack-types.ts";
 import { validateContentPack } from "./content-pack-validation.ts";
+import { parsePackFile } from "./pack-file.ts";
 import { verifyPackPayload } from "./pack-integrity.ts";
 import { stories } from "./stories.ts";
 
@@ -34,8 +35,8 @@ const packageVersion: string = JSON.parse(
   await readFile(resolve("package.json"), "utf8"),
 ).version;
 
-function build(outDir: string) {
-  const run = spawnSync(process.execPath, [generator, "--out", outDir], {
+function build(outDir: string, flags: readonly string[] = []) {
+  const run = spawnSync(process.execPath, [generator, ...flags, "--out", outDir], {
     encoding: "utf8",
   });
   assert.equal(run.status, 0, run.stderr);
@@ -44,10 +45,11 @@ function build(outDir: string) {
 
 async function withBuild<T>(
   action: (outDir: string) => Promise<T>,
+  flags: readonly string[] = [],
 ): Promise<T> {
   const outDir = await mkdtemp(join(tmpdir(), "starter-pack-"));
   try {
-    build(outDir);
+    build(outDir, flags);
     return await action(outDir);
   } finally {
     await rm(outDir, { recursive: true, force: true });
@@ -81,6 +83,38 @@ test("CLI packages every bundled card, story and check into a valid manifest and
     assert.equal(payload.stories.length, stories.length);
     assert.equal(payload.checks.length, checks.length);
   });
+});
+
+test("originals-only mode exports the 36 first-party reads in an importable local pack", async () => {
+  await withBuild(async (outDir) => {
+    const rawPack = await readFile(
+      join(outDir, "noodlepip-originals.json"),
+      "utf8",
+    );
+    const { manifest, payload, payloadBytes } = await readOutput(outDir);
+    const localPack = await parsePackFile(rawPack, packageVersion, async (bytes) =>
+      createHash("sha256").update(bytes).digest("hex"),
+    );
+    assert.equal(manifest.packId, "noodlepip-originals");
+    assert.equal(manifest.cardCount, 36);
+    assert.deepEqual(payload.cards, starterIdeas);
+    assert.deepEqual(
+      payload.stories,
+      stories.filter((story) => story.kind === "original"),
+    );
+    assert.equal(payload.stories.length, 6);
+    assert.deepEqual(payload.checks, []);
+    assert.deepEqual(payload.media, []);
+    assert.deepEqual(localPack.manifest, manifest);
+    assert.deepEqual(localPack.payload, payload);
+    assert.equal(localPack.payloadText, payloadBytes.toString("utf8"));
+    assert.equal(localPack.revisions.length, 42);
+    assert.deepEqual(localPack.tombstones, []);
+    assert.deepEqual(
+      await readFile(join(outDir, "LICENSE")),
+      await readFile(resolve("LICENSE")),
+    );
+  }, ["--originals-only"]);
 });
 
 test("manifest size and SHA-256 describe the exact payload bytes and pass pack integrity", async () => {

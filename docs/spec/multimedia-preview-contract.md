@@ -2,7 +2,7 @@
 
 ## Owner direction — 2026-12-04
 
-- **S124:** Cody chose prerecorded local synthetic narration for selected clips using a voice cleared for redistribution in the public repository and offline app. Re-render the existing Seasons clip for the pilot after review, keep the other three existing clips silent, and select future narrated clips individually. The [pilot plan](recorded-narration-proposal.md#seasons-pilot-draft--2026-12-04) records the script and public-domain basis for the selected Piper `en_US-ljspeech-medium` voice. The model and synthesis engine are production tools kept outside the app bundle.
+- **S124:** Cody chose prerecorded local synthetic narration for selected clips using a voice cleared for redistribution in the public repository and offline app. After listening, Cody chose to keep the narrated Seasons pilot as a local preview. The app continues to use the silent Seasons clip. Future narrated clips are selected individually. The [pilot plan](recorded-narration-proposal.md#seasons-pilot-draft--2026-12-04) records the script and public-domain basis for the selected Piper `en_US-ljspeech-medium` voice.
 - **S122:** Cody approved a 786,432-byte aggregate cap for bundled lesson MP4s, posters and captions. The cap applies to any later narrated replacement.
 
 ## Owner direction — 2026-11-30

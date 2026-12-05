@@ -47,6 +47,8 @@ A usable template needs: asset ID/path/hash; creator/rightsholder and editorial/
 
 ## S200 — inspect the candidate, then clear its actual contents
 
+**Current review candidate:** Cody approved preparing the originals-only pack. Its exact files, first-party content inventory, and pending sign-off are recorded in [Content provenance](../content.md#originals-only-local-review-candidate). The full development-pack findings below describe the broader catalog.
+
 Read-only inspection of existing `.expo/starter-pack/payload.json` found **166 cards, 32 stories, 130 checks, `media: []`**, 331,579 bytes, SHA-256 **84bdab263593f8a0bf054643079355fcae37fa15d4fe098e4dd4e73e84bf9d87**. Its manifest matches those bytes/counts, declares MIT, identity `noodlepip-starter`/`1.0.0`, and minimum app `0.24.0`. These are existing development bytes, not a freshly generated release. No covers, font, audio or video bytes appear in this payload. Generator source still serializes catalog cards/stories/checks with empty media; it verifies structure/integrity, not rights.
 
 The stories comprise **six originals, twelve books and fourteen articles**. [Content provenance](../content.md) records 36 original practical essays and 130 source-backed cards/checks. Actual sampled candidate bodies distinguish Epictetus's argument from the editor's narrower interpretation, and Bush/Berners-Lee arguments from invented school examples. Sampling is not a full originality comparison.

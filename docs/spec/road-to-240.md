@@ -35,7 +35,7 @@ and confirmed Mac access. Assess free local Xcode testing after checking actual
 macOS/Xcode/iOS compatibility; the configured EAS ad hoc signing and installed
 preview tasks remain open. No device pass or paid enrollment is inferred.
 
-1. S213's image-export policy and S142's groundwater model are verified. S122 enforces the approved media cap. S124 selects local synthetic narration for the Seasons pilot, which awaits a listening decision before bundling.
+1. S213's image-export policy and S142's groundwater model are verified. S122 enforces the approved media cap. Cody chose to keep the S124 narrated Seasons pilot as a local preview. The app uses the silent clip.
 2. Resolve canonical public origin and inbound revision policy before S061–S063. Resolve video-specific terms and entry approval before S128/S132/S133; device embed checks remain S134.
 3. Obtain real reviewer scope and consent before S097/S147; prepare the S148 protocol without recruiting, and preserve its dependency and finished-consent approval.
 4. Reconcile candidate encryption evidence before owner declaration approval. Owner-controlled Apple/EAS identity, signing and build authorization precede S218–S220 and physical acceptance. No password/token belongs in a document or chat.

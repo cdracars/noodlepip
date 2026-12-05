@@ -2,7 +2,7 @@
 
 ## Seasons pilot draft — 2026-12-04
 
-Cody selected local synthetic narration recorded in advance for selected clips, with public repository and offline-app redistribution rights. Re-render the existing Seasons clip for the pilot after review, keep the other existing clips silent, and evaluate future clips individually. The [preview contract](multimedia-preview-contract.md#owner-direction--2026-12-04) records the decision. This script tracks the animation's existing five-second cues and keeps captions and a transcript available for the production edit.
+Cody selected local synthetic narration recorded in advance for selected clips, with public repository and offline-app redistribution rights. Seasons is the first pilot. After listening, Cody chose to keep it as a local preview. The [preview contract](multimedia-preview-contract.md#owner-direction--2026-12-04) records the decision. The pilot follows the animation's five-second cues and includes captions.
 
 | Time | Proposed spoken line |
 | --- | --- |
@@ -15,9 +15,11 @@ The technical facts and scope come from the [existing fact map](multimedia-previ
 
 The pilot uses Piper `en_US-ljspeech-medium`. [Model trainer Bryce Beattie](https://brycebeattie.com/files/tts/) lists this model as public domain. The [pinned model card](https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/en/en_US/ljspeech/medium/MODEL_CARD) documents training from scratch on the [public-domain LJ Speech dataset](https://keithito.com/LJ-Speech-Dataset/). The downloaded [ONNX model](https://huggingface.co/rhasspy/piper-voices/blob/v1.0.0/en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx) matches upstream SHA-256 `6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22`. This basis supports locally synthesizing the project's original script and redistributing the resulting audio in the public repository and the offline app. The pilot will be labeled synthetic narration. The engine, model and raw production master stay out of the app bundle.
 
-The local draft was synthesized with Piper 1.9.0. Each line starts 100 ms into its cue. Measured speech durations were 4.656, 4.016, 3.401 and 4.016 seconds. FFmpeg decoded both tracks of the resulting 20-second H.264/AAC clip. Its decoded peak was −1.5 dBFS. The 148,389-byte MP4 has SHA-256 `01d444d952b32a4cd7b99b0486af73431cf613e86b4255889197479ee67da16b`. Replacing the existing Seasons MP4, poster and captions with the draft would bring the measured total to 753,817 bytes, 32,615 below the cap. An extracted frame showed the updated captions and synthetic narration label. The draft is awaiting a listening decision before bundling.
+The local draft was synthesized with Piper 1.9.0. Each line starts 100 ms into its cue. Measured speech durations were 4.656, 4.016, 3.401 and 4.016 seconds. FFmpeg decoded both tracks of the resulting 20-second H.264/AAC clip. Its decoded peak was −1.5 dBFS. The 148,389-byte MP4 has SHA-256 `01d444d952b32a4cd7b99b0486af73431cf613e86b4255889197479ee67da16b`. Replacing the existing Seasons MP4, poster and captions with the draft would bring the measured total to 753,817 bytes, 32,615 below the cap. An extracted frame showed the updated captions and synthetic narration label. The draft remains a local preview.
 
 ## November 30 research
+
+The [December 4 pilot decision](#seasons-pilot-draft--2026-12-04) supersedes the earlier S124 and S122 status in this research record.
 
 Research date: **2026-11-30**. Assignment baseline supplied by the parent: `2794f37`, branch `work/final-40`. Proposal only; no Git inspection or baseline verification was performed in this research assignment.
 

@@ -2257,6 +2257,11 @@
     "limits": "Engineering outcomes only. No native device, rights, hosting, signing, publication or recorded narration approval. Groundwater is a pure model without a UI."
   },
   "partial": {
+    "S200": {
+      "summary": "Cody approved preparing the originals-only candidate. noodlepip-originals 1.0.0 contains 36 first-party reads in six stories, with zero sourced checks or media. The exact 30942-byte payload and import-file hashes are recorded in docs/content.md.",
+      "evidence": ["docs/content.md", "scripts/build-starter-pack.mjs", "src/domain/starter-pack.test.ts"],
+      "remaining": "Exact candidate distribution sign-off is pending. The local no-host decision remains in effect."
+    },
     "S237": {
       "summary": "Offline queue proposal reviewed and corrected, but crash sequence gaps, single-writer atomicity and local representation remain unresolved; no valid implementation contract is established.",
       "evidence": ["docs/spec/offline-sync-queue.md"],
@@ -2595,12 +2600,13 @@
     },
     "ownerDecisions": {
       "date": "2026-11-30",
-      "S124": "2026-12-04: Chose prerecorded local synthetic narration for selected clips with verified public repository and offline-app redistribution rights. Seasons is the first existing clip pilot; other existing clips stay silent and future clips are selected individually.",
+      "S124": "Chose prerecorded local synthetic narration for selected clips with verified redistribution rights. After listening to the Seasons pilot, Cody chose to keep it as a local preview. The app uses the silent clip.",
       "S122": "2026-12-04: Approved the 786,432-byte bundled lesson-media cap, superseding the November 30 deferral.",
       "S142": "Approve groundwater model work; retain tides; illustrative, no actual-well predictions/publication.",
       "S158": "Approve existing exact Atkinson font/OFL1.1 card-image use and no-new-assets-without-verified-rights-and-owner-approval rule. No other asset or public release.",
       "S166": "2026-12-04: Approved device-default fallback with a warning when a saved voice disappears and session-choice reconciliation, superseding the November 30 deferral.",
-      "S160": "2026-12-01: Choose no pack host for now; $0 ceiling. Manual file imports only; no live pack origin or publication authorized."
+      "S160": "2026-12-01: Choose no pack host for now; $0 ceiling. Manual file imports only; no live pack origin or publication authorized.",
+      "S200": "Approved preparation of an originals-only review candidate from six stories and 36 practical reads. Distribution sign-off remains open."
     },
     "completedCount": 207,
     "checkpoint": "docs/reports/final40-acceptance.md",

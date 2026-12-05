@@ -16,6 +16,28 @@ The existing inclusion rule remains conservative: bundle Noodlepip's original ex
 
 For pack publication, the builder/release process must reject unverified external material rather than infer rights from a title, source URL, checksum or a declared license field. The current development generator validates structure and byte integrity; it does **not** implement a rights-clearance gate. S200 publication and per-source approval remain open. This decision adds no third-party text or assets and clears no Release C/D candidate.
 
+### Originals-only local review candidate
+
+Cody approved preparing an originals-only candidate from the six original series and 36 practical reads. `node scripts/build-starter-pack.mjs --originals-only` builds `noodlepip-originals` version `1.0.0` for Noodlepip `0.27.0` and later. The local review directory is `.expo/originals-only-pack/`. Use `noodlepip-originals.json` for the app's local import preview and keep the accompanying `LICENSE` with any review copy.
+
+Every row below attributes its story summary, card text and reflection prompts to **Noodlepip Editorial** under the repository's [MIT license](../LICENSE) for Noodlepip original content. The exact review sources are the [36 practical reads](https://github.com/cdracars/noodlepip/blob/4ac55bd7fb849cabc853dad969104a0b2536e9b3/src/domain/catalog.ts) and [six story definitions](https://github.com/cdracars/noodlepip/blob/4ac55bd7fb849cabc853dad969104a0b2536e9b3/src/domain/stories.ts). The project records AI assistance in their creation.
+
+| Original story ID | Included card IDs |
+| --- | --- |
+| `story-original-attention-1` | `leave-a-door-open`, `one-tab-experiment`, `friction-budget`, `attention-receipt`, `name-the-errand`, `clear-the-landing-strip` |
+| `story-original-attention-2` | `quiet-first-draft`, `batch-the-small-pings`, `match-task-to-energy`, `halfway-glance`, `check-for-ambiguity`, `honest-break` |
+| `story-original-learning-1` | `close-the-page`, `example-counterexample`, `question-pocket`, `small-demonstration`, `guess-before-looking`, `keep-a-confusion-log` |
+| `story-original-learning-2` | `compare-two-cases`, `stress-test-an-analogy`, `revisit-after-a-gap`, `read-for-one-change`, `trace-the-failure-back`, `ask-for-a-specific-critique` |
+| `story-original-decisions-1` | `reversible-door`, `future-evidence`, `compare-with-today`, `smaller-promise`, `add-a-third-option`, `decide-the-default` |
+| `story-original-decisions-2` | `set-a-good-enough-bar`, `check-the-fragile-links`, `separate-choosing-from-doing`, `who-lives-with-the-choice`, `separate-fact-from-guess`, `face-the-small-awkwardness` |
+
+The frozen payload is 30,942 bytes with SHA-256 `36e8c4c5d54e256bfd3699950379d7e7920b2fec18d37f38a2b1ee8836dbc582`. The 37,038-byte import file has SHA-256 `790e8512c07ac3fd005cbaa5ee3ec28d52522503fc2d28034edf6e065e373551`.
+
+- [x] Match the exact payload to the six first-party story IDs and 36 first-party card IDs. The app parser verifies the envelope, payload hash and all 42 revision entries.
+- [x] Inspect the item types included. The payload is text-only with zero checks, zero media and zero third-party book or article stories. Each card's reflection prompt is part of its original text.
+- [x] Include the repository license and record the source, editorial attribution, and AI-assisted origin for the frozen contents.
+- [ ] Review the exact candidate and its MIT attribution and distribution scope before release sign-off. The recorded first-release review scope is the United States. The approved $0 no-host policy still applies.
+
 The decision covers neither the UK/EU nor worldwide public-domain claims. It adds no geofencing, store-region restriction or proof that downloads are inaccessible elsewhere. A broader release needs a new rights review and an explicit distribution decision. Publication itself remains separately gated.
 
 ## Bundled editorial provenance
