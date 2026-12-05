@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":207,"gated:decision":7,"dependency":6,"gated:device":15,"gated:rights":2,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":208,"gated:decision":7,"dependency":5,"gated:device":15,"gated:rights":2,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -213,7 +213,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S205](platform.md#s205) | native | Physical device VoiceOver and TalkBack walkthrough validation | gated:device | S202, S204 | platform-native-accessibility |
 | [S206](platform.md#s206) | native | Audit Dynamic Type scaling up to 200% without text clipping | gated:device | — | platform-native-display |
 | [S207](platform.md#s207) | native | Verify physical safe-area layouts in portrait and landscape | gated:device | — | platform-native-display |
-| [S208](platform.md#s208) | native | Verify 320px viewport layout responsiveness | dependency | S206 | platform-native-display |
+| [S208](platform.md#s208) | native | Verify 320px viewport layout responsiveness | complete | — | platform-native-display |
 | [S209](platform.md#s209) | native | Audit landscape orientation reading and video layout | gated:device | S207 | platform-native-display |
 | [S210](platform.md#s210) | native | Verify native edge-back and feed gestures coexist | gated:device | — | platform-native-display |
 | [S211](platform.md#s211) | native | Build 100-card navigation benchmark harness | complete | — | platform-native-perf |

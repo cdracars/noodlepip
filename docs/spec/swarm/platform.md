@@ -952,9 +952,9 @@ Test and adapt all screens for narrow 320px mobile viewports (e.g. iPhone SE 1st
 - Multi-button action bars wrap or collapse into accessible popover on narrow screens.
 - Card typography scales down margins to preserve reading column width.
 
-State: dependency. Seam: journey. Effort: small. Batch: platform-native-display.
+State: complete. Seam: journey. Effort: small. Batch: platform-native-display.
 
-Dependencies: [S206](platform.md#s206).
+Dependencies: none.
 
 Gate: none recorded.
 

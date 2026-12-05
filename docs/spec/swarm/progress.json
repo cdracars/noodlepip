@@ -2,6 +2,15 @@
   "version": 1,
   "baseline": "74d965e5620d80c63e348171134fe988e0f0e01f",
   "completed": {
+    "S208": {
+      "summary": "Cody approved counting the verified 320px browser layout independently of S206 physical iPhone Dynamic Type.",
+      "checks": [
+        "Twenty-one Chromium checks at 320x640 passed across all 20 app routes and Story navigation, verifying document width, control bounds and unchanged learning and review records.",
+        "Story prose increased from 234px to at least 260px after reducing narrow-screen side padding. Previous and Next wrap onto separate reachable rows.",
+        "The full browser suite passed in GitHub Actions run 47460734063."
+      ],
+      "limits": ["S206 physical iPhone Dynamic Type remains open."]
+    },
     "S022": {
       "summary": "Contents advances to the next unlearned card with an honest wrap label, through existing save-before-jump; all-learned state is explicit.",
       "checks": [
@@ -2282,11 +2291,6 @@
       ],
       "remaining": "Choose and specify authenticated enrollment/membership, canonical origin/signature framing, nonce/epoch/replay rules, bounded receipt expiry/deleted-scope retries, snapshot recovery and client commit/sequence handling. No service/client code or crypto protocol is implemented."
     },
-    "S208": {
-      "summary": "Twenty-one 320x640 Chromium checks cover all 20 app routes and Story navigation. Story prose is at least 260px wide and navigation controls wrap without horizontal overflow or incidental learning writes.",
-      "files": ["src/app/story.tsx", "tests/small-viewport.spec.ts"],
-      "remaining": "S206 physical-device prerequisite remains open. Browser coverage does not establish iOS Dynamic Type, safe areas or keyboard behavior."
-    },
     "S148": {
       "summary": "Draft voluntary next-day reader protocol includes proposed consent, minimization, withdrawal and retention; no recruitment or collection.",
       "files": ["docs/reader-study-protocol.md"],
@@ -2606,9 +2610,10 @@
       "S158": "Approve existing exact Atkinson font/OFL1.1 card-image use and no-new-assets-without-verified-rights-and-owner-approval rule. No other asset or public release.",
       "S166": "2026-12-04: Approved device-default fallback with a warning when a saved voice disappears and session-choice reconciliation, superseding the November 30 deferral.",
       "S160": "2026-12-01: Choose no pack host for now; $0 ceiling. Manual file imports only; no live pack origin or publication authorized.",
-      "S200": "Approved preparation of an originals-only review candidate from six stories and 36 practical reads. Distribution sign-off remains open."
+      "S200": "Approved preparation of an originals-only review candidate from six stories and 36 practical reads. Distribution sign-off remains open.",
+      "S208": "Approved independent completion of the verified 320px browser item. S206 physical iPhone Dynamic Type remains open."
     },
-    "completedCount": 207,
+    "completedCount": 208,
     "checkpoint": "docs/reports/final40-acceptance.md",
     "iphonePreflight": {
       "date": "2026-12-01",

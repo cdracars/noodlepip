@@ -1108,7 +1108,7 @@
       "Multi-button action bars wrap or collapse into accessible popover on narrow screens.",
       "Card typography scales down margins to preserve reading column width."
     ],
-    "dependsOn": ["S206"],
+    "dependsOn": [],
     "gate": null,
     "gateReason": "",
     "files": [

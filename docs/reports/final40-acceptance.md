@@ -89,9 +89,12 @@ The integrated change passed 14 adapter and interruption tests, 25 Chromium jour
 
 The [budget test](../../src/domain/lesson-media-budget.test.ts) reads the static Metro lesson map and totals its MP4, poster and WebVTT file sizes. It reports the 558,386-byte pilot baseline, the current 674,941-byte total and the approved 786,432-byte limit. A fixture at the limit plus one extra byte fails with the added caption filename. Both tests passed. This brings the ledger to **207/240**.
 
+## S208: approved independent 320px browser layout
+
+Cody approved counting the browser outcome independently. Twenty-one 320 × 640 browser checks cover all 20 app routes plus Story navigation. They verify document width, representative control bounds and unchanged learning and review records. The strengthened Story check reproduced a 234px reading column, then passed after reducing horizontal padding below 360px. It requires at least 260px of prose and confirms that Previous and Next wrap onto separate, reachable rows. The 21 narrow-viewport checks and 10 reading-position and follow-along journeys passed against the web export. The [full browser suite](https://github.com/cdracars/noodlepip/actions/runs/47460734063) also passed. This brings the ledger to **208/240**. S206 physical iPhone Dynamic Type remains open.
+
 ## Supporting work with no additional task credit
 
-- Twenty-one 320 × 640 browser checks cover all 20 app routes plus Story navigation. They verify document width, representative control bounds and unchanged learning and review records. The strengthened Story check reproduced a 234px reading column, then passed after reducing horizontal padding below 360px. It requires at least 260px of prose and confirms that Previous and Next wrap onto separate, reachable rows. The 21 narrow-viewport checks and 10 reading-position and follow-along journeys passed against the new web export. S208's S206 device dependency remains open.
 - Remaining rights, encryption declaration, sync choices and device/signing evidence are linked from the [execution plan](../spec/road-to-240.md). The reader-study protocol remains a draft. No participants were recruited, publisher video or text pack cleared, sync protocol adopted, account created or build submitted.
 
 ## Verification receipts
