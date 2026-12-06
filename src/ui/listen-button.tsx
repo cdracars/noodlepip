@@ -25,6 +25,7 @@ import {
   supported,
   type SpeechRange,
 } from "../platform/narration";
+import { IosNarrationHint } from "./ios-narration-hint";
 import { VoicePicker } from "./voice-picker";
 import { getNarrationRate, getVoiceChoice } from "./voice-choice";
 import {
@@ -259,9 +260,7 @@ function Narrator({
           Narration is not available in this browser or device.
         </Text>
       )}
-      {playing && Platform.OS === "ios" && (
-        <Text style={muted}>No sound? Check silent mode and volume.</Text>
-      )}
+      {playing && state !== "paused" && <IosNarrationHint style={muted} />}
       {error && (
         <Text
           accessibilityRole="alert"

@@ -2,6 +2,16 @@
   "version": 1,
   "baseline": "74d965e5620d80c63e348171134fe988e0f0e01f",
   "completed": {
+    "S200": {
+      "summary": "Cody approved the frozen Noodlepip Originals 1.0.0 pack for manual offline redistribution on 2026-12-06.",
+      "checks": [
+        "The exact 30942-byte payload and 37038-byte import file match the documented SHA-256 values. The envelope has 42 revision entries.",
+        "The pack contains only 36 first-party reads and six original stories, with zero media or checks. The checklist records the fixed source links and attribution, and the accompanying MIT license matches the repository license."
+      ],
+      "limits": [
+        "Approval applies only to this exact US-scope pack and its accompanying MIT notice. Manual offline distribution only under the existing no-host plan."
+      ]
+    },
     "S208": {
       "summary": "Cody approved counting the verified 320px browser layout independently of S206 physical iPhone Dynamic Type.",
       "checks": [
@@ -2266,11 +2276,6 @@
     "limits": "Engineering outcomes only. No native device, rights, hosting, signing, publication or recorded narration approval. Groundwater is a pure model without a UI."
   },
   "partial": {
-    "S200": {
-      "summary": "Cody approved preparing the originals-only candidate. noodlepip-originals 1.0.0 contains 36 first-party reads in six stories, with zero sourced checks or media. The exact 30942-byte payload and import-file hashes are recorded in docs/content.md.",
-      "evidence": ["docs/content.md", "scripts/build-starter-pack.mjs", "src/domain/starter-pack.test.ts"],
-      "remaining": "Exact candidate distribution sign-off is pending. The local no-host decision remains in effect."
-    },
     "S237": {
       "summary": "Offline queue proposal reviewed and corrected, but crash sequence gaps, single-writer atomicity and local representation remain unresolved; no valid implementation contract is established.",
       "evidence": ["docs/spec/offline-sync-queue.md"],
@@ -2610,10 +2615,11 @@
       "S158": "Approve existing exact Atkinson font/OFL1.1 card-image use and no-new-assets-without-verified-rights-and-owner-approval rule. No other asset or public release.",
       "S166": "2026-12-04: Approved device-default fallback with a warning when a saved voice disappears and session-choice reconciliation, superseding the November 30 deferral.",
       "S160": "2026-12-01: Choose no pack host for now; $0 ceiling. Manual file imports only; no live pack origin or publication authorized.",
-      "S200": "Approved preparation of an originals-only review candidate from six stories and 36 practical reads. Distribution sign-off remains open.",
+      "S200": "2026-12-06: Approved the exact Noodlepip Originals 1.0.0 pack for manual offline redistribution with its MIT notice under the existing US-scope, no-host plan.",
+      "S177": "2026-12-06: Respect iPhone Silent Mode and give the reader a no-sound cue. The original silent-switch override is rejected. Lock-screen behavior has not been approved.",
       "S208": "Approved independent completion of the verified 320px browser item. S206 physical iPhone Dynamic Type remains open."
     },
-    "completedCount": 208,
+    "completedCount": 209,
     "checkpoint": "docs/reports/final40-acceptance.md",
     "iphonePreflight": {
       "date": "2026-12-01",

@@ -14,7 +14,7 @@ The card-image implementation bundles unmodified Atkinson Hyperlegible Regular f
 
 The existing inclusion rule remains conservative: bundle Noodlepip's original expression or material with a separately verified compatible license/United States public-domain basis for the exact work and edition. An unverified external work remains link-only; a link does not grant copying rights. Record translations, introductions, illustrations and other edition layers separately. Repository MIT licensing does not relicense those layers.
 
-For pack publication, the builder/release process must reject unverified external material rather than infer rights from a title, source URL, checksum or a declared license field. The current development generator validates structure and byte integrity; it does **not** implement a rights-clearance gate. S200 publication and per-source approval remain open. This decision adds no third-party text or assets and clears no Release C/D candidate.
+For pack publication, the builder/release process must reject unverified external material rather than infer rights from a title, source URL, checksum or a declared license field. The current development generator validates structure and byte integrity; it does **not** implement a rights-clearance gate. Third-party pack content still requires per-source approval. The exact originals-only pack has the offline redistribution approval recorded below. This decision adds no third-party text or assets and clears no Release C/D candidate.
 
 ### Originals-only local review candidate
 
@@ -36,7 +36,7 @@ The frozen payload is 30,942 bytes with SHA-256 `36e8c4c5d54e256bfd3699950379d7e
 - [x] Match the exact payload to the six first-party story IDs and 36 first-party card IDs. The app parser verifies the envelope, payload hash and all 42 revision entries.
 - [x] Inspect the item types included. The payload is text-only with zero checks, zero media and zero third-party book or article stories. Each card's reflection prompt is part of its original text.
 - [x] Include the repository license and record the source, editorial attribution, and AI-assisted origin for the frozen contents.
-- [ ] Review the exact candidate and its MIT attribution and distribution scope before release sign-off. The recorded first-release review scope is the United States. The approved $0 no-host policy still applies.
+- [x] On 2026-12-06 Cody approved manual offline redistribution of this exact pack with its accompanying MIT notice under the U.S. first-release scope and the existing $0 no-host policy.
 
 The decision covers neither the UK/EU nor worldwide public-domain claims. It adds no geofencing, store-region restriction or proof that downloads are inaccessible elsewhere. A broader release needs a new rights review and an explicit distribution decision. Publication itself remains separately gated.
 

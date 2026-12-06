@@ -792,7 +792,7 @@ Audit content pack asset licenses to ensure no copyrighted book covers, paid fon
 - No proprietary covers or summaries from unlicensed repositories are included.
 - Record verification checklist in docs/content.md before signing off pack release.
 
-State: gated:rights. Seam: research. Effort: small. Batch: platform-pack-catalog.
+State: complete. Seam: research. Effort: small. Batch: platform-pack-catalog.
 
 Dependencies: [S184](platform.md#s184).
 

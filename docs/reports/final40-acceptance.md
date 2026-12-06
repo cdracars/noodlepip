@@ -93,7 +93,13 @@ The [budget test](../../src/domain/lesson-media-budget.test.ts) reads the static
 
 Cody approved counting the browser outcome independently. Twenty-one 320 × 640 browser checks cover all 20 app routes plus Story navigation. They verify document width, representative control bounds and unchanged learning and review records. The strengthened Story check reproduced a 234px reading column, then passed after reducing horizontal padding below 360px. It requires at least 260px of prose and confirms that Previous and Next wrap onto separate, reachable rows. The 21 narrow-viewport checks and 10 reading-position and follow-along journeys passed against the web export. The [full browser suite](https://github.com/cdracars/noodlepip/actions/runs/47460734063) also passed. This brings the ledger to **208/240**. S206 physical iPhone Dynamic Type remains open.
 
+## S200: approved originals-only pack rights
+
+On 2026-12-06 Cody approved the exact Noodlepip Originals 1.0.0 pack for manual offline redistribution, with its MIT notice under the existing U.S. scope and no-host policy. Rechecking the local file confirmed its documented payload and import SHA-256 values, 36 first-party reads, six original stories, 42 revision entries, and zero media or checks. Its included MIT license matches the repository license byte for byte. The [rights checklist](../content.md#originals-only-local-review-candidate) records the source links and attribution. This brings the ledger to **209/240**.
+
 ## Supporting work with no additional task credit
+
+Cody chose to respect iPhone Silent Mode. Card narration, story listening and voice previews now show the same iPhone-only no-sound hint during attempted playback. It gives the reader a way to troubleshoot; it does not claim to read the hardware switch. No background audio declaration is added. S177 and S180 remain open for lock-screen policy and physical validation.
 
 - Remaining rights, encryption declaration, sync choices and device/signing evidence are linked from the [execution plan](../spec/road-to-240.md). The reader-study protocol remains a draft. No participants were recruited, publisher video or text pack cleared, sync protocol adopted, account created or build submitted.
 

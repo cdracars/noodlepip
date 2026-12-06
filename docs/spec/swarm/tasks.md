@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":208,"gated:decision":7,"dependency":5,"gated:device":15,"gated:rights":2,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":209,"gated:decision":7,"dependency":5,"gated:device":15,"gated:rights":1,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -205,7 +205,7 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S197](platform.md#s197) | offline-packs | Integrate DynamicCatalog with catalog search index | complete | S196 | platform-pack-catalog |
 | [S198](platform.md#s198) | offline-packs | Implement pack update detection and non-destructive version upgrade | complete | S183, S196 | platform-pack-catalog |
 | [S199](platform.md#s199) | offline-packs | Implement pack licensing boundary and attribution display | complete | S181, S194 | platform-pack-catalog |
-| [S200](platform.md#s200) | offline-packs | Verify content pack distribution rights before publishing | gated:rights | S184 | platform-pack-catalog |
+| [S200](platform.md#s200) | offline-packs | Verify content pack distribution rights before publishing | complete | S184 | platform-pack-catalog |
 | [S201](platform.md#s201) | native | Audit the rendered accessible tree of feed and readers | complete | — | platform-native-accessibility |
 | [S202](platform.md#s202) | native | Fill announcement gaps found in the accessible-tree audit | complete | S201 | platform-native-accessibility |
 | [S203](platform.md#s203) | native | Verify high contrast ratios across all theme color tokens | complete | — | platform-native-contrast |

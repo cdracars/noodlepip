@@ -26,6 +26,7 @@ import {
   type NarrationVoice,
 } from "../platform/narration-voices";
 import { Button } from "./components";
+import { IosNarrationHint } from "./ios-narration-hint";
 import { selectionState } from "./selection-state";
 import {
   chooseVoice,
@@ -252,6 +253,7 @@ export function VoicePicker({
               autoCorrect={false}
             />
             <View accessibilityLiveRegion="polite">
+              {previewId !== null && <IosNarrationHint style={ui.muted} />}
               {previewError && (
                 <Text
                   accessibilityRole="alert"

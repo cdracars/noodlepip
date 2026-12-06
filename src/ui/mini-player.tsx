@@ -5,6 +5,7 @@ import { useSyncExternalStore } from "react";
 import { ideas } from "../domain/catalog";
 import { pauseSupported } from "../platform/narration";
 import { Button } from "./components";
+import { IosNarrationHint } from "./ios-narration-hint";
 import { useStoryAudio } from "./audio-queue-context";
 import {
   getNarrationState,
@@ -84,6 +85,9 @@ export function MiniPlayer({ location }: { location: "tabs" | "reader" }) {
           >
             {state.message}
           </Text>
+        )}
+        {state.phase === "playing" && (
+          <IosNarrationHint style={ui.muted} />
         )}
         <View style={ui.row}>
           {["playing", "paused"].includes(state.phase) && pauseSupported() && (
