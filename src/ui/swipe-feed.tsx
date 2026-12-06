@@ -1154,12 +1154,14 @@ function Card({
               active={active}
               compact
             />
-            <Link
-              href={{ pathname: "/watch", params: { id: clip.id } }}
-              style={{ color: colors.ink, minHeight: 44, paddingVertical: 10 }}
-            >
-              {forwardLabel("Open full video and transcript", direction)}
-            </Link>
+            {clip.kind === "original" && (
+              <Link
+                href={{ pathname: "/watch", params: { id: clip.id } }}
+                style={{ color: colors.ink, minHeight: 44, paddingVertical: 10 }}
+              >
+                {forwardLabel("Open full video and transcript", direction)}
+              </Link>
+            )}
             {clips
               .filter((item) => item.kind === "source")
               .map((item) => (
