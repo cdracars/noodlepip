@@ -8,6 +8,18 @@ On December 6, 2026 (America/Chicago), ordinary HTTPS GETs returned HTTP 200 for
 
 The proposed app use is the unchanged, credited, tap-to-load privacy-enhanced YouTube embed for the U.S. release under the [YouTube Terms of Service](https://www.youtube.com/t/terms) (read December 6, displayed date December 15, 2023). Those terms permit playback using the embeddable player. The [YouTube explanation of license types](https://support.google.com/youtube/answer/2797468) was also read December 6. The upload's observed CC Attribution label is corroborating evidence. This scope does not depend on asserting a historical CC version, and it includes no separate distribution of publisher media, captions or thumbnails. Owner approval for this exact scope is pending.
 
+## Draft viewing guide
+
+**S132 preparation, December 6, 2026.** The guide is held with the candidate until S128 receives owner approval. It uses original editorial wording and does not quote the publisher. The timestamps were checked against sampled frames from the public-domain MP4 linked by the [USGS media record](https://www.usgs.gov/media/videos/water-level-change-high-plains-aquifer-system). The source file reports 97.94 seconds. Playback of the exact YouTube upload remains a separate check, so confirm these ranges in that player before listing.
+
+| Approximate time | What to look for |
+| --- | --- |
+| 0:14 | Watch how the animation introduces two measurements of groundwater levels. Ask what a comparison can tell you that a single measurement cannot. |
+| 0:56 | Find the Texas Panhandle on the flyover. Read the color legend before interpreting the deepest-looking parts of the animation. The shapes represent changes below ground. |
+| 1:10–1:25 | As the view moves north through Kansas and toward Nebraska, compare the sizes and locations of the colored areas. Look for places that changed by different amounts. |
+
+After watching, ask the reader to explain why this map shows uneven groundwater change across the aquifer. The guide uses the candidate only for the unchanged, credited, tap-to-load embed described above.
+
 ## December 1 result
 
 **New exact-upload evidence:** ordinary GET of the [exact watch page](https://www.youtube.com/watch?v=3rSnf-u0bzc) returned HTTP 200. Its embedded text metadata identifies the exact ID, names USGS as author, links to the legacy USGS gallery item **732**, exposes a **Creative Commons Attribution** license row and reports embedding enabled. This improves on the prior [rights evidence](final-40-rights-evidence.md) and [candidate inventory](../source-video-candidates.md), which had not found a usable upload-level license field.
