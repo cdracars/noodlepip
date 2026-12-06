@@ -2,6 +2,17 @@
   "version": 1,
   "baseline": "74d965e5620d80c63e348171134fe988e0f0e01f",
   "completed": {
+    "S177": {
+      "summary": "Cody approved foreground-only iPhone narration on 2026-12-06, retaining Silent Mode and the no-sound cue and requiring stop on lock or background.",
+      "checks": [
+        "Expo SDK 58 iOS config introspection for com.cdracars.noodlepip 0.27.0 shows no audio background mode. The app’s narration adapter requests no Silent Mode override.",
+        "The card, story queue and voice sample entry points stop on a non-active AppState. The queue closes and no foreground handler starts speech.",
+        "The iOS cue gives Silent Mode and volume guidance without displaying an inferred switch state. Targeted Chromium tests pass for queue shutdown with no automatic restart and voice-preview shutdown."
+      ],
+      "limits": [
+        "S180 still requires the physical iPhone to validate muting, lock and background. The installed expo-video SDK can change the shared audio session, so the device matrix repeats Silent Mode after using a bundled clip."
+      ]
+    },
     "S128": {
       "summary": "Cody approved only the exact USGS High Plains Aquifer upload (3rSnf-u0bzc) for an unchanged, credited, tap-to-load U.S. catalog embed on 2026-12-06.",
       "checks": [
@@ -2648,10 +2659,10 @@
       "S166": "2026-12-04: Approved device-default fallback with a warning when a saved voice disappears and session-choice reconciliation, superseding the November 30 deferral.",
       "S160": "2026-12-01: Choose no pack host for now; $0 ceiling. Manual file imports only; no live pack origin or publication authorized.",
       "S200": "2026-12-06: Approved the exact Noodlepip Originals 1.0.0 pack for manual offline redistribution with its MIT notice under the existing US-scope, no-host plan.",
-      "S177": "2026-12-06: Respect iPhone Silent Mode and give the reader a no-sound cue. The original silent-switch override is rejected. Lock-screen behavior has not been approved.",
+      "S177": "2026-12-06: Respect iPhone Silent Mode, show the no-sound cue and stop narration on lock or background. Returning requires a fresh user action. Physical verification remains S180.",
       "S208": "Approved independent completion of the verified 320px browser item. S206 physical iPhone Dynamic Type remains open."
     },
-    "completedCount": 212,
+    "completedCount": 213,
     "checkpoint": "docs/reports/final40-acceptance.md",
     "iphonePreflight": {
       "date": "2026-12-01",

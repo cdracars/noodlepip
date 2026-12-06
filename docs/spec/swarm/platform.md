@@ -324,21 +324,21 @@ Specification references: A02, D05.
 
 ## S177
 
-**Configure iOS background audio mode and audio session in app.json**
+**Keep iPhone narration foreground-only and respect Silent Mode**
 
-Add UIBackgroundModes audio declaration and configure audio session category for non-silent playback.
+Keep narration foreground-only, preserve the system Silent Mode policy and give the reader a no-sound cue.
 
-- app.json ios.infoPlist includes UIBackgroundModes with 'audio'.
-- Audio session is initialized with AVAudioSessionCategoryPlayback so narration sounds with Silent switch on.
-- Exported iOS Info.plist declares the audio background mode; this is not an entitlement or proof of native playback.
+- App configuration and iOS config introspection omit the audio background mode. The app’s narration adapter does not request a Silent Mode override.
+- Card narration, story queues and voice samples stop on a non-active app state and require a new user action after returning to the foreground.
+- The iPhone no-sound cue explains where to check audio settings without claiming a known switch position.
 
-State: gated:decision. Seam: device. Effort: small. Batch: platform-listening-native.
+State: complete. Seam: device. Effort: small. Batch: platform-listening-native.
 
 Dependencies: [S176](platform.md#s176).
 
-Gate: Adding UIBackgroundModes requires review of Apple Store Guidelines before submission.
+Gate: none recorded.
 
-Candidate ownership: `app.json`, `docs/spec/audio-session-research.md`.
+Candidate ownership: `app.json`, `src/platform/narration.ts`, `src/ui/ios-narration-hint.tsx`, `docs/spec/lock-screen-audio-design.md`.
 
 Specification references: A02.
 
@@ -384,19 +384,19 @@ Specification references: A02.
 
 ## S180
 
-**Physical iPhone test of audio playback under silent switch and lock screen**
+**Verify foreground-only narration on a physical iPhone**
 
-Verify on physical iOS hardware that narration plays when device is in silent mode and obeys lock-screen pause.
+Verify that iPhone narration respects the physical Silent switch and stops when the screen locks or the app moves to the background.
 
-- Physical iPhone reproduces narration audio when the side silent switch is toggled to silent.
-- Locking physical device keeps queued narration playing without premature cutoff.
-- Record physical test results in docs/validation.md citing iOS version and device model.
+- With Silent Mode on, narration stays inaudible and the cue is available. Check in a fresh app session and again after using a bundled video.
+- With Silent Mode off, card narration, the story queue and voice previews stop when iPhone locks or the app backgrounds. Unlocking or foregrounding never restarts speech. Playback requires a new action.
+- Record the device, iOS version, build ID, date and observed result for each case in docs/validation.md.
 
 State: gated:device. Seam: device. Effort: medium. Batch: platform-listening-native.
 
 Dependencies: [S177](platform.md#s177), [S179](platform.md#s179).
 
-Gate: Testing hardware silent switch and physical lock-screen playback requires an actual iPhone.
+Gate: Requires the physical iPhone’s Silent switch, lock and background behavior..
 
 Candidate ownership: `docs/validation.md`, `docs/spec/lock-screen-audio-design.md`.
 

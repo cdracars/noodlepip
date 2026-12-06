@@ -99,7 +99,7 @@ On 2026-12-06 Cody approved the exact Noodlepip Originals 1.0.0 pack for manual 
 
 ## Supporting work with no additional task credit
 
-Cody chose to respect iPhone Silent Mode. Card narration, story listening and voice previews now show the same iPhone-only no-sound hint during attempted playback. It gives the reader a way to troubleshoot; it does not claim to read the hardware switch. No background audio declaration is added. S177 and S180 remain open for lock-screen policy and physical validation.
+Card narration, story listening and voice previews show the same iPhone-only no-sound hint during attempted playback. The hint directs the reader to check Silent Mode and volume.
 
 - Remaining rights, encryption declaration, sync choices and device/signing evidence are linked from the [execution plan](../spec/road-to-240.md). The reader-study protocol remains a draft. No participants were recruited, publisher video or text pack cleared, sync protocol adopted, account created or build submitted.
 
@@ -112,3 +112,7 @@ No physical device or simulator acceptance is established. The frozen v0.18 phon
 ## S128, S132 and S133: USGS groundwater embed
 
 Cody approved the exact U.S. Geological Survey upload `3rSnf-u0bzc` on December 6 for an unchanged, credited, tap-to-load embed in the U.S. app catalog. The original guide uses three points corroborated by the exact upload’s preview frames. The listing uses the existing Watch route and links to the groundwater pumping idea in the existing groundwater story. The live metadata check matched the approved title and publisher. The structured catalog provenance covers the source without adding publisher bytes. The physical iPhone check remains S134. This brings the ledger to **212/240**. [Approval, terms and timing evidence](../spec/usgs-video-rights-followup.md)
+
+## S177: foreground-only iPhone narration
+
+On December 6, Cody confirmed that narration should stop when the iPhone locks or the app goes to the background. Source checks confirmed that card narration, story queues and voice previews stop on inactive app transitions. Expo config introspection showed no audio background mode. Two targeted Chromium tests verified queue shutdown with no automatic restart and voice-preview shutdown. This brings the engineering ledger to **213/240**. The physical Silent switch, lock and background checks remain S180, including a repeat after playing a bundled video to cover the shared audio session. [Approved behavior and phone test cases](../spec/lock-screen-audio-design.md#approved-iphone-behavior--december-6-2026)

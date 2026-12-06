@@ -2,13 +2,19 @@
 
 **Proposal, 2026-11-29.** Reviewed against baseline `0846add` and current queue source. Dependencies include Expo ~58.1.0, expo-speech ~58.0.4 and expo-video ~58.0.14; expo-audio and expo-av are absent. No controls or background playback are implemented by this document.
 
+## Approved iPhone behavior — December 6, 2026
+
+Cody chose foreground-only narration. The app respects iPhone Silent Mode, shows the no-sound hint during attempted narration, and stops card narration, queued story narration and voice previews when the screen locks or the app moves to the background. Unlocking the phone or returning to the app requires a fresh user action to start listening. The implemented app-state stop also covers inactive transitions. The lock-screen transport proposals below are historical design work.
+
+S180 still requires a physical iPhone. Test each narration entry point with the Silent switch off before locking and backgrounding separately. On return, confirm no playback or queue advancement happens automatically. With Silent Mode on, verify that narration is inaudible and that the cue is available. Repeat the Silent Mode check after using a bundled video, since the installed expo-video SDK can change the shared audio-session category.
+
 ## Current behavior and gates
 
 **Confirmed in source:** `src/ui/audio-queue-context.tsx` closes the queue on every AppState change other than `active`, including iOS `inactive`. Close invalidates the generation, releases preparation ownership, clears the session and stops owned narration. Library replacement/recovery and provider unmount also close it. There is no automatic resume. Explicit queues survive ordinary in-app navigation; single-card narration has its own screen/card stop policy. See [audio capabilities](audio-capabilities.md).
 
 [React Native AppState](https://reactnative.dev/docs/appstate) documents iOS inactivity during system overlays and transitions. Opening Control Center may therefore end the queue; the exact transition needs device observation. **Neither lock-screen playback nor usable Control Center transport controls can be promised under current policy.** No remote-command or Now Playing integration exists here.
 
-S177 remains `gated:decision` in [platform tasks](swarm/platform.md#s177). Its policy review, an explicit inactive/background lifetime decision, audio-session ownership, native build/signing prerequisites and physical-device acceptance precede shipping this integration. `UIBackgroundModes: ["audio"]` is an Info.plist declaration, not proof that speech continues. No App Store approval or legal conclusion is drawn. [S176 research](audio-session-research.md) records expo-video's unowned audio-session side effect and open native questions.
+The December 6 decision resolves the foreground lifetime policy in [S177](swarm/platform.md#s177). Native build and device prerequisites still govern S180. The following analysis describes the earlier background-audio proposal. `UIBackgroundModes: ["audio"]` is an Info.plist declaration, not proof that speech continues. No App Store approval or legal conclusion is drawn. [S176 research](audio-session-research.md) records expo-video's unowned audio-session side effect and open native questions.
 
 ## Implementation candidates
 

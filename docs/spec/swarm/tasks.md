@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":212,"gated:decision":7,"dependency":3,"gated:device":15,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":213,"gated:decision":6,"dependency":3,"gated:device":15,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -182,10 +182,10 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S174](platform.md#s174) | listening | Add auto-scroll tracking for long card prose during narration | complete | S173 | platform-listening-follow |
 | [S175](platform.md#s175) | listening | Add toggle setting for follow-along reading highlight | complete | S173 | platform-listening-follow |
 | [S176](platform.md#s176) | listening | Research iOS audio session category and hardware silent switch behavior | complete | — | platform-listening-native |
-| [S177](platform.md#s177) | listening | Configure iOS background audio mode and audio session in app.json | gated:decision | S176 | platform-listening-native |
+| [S177](platform.md#s177) | listening | Keep iPhone narration foreground-only and respect Silent Mode | complete | S176 | platform-listening-native |
 | [S178](platform.md#s178) | listening | Design lock-screen and Control Center media command integration | complete | S168, S176 | platform-listening-native |
 | [S179](platform.md#s179) | listening | Model foreground audio interruption transitions | complete | S162 | platform-listening-native |
-| [S180](platform.md#s180) | listening | Physical iPhone test of audio playback under silent switch and lock screen | gated:device | S177, S179 | platform-listening-native |
+| [S180](platform.md#s180) | listening | Verify foreground-only narration on a physical iPhone | gated:device | S177, S179 | platform-listening-native |
 | [S181](platform.md#s181) | offline-packs | Define ContentPack schema and manifest validation rules | complete | — | platform-pack-manifest |
 | [S182](platform.md#s182) | offline-packs | Implement checksum and payload integrity verification for content packs | complete | S181, S186 | platform-pack-manifest |
 | [S183](platform.md#s183) | offline-packs | Define pack item reference structure and tombstone specification | complete | S181, S089 | platform-pack-manifest |

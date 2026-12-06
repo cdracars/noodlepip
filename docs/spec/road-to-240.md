@@ -1,10 +1,10 @@
 # Final 40: route from 200 to 240
 
-Cody requested the final 40 on 2026-11-30 after accepting the 0.26 engineering milestone at `2794f37`. The [progress record](swarm/progress.json) now records **212/240**. The [criterion map](../reports/final40-acceptance.md) covers the narration decision, missing-voice fallback, bundled-media budget and the independently approved narrow-browser layout.
+Cody requested the final 40 on 2026-11-30 after accepting the 0.26 engineering milestone at `2794f37`. The [progress record](swarm/progress.json) now records **213/240**. The [criterion map](../reports/final40-acceptance.md) covers the narration decision, missing-voice fallback, bundled-media budget and the independently approved narrow-browser layout.
 
 | Remaining group                             | Count | IDs                                                                        |
 | ------------------------------------------- | ----: | -------------------------------------------------------------------------- |
-| Owner decisions and human review            |     7 | S061,S097,S147,S148,S177,S217,S236                                         |
+| Owner decisions and human review            |     6 | S061,S097,S147,S148,S217,S236                                              |
 | Explicit physical-device acceptance         |    15 | S123,S134,S152,S153,S154,S155,S180,S190,S205,S206,S207,S209,S210,S214,S215 |
 | Signing and installed preview               |     3 | S218,S219,S220                                                             |
 | Implementation/proposals with prerequisites |     3 | S062,S063,S237                                                             |
@@ -39,7 +39,7 @@ preview tasks remain open. No device pass or paid enrollment is inferred.
 3. Obtain real reviewer scope and consent before S097/S147; prepare the S148 protocol without recruiting, and preserve its dependency and finished-consent approval.
 4. Reconcile candidate encryption evidence before owner declaration approval. Owner-controlled Apple/EAS identity, signing and build authorization precede S218–S220 and physical acceptance. No password/token belongs in a document or chat.
 5. Complete the actual device matrix and record exact build, device, OS and results. Cody approved counting S208 from the 320px browser evidence. S206 still requires the physical iPhone Dynamic Type check.
-6. Cody chose to preserve iPhone Silent Mode and show a no-sound cue. S177's original silent-switch override conflicts with that decision. S180's lock-screen criteria still need a policy decision and hardware validation.
+6. Cody chose foreground-only iPhone narration with a no-sound cue and stop on lock or background. S180 still requires a physical iPhone to verify the Silent switch, lifecycle stop and absence of automatic restart.
 7. Adopt a reviewed complete sync protocol before crediting S236/S237. Existing OpenAPI framing and queue examples are partial, not a service implementation or convergence/security proof.
 
 For every outcome: retain its actual criteria, public-rule/Store/real-journey evidence as appropriate, relevant failure/retry checks, a fixed source identity and a pushed backup. A proposal, silent no-op, absent consumer, synthetic device, legal inference or unapproved revised definition does not complete a task. Full verification is scoped to actual changes; retain all remaining gates until their evidence or explicit owner resolution exists.
