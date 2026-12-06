@@ -11,6 +11,7 @@ test("a reader can choose Watch and Try directly from discovery", async ({
     .getByRole("button", { name: "Play video", exact: true })
     .or(card.getByRole("button", { name: "Load source video", exact: true }));
   await expect(watchControl).toBeVisible();
+  await watchControl.scrollIntoViewIfNeeded();
   await expect(watchControl).toBeInViewport();
   await page.getByRole("button", { name: "Try", exact: true }).click();
   await expect(

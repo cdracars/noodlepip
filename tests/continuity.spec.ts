@@ -9,6 +9,12 @@ test("returning to a feed card after a quick check restores its front controls",
   await page.getByRole("button", { name: "Skip for now", exact: true }).click();
   await page.getByRole("button", { name: "Watch", exact: true }).click();
   const active = page.getByTestId("active-card");
+  const watchLink = active.getByRole("link", {
+    name: /^Open full video and transcript|^Watch source video:/,
+  }).first();
+  await expect(watchLink).toBeVisible();
+  const watchHref = await watchLink.getAttribute("href");
+  expect(watchHref).toContain("/watch?id=");
   await active
     .getByRole("button", { name: "Quick check", exact: true })
     .click();
@@ -25,12 +31,8 @@ test("returning to a feed card after a quick check restores its front controls",
   await expect(
     active.getByRole("button", { name: "Listen", exact: true }),
   ).toBeVisible();
-  await expect(
-    active.getByRole("link", {
-      name: "Open full video and transcript →",
-      exact: true,
-    }),
-  ).toBeVisible();
+  await expect(watchLink).toBeVisible();
+  expect(await watchLink.getAttribute("href")).toBe(watchHref);
 });
 
 test("card backs hide the reading answer, explain choices, and never auto-learn", async ({
