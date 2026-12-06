@@ -13,7 +13,8 @@ const script = fileURLToPath(
 function runCli(args: readonly string[]) {
   const result = spawnSync(process.execPath, [script, ...args], {
     encoding: "utf8",
-    timeout: 10_000,
+    // Allow for slow process startup on Windows while still bounding a hung CLI.
+    timeout: 60_000,
   });
   assert.equal(result.error, undefined);
   assert.equal(result.signal, null);

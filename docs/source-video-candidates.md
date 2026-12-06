@@ -8,8 +8,9 @@ Checked 2026-11-29 at baseline `0846add`.
 Attribution license declaration and `playableInEmbed: true`. The dated
 [exact-upload follow-up](spec/usgs-video-rights-followup.md) supersedes the
 earlier absence-of-license finding for that candidate. The other candidates'
-records are unchanged. USGS remains held pending the remaining evidence and
-Cody's per-entry approval; no catalog entry was added.
+records are unchanged.
+
+**December 6 follow-up:** the [USGS monitoring study](https://ne.water.usgs.gov/ogw/hpwlms/) embeds the exact upload. The [dated terms and publisher evidence](spec/usgs-video-rights-followup.md#december-6-publisher-side-verification) support a credited, unchanged U.S. embed loaded after a tap. The entry is held for Cody’s per-entry approval.
 
 ## Scope and Method
 
