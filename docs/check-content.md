@@ -6,6 +6,10 @@ Created 2026-11-29 for the active-learning preview. Version 0.8 exposed **80 ori
 
 The original thirty-item review record follows below. For the fifty new checks, see [Release A provenance](release-a-provenance.md) and [Release B provenance](release-b-provenance.md), including their primary-source support, selective independent review and corrections. Release A covers seasons, tides, groundwater, plate tectonics and weather/climate. Release B covers the Wright Flyer, Federalist No. 51, Dewey, Poe and web architecture. Their automated tests check reference coverage, keyed evaluation, stable choices and answer-length balance; none establishes instructional effectiveness. Subject-expert and real-reader validation remain open.
 
+## Human distractor review
+
+The [review packet](sourced-check-review-packet.md) indexes the 130 sourced questions across 26 stories by exact ID and revision. Use it to record judgments for each incorrect option and any wording cues. Expert sign-off depends on the reviewer and the scope recorded for each question. S097 and S147 are open.
+
 ## Authorship and license
 
 Noodlepip newly authored all prompts, choices, takeaways and explanations in English. The repository's MIT grant covers this original text and code. It does not relicense linked books, translations, archival pages, W3C material or NASA material. No Deepstash, Stash, Sparks or other clone content was used. No third-party quiz, transcript, source passage, cover or artwork was copied.
