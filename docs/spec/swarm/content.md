@@ -948,7 +948,7 @@ Before a candidate is listed, its embed permission and publisher terms are verif
 - Entries with unread or conflicting terms stay unlisted.
 - No candidate is listed on the strength of its public YouTube page alone.
 
-State: gated:rights. Seam: research. Effort: small. Batch: src-candidates.
+State: complete. Seam: research. Effort: small. Batch: src-candidates.
 
 Dependencies: [S127](content.md#s127).
 
@@ -1028,7 +1028,7 @@ Write an original viewing guide for each approved publisher video. The guide is 
 - Quotations are limited to short phrases.
 - Each guide is checked against that entry's terms record from S128.
 
-State: dependency. Seam: rules. Effort: small. Batch: src-entries.
+State: complete. Seam: rules. Effort: small. Batch: src-entries.
 
 Dependencies: [S128](content.md#s128).
 
@@ -1048,7 +1048,7 @@ Add each approved publisher video to src/domain/videos.ts, linked to an existing
 - Each source label names the publisher and says it is an external publisher video.
 - No binary, thumbnail or transcript from the publisher is added.
 
-State: dependency. Seam: rules. Effort: medium. Batch: src-entries.
+State: complete. Seam: rules. Effort: medium. Batch: src-entries.
 
 Dependencies: [S132](content.md#s132), [S129](content.md#s129), [S126](content.md#s126).
 

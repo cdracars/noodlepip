@@ -1,14 +1,13 @@
 # Final 40: route from 200 to 240
 
-Cody requested the final 40 on 2026-11-30 after accepting the 0.26 engineering milestone at `2794f37`. The [progress record](swarm/progress.json) now records **209/240**. The [criterion map](../reports/final40-acceptance.md) covers the narration decision, missing-voice fallback, bundled-media budget and the independently approved narrow-browser layout.
+Cody requested the final 40 on 2026-11-30 after accepting the 0.26 engineering milestone at `2794f37`. The [progress record](swarm/progress.json) now records **212/240**. The [criterion map](../reports/final40-acceptance.md) covers the narration decision, missing-voice fallback, bundled-media budget and the independently approved narrow-browser layout.
 
 | Remaining group                             | Count | IDs                                                                        |
 | ------------------------------------------- | ----: | -------------------------------------------------------------------------- |
 | Owner decisions and human review            |     7 | S061,S097,S147,S148,S177,S217,S236                                         |
 | Explicit physical-device acceptance         |    15 | S123,S134,S152,S153,S154,S155,S180,S190,S205,S206,S207,S209,S210,S214,S215 |
-| Rights                                      |     1 | S128                                                                       |
 | Signing and installed preview               |     3 | S218,S219,S220                                                             |
-| Implementation/proposals with prerequisites |     5 | S062,S063,S132,S133,S237                                                   |
+| Implementation/proposals with prerequisites |     3 | S062,S063,S237                                                             |
 
 The prior approval to count 15 archive/pack engineering outcomes leaves physical-phone lifecycle testing as a release gate. It does not turn the 15 explicit physical-device tasks above into browser-only tasks. Human expert sign-off remains human; no contacts, recruitment, accounts, signing, hosting cost or publication are authorized by this plan.
 
@@ -36,7 +35,7 @@ macOS/Xcode/iOS compatibility; the configured EAS ad hoc signing and installed
 preview tasks remain open. No device pass or paid enrollment is inferred.
 
 1. S213's image-export policy and S142's groundwater model are verified. S122 enforces the approved media cap. Cody chose to keep the S124 narrated Seasons pilot as a local preview. The app uses the silent clip.
-2. Resolve canonical public origin and inbound revision policy before S061–S063. Resolve video-specific terms and entry approval before S128/S132/S133; device embed checks remain S134.
+2. Resolve canonical public origin and inbound revision policy before S061–S063. The exact USGS embed cleared S128/S132/S133. Device embed checks remain S134.
 3. Obtain real reviewer scope and consent before S097/S147; prepare the S148 protocol without recruiting, and preserve its dependency and finished-consent approval.
 4. Reconcile candidate encryption evidence before owner declaration approval. Owner-controlled Apple/EAS identity, signing and build authorization precede S218–S220 and physical acceptance. No password/token belongs in a document or chat.
 5. Complete the actual device matrix and record exact build, device, OS and results. Cody approved counting S208 from the 320px browser evidence. S206 still requires the physical iPhone Dynamic Type check.

@@ -1,6 +1,6 @@
 # Source Video Candidates (S127)
 
-**Status: research only. This is not rights approval.** Nothing below is approved for listing or catalog use. The S128 rights gate remains open.
+**Current status (December 6, 2026):** Cody approved only the exact USGS groundwater upload `3rSnf-u0bzc` for a credited, unchanged, tap-to-load embed in the U.S. app catalog, without download or rehosting. The other candidates remain unlisted.
 
 Checked 2026-11-29 at baseline `0846add`.
 
@@ -10,7 +10,7 @@ Attribution license declaration and `playableInEmbed: true`. The dated
 earlier absence-of-license finding for that candidate. The other candidates'
 records are unchanged.
 
-**December 6 follow-up:** the [USGS monitoring study](https://ne.water.usgs.gov/ogw/hpwlms/) embeds the exact upload. The [dated terms and publisher evidence](spec/usgs-video-rights-followup.md#december-6-publisher-side-verification) support a credited, unchanged U.S. embed loaded after a tap. The entry is held for Cody’s per-entry approval.
+**December 6 follow-up:** the [USGS monitoring study](https://ne.water.usgs.gov/ogw/hpwlms/) embeds the exact upload. The [dated terms and publisher evidence](spec/usgs-video-rights-followup.md#december-6-publisher-side-verification) support a credited, unchanged U.S. embed loaded after a tap. Cody approved this exact entry on December 6.
 
 ## Scope and Method
 
@@ -62,4 +62,4 @@ The earlier draft reported that none of the four candidates duplicates the three
 
 ## Gate
 
-S128 rights gate remains open. This document does not authorize adding any candidate to `src/domain/videos.ts` or any listing. The application's MIT license does not extend to publisher videos.
+The December 6 per-entry approval supersedes this historical status only for USGS `3rSnf-u0bzc`. The application's MIT license does not extend to publisher videos.

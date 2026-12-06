@@ -161,6 +161,10 @@ The metadata includes short **original viewing guides**, explicitly labeled as g
 
 YouTube oEmbed's iframe response confirms that an embedding endpoint was returned on the check date. It does **not** prove playback succeeds on every device, network, account or region. No source video was watched end-to-end or run in the actual app by this asset task. Player failure must keep the original source link and viewing guide available.
 
+### USGS High Plains Aquifer groundwater video
+
+On December 6, 2026, Cody approved YouTube ID `3rSnf-u0bzc` for the unchanged, credited, tap-to-load U.S. catalog embed. This fourth publisher entry is `source-high-plains-groundwater`. The agency is credited as U.S. Geological Survey, Office of Communications. The 98-second upload has an original guide with three verified checkpoints. The app contains only the guide, citation and publisher ID. [Exact-upload terms, agency iframe, oEmbed and timing evidence](spec/usgs-video-rights-followup.md)
+
 ## Validation and remaining acceptance
 
 - Fully decoded each MP4 through FFmpeg to a null output: **240 decoded frames**, **20.00 seconds**, no decode failure and no audio streams for all three.

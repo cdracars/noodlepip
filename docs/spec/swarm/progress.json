@@ -2,6 +2,37 @@
   "version": 1,
   "baseline": "74d965e5620d80c63e348171134fe988e0f0e01f",
   "completed": {
+    "S128": {
+      "summary": "Cody approved only the exact USGS High Plains Aquifer upload (3rSnf-u0bzc) for an unchanged, credited, tap-to-load U.S. catalog embed on 2026-12-06.",
+      "checks": [
+        "The USGS monitoring study embeds this exact ID. The dated rights record includes the publisher page, watch metadata and applicable YouTube player terms.",
+        "The other candidates remain unlisted. No publisher video, caption, thumbnail or audio is bundled."
+      ],
+      "limits": [
+        "Approval is scoped to the exact credited embed in the U.S. app catalog."
+      ]
+    },
+    "S132": {
+      "summary": "The approved USGS entry has an original, distinctly labeled viewing guide.",
+      "checks": [
+        "Three original prompts have timing corroborated by the agency-hosted animation and one-second preview frames attached to the exact YouTube ID.",
+        "The guide uses no publisher quotations and was checked against the embed-only approval scope."
+      ],
+      "limits": [
+        "Timed editorial prompts do not replace the publisher's own captions or transcript."
+      ]
+    },
+    "S133": {
+      "summary": "Listed the approved USGS upload as source-high-plains-groundwater on the existing groundwater story.",
+      "checks": [
+        "Live source-video oEmbed check returned HTTP 200 and matched the approved title, USGS author and @usgs handle.",
+        "The new entry uses the existing consent-gated publisher player and approved ID. Catalog invariants and structured provenance cover the exact citation and source identity.",
+        "The multimedia contract and media provenance document four originals and four publisher entries, with no copied publisher assets."
+      ],
+      "limits": [
+        "Native playback and navigation acceptance remain S134."
+      ]
+    },
     "S200": {
       "summary": "Cody approved the frozen Noodlepip Originals 1.0.0 pack for manual offline redistribution on 2026-12-06.",
       "checks": [
@@ -2608,6 +2639,7 @@
       "rights": "Codex T3 research child; final-40-rights-evidence.md only"
     },
     "ownerDecisions": {
+      "S128": "2026-12-06: Cody approved only USGS YouTube ID 3rSnf-u0bzc as an unchanged, credited, tap-to-load embed for the U.S. app catalog without download or rehosting.",
       "date": "2026-11-30",
       "S124": "Chose prerecorded local synthetic narration for selected clips with verified redistribution rights. After listening to the Seasons pilot, Cody chose to keep it as a local preview. The app uses the silent clip.",
       "S122": "2026-12-04: Approved the 786,432-byte bundled lesson-media cap, superseding the November 30 deferral.",
@@ -2619,7 +2651,7 @@
       "S177": "2026-12-06: Respect iPhone Silent Mode and give the reader a no-sound cue. The original silent-switch override is rejected. Lock-screen behavior has not been approved.",
       "S208": "Approved independent completion of the verified 320px browser item. S206 physical iPhone Dynamic Type remains open."
     },
-    "completedCount": 209,
+    "completedCount": 212,
     "checkpoint": "docs/reports/final40-acceptance.md",
     "iphonePreflight": {
       "date": "2026-12-01",

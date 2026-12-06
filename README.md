@@ -6,7 +6,7 @@ Version 0.25 added an explicit right-to-left layout audit build. Tabs, navigatio
 
 **Tiny ideas. Good for your noodle.**
 
-**Read. Watch. Try.** Trade a few minutes of scrolling for an idea worth keeping. Version 0.18 adds source variety in discovery, a literal plain-text draft import and a Sun-Moon tides lab. The optional reading ruler and hardened narration interruption/text following remain available. Library removal undo, independent reflection editing, session-only recall limits, public history reports, optional UTM omission and Read/Watch/Try discovery remain available. The pilot has **166 cards, 32 stories and 130 authored checks**, with four original clips, three publisher-video entries and five labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
+**Read. Watch. Try.** Trade a few minutes of scrolling for an idea worth keeping. Version 0.18 adds source variety in discovery, a literal plain-text draft import and a Sun-Moon tides lab. The optional reading ruler and hardened narration interruption/text following remain available. Library removal undo, independent reflection editing, session-only recall limits, public history reports, optional UTM omission and Read/Watch/Try discovery remain available. The pilot has **166 cards, 32 stories and 130 authored checks**, with four original clips, four publisher-video entries and five labs. See the [preview walkthrough](docs/preview.md), [product specification](docs/product-spec.md) and [parity ledger](docs/spec/parity-ledger.md). Full Deepstash parity remains the product target.
 
 <img src="assets/noodlepip.svg" alt="A noodle shaped like an n with a small golden seed" width="96" />
 
@@ -18,7 +18,7 @@ Remaining product work is decomposed in the [swarm backlog](docs/spec/swarm/READ
 
 - A swipeable For You feed, skippable interests, source-kind filters, explicit learning actions and five-card sessions.
 - Read, Watch and Try discovery modes, with video and interactive entries in mixed sessions.
-- Four original 20-second video explainers with captions/transcripts and three explicitly loaded publisher videos.
+- Four original 20-second video explainers with captions/transcripts and four publisher videos loaded only after a tap.
 - Five hands-on prediction-and-experiment lessons: natural selection, wavelength stretching, text contrast, seasons and idealized Sun-Moon tidal alignment.
 - 130 source-backed cards in 26 book/article stories, plus 36 practical reads in six original series.
 - Ordered source stories with author links, exact-card links, saved reading position and optional self-assessed practice.

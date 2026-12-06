@@ -1,5 +1,9 @@
 # Read, Watch, Try milestone
 
+## Owner direction — 2026-12-06
+
+Cody approved the exact U.S. Geological Survey groundwater video (YouTube ID `3rSnf-u0bzc`) for an unchanged, credited, tap-to-load embed in the U.S. app catalog. The catalog now has four original explainers and four external publisher videos. The groundwater entry links to the existing groundwater story and uses an original timed viewing guide. The publisher media stays on YouTube. [Terms, approval and timing evidence](usgs-video-rights-followup.md)
+
 ## Owner direction — 2026-12-04
 
 - **S124:** Cody chose prerecorded local synthetic narration for selected clips using a voice cleared for redistribution in the public repository and offline app. After listening, Cody chose to keep the narrated Seasons pilot as a local preview. The app continues to use the silent Seasons clip. Future narrated clips are selected individually. The [pilot plan](recorded-narration-proposal.md#seasons-pilot-draft--2026-12-04) records the script and public-domain basis for the selected Piper `en_US-ljspeech-medium` voice.

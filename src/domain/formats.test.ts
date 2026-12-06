@@ -6,12 +6,13 @@ import { recordExposure } from "./discovery.ts";
 import { ideaIds } from "./catalog.ts";
 import { videos } from "./videos.ts";
 
-test("Watch discovery contains only the four video-backed learning ideas", () => {
+test("Watch discovery contains only the five video-backed learning ideas", () => {
   const library = emptyLibrary();
   const before = structuredClone(library);
   const entries = buildFeed(library, { format: "watch" });
   assert.deepEqual(entries.map((entry) => entry.idea.id).sort(), [
     "discovery-a-seasons-steady-axis",
+    "discovery-a-water-pumping",
     "discovery-darwin-natural-selection",
     "discovery-nasa-webb-redshift",
     "discovery-w3c-perceivable",
@@ -21,8 +22,8 @@ test("Watch discovery contains only the four video-backed learning ideas", () =>
 });
 
 test("every pilot video opens a real idea and supplies an honest text alternative", () => {
-  assert.equal(videos.length, 7);
-  assert.equal(new Set(videos.map((video) => video.id)).size, 7);
+  assert.equal(videos.length, 8);
+  assert.equal(new Set(videos.map((video) => video.id)).size, 8);
   for (const video of videos) {
     assert.ok(ideaIds.has(video.ideaId));
     assert.equal(new URL(video.sourceUrl).protocol, "https:");

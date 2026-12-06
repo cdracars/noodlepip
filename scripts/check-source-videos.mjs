@@ -11,7 +11,7 @@ const OEMBED_ENDPOINT = "https://www.youtube.com/oembed";
 const TIMEOUT_MS = 10000;
 const MAX_BODY_BYTES = 65536;
 
-// Recorded snapshot copied from docs/media-provenance.md, "Curated publisher videos" (checked 2026-11-29).
+// Recorded snapshot copied from docs/media-provenance.md, "Curated publisher videos" (see entry-specific check dates).
 // Titles are YouTube titles, not the editorial VideoLesson.title. Handles are the oEmbed author_url paths.
 const RECORDED_SNAPSHOTS = {
   "source-natural-selection": {
@@ -26,6 +26,10 @@ const RECORDED_SNAPSHOTS = {
   "source-accessible-contrast": {
     title: "Web Accessibility Perspectives: Colors with Good Contrast",
     authorHandle: "@w3c-wai",
+  },
+  "source-high-plains-groundwater": {
+    title: "Water-level Change in the High Plains Aquifer System",
+    authorHandle: "@usgs",
   },
 };
 

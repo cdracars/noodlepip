@@ -59,7 +59,7 @@ test("health cold-opens offline, reports real content and contacts no other site
   ])
     await expect(cold.getByTestId("content-inventory")).toContainText(line);
   await expect(cold.getByTestId("source-videos")).toContainText(
-    "3 publisher videos are not downloaded",
+    "4 publisher videos are not downloaded",
   );
   await expect(cold.getByTestId("offline-state")).toContainText(
     "Active worker: activated",

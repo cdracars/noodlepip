@@ -108,3 +108,7 @@ Cody chose to respect iPhone Silent Mode. Card narration, story listening and vo
 Rule/type/lint/content checks and fresh web/iOS/Android JavaScript exports are recorded in [validation](../validation.md). The final normal and RTL browser results are recorded there after execution. Earlier interrupted or pre-fix runs are not substituted for the final candidate.
 
 No physical device or simulator acceptance is established. The frozen v0.18 phone preview remains separate and unchanged. The remaining owner decisions, expert review, rights, hosting and signing gates retain their original requirements.
+
+## S128, S132 and S133: USGS groundwater embed
+
+Cody approved the exact U.S. Geological Survey upload `3rSnf-u0bzc` on December 6 for an unchanged, credited, tap-to-load embed in the U.S. app catalog. The original guide uses three points corroborated by the exact upload’s preview frames. The listing uses the existing Watch route and links to the groundwater pumping idea in the existing groundwater story. The live metadata check matched the approved title and publisher. The structured catalog provenance covers the source without adding publisher bytes. The physical iPhone check remains S134. This brings the ledger to **212/240**. [Approval, terms and timing evidence](../spec/usgs-video-rights-followup.md)

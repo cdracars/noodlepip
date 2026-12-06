@@ -138,8 +138,10 @@ test("a source player makes no publisher request before explicit online loading"
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 700 });
-  const source = videos.find((video) => video.kind === "source");
-  if (!source) throw new Error("The source-video pilot has no source lesson.");
+  const source = videos.find(
+    (video) => video.id === "source-high-plains-groundwater",
+  );
+  if (!source) throw new Error("Missing the approved USGS source lesson.");
   const requests: string[] = [];
   page.on("request", (request) => {
     if (new URL(request.url()).hostname.includes("youtube"))
@@ -153,6 +155,11 @@ test("a source player makes no publisher request before explicit online loading"
   );
   await page.goto(`/watch?id=${source.id}`);
   await expect(
+    page.getByText(/U[.]S[.] Geological Survey.*External publisher video/),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Viewing guide" })).toBeVisible();
+  await expect(page.getByText(/0:56.*Texas Panhandle/)).toBeVisible();
+  await expect(
     page.getByRole("button", { name: "Load source video", exact: true }),
   ).toBeVisible();
   expect(requests).toEqual([]);
@@ -162,7 +169,7 @@ test("a source player makes no publisher request before explicit online loading"
     .click();
   await expect(page.getByTestId("source-video")).toHaveAttribute(
     "src",
-    /^https:\/\/www\.youtube-nocookie\.com\/embed\//,
+    /^https:\/\/www\.youtube-nocookie\.com\/embed\/3rSnf-u0bzc(?:\?|$)/,
   );
   await expect.poll(() => requests.length).toBeGreaterThan(0);
   const frame = await page.getByTestId("source-video").boundingBox();

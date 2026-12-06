@@ -2,7 +2,7 @@
 
 Generated with `node scripts/swarm-backlog.mjs render` from the three task files and progress.json. The authoritative details are available through `brief Snnn`. Ready means no recorded prerequisite; it does not grant permission or prove design quality.
 
-Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":209,"gated:decision":7,"dependency":5,"gated:device":15,"gated:rights":1,"gated:signing":3}.
+Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"complete":212,"gated:decision":7,"dependency":3,"gated:device":15,"gated:signing":3}.
 
 | ID | Area | Outcome | State | Depends on | Batch |
 | --- | --- | --- | --- | --- | --- |
@@ -133,12 +133,12 @@ Baseline: 74d965e5620d80c63e348171134fe988e0f0e01f. Total: 240. States: {"comple
 | [S125](content.md#s125) | original-video | Caption legibility journey at 320 px and 200 percent text | complete | S121 | video-journeys |
 | [S126](content.md#s126) | original-video | Cross-record invariants for lesson and source videos | complete | — | video-tests |
 | [S127](content.md#s127) | curated-video | Research: publisher-video candidates and embed terms | complete | S084 | src-candidates |
-| [S128](content.md#s128) | curated-video | Rights gate: verified embed terms before listing | gated:rights | S127 | src-candidates |
+| [S128](content.md#s128) | curated-video | Rights gate: verified embed terms before listing | complete | S127 | src-candidates |
 | [S129](content.md#s129) | curated-video | Source-video health check script | complete | S084, S126 | src-tools |
 | [S130](content.md#s130) | curated-video | Verify consent resets across source-video navigation | complete | — | video-journeys |
 | [S131](content.md#s131) | curated-video | Failure journey for publisher embeds | complete | S130 | video-journeys |
-| [S132](content.md#s132) | curated-video | Original viewing guides for approved publisher videos | dependency | S128 | src-entries |
-| [S133](content.md#s133) | curated-video | List approved publisher videos in the catalog | dependency | S132, S129, S126 | src-entries |
+| [S132](content.md#s132) | curated-video | Original viewing guides for approved publisher videos | complete | S128 | src-entries |
+| [S133](content.md#s133) | curated-video | List approved publisher videos in the catalog | complete | S132, S129, S126 | src-entries |
 | [S134](content.md#s134) | curated-video | Device playback of listed publisher embeds | gated:device | S133, S151 | device-acceptance |
 | [S135](content.md#s135) | labs | Generalize the learning-activity registry | complete | — | labs-registry |
 | [S136](content.md#s136) | labs | Invariants for every registered lab | complete | S135 | labs-registry |

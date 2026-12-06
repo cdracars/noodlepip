@@ -146,6 +146,12 @@ const contrast =
 const selectionSource = "https://www.youtube.com/watch?v=sjeSEngKGrg";
 const infraredSource = "https://www.youtube.com/watch?v=s-RfPJjPM5Y";
 const contrastSource = "https://www.youtube.com/watch?v=Hui87z2Vx8o";
+const highPlainsSource = "https://www.youtube.com/watch?v=3rSnf-u0bzc";
+const highPlainsEvidence = {
+  retrievedAt: "2026-12-06",
+  jurisdictionNote:
+    "Owner approved this exact unchanged, credited, tap-to-load embed for the U.S. app catalog. USGS embeds the exact upload and YouTube oEmbed matched its title and publisher. See docs/spec/usgs-video-rights-followup.md. Physical playback is a separate check.",
+};
 const evidenceDate = "2026-11-29";
 const carriedEvidence =
   "Evidence date is carried from docs/media-provenance.md (checked/generated 2026-11-29), not a new page retrieval. Structural presence is not jurisdiction-specific rights clearance.";
@@ -182,6 +188,7 @@ function publisherMetadata(
   id: string,
   sourceUrl: string,
   publisher: string,
+  evidence?: Pick<ProvenanceRecord, "retrievedAt" | "jurisdictionNote">,
 ): RecordedEntry {
   return {
     target,
@@ -198,6 +205,7 @@ function publisherMetadata(
       changes:
         "Original short viewing guide and summary, not a full publisher transcript. No remote thumbnail, video, audio or captions bundled. Publisher player loads only after explicit action.",
       jurisdictionNote: `${carriedEvidence} Reported oEmbed/publisher cross-check establishes the historical identity/link only, not universal playback or permission to redistribute.`,
+      ...evidence,
     },
   };
 }
@@ -206,6 +214,7 @@ function citation(
   sourceUrl: string,
   author: string,
   license: string,
+  evidence?: Pick<ProvenanceRecord, "retrievedAt" | "jurisdictionNote">,
 ): RecordedEntry {
   return {
     target: `source:${sourceUrl}`,
@@ -221,6 +230,7 @@ function citation(
       changes:
         "External citation/link only. No source page body, remote image, transcript, recording or publisher video copied into the app by this record.",
       jurisdictionNote: `${carriedEvidence} A citation and a non-empty license field do not establish a redistribution right. Refer to the original publisher and documented scope before reuse.`,
+      ...evidence,
     },
   };
 }
@@ -285,6 +295,13 @@ export const mediaProvenance: readonly RecordedEntry[] = [
     "media-source-accessible-contrast",
     contrastSource,
     "W3C Web Accessibility Initiative (WAI)",
+  ),
+  publisherMetadata(
+    "video:source-high-plains-groundwater",
+    "media-source-high-plains-groundwater",
+    highPlainsSource,
+    "U.S. Geological Survey, Office of Communications",
+    highPlainsEvidence,
   ),
   original(
     "asset:assets/lessons/selection.mp4",
@@ -375,5 +392,12 @@ export const mediaProvenance: readonly RecordedEntry[] = [
     contrastSource,
     "W3C Web Accessibility Initiative (WAI)",
     "W3C/publisher and YouTube player terms as documented; linked embed only, underlying redistribution license not established.",
+  ),
+  citation(
+    "citation-high-plains-groundwater",
+    highPlainsSource,
+    "U.S. Geological Survey, Office of Communications",
+    "YouTube player terms — unchanged, credited embed only.",
+    highPlainsEvidence,
   ),
 ];

@@ -119,12 +119,12 @@ const bundledAssets = [
   "assets/lessons/seasons.png",
   "assets/lessons/seasons.vtt",
 ];
-test("explicit current media evidence covers seven entries, twelve full paths and seven distinct citations", () => {
+test("explicit current media evidence covers eight entries, twelve full paths and eight distinct citations", () => {
   const inventory = { videos, assetPaths: bundledAssets };
   const before = JSON.stringify({ inventory, mediaProvenance });
-  assert.equal(videos.length, 7);
-  assert.equal(new Set(videos.map((video) => video.sourceUrl)).size, 7);
-  assert.equal(mediaProvenance.length, 26);
+  assert.equal(videos.length, 8);
+  assert.equal(new Set(videos.map((video) => video.sourceUrl)).size, 8);
+  assert.equal(mediaProvenance.length, 28);
   assert.deepEqual(validateMediaProvenance(inventory, mediaProvenance), []);
   assert.equal(JSON.stringify({ inventory, mediaProvenance }), before);
   const missing = validateMediaProvenance(

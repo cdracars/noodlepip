@@ -276,6 +276,37 @@ export const videos: readonly VideoLesson[] = [
       },
     ],
   },
+  {
+    id: "source-high-plains-groundwater",
+    ideaId: "discovery-a-water-pumping",
+    title: "Water-level Change in the High Plains Aquifer System",
+    kind: "source",
+    summary:
+      "A USGS flyover shows how groundwater levels changed unevenly from the Texas Panhandle to Nebraska.",
+    attribution:
+      "U.S. Geological Survey (USGS), Office of Communications. External publisher video.",
+    sourceUrl: "https://www.youtube.com/watch?v=3rSnf-u0bzc",
+    license: "YouTube player terms — unchanged, credited embed only.",
+    youtubeId: "3rSnf-u0bzc",
+    transcriptKind: "viewing-guide",
+    transcript: [
+      {
+        start: 14,
+        end: 33,
+        text: "0:14 — Watch how USGS introduces measurements taken at different times. What can two measurements tell you that one cannot?",
+      },
+      {
+        start: 56,
+        end: 65,
+        text: "0:56 — Find the Texas Panhandle and read the color legend. The shapes depict changes in groundwater levels below the surface.",
+      },
+      {
+        start: 70,
+        end: 85,
+        text: "1:10–1:25 — As the view moves north through Kansas toward Nebraska, compare the sizes and locations of the colored areas. Where did levels change by different amounts?",
+      },
+    ],
+  },
 ];
 
 export function videosForIdea(id: string): readonly VideoLesson[] {
