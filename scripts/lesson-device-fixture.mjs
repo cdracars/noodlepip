@@ -15,6 +15,8 @@ import {
   seasonsModel,
   seasonsReferences,
 } from "../src/domain/seasons-model.ts";
+import { tideLessonReferences } from "../src/domain/tide-lesson.ts";
+import { tideModel } from "../src/domain/tide-model.ts";
 
 const root = new URL("../", import.meta.url);
 const args = process.argv.slice(2);
@@ -54,7 +56,7 @@ assert.equal(
 );
 assert.equal(
   activities.length,
-  4,
+  5,
   "Review fixture scope when bundled labs change.",
 );
 
@@ -63,6 +65,8 @@ const sourcePaths = [
   "src/domain/videos.ts",
   "src/domain/activities.ts",
   "src/domain/seasons-model.ts",
+  "src/domain/tide-lesson.ts",
+  "src/domain/tide-model.ts",
   "src/ui/video-assets.ts",
   "src/ui/learning-activity.tsx",
   "src/ui/learning-video.tsx",
@@ -141,6 +145,11 @@ function initialResult(activity) {
         dayOfYear: Number(values.dayOfYear),
         distanceAu: Number(values.distanceAu),
       });
+    case "tides":
+      return tideModel({
+        phase: values.phase,
+        lunarDistanceRatio: Number(values.lunarDistanceRatio),
+      });
     default:
       throw new Error(`Unknown fixture model: ${activity.model}`);
   }
@@ -156,6 +165,9 @@ const labs = activities.map((activity) => ({
   sourceLabel: activity.sourceLabel,
   ...(activity.model === "seasons"
     ? { additionalReferences: seasonsReferences }
+    : {}),
+  ...(activity.model === "tides"
+    ? { additionalReferences: tideLessonReferences }
     : {}),
   inputs: activity.inputs,
   initialResult: initialResult(activity),

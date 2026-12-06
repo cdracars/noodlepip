@@ -1,6 +1,6 @@
 # Lesson device acceptance fixture
 
-S151 prepares reproducible acceptance inputs. It does **not** record a signed build, successful installation, physical playback, VoiceOver result or airplane-mode pass. The current scope is four bundled original clips and four labs. Publisher embeds are deliberately excluded because they require network consent and can change independently.
+S151 prepares reproducible acceptance inputs. It does **not** record a signed build, successful installation, physical playback, VoiceOver result or airplane-mode pass. The current scope is four bundled original clips and five labs. Publisher embeds are deliberately excluded because they require network consent and can change independently.
 
 ## Capture the exact content
 
@@ -19,7 +19,7 @@ The JSON records:
 
 - The app version, a deterministic fixture digest and relevant source-file SHA-256 hashes. There is no current timestamp, local username, absolute path or library snapshot in the payload.
 - Each original clip's exact ID, idea ID, route, duration, citation, declared license, timed transcript and MP4/poster/VTT byte count and SHA-256. The actual VTT text is included, so caption bytes and metadata transcript can be compared separately.
-- Each lab's exact ID, route, model, source labels/URLs, model limits, all input options and initial values, plus the model's initial computed output. Seasons includes its additional USNO and NOAA references.
+- Each lab's exact ID, route, model, source labels/URLs, model limits, all input options and initial values, plus the model's initial computed output. Seasons includes its additional USNO and NOAA references. Tides includes its NOAA and NASA references.
 
 These hashes identify the captured repository bytes. They do not establish that an already running Metro server, exported website or signed binary contains those bytes. Preserve the fixture beside the build receipt and record the source commit/build number, device/OS, serving origin or signed-build identifier. Native runtime media hashes are not collected by this tool. A changed source hash or content digest calls for a new fixture and a new acceptance record, not a silent update to an old result.
 
@@ -33,8 +33,9 @@ Use the route paths on the test build's actual origin or its configured native n
 | Infrared      | `/watch?id=video-infrared`  | Redshift  | `/activity?id=redshift-lab`  |
 | Contrast      | `/watch?id=video-contrast`  | Contrast  | `/activity?id=contrast-lab`  |
 | Seasons       | `/watch?id=video-seasons`   | Seasons   | `/activity?id=seasons-lab`   |
+|               |                             | Tides     | `/activity?id=tide-lab`      |
 
-The manifest is the authority for the current titles, defaults, captions and computed outputs. Initial selection uses 50% starting dark share, 80% dark survival and 20% light survival (40 dark and 10 light survivors, 0.8 dark share). Initial redshift uses 0.5 micrometers and z=1 (1 micrometer observed). Contrast starts with gray `#777777` on white and normal text; it narrowly fails 4.5:1 without rounding. Seasons starts at 23.44-degree tilt, 45 degrees north, model day 171.25 and distance 1 AU. Floating results should be compared at the UI's displayed precision, while exact JSON outputs identify the captured implementation rather than independent scientific verification.
+The manifest is the authority for the current titles, defaults, captions and computed outputs. Initial selection uses 50% starting dark share, 80% dark survival and 20% light survival (40 dark and 10 light survivors, 0.8 dark share). Initial redshift uses 0.5 micrometers and z=1 (1 micrometer observed). Contrast starts with gray `#777777` on white and normal text; it narrowly fails 4.5:1 without rounding. Seasons starts at 23.44-degree tilt, 45 degrees north, model day 171.25 and distance 1 AU. Tides starts at new-moon alignment and a relative lunar distance of 1, producing a spring index of about 1.46. Floating results should be compared at the UI's displayed precision, while exact JSON outputs identify the captured implementation rather than independent scientific verification.
 
 ## Set up and reset without personal-data changes
 
